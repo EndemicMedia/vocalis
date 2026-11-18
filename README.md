@@ -74,3 +74,7 @@ Where others sell functionality, Vocalis sells identity and dignity.
    - Set up continuous deployment from this repository.
 6. **Iterate**
    - Add analytics, A/B tests, and refine copy based on visitor behavior.
+
+## Testing
+
+`npm test` runs the Playwright suite in `tests/` (including axe accessibility checks) against the static `index.html`; there is no build step.
