@@ -11,6 +11,12 @@ final class AccessibilitySmokeTests: XCTestCase {
     let root = app.descendants(matching: .any)["vocalis.placeholder.root"]
     XCTAssertTrue(root.waitForExistence(timeout: 10))
 
+    let screenshot = app.screenshot()
+    let attachment = XCTAttachment(screenshot: screenshot)
+    attachment.name = "l5-accessibility"
+    attachment.lifetime = .keepAlways
+    add(attachment)
+
     try app.performAccessibilityAudit()
   }
 }
