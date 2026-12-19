@@ -148,3 +148,33 @@ vite.config.ts.timestamp-*
 ios/*.xcodeproj
 ios/build/
 build/
+
+# macOS
+.DS_Store
+
+# Xcode and SwiftPM user state and build output
+xcuserdata/
+DerivedData/
+*.xcresult
+.build/
+**/.swiftpm/configuration/registries.json
+**/.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.netrc
+
+# On-device model caches and weights. scripts/models/fetch.sh caches models
+# in ~/Library/Caches/vocalis-models/ (outside the repo) and the app stores
+# them in Application Support; neither belongs in git. Hugging Face local
+# caches land in .cache/, which is ignored above.
+vocalis-models/
+.vocalis-models/
+*.safetensors
+*.gguf
+*.mlmodel
+*.mlmodelc
+*.mlpackage
+# Small, reviewed model fixtures for tests (A4) stay trackable.
+!/TestFixtures/**/*.safetensors
+!/TestFixtures/**/*.gguf
+!/TestFixtures/**/*.mlmodel
+!/TestFixtures/**/*.mlmodelc
+!/TestFixtures/**/*.mlpackage
