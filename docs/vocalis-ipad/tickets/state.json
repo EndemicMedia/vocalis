@@ -7,8 +7,8 @@
   },
   "V0-T02": {
     "agent": "A0",
-    "note": "Code approved by R; L3/L4 pending compatible Xcode (DTServiceHub/AMFI). Downstream V0 work unblocked.",
-    "status": "Done-Pending-Human"
+    "note": "R approved; L3 9 passed, L4 4 passed with Xcode 27.3 (Done-Pending-Human resolved)",
+    "status": "Done"
   },
   "V0-T03": {
     "agent": "A0",
@@ -27,5 +27,10 @@
     "attempts": 1,
     "note": "R approved; builds and fresh-clone verified; website npm test failure is external pollinations 401",
     "status": "Done"
+  },
+  "V0-T06": {
+    "agent": "A0",
+    "attempts": 1,
+    "status": "In Progress"
   }
 }

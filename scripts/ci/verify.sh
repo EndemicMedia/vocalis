@@ -13,6 +13,7 @@ fi
 
 level_l0() {
   python3 scripts/swarm/tickets.py validate
+  bash ios/scripts/check-toolchain.sh
   if [ -f .swift-format ]; then
     xcrun swift-format lint --strict --recursive \
       ios/Packages/VocalisKit/Package.swift \
@@ -45,7 +46,7 @@ level_l1() {
 
 level_l2() {
   set +e
-  grep -R -q "RealModel" ios/Packages/VocalisKit/Tests
+  rg -q "RealModel" ios/Packages/VocalisKit/Tests
   grep_status=$?
   set -e
   if [ "$grep_status" -eq 2 ]; then
