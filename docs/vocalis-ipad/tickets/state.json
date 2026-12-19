@@ -4,5 +4,21 @@
     "attempts": 1,
     "note": "R approved ebd8365; simulator/device builds green; handoff updated",
     "status": "Done"
+  },
+  "V0-T02": {
+    "agent": "A0",
+    "attempts": 1,
+    "status": "In Progress"
+  },
+  "V0-T04": {
+    "agent": "A0",
+    "attempts": 1,
+    "status": "In Progress"
+  },
+  "V0-T05": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved; builds and fresh-clone verified; website npm test failure is external pollinations 401",
+    "status": "Done"
   }
 }
