@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LOCK_DIR="${TMPDIR:-/tmp}/vocalis-sim.lock"
-while ! mkdir "$LOCK_DIR" 2>/dev/null; do
-  sleep 1
-done
-trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
-
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 

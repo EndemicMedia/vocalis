@@ -2,7 +2,8 @@
 # Creates or reuses the dedicated headless iPad simulator and prints its UDID.
 set -euo pipefail
 
-NAME="${VOCALIS_SIM_NAME:-Vocalis CI iPad}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+NAME="${VOCALIS_SIM_NAME:-Vocalis CI iPad - $(basename "$ROOT")}"
 TYPE="${VOCALIS_SIM_TYPE:-com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB}"
 RUNTIME="${VOCALIS_SIM_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-26-4}"
 

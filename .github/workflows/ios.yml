@@ -32,6 +32,8 @@ jobs:
           xcode-version: '26.6'
       - name: Install tools
         run: brew bundle --file ios/Brewfile --no-upgrade
+      - name: Check toolchain
+        run: bash ios/scripts/check-toolchain.sh
       - name: L0
         run: bash scripts/ci/verify.sh L0
       - name: L1
