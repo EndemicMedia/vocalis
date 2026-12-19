@@ -30,13 +30,11 @@ xcodebuild test-without-building \
   -destination "platform=iOS Simulator,id=$UDID" \
   -derivedDataPath build/dd \
   -only-testing:VocalisUITests \
-  -resultBundlePath build/e2e.xcresult \
-  -retry-tests-on-failure \
-  -test-iterations 2
+  -resultBundlePath build/e2e.xcresult
 test_status=$?
 set -e
 
-if [ -f build/e2e.xcresult ]; then
+if [ -d build/e2e.xcresult ]; then
   xcrun xcresulttool get test-results summary --path build/e2e.xcresult || true
 fi
 

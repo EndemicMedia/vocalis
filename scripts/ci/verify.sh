@@ -54,7 +54,7 @@ level_l3() {
     -resultBundlePath build/unit.xcresult
   status=$?
   set -e
-  if [ -f build/unit.xcresult ]; then
+  if [ -d build/unit.xcresult ]; then
     xcrun xcresulttool get test-results summary --path build/unit.xcresult || true
   fi
   return "$status"

@@ -42,23 +42,39 @@ def imports(target):
     result = set()
     for path in (source_root / target).rglob("*.swift"):
         for line in path.read_text().splitlines():
-            match = re.match(r"\s*import\s+([A-Za-z0-9_]+)", line)
+            match = re.search(r"\bimport\s+(?:\w+\s+)?([A-Za-z0-9_]+)", line)
             if match:
                 result.add(match.group(1))
     return result
 
-if imports("VocalisContracts") & {"VocalisContracts", "VocalisDesignSystem", "VocalisFeatures"}:
-    raise SystemExit("VocalisContracts must not import sibling modules")
-if not imports("VocalisDesignSystem").issuperset({"VocalisContracts"}):
+contracts_imports = imports("VocalisContracts")
+if not contracts_imports.issubset({"Foundation", "Swift", "os", "XCTest"}):
+    raise SystemExit("VocalisContracts may import only Foundation/Swift/standard library")
+if "VocalisContracts" in contracts_imports:
+    raise SystemExit("VocalisContracts must not import itself")
+
+design_imports = imports("VocalisDesignSystem")
+if "VocalisContracts" not in design_imports:
     raise SystemExit("VocalisDesignSystem must import VocalisContracts")
-if not imports("VocalisFeatures").issuperset({"VocalisContracts", "VocalisDesignSystem"}):
+
+features_imports = imports("VocalisFeatures")
+if not features_imports.issuperset({"VocalisContracts", "VocalisDesignSystem"}):
     raise SystemExit("VocalisFeatures must import VocalisContracts and VocalisDesignSystem")
+for prohibited in ["VocalisAI", "VocalisSpeech", "VocalisTTS", "VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "MLX", "CoreML", "AVFoundation", "SwiftData"]:
+    if prohibited in features_imports:
+        raise SystemExit(f"VocalisFeatures must not import {prohibited}")
+
 for service in ["VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "VocalisAI", "VocalisSpeech", "VocalisTTS"]:
-    if not imports(service).issuperset({"VocalisContracts"}):
+    service_imports = imports(service)
+    if "VocalisContracts" not in service_imports:
         raise SystemExit(f"{service} must import VocalisContracts")
-    if "VocalisFeatures" in imports(service):
+    if "VocalisFeatures" in service_imports:
         raise SystemExit(f"{service} must not import VocalisFeatures")
-if "VocalisFeatures" in imports("VocalisTestSupport"):
+
+test_support_imports = imports("VocalisTestSupport")
+if not test_support_imports.issubset({"VocalisContracts", "Foundation", "Swift", "os", "XCTest"}):
+    raise SystemExit("VocalisTestSupport must depend on VocalisContracts only")
+if "VocalisFeatures" in test_support_imports:
     raise SystemExit("VocalisTestSupport must not import VocalisFeatures")
 
 print("dependency check passed")

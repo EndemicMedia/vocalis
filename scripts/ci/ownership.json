@@ -10,7 +10,10 @@
       "ios/Packages/VocalisKit/.gitignore",
       "ios/Vocalis/App/AppComposition.swift",
       "ios/Vocalis/App/AppEnvironmentKey.swift",
+      "ios/Vocalis/App/Logging.swift",
       "ios/Packages/VocalisKit/Sources/VocalisContracts/**",
+      "ios/Packages/VocalisKit/Tests/VocalisContractsTests/**",
+      "ios/TestPlans/**",
       "scripts/ci/**",
       "scripts/swarm/**",
       "scripts/models/**",
@@ -26,7 +29,10 @@
       "ios/Packages/VocalisKit/Sources/VocalisFeatures/**",
       "ios/Packages/VocalisKit/Tests/VocalisDesignSystemTests/**",
       "ios/Packages/VocalisKit/Tests/VocalisFeaturesTests/**",
-      "ios/Vocalis/**"
+      "ios/Vocalis/App/ContentView.swift",
+      "ios/Vocalis/App/VocalisApp.swift",
+      "ios/Vocalis/App/VocalisView.swift",
+      "ios/Vocalis/Resources/**"
     ]
   },
   {
@@ -60,10 +66,8 @@
     "paths": [
       "ios/Packages/VocalisKit/Sources/VocalisTestSupport/**",
       "ios/Packages/VocalisKit/Tests/VocalisTestSupportTests/**",
-      "ios/Packages/VocalisKit/Tests/VocalisContractsTests/**",
       "ios/VocalisTests/**",
       "ios/VocalisUITests/**",
-      "ios/TestPlans/**",
       "TestFixtures/**",
       "scripts/e2e/**"
     ]

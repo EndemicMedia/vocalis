@@ -13,11 +13,12 @@ data=json.load(sys.stdin)
 for runtime, devices in data["devices"].items():
     for device in devices:
         if device["name"] == name and device["isAvailable"]:
-            if device.get("deviceTypeIdentifier") != wanted_type:
-                print(f"mismatched device type: {device.get(\"deviceTypeIdentifier\")}", file=sys.stderr)
+            device_type = device.get("deviceTypeIdentifier")
+            if device_type != wanted_type:
+                print("mismatched device type: " + str(device_type), file=sys.stderr)
                 raise SystemExit(2)
             if runtime != wanted_runtime:
-                print(f"mismatched runtime: {runtime}", file=sys.stderr)
+                print("mismatched runtime: " + str(runtime), file=sys.stderr)
                 raise SystemExit(2)
             print(device["udid"]); raise SystemExit
 ' "$NAME" "$TYPE" "$RUNTIME")" || {
