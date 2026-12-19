@@ -50,15 +50,27 @@ level_l2() {
     echo "L2: no RealModel tests present; skipping"
     return 0
   fi
+
+  targets="$(grep -R -l "RealModel" ios/Packages/VocalisKit/Tests | sed 's#ios/Packages/VocalisKit/Tests/##' | cut -d/ -f1 | sort -u)"
+  if [ -z "$targets" ]; then
+    echo "L2: RealModel marker found but no test target identified" >&2
+    return 1
+  fi
+
   bash scripts/models/fetch.sh
   rm -rf build/dd-l2 build/l2.xcresult
+  args=()
+  for target in $targets; do
+    args+=("-only-testing:$target")
+  done
   (
     cd ios/Packages/VocalisKit
     xcodebuild test \
       -scheme VocalisKit-Package \
       -destination 'platform=macOS' \
       -derivedDataPath ../../../build/dd-l2 \
-      -resultBundlePath ../../../build/l2.xcresult
+      -resultBundlePath ../../../build/l2.xcresult \
+      "${args[@]}"
   )
   if [ -d build/l2.xcresult ]; then
     summary="$(xcrun xcresulttool get test-results summary --path build/l2.xcresult || true)"
