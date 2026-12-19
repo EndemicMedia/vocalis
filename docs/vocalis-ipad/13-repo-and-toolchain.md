@@ -113,7 +113,7 @@ All levels are shell commands. The dispatcher and agents run `scripts/ci/verify.
 | L2 host real-model (Lane B1) | `xcodebuild test -scheme VocalisKit-Package -destination 'platform=macOS' -only-testing:<RealModel suites>` with models from `scripts/models/fetch.sh` | Mac host (Apple Silicon, Metal and Core ML) | minutes | Real LLM and STT correctness, pt-BR quality, guardrails, memory ceilings on a Mac |
 | L3 app build and hosted unit | `xcodegen generate`, `xcodebuild build-for-testing`, `test-without-building -only-testing:VocalisTests` | iPad simulator, headless | minutes | Linking, SwiftData on iOS, resources, entitlements |
 | L4 E2E | `scripts/ci/run-e2e.sh` runs XCUITest E2E-00 to E2E-08 with fakes via launch arguments | iPad simulator, headless | minutes | All user flows |
-| L5 accessibility and visual | XCUITest `performAccessibilityAudit()`, Dynamic Type and orientation passes, `simctl io screenshot`, agent reads PNGs | iPad simulator, headless | minutes | Labels, contrast, target sizes, clipping, visual regression review |
+| L5 accessibility and visual | XCUITest `performAccessibilityAudit()`, Dynamic Type and orientation passes, `simctl io screenshot` captured by A4, reviewed by R | iPad simulator, headless | minutes | Labels, contrast, target sizes, clipping, visual regression review |
 | Lane B2 / C (human) | see `14-human-gates.md` | Physical iPad | manual | Thermal, battery, real iPad latency, VoiceOver and Switch Control by hand |
 
 > L2 must use `xcodebuild`, not `swift test`: SwiftPM on the command line cannot build MLX's Metal shaders (`default.metallib`), and MLX Swift documents `xcodebuild test -destination 'platform=macOS'` as the supported path. Every other level can use `swift test`. Always call Swift through `xcrun` so the Xcode toolchain is used, not a standalone toolchain from `~/.swiftly`.
@@ -164,7 +164,7 @@ The swarm needs pass/fail rules it can run itself.
 | Latency (Mac host) | Time to first valid candidate with the real LLM | Recorded as a baseline. Hard iPad budgets (NFR-001/002/003) are checked in Lane B2 |
 | Privacy | Static scan for analytics SDKs; `rg` for log calls with content; network proxy test with `URLProtocol` stub asserting zero requests in core flows | 0 findings |
 | Accessibility | `performAccessibilityAudit()` plus target-size assertions in every E2E flow | 0 issues |
-| Visual review | Agent R captures a screenshot per screen at default and largest Dynamic Type and reads it for clipping or overlap | Findings filed as defects |
+| Visual review | A4 captures a screenshot per screen at default and largest Dynamic Type; R reads them for clipping or overlap | Findings filed as defects |
 
 Golden sets (fragments and expected properties) are authored by A4 into `TestFixtures/golden/` using the phrase categories in `07-testing-validation.md`, with pt-BR and English each at least 100 items before V4 closes.
 
