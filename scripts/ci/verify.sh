@@ -21,7 +21,7 @@ level_l0() {
   if [ -z "${BASE_BRANCH:-}" ]; then
     BRANCH="$(git branch --show-current 2>/dev/null || true)"
     if [[ "$BRANCH" =~ ^swarm/(V[0-9]+)- ]]; then
-      VERSION="${BASH_REMATCH[1],,}"
+      VERSION="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
       BASE_BRANCH="integration/$VERSION"
     else
       BASE_BRANCH="integration/v0"
@@ -100,8 +100,7 @@ level_l4() {
 }
 
 level_l5() {
-  echo "L5 is not automated in V0; deferred to the V1/V8 accessibility passes." >&2
-  return 1
+  bash scripts/ci/run-e2e.sh
 }
 
 for level in "${LEVELS[@]}"; do

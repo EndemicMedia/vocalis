@@ -9,7 +9,8 @@ BASE="${1:-}"
 if [ -z "$BASE" ]; then
   BRANCH="$(git branch --show-current 2>/dev/null || true)"
   if [[ "$BRANCH" =~ ^swarm/(V[0-9]+)- ]]; then
-    BASE="integration/${BASH_REMATCH[1],,}"
+    VERSION="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
+    BASE="integration/$VERSION"
   else
     BASE="integration/v0"
   fi
