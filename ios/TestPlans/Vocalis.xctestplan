@@ -1,0 +1,40 @@
+{
+  "configurations" : [
+    {
+      "id" : "5F0C2D31-6A0E-4C1B-9E55-2B7A9C3D4E10",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : false,
+    "defaultTestExecutionTimeAllowance" : 120,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Vocalis.xcodeproj",
+      "identifier" : "0D90766F62C6CCD0306E06C6",
+      "name" : "Vocalis"
+    },
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:Vocalis.xcodeproj",
+        "identifier" : "ADE9A67F8E4B32F1759EFC3F",
+        "name" : "VocalisTests"
+      }
+    },
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:Vocalis.xcodeproj",
+        "identifier" : "719B78F0F7E516396BF6D07B",
+        "name" : "VocalisUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
