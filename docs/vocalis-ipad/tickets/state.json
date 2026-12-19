@@ -1,1 +1,8 @@
-{}
+{
+  "V0-T01": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved ebd8365; simulator/device builds green; handoff updated",
+    "status": "Done"
+  }
+}
