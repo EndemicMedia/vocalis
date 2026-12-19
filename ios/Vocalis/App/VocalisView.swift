@@ -10,22 +10,19 @@ struct VocalisView: View {
     VStack(spacing: 16) {
       Text("Vocalis")
         .font(.largeTitle.weight(.semibold))
+        .foregroundStyle(.black)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("vocalis.placeholder.title")
-
-      Text("Placeholder app shell")
-        .font(.body)
-        .foregroundStyle(.primary)
 
       if isTestMode {
         Text("Test mode")
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.primary)
           .accessibilityIdentifier("vocalis.placeholder.testMode")
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(Color(uiColor: .systemBackground))
+    .background(Color.white)
     // Keep the root identifier on a container so child identifiers stay queryable.
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("vocalis.placeholder.root")
