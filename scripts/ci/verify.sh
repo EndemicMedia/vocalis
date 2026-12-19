@@ -37,6 +37,7 @@ level_l2() {
     echo "L2: no RealModel tests present; skipping"
     return 0
   fi
+  bash scripts/models/fetch.sh
   (
     cd ios/Packages/VocalisKit
     xcodebuild test \
@@ -76,7 +77,8 @@ level_l4() {
 }
 
 level_l5() {
-  bash scripts/ci/run-e2e.sh
+  echo "L5 is not automated in V0; deferred to the V8 accessibility pass." >&2
+  return 1
 }
 
 for level in "${LEVELS[@]}"; do

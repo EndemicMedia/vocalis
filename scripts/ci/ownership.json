@@ -2,6 +2,7 @@
   {
     "owner": "A0",
     "paths": [
+      ".gitignore",
       "ios/project.yml",
       "ios/Brewfile",
       "ios/README.md",
