@@ -74,12 +74,23 @@ level_l3() {
   if [ -d build/unit.xcresult ]; then
     summary="$(xcrun xcresulttool get test-results summary --path build/unit.xcresult || true)"
     printf '%s\n' "$summary"
-    if ! printf '%s\n' "$summary" | grep -q '"result" : "Passed"'; then
-      return 1
-    fi
-    if ! printf '%s\n' "$summary" | grep -q '"skippedTests" : 0'; then
-      return 1
-    fi
+    python3 - "$summary" <<'PY'
+import json, sys
+try:
+    data = json.loads(sys.argv[1])
+except Exception:
+    raise SystemExit("invalid xcresult summary")
+if data.get("result") != "Passed":
+    raise SystemExit("xcresult result is not Passed")
+if int(data.get("passedTests", 0)) <= 0:
+    raise SystemExit("xcresult has no passed tests")
+if int(data.get("failedTests", 0)) != 0:
+    raise SystemExit("xcresult has failed tests")
+if int(data.get("skippedTests", 0)) != 0:
+    raise SystemExit("xcresult has skipped tests")
+PY
+  else
+    return 1
   fi
   return "$status"
 }
@@ -89,7 +100,8 @@ level_l4() {
 }
 
 level_l5() {
-  bash scripts/ci/run-e2e.sh
+  echo "L5 is not automated in V0; deferred to the V1/V8 accessibility passes." >&2
+  return 1
 }
 
 for level in "${LEVELS[@]}"; do

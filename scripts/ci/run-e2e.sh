@@ -37,12 +37,23 @@ set -e
 if [ -d build/e2e.xcresult ]; then
   summary="$(xcrun xcresulttool get test-results summary --path build/e2e.xcresult || true)"
   printf '%s\n' "$summary"
-  if ! printf '%s\n' "$summary" | grep -q '"result" : "Passed"'; then
-    exit 1
-  fi
-  if ! printf '%s\n' "$summary" | grep -q '"skippedTests" : 0'; then
-    exit 1
-  fi
+  python3 - "$summary" <<'PY'
+import json, sys
+try:
+    data = json.loads(sys.argv[1])
+except Exception:
+    raise SystemExit("invalid xcresult summary")
+if data.get("result") != "Passed":
+    raise SystemExit("xcresult result is not Passed")
+if int(data.get("passedTests", 0)) <= 0:
+    raise SystemExit("xcresult has no passed tests")
+if int(data.get("failedTests", 0)) != 0:
+    raise SystemExit("xcresult has failed tests")
+if int(data.get("skippedTests", 0)) != 0:
+    raise SystemExit("xcresult has skipped tests")
+PY
+else
+  exit 1
 fi
 
 exit "$test_status"
