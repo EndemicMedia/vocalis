@@ -14,7 +14,13 @@ fi
 level_l0() {
   python3 scripts/swarm/tickets.py validate
   if [ -f .swift-format ]; then
-    xcrun swift-format lint --strict --recursive ios
+    xcrun swift-format lint --strict --recursive \
+      ios/Packages/VocalisKit/Package.swift \
+      ios/Packages/VocalisKit/Sources \
+      ios/Packages/VocalisKit/Tests \
+      ios/Vocalis \
+      ios/VocalisTests \
+      ios/VocalisUITests
   fi
   xcrun swift build --package-path ios/Packages/VocalisKit
   bash scripts/ci/check-deps.sh
@@ -183,6 +189,7 @@ if int(data.get("failedTests", 0)) != 0:
 if int(data.get("skippedTests", 0)) != 0:
     raise SystemExit("xcresult has skipped tests")
 PY
+    xcrun simctl io "$UDID" screenshot build/l5-accessibility.png >/dev/null 2>&1 || true
   else
     return 1
   fi
