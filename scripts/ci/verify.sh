@@ -38,7 +38,15 @@ level_l1() {
 }
 
 level_l2() {
-  if ! grep -R -q "RealModel" ios/Packages/VocalisKit/Tests; then
+  set +e
+  grep -R -q "RealModel" ios/Packages/VocalisKit/Tests
+  grep_status=$?
+  set -e
+  if [ "$grep_status" -eq 2 ]; then
+    echo "L2: failed to search for RealModel tests" >&2
+    return 1
+  fi
+  if [ "$grep_status" -eq 1 ]; then
     echo "L2: no RealModel tests present; skipping"
     return 0
   fi

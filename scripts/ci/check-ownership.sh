@@ -51,6 +51,9 @@ else
 fi
 
 TICKET="${TICKET:-}"
+if [ -z "$TICKET" ] && [ -n "${GITHUB_HEAD_REF:-}" ] && [[ "$GITHUB_HEAD_REF" =~ ^swarm/(.+)$ ]]; then
+  TICKET="${BASH_REMATCH[1]}"
+fi
 if [ -z "$TICKET" ]; then
   if [[ "$TARGET_BRANCH" =~ ^swarm/(.+)$ ]]; then
     TICKET="${BASH_REMATCH[1]}"
