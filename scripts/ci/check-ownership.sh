@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Usage: check-ownership.sh [base-branch]
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+BASE="${1:-integration/v0}"
+if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
+  echo "base branch not found: $BASE" >&2
+  exit 2
+fi
+
+CHANGED="$(git diff --name-only "$BASE"...HEAD 2>/dev/null)" || {
+  echo "failed to diff against $BASE" >&2
+  exit 2
+}
+
+TICKET="${TICKET:-}"
+
+python3 - "$CHANGED" "$TICKET" <<'PY'
+import fnmatch
+import json
+import sys
+
+changed = [line for line in sys.argv[1].splitlines() if line.strip()]
+ticket = sys.argv[2].strip()
+owners = json.load(open("scripts/ci/ownership.json"))
+tickets = json.load(open("docs/vocalis-ipad/tickets/tickets.json"))
+ticket_owner = None
+if ticket:
+    matches = [item for item in tickets if item["id"] == ticket]
+    if not matches:
+        print(f"unknown ticket: {ticket}", file=sys.stderr)
+        raise SystemExit(2)
+    ticket_owner = matches[0]["owner"]
+
+if ticket_owner:
+    allowed_owners = [owner for owner in owners if owner["owner"] == ticket_owner]
+else:
+    allowed_owners = owners
+
+def allowed(path):
+    if path.startswith("docs/vocalis-ipad/evidence/"):
+        if ticket:
+            return path == "docs/vocalis-ipad/evidence/%s.md" % ticket
+        return True
+    return any(
+        fnmatch.fnmatch(path, pattern)
+        for owner in allowed_owners
+        for pattern in owner["paths"]
+    )
+
+bad = [path for path in changed if not allowed(path)]
+if bad:
+    print("ownership check failed:")
+    for path in bad:
+        print("  " + path)
+    raise SystemExit(1)
+print("ownership check passed (%d changed files)" % len(changed))
+PY

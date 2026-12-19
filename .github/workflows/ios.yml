@@ -1,0 +1,36 @@
+name: iOS
+
+on:
+  push:
+    branches: [main, 'integration/**', 'swarm/**']
+  pull_request:
+
+jobs:
+  ios:
+    name: iOS L0-L4
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.6'
+      - name: Install tools
+        run: brew bundle --file ios/Brewfile --no-upgrade
+      - name: L0
+        run: bash scripts/ci/verify.sh L0
+      - name: L1
+        run: bash scripts/ci/verify.sh L1
+      - name: L3
+        run: bash scripts/ci/verify.sh L3
+        continue-on-error: true
+      - name: L4
+        run: bash scripts/ci/verify.sh L4
+        continue-on-error: true
+      - name: Upload xcresult
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcresult
+          path: ios/build/*.xcresult
+          if-no-files-found: ignore

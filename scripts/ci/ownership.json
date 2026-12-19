@@ -1,0 +1,71 @@
+[
+  {
+    "owner": "A0",
+    "paths": [
+      "ios/project.yml",
+      "ios/Brewfile",
+      "ios/README.md",
+      "ios/scripts/**",
+      "ios/Packages/VocalisKit/Package.swift",
+      "ios/Packages/VocalisKit/.gitignore",
+      "ios/Vocalis/App/AppComposition.swift",
+      "ios/Vocalis/App/AppEnvironmentKey.swift",
+      "ios/Packages/VocalisKit/Sources/VocalisContracts/**",
+      "scripts/ci/**",
+      "scripts/swarm/**",
+      "scripts/models/**",
+      "docs/vocalis-ipad/**",
+      ".github/workflows/**",
+      ".swift-format"
+    ]
+  },
+  {
+    "owner": "A1",
+    "paths": [
+      "ios/Packages/VocalisKit/Sources/VocalisDesignSystem/**",
+      "ios/Packages/VocalisKit/Sources/VocalisFeatures/**",
+      "ios/Packages/VocalisKit/Tests/VocalisDesignSystemTests/**",
+      "ios/Packages/VocalisKit/Tests/VocalisFeaturesTests/**",
+      "ios/Vocalis/**"
+    ]
+  },
+  {
+    "owner": "A2",
+    "paths": [
+      "ios/Packages/VocalisKit/Sources/VocalisAI/**",
+      "ios/Packages/VocalisKit/Sources/VocalisSpeech/**",
+      "ios/Packages/VocalisKit/Sources/VocalisTTS/**",
+      "ios/Packages/VocalisKit/Tests/VocalisAITests/**",
+      "ios/Packages/VocalisKit/Tests/VocalisSpeechTests/**",
+      "ios/Packages/VocalisKit/Tests/VocalisTTSTests/**"
+    ]
+  },
+  {
+    "owner": "A3",
+    "paths": [
+      "ios/Packages/VocalisKit/Sources/VocalisPersistence/**",
+      "ios/Packages/VocalisKit/Sources/VocalisModelManager/**",
+      "ios/Packages/VocalisKit/Sources/VocalisSecurity/**",
+      "ios/Packages/VocalisKit/Sources/VocalisExportImport/**",
+      "ios/Packages/VocalisKit/Tests/VocalisPersistenceTests/**",
+      "ios/Packages/VocalisKit/Tests/VocalisModelManagerTests/**",
+      "ios/Packages/VocalisKit/Tests/VocalisSecurityTests/**",
+      "ios/Packages/VocalisKit/Tests/VocalisExportImportTests/**",
+      "ios/Resources/**",
+      "scripts/models/**"
+    ]
+  },
+  {
+    "owner": "A4",
+    "paths": [
+      "ios/Packages/VocalisKit/Sources/VocalisTestSupport/**",
+      "ios/Packages/VocalisKit/Tests/VocalisTestSupportTests/**",
+      "ios/Packages/VocalisKit/Tests/VocalisContractsTests/**",
+      "ios/VocalisTests/**",
+      "ios/VocalisUITests/**",
+      "ios/TestPlans/**",
+      "TestFixtures/**",
+      "scripts/e2e/**"
+    ]
+  }
+]

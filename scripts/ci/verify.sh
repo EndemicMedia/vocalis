@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Autonomous verification entry point. Usage: verify.sh [L0] [L1] ... [L5]
+# With no arguments, runs L0 and L1.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+LEVELS=("$@")
+if [ "${#LEVELS[@]}" -eq 0 ]; then
+  LEVELS=(L0 L1)
+fi
+
+level_l0() {
+  python3 scripts/swarm/tickets.py validate
+  if [ -f .swift-format ]; then
+    xcrun swift-format lint --strict --recursive ios
+  fi
+  xcrun swift build --package-path ios/Packages/VocalisKit
+  bash scripts/ci/check-deps.sh
+  bash scripts/ci/check-ownership.sh "${BASE_BRANCH:-integration/v0}"
+}
+
+level_l1() {
+  xcrun swift test --package-path ios/Packages/VocalisKit --skip RealModel
+}
+
+level_l2() {
+  (
+    cd ios/Packages/VocalisKit
+    xcodebuild test \
+      -scheme VocalisKit-Package \
+      -destination 'platform=macOS' \
+      -derivedDataPath ../../../build/dd-l2
+  )
+}
+
+level_l3() {
+  UDID="$(bash scripts/ci/sim-setup.sh)"
+  xcodegen generate --spec ios/project.yml
+  rm -rf build/unit.xcresult
+  xcodebuild build-for-testing \
+    -project ios/Vocalis.xcodeproj \
+    -scheme Vocalis \
+    -destination "platform=iOS Simulator,id=$UDID" \
+    -derivedDataPath build/dd
+  set +e
+  xcodebuild test-without-building \
+    -project ios/Vocalis.xcodeproj \
+    -scheme Vocalis \
+    -destination "platform=iOS Simulator,id=$UDID" \
+    -derivedDataPath build/dd \
+    -only-testing:VocalisTests \
+    -resultBundlePath build/unit.xcresult
+  status=$?
+  set -e
+  if [ -f build/unit.xcresult ]; then
+    xcrun xcresulttool get test-results summary --path build/unit.xcresult || true
+  fi
+  return "$status"
+}
+
+level_l4() {
+  bash scripts/ci/run-e2e.sh
+}
+
+level_l5() {
+  echo "L5 is not automated in V0. Run the simulator accessibility audit and visual review manually or in CI." >&2
+  return 1
+}
+
+for level in "${LEVELS[@]}"; do
+  case "$level" in
+    L0) level_l0 ;;
+    L1) level_l1 ;;
+    L2) level_l2 ;;
+    L3) level_l3 ;;
+    L4) level_l4 ;;
+    L5) level_l5 ;;
+    *) echo "unknown level: $level" >&2; exit 2 ;;
+  esac
+done
+
+echo "verify.sh: all requested levels passed"
