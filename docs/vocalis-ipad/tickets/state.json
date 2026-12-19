@@ -7,8 +7,14 @@
   },
   "V0-T02": {
     "agent": "A0",
+    "note": "Code approved by R; L3/L4 pending compatible Xcode (DTServiceHub/AMFI). Downstream V0 work unblocked.",
+    "status": "Done-Pending-Human"
+  },
+  "V0-T03": {
+    "agent": "A0",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R approved 6a21a61; L0-L5 green (L2 skipped); L3 3, L4 2, L5 1",
+    "status": "Done"
   },
   "V0-T04": {
     "agent": "A0",
