@@ -127,7 +127,7 @@
     "priority": "P0",
     "size": "S",
     "depends_on": [
-      "V0-T04"
+      "V0-T06"
     ],
     "requirements": [
       "NFR-043",

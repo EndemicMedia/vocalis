@@ -144,7 +144,7 @@ Parallel execution: A0 + A1 + A3 are the three code-writing agents for V2 (no A2
 - **Requirements:** FR-047, FR-048, FR-064, FR-065, FR-066, FR-068, FR-069, NFR-023, NFR-030
 - **Parallel group:** G2D
 - **Deliverables:** `VocalisUITests/` E2E-02: add/edit/favorite/delete a phrase, verify undo, verify data survives app relaunch; E2E-02b: history store/read/delete plus history-off mode showing no persisted text; offline check script: full E2E run with network disabled (airplane-mode simulator/device) proving no network is required; log capture audit asserting no phrase/history content in logs; accessibility smoke assertions (labels, target sizes) embedded in E2E flows.
-- **Acceptance:** E2E-02 and E2E-02b pass on iPad simulator and on physical iPad; offline run passes identically; log audit clean; no skipped/disabled E2E tests counted as passing.
+- **Acceptance:** E2E-02 and E2E-02b pass on the headless iPad simulator; offline run passes identically (physical-iPad repeat is human gate H4); log audit clean; no skipped/disabled E2E tests counted as passing.
 - **Tests:** E2E-02, E2E-02b, offline/no-network run, log-content audit, accessibility assertions; all V0–V1 E2E still green.
 
 ## V2-T12 — V2 integration, device gate, and `v0.2.0-data` tag
@@ -157,5 +157,5 @@ Parallel execution: A0 + A1 + A3 are the three code-writing agents for V2 (no A2
 - **Requirements:** NFR-014, NFR-021, NFR-023, NFR-025, NFR-044, NFR-046
 - **Parallel group:** G2A
 - **Deliverables:** Final merge of all V2 branches in dependency order; full CI run; signed development build on physical iPad M1/M2 running E2E-02/E2E-02b and the offline check (Lane B/C device gate for this version); gate report: all V0–V2 E2E passing continuously in CI, zero open P0 defects, no regressions versus V0–V1 suites, log audit clean (no content in logs), no network calls; tag `v0.2.0-data`.
-- **Acceptance:** CI green across all V0–V2 unit, integration, and E2E suites with no skipped/disabled tests counted as passing; physical-iPad gate evidence recorded; tag created only after gate passes.
+- **Acceptance:** CI green across all V0–V2 unit, integration, and E2E suites with no skipped/disabled tests counted as passing; physical-iPad gate evidence recorded; tag created only after gate passes. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** Full V0–V2 suite in CI; E2E-02, E2E-02b on physical iPad; offline/no-network verification; log-content audit; manual device checklist.

@@ -41,7 +41,7 @@ Parallel execution: V3 runs the maximum of 4 code-writing agents — A0 (Integra
 - **Parallel group:** G3A
 - **Deliverables:** `TTSVoiceCatalog` implementation enumerating system voices; pt-BR voice availability check (verify an offline pt-BR system voice exists on device); if missing, expose a typed `VoiceAvailability` state with plain-language explanation and fallback to any available default voice; voice/rate/pitch settings read through frozen settings contract; no network voice downloads, no voice cloning.
 - **Acceptance:** Voice list shows only locally available system voices; pt-BR presence/absence reported accurately on test devices; missing pt-BR yields visible explanation + fallback voice, never a blank or silent state; rate/pitch changes apply to next playback without restart.
-- **Tests:** Unit tests for voice filtering, pt-BR detection logic with fixture voice lists, fallback selection; device check on physical iPad for actual pt-BR offline voice presence; log audit (no content).
+- **Tests:** Unit tests for voice filtering, pt-BR detection logic with fixture voice lists, fallback selection; simulator voice-list check plus a physical-iPad check of actual pt-BR offline voice presence (human gate H4); log audit (no content).
 
 ## V3-T04 — Output card and speaking state UI
 
@@ -157,7 +157,7 @@ Parallel execution: V3 runs the maximum of 4 code-writing agents — A0 (Integra
 - **Requirements:** FR-011, FR-056, FR-058, FR-063, FR-064, FR-065, FR-067, FR-097, NFR-010, NFR-013
 - **Parallel group:** G3D
 - **Deliverables:** XCUITest E2E flows in `VocalisUITests/**` and scripts in `scripts/e2e/**`: E2E-03 (tap phrase -> speaking state -> stop/replay -> history entry created); E2E-03b (save history utterance as phrase, delete single history entry, clear history, relaunch persistence check); E2E-03c (phrase bank direct speak works with all AI model artifacts uninstalled/absent).
-- **Acceptance:** All three E2E flows pass in CI against fake TTS; E2E-03c verified additionally on physical iPad with no model artifacts installed; no skipped/disabled E2E counts as passing; relaunch persistence asserted in E2E-03b.
+- **Acceptance:** All three E2E flows pass in CI against fake TTS; E2E-03c verified with no model artifacts installed (physical-iPad repeat is human gate H4); no skipped/disabled E2E counts as passing; relaunch persistence asserted in E2E-03b.
 - **Tests:** E2E-03, E2E-03b, E2E-03c (CI + device evidence for 03c); offline/airplane-mode variant of E2E-03.
 
 ## V3-T13 — V3 integration merge and CI updates
@@ -183,5 +183,5 @@ Parallel execution: V3 runs the maximum of 4 code-writing agents — A0 (Integra
 - **Requirements:** FR-056, FR-057, FR-063, FR-072, NFR-003, NFR-010, NFR-013, NFR-023, NFR-030, NFR-034, NFR-036, NFR-043, NFR-044, NFR-054
 - **Parallel group:** G3 (gate, serial)
 - **Deliverables:** Physical iPad (M1/M2) gate: signed development build; TTS start latency measured against < 300 ms target with system voice; pt-BR voice availability verified on device with documented result; offline verification (airplane mode: phrase speak, history, save-as-phrase all work); log audit confirming no audio/transcript/utterance content in logs and no temporary artifacts; transparency check that direct phrase speaks are labeled as authored phrases, not AI-generated (NFR-054); gate report; tag `v0.3.0-speak`.
-- **Acceptance:** All V0–V3 E2E tests pass continuously in CI (no skipped/disabled tests counted); required physical-iPad Lane B/C gate for this version passes; no open P0 defects; no regressions vs `v0.2.0`; offline works with no AI models installed; no content in logs; tag `v0.3.0-speak` created only after gate passes.
+- **Acceptance:** All V0–V3 E2E tests pass continuously in CI (no skipped/disabled tests counted); required physical-iPad Lane B/C gate for this version passes; no open P0 defects; no regressions vs `v0.2.0`; offline works with no AI models installed; no content in logs; tag `v0.3.0-speak` created only after gate passes. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** E2E-00, E2E-01, E2E-02, E2E-02b, E2E-03, E2E-03b, E2E-03c green in CI; device latency measurement report; airplane-mode device checklist; log/network audit; A4 gate verification sign-off.

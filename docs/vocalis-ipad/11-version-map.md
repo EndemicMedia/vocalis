@@ -5,9 +5,9 @@
 Each version is a vertical, testable increment. A version is done only when:
 1. Features listed are implemented.
 2. All E2E tests assigned to that version pass in CI deterministic lane.
-3. Required real-model/device gates pass for versions that use AI, audio, TTS, or model install.
+3. Required real-model gates pass on the Mac host (Lane B1) for versions that use AI, audio, TTS, or model install.
 4. No regression in previous E2E tests.
-5. A0 tags the version after gate approval.
+5. A0 tags the version when all automated gates pass. Physical-iPad (Lane B2) and manual (Lane C) items are human gates tracked in `14-human-gates.md`; all must close before `v1.0.0-mvp`.
 
 **MVP boundary: V8.** V8 includes basic daily-use features and all P0 E2E tests passing. P1/P2 enhancements remain later.
 
@@ -20,12 +20,12 @@ Each version is a vertical, testable increment. A version is done only when:
 - Every version must pass all E2E tests from V0 through current version.
 
 ### Lane B1 — Mac host real-model gate (autonomous)
-- Runs on the Apple Silicon Mac with real models via `swift test --filter RealModel`; checks correctness, pt-BR quality, guardrails, and wiring without an iPad.
+- Runs on the Apple Silicon Mac with real models via `xcodebuild test -scheme VocalisKit-Package -destination 'platform=macOS'` (MLX needs Xcode's Metal build); checks correctness, pt-BR quality, guardrails, and wiring without an iPad.
 - Required from V4 (LLM) and V6 (STT); results go to `evidence/Vn/`.
 
 ### Lane B — Physical iPad real-model gate (Lane B2, human gate H4)
 - Runs on iPad M1/M2 with real models and real microphone/TTS.
-- Required starting V4 (LLM), V6 (STT), V7 (model manager), V8 (full MVP).
+- Human gate H4. Required starting V4 (LLM), V6 (STT), V7 (model manager), V8 (full MVP), recorded as pending until you run it.
 - V4–V6 real-device gates use preinstalled/development-installed model artifacts; V7 delivers the user-facing download/verify/rollback/offline-readiness model manager.
 - Verifies latency, memory, thermal, offline, model integrity, pt-BR behavior.
 - Not a substitute for Lane A; both required.
@@ -93,7 +93,7 @@ E2E:
 - E2E-00: app launches; `Vocalis` placeholder visible; no crash.
 
 Exit gate:
-- Clean build on simulator and device.
+- Clean build and E2E-00 on the headless iPad simulator; signed device build is human gate H1.
 - CI green.
 - A0 tags `v0.0.0-empty`.
 

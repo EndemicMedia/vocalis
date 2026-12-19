@@ -77,5 +77,5 @@ Goal: buildable native iPad app skeleton with test targets and CI. A0 only; no p
 - **Requirements:** NFR-040
 - **Parallel group:** G0
 - **Deliverables:** Automated gate evidence (L0 to L4, E2E-00 on headless iPad simulator) under `docs/vocalis-ipad/evidence/V0/`; tag `v0.0.0-empty` when automated gates pass; signed development build on physical iPad M1/M2 recorded as human gate H1 (`14-human-gates.md`) and left `Done-Pending-Human`.
-- **Acceptance:** E2E-00 passes headless; verify levels green; tag created; device launch recorded as pending human item H1.
+- **Acceptance:** E2E-00 passes headless; verify levels green; tag created; device launch recorded as pending human item H1. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** E2E-00; manual device launch checklist.

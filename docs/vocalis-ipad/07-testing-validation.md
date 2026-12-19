@@ -18,7 +18,7 @@ CI:
 - Unit tests and static checks on every change.
 - UI tests on simulator for layout/flow where valid.
 - Physical-device lane required for model load, memory, performance, microphone, TTS, thermal, and accessibility checks.
-- No model accuracy or thermal claim accepted from simulator only.
+- No latency, thermal, or battery claim accepted from the simulator or the Mac host; correctness and quality of real models may be validated on the Mac host (Lane B1) but iPad performance claims need Lane B2.
 
 ## 2. Device Matrix
 

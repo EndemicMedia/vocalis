@@ -106,7 +106,7 @@ Parallel execution: A0 freezes the STT/audio/VAD/session contracts first, then A
 - **Parallel group:** G6C
 - **Deliverables:** `STTService` conforming CoreML adapters in `Vocalis/Services/Speech/` for: pt-BR fine-tuned Parakeet (`neoemu/parakeet-tdt-0.6b-v3-ptBR-coreml` or approved equivalent), base Parakeet TDT 0.6B v3, Fluid Speech Mini (English-only), Whisper Large v3 Turbo (device-gated), Moonshine Streaming Tiny (English-only). Each adapter: loads preinstalled/development-installed artifacts, reports load failure cleanly for router fallback, respects max window from manifest, runs off main thread, supports cancellation, exposes only available confidence/uncertainty signals.
 - **Acceptance:** Each adapter loads its real artifact on target iPad and transcribes its language fixtures; load failure triggers router fallback rather than crash; short utterance (<10 s) transcription ready < 1 s after release on target device (NFR-002); no OOM within device budget (NFR-004).
-- **Tests:** Adapter unit tests against protocol with small real-artifact smoke on device; load-failure injection tests; latency measurement script for device gate; memory ceiling measurement per model.
+- **Tests:** Adapter unit tests against protocol with small real-artifact smoke on the Mac host (Lane B1) and on device (human gate H4); load-failure injection tests; latency measurement script for device gate; memory ceiling measurement per model.
 
 ## V6-T09 — Transcript edit UI and low-confidence state
 
@@ -183,7 +183,7 @@ Parallel execution: A0 freezes the STT/audio/VAD/session contracts first, then A
 - **Requirements:** FR-013, FR-021, FR-022, FR-023, FR-023A, FR-028, NFR-002, NFR-004, NFR-005
 - **Parallel group:** G6D
 - **Deliverables:** Device test script and checklist in `scripts/e2e/` run on physical iPad M1/M2 with development-installed real model artifacts: real mic push-to-talk (hold and toggle), pt-BR fine-tuned Parakeet loads and transcribes pt-BR fixture and live speech, base Parakeet second-language smoke (en/es/de/it fixture), fallback policy triggers on simulated model failure, temp audio cleanup verified on device, 30-minute mixed-session thermal/memory check with no OOM/jetsam, STT latency measurement (< 1 s for <10 s utterance). Produces written gate report.
-- **Acceptance:** All checklist items pass on target device; pt-BR first-class speech flow passes with local UI/voice; report records model versions, latency, memory ceiling, thermal state; any failure blocks the version tag.
+- **Acceptance:** All checklist items pass on target device; pt-BR first-class speech flow passes with local UI/voice; report records model versions, latency, memory ceiling, thermal state; any failure blocks the version tag. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** Device gate script execution; E2E-06 family re-verified on device where feasible; cleanup verification via container inspection.
 
 ## V6-T15 — V6 gate: integration, full CI, device gate, tag `v0.6.0-speech`
@@ -196,5 +196,5 @@ Parallel execution: A0 freezes the STT/audio/VAD/session contracts first, then A
 - **Requirements:** FR-021, FR-076, FR-023A, NFR-010, NFR-011, NFR-020, NFR-023, NFR-044
 - **Parallel group:** G6D
 - **Deliverables:** Merge order A0 contracts -> A3 metadata -> A2 services -> A1 UI -> A4 tests; full CI run; signed device build; verify all V0 through V6 Lane A E2E tests pass continuously in CI (skipped/disabled tests do not count as passing); Lane B speech gate report accepted with pt-BR first-class flow; no open P0 defects; no regressions in V0–V5 E2E; no content in logs; no OOM on target iPad; tag `v0.6.0-speech`.
-- **Acceptance:** CI green across the full V0–V6 E2E set; Lane B gate report signed off; zero P0 defects; log and network audits clean; tag created and pushed.
+- **Acceptance:** CI green across the full V0–V6 E2E set; Lane B gate report signed off; zero P0 defects; log and network audits clean; tag created and pushed. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** Full CI suite (all versions) including E2E-06, E2E-06b, E2E-06c, E2E-06d, E2E-06e green; Lane B device gate; final log/network audit; regression diff against V5 tag.

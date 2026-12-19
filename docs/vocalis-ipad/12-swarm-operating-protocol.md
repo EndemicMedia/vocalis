@@ -83,7 +83,7 @@ Read: docs/vocalis-ipad/tickets/<file> (section <ID>), 10-agent-execution-plan.m
 Work only in worktree <path> on branch swarm/<ID>. Edit only these owned paths: <paths>.
 Do not edit Package.swift, project.yml, state.json, or another agent's paths; request changes in the handoff.
 Follow the Definition of Done (protocol section 4) and finish with the handoff file (section 5).
-Rules: Swift 6 strict concurrency, two-space indent, no force unwraps, no network calls, no user content in logs.
+Rules: Swift 6 strict concurrency, two-space indent, no force unwraps, no network calls from app code or tests, no user content in logs.
 Run `scripts/ci/verify.sh <level>` yourself; do not claim a result you did not see.
 If blocked by a missing contract or fixture, write the request in the handoff and stop; do not invent contracts.
 ```

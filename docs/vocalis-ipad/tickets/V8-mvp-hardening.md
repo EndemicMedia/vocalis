@@ -92,7 +92,7 @@ Parallel execution: A0, A1, A2, and A3 are the four code-writing agents working 
 - **Requirements:** FR-077, FR-023, FR-025, NFR-004, NFR-005, NFR-006, NFR-012
 - **Parallel group:** G8C
 - **Deliverables:** In `Vocalis/Services/AI/**`, `Vocalis/Services/Speech/**`, `Vocalis/Services/TTS/**`: fast/balanced/accurate fallback policy driven by thermal/memory state; idle model unload under memory/thermal pressure via V7 load/unload hooks; guarantee STT and LLM never run simultaneously unless measured safe on target device; user-visible thermal/fallback suggestion state exposed through contracts; real-model tuning of fallback thresholds on M1/M2 iPad; documented battery measurement method.
-- **Acceptance:** Policy switches models/unloads under simulated pressure; no concurrent STT+LLM unless measured safe and documented; fallback suggestion visible in UI; thresholds tuned against real-device measurements.
+- **Acceptance:** Policy switches models/unloads under simulated pressure; no concurrent STT+LLM unless measured safe and documented; fallback suggestion visible in UI; thresholds tuned against Lane B1 measurements and confirmed on iPad (human gate H4).
 - **Tests:** A2 unit tests for policy decisions with fake thermal/memory states; A4 pressure-simulation integration tests; Lane B 30-minute soak (V8-T12) validates no OOM/crash.
 
 ## V8-T08 — Full accessibility remediation pass
@@ -157,7 +157,7 @@ Parallel execution: A0, A1, A2, and A3 are the four code-writing agents working 
 - **Requirements:** FR-022, FR-072, FR-077, NFR-004, NFR-005, NFR-006, NFR-010, NFR-020, NFR-040
 - **Parallel group:** G8D
 - **Deliverables:** `scripts/e2e/**` device scripts and reports: 30-minute mixed soak on M1/M2 iPad (speech + LLM + TTS + history) with low-power, background/foreground, and interruption scenarios; pt-BR real-model end-to-end using the pt-BR fine-tuned Parakeet CoreML (`neoemu/parakeet-tdt-0.6b-v3-ptBR-coreml` or approved equivalent); full offline run after models installed; network capture proving no content upload; documented final performance/thermal/battery baseline (per-model memory ceiling, %/hour battery, latency figures vs NFR-001/002/003).
-- **Acceptance:** Soak completes with no OOM/crash and thermal fallback policy demonstrably engages; pt-BR flow passes end-to-end; offline run makes zero network requests; baseline document committed under `docs/vocalis-ipad/`.
+- **Acceptance:** Soak completes with no OOM/crash and thermal fallback policy demonstrably engages; pt-BR flow passes end-to-end; offline run makes zero network requests; baseline document committed under `docs/vocalis-ipad/`. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** Lane B soak script report; E2E-08g on device with network monitor; pt-BR gate checklist; A2 threshold validation against soak data.
 
 ## V8-T13 — Lane C manual accessibility audit and security/privacy checklist
@@ -170,7 +170,7 @@ Parallel execution: A0, A1, A2, and A3 are the four code-writing agents working 
 - **Requirements:** FR-091, FR-092, FR-094, FR-095, FR-096, FR-086, NFR-021, NFR-022, NFR-023, NFR-026, NFR-027, NFR-030, NFR-031, NFR-032, NFR-047
 - **Parallel group:** G8D
 - **Deliverables:** Audit evidence pack: manual VoiceOver and Switch Control audit of all P0 flows performed with A1 (accessibility owner) sign-off; security/privacy checklist (permissions least-privilege, file protection classes, no telemetry SDK, content-free logs, privacy summary accuracy, delete-all completeness, app lock behavior); defect list with severities routed to owning agents.
-- **Acceptance:** Audit passes with no open P0 accessibility or security findings; checklist signed; evidence attached to gate ticket.
+- **Acceptance:** Audit passes with no open P0 accessibility or security findings; checklist signed; evidence attached to gate ticket. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** Manual audit checklists; E2E-08f; E2E-08d/08e/08g as automated backing evidence.
 
 ## V8-T14 — App Store privacy/license attribution prep and known limitations
@@ -196,5 +196,5 @@ Parallel execution: A0, A1, A2, and A3 are the four code-writing agents working 
 - **Requirements:** FR-005, FR-008, FR-082, NFR-005, NFR-010, NFR-011, NFR-020, NFR-025, NFR-030, NFR-047, NFR-048
 - **Parallel group:** G8A
 - **Deliverables:** Final gate checklist and release review: all E2E-00 through E2E-08 pass continuously in Lane A CI with no skipped/disabled required tests; Lane B gates pass (30-minute soak, pt-BR end-to-end, offline with zero network requests, network capture); Lane C gates pass (manual VoiceOver/Switch Control audit, security/privacy checklist); no-account first launch and server-free operation verified (FR-005, FR-082); local profile export/import round-trip verified (FR-008); no open P0 requirement defect; no regressions vs prior version tags; no content in logs verified; known limitations documented; performance/thermal/battery baseline published; attribution complete for all shipped models including LLM artifact and Fluid Speech Mini; signed release build; tag `v1.0.0-mvp` after release review.
-- **Acceptance:** No-account/offline launch reaches core input with zero login/email/phone/server; local profile export/import round-trip passes; attribution covers all shipped models; every gate item green with evidence links; A0 creates `v1.0.0-mvp` tag; release review recorded.
+- **Acceptance:** No-account/offline launch reaches core input with zero login/email/phone/server; local profile export/import round-trip passes; attribution covers all shipped models; every gate item green with evidence links; A0 creates `v1.0.0-mvp` tag; release review recorded. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** Full E2E-00 through E2E-08 suite in CI including E2E-08, E2E-08b, E2E-08c, E2E-08d, E2E-08e, E2E-08f, E2E-08g green; no-account launch assertion; E2E-08b local export/import round-trip; Lanes B device gate reports; Lane C audit evidence; log-inspection, network-capture, and attribution-manifest cross-check reports.

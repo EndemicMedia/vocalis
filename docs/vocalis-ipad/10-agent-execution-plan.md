@@ -39,7 +39,7 @@ Owned paths (proposed):
 - `Vocalis/App/**`
 - `Vocalis/Core/Contracts/**`
 - `Package.swift` / dependency config
-- `ci/**`, `.github/workflows/**`
+- `scripts/ci/**`, `scripts/swarm/**`, `.github/workflows/**`
 - `Vocalis/Resources/Assets.xcassets` (shared project config only)
 
 Deliverables:
@@ -133,6 +133,10 @@ Deliverables by version:
 - V7 full model download/verify/delete/rollback/offline readiness.
 - V8 export/import, delete-all, app lock, privacy tests.
 
+### R — Reviewer (read-only)
+
+Spawned by A0 for every merge. Reads the diff and handoff, checks ownership, acceptance-to-test mapping, privacy rules, contract leakage, accessibility, and test honesty; outputs APPROVE or numbered findings. Writes no code and does not count toward the writer cap.
+
 ### A4 — QA + E2E Agent
 
 Responsibilities:
@@ -175,8 +179,8 @@ Rules:
 
 ## 4. Branch, Worktree, and Merge Strategy
 
-- One branch/worktree per agent per version.
-- A0 merges in dependency order:
+- One branch and worktree per ticket (`swarm/<ticket-id>`), cut from the version integration branch `integration/vN`. A0 merges each ticket after Reviewer approval (`12-swarm-operating-protocol.md`).
+- When several approved branches are ready, A0 merges them in this dependency order:
   1. Contracts/app shell.
   2. A3 data/model manager foundation.
   3. A2 services/adapters.
@@ -233,11 +237,11 @@ Parallelization by version:
 ## 7. Agent Start Checklist
 
 Before starting any version:
-- [ ] Previous version gate passed and tagged.
+- [ ] Previous version's automated gates passed and tagged (human-gate items may still be pending).
 - [ ] Contracts for this version frozen and linked.
 - [ ] Owned file boundaries clear.
 - [ ] Test fixtures/fakes available or scheduled.
-- [ ] Device requirement identified (simulator CI vs physical iPad gate).
+- [ ] Test level identified (L0 to L5, Lane B1 on the Mac host; physical-iPad Lane B2 is a human gate).
 - [ ] No open blocker in `09-decisions-open-questions.md` affecting the task.
 
 ## 8. Agent Completion Checklist

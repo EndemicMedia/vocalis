@@ -106,7 +106,7 @@ Parallel execution: A0, A1, A2, and A3 are the code-writing agents (max 4 concur
 - **Parallel group:** G7B
 - **Deliverables:** Model mode selection (Fast/Balanced/Accurate) in `Vocalis/Services/AI/` routing to model variants per role where catalog provides them; device capability/RAM gating (Whisper Large v3 Turbo disabled on unsupported devices); thermal/battery state reporting hook with suggestion to switch to lighter model; manual-update mode support — no automatic model updates (FR-078), persisted preference via settings repository contract.
 - **Acceptance:** Mode changes take effect at next load without restart; Whisper unavailable on unsupported device and not offered; thermal suggestion surfaced via contract; no auto-update ever triggers a download.
-- **Tests:** Unit tests: mode-to-model routing, device gating matrix, thermal suggestion logic, manual-update persistence; memory ceiling check per mode on device (Lane B).
+- **Tests:** Unit tests: mode-to-model routing, device gating matrix, thermal suggestion logic, manual-update persistence; memory ceiling check per mode on the Mac host (Lane B1) and on device (human gate H4).
 
 ## V7-T09 — Offline readiness evaluation and indicator state
 
@@ -183,7 +183,7 @@ Parallel execution: A0, A1, A2, and A3 are the code-writing agents (max 4 concur
 - **Requirements:** FR-003, FR-004, FR-071, FR-072, FR-074, NFR-004, NFR-005, NFR-010, NFR-015
 - **Parallel group:** G7D
 - **Deliverables:** Device test script and checklist in `scripts/e2e/`: real download of approved model artifacts on physical iPad M1/M2; airplane-mode text + speech flow after install; corrupt-checksum quarantine and re-download; rollback to previous verified version; delete model; memory/OOM check (no jetsam crash, NFR-004) and thermal observation during install/load (NFR-005); gate report template with pass/fail evidence per step.
-- **Acceptance:** Lane B gate passes on target device with real approved models; report records device model, OS, model versions, checksums, memory peaks; any failure blocks the version tag with logs.
+- **Acceptance:** Lane B gate passes on target device with real approved models; report records device model, OS, model versions, checksums, memory peaks; any failure blocks the version tag with logs. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** Lane B script execution; E2E-07 flows repeated on device; manual checklist sign-off attached to gate report.
 
 ## V7-T15 — V7 gate: offline readiness, full E2E, device gate, tag v0.7.0-offline
@@ -196,5 +196,5 @@ Parallel execution: A0, A1, A2, and A3 are the code-writing agents (max 4 concur
 - **Requirements:** FR-003, FR-004, FR-070, FR-071, FR-072, FR-073, FR-074, FR-078, FR-089, FR-091, FR-097, NFR-010, NFR-015, NFR-024, NFR-044, NFR-048
 - **Parallel group:** G7 (spine)
 - **Deliverables:** Final merge integration; full CI run; gate checklist; tag `v0.7.0-offline`. Gate requires: all V0–V7 E2E tests pass continuously in CI (skipped/disabled tests do not count as passing); Lane B real-device offline gate with real downloaded approved models passes (E2E-07 flows on device, corrupt checksum, rollback, delete, no OOM); no open P0 defects; no regressions in V0–V6 E2E; no user content (audio, transcripts, personal data) in logs (FR-089, NFR-023); network audit confirms no outbound traffic in core offline flows (NFR-020); license attribution present for all shipped models (NFR-048).
-- **Acceptance:** CI green across full test plan; Lane B gate report attached; zero P0 defects; tag `v0.7.0-offline` created on passing commit.
+- **Acceptance:** CI green across full test plan; Lane B gate report attached; zero P0 defects; tag `v0.7.0-offline` created on passing commit. Device-lane items (Lane B2, Lane C) are human gates (`../14-human-gates.md`): record them in the human queue and set `Done-Pending-Human`; all automated levels, including Lane B1, must pass.
 - **Tests:** Full V0–V7 E2E suite in CI with E2E-07, E2E-07b, E2E-07c, E2E-07d, E2E-07e, E2E-07f green; Lane B device gate report; log-content audit; network audit; final gate checklist sign-off.

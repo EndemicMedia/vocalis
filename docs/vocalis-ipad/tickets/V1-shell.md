@@ -10,7 +10,7 @@ Parallel execution: A0 freezes shell contracts and environment seam first (G1A).
 - **Priority:** P0
 - **Size:** S
 - **Status:** Todo
-- **Depends on:** V0-T04
+- **Depends on:** V0-T06
 - **Requirements:** NFR-043, NFR-044
 - **Parallel group:** G1A
 - **Deliverables:** Frozen contracts in `Vocalis/Core/Contracts/`: `AppDestination` enum (communicate, phrases, history, personalize, settings), `ShellViewModel` protocol, `StatusPresenter` protocol for shell status/error display; documented contract freeze note to A1/A4.

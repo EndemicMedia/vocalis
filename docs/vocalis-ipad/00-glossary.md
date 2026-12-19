@@ -189,3 +189,23 @@ Condition that must be met before moving to the next phase.
 
 **Traceability**  
 Ability to map a requirement to design, implementation, tests, and release evidence.
+
+## Delivery Terms
+
+**Swarm**  
+The set of autonomous agents (A0 dispatcher/integrator, A1 UI, A2 AI runtime, A3 data/model manager/privacy, A4 QA, R reviewer) that implement the tickets.
+
+**Human gate**  
+A step needing a person, account, or physical device (H1 to H8 in `14-human-gates.md`). The ticket ends `Done-Pending-Human` and does not block downstream work.
+
+**Lane B1 / Lane B2**  
+B1 runs real models on the Apple Silicon Mac host autonomously; B2 runs them on a physical iPad and is a human gate.
+
+**VocalisKit**  
+The local Swift package under `ios/Packages/VocalisKit` that holds nearly all app code in separate targets.
+
+**XcodeGen**  
+Tool that generates the Xcode project from `ios/project.yml`; the generated project is not committed.
+
+**Handoff**  
+The evidence file an agent writes at the end of a ticket (`docs/vocalis-ipad/evidence/<ticket>.md`).

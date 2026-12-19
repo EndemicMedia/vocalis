@@ -182,6 +182,8 @@ def cmd_set(tid, status, note):
     sys.exit(f"unknown ticket {tid}")
   if status not in STATUSES:
     sys.exit(f"status must be one of {STATUSES}")
+  if status in ("Done", "Done-Pending-Human") and not (ROOT / "docs" / "vocalis-ipad" / "evidence" / f"{tid}.md").exists():
+    sys.exit(f"{tid}: missing handoff docs/vocalis-ipad/evidence/{tid}.md")
   if status == "Done" and spec[tid]["needs_human"]:
     sys.exit(f"{tid} has a human gate; use Done-Pending-Human")
   entry = state.get(tid, {})
