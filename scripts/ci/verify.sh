@@ -189,7 +189,7 @@ if int(data.get("failedTests", 0)) != 0:
 if int(data.get("skippedTests", 0)) != 0:
     raise SystemExit("xcresult has skipped tests")
 PY
-    xcrun simctl io "$UDID" screenshot build/l5-accessibility.png >/dev/null 2>&1 || true
+
   else
     return 1
   fi
