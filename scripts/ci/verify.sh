@@ -76,8 +76,7 @@ level_l4() {
 }
 
 level_l5() {
-  echo "L5 is not automated in V0; deferred to the V8 accessibility pass." >&2
-  return 1
+  bash scripts/ci/run-e2e.sh
 }
 
 for level in "${LEVELS[@]}"; do

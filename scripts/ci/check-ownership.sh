@@ -11,7 +11,7 @@ if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
   exit 2
 fi
 
-CHANGED="$(git diff --name-only "$BASE"...HEAD 2>/dev/null)" || {
+CHANGED="$(git diff --no-renames --name-only "$BASE"...HEAD 2>/dev/null)" || {
   echo "failed to diff against $BASE" >&2
   exit 2
 }
