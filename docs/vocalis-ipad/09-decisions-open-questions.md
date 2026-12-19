@@ -91,6 +91,13 @@
 **Context:** The V0 ticket requires confirming OQ-001 and fixes the target at iPadOS 18+. The V0-T01 project built for generic iPad simulator and generic iPadOS device with `MinimumOSVersion = 18.0` against the iOS 26.5 SDK, and launched to the placeholder screen on both iOS 18.0 and iOS 26.5 simulator runtimes.  
 **Consequences:** The app supports iPadOS 18.0 and newer; code using APIs introduced after 18.0 needs availability checks. Simulator runtimes 18.0, 26.4 and 26.5 are installed on the build Mac; the iOS 18.0 runtime is available to verify the minimum.
 
+
+### ADR-015: V0 verification scope for L2 and L5
+
+**Status:** Accepted  
+**Decision:** In V0, L2 skips when no `RealModel` tests exist, and L5 runs the accessibility audit only. Dynamic Type, orientation and screenshot checks, plus RealModel suite selection, are deferred to V4/V6 and V8 respectively.  
+**Consequences:** V0-T03 L5 is not a full L5; it proves the accessibility audit path only.
+
 ## 2. Open Questions
 
 | ID | Question | Options | Owner | Needed by |
