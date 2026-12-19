@@ -1,1 +1,37 @@
-{}
+{
+  "V0-T01": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved ebd8365; simulator/device builds green; handoff updated",
+    "status": "Done"
+  },
+  "V0-T02": {
+    "agent": "A0",
+    "note": "R approved; L3 9 passed, L4 4 passed with Xcode 27.3 (Done-Pending-Human resolved)",
+    "status": "Done"
+  },
+  "V0-T03": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved 6a21a61; L0-L5 green (L2 skipped); L3 3, L4 2, L5 1",
+    "status": "Done"
+  },
+  "V0-T04": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved; L3 9 passed, L4 4 passed with Xcode 27.3",
+    "status": "Done"
+  },
+  "V0-T05": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved; builds and fresh-clone verified; website npm test failure is external pollinations 401",
+    "status": "Done"
+  },
+  "V0-T06": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "Automated gates green; device launch pending H1",
+    "status": "Done-Pending-Human"
+  }
+}

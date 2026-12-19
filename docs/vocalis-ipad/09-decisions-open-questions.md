@@ -84,11 +84,25 @@
 **Status:** Accepted  
 **Decision:** The swarm runs under `12-swarm-operating-protocol.md`. Items needing accounts, physical devices, native review or license approval are `Done-Pending-Human` and do not block downstream tickets; all must close before `v1.0.0-mvp` (`14-human-gates.md`).
 
+### ADR-014: Minimum supported iPadOS version is 18.0
+
+**Status:** Accepted (V0-T01, confirms OQ-001)  
+**Decision:** Minimum deployment target is iPadOS 18.0 (`IPHONEOS_DEPLOYMENT_TARGET = 18.0`, iPad-only device family) rather than 26.0.  
+**Context:** The V0 ticket requires confirming OQ-001 and fixes the target at iPadOS 18+. The V0-T01 project built for generic iPad simulator and generic iPadOS device with `MinimumOSVersion = 18.0` against the iOS 26.5 SDK, and launched to the placeholder screen on both iOS 18.0 and iOS 26.5 simulator runtimes.  
+**Consequences:** The app supports iPadOS 18.0 and newer; code using APIs introduced after 18.0 needs availability checks. Simulator runtimes 18.0, 26.4 and 26.5 are installed on the build Mac; the iOS 18.0 runtime is available to verify the minimum.
+
+
+### ADR-015: V0 verification scope for L2 and L5
+
+**Status:** Accepted  
+**Decision:** In V0, L2 skips when no `RealModel` tests exist, and L5 runs the accessibility audit only. RealModel suite selection is deferred to V4/V6; Dynamic Type, orientation and screenshot checks are deferred to V8.  
+**Consequences:** V0-T03 L5 is not a full L5; it proves the accessibility audit path only.
+
 ## 2. Open Questions
 
 | ID | Question | Options | Owner | Needed by |
 |---|---|---|---|---|
-| OQ-001 | Minimum supported iPadOS version? | iOS 18+ vs 26+ | iOS lead | Phase 0 |
+| OQ-001 | Minimum supported iPadOS version? **Resolved: iPadOS 18.0 minimum (ADR-014).** | iOS 18+ vs 26+ | iOS lead | Phase 0 |
 | OQ-002 | Minimum device/RAM target for primary models? | M1 8 GB baseline vs newer-only | Product + iOS | Phase 0 |
 | OQ-003 | Exact LLM runtime and default model? | MLX Swift + Qwen/Gemma/Llama vs CoreML-LLM | ML + iOS | Phase 0 |
 | OQ-004 | Exact STT artifact for pt-BR and other languages? | pt-BR fine-tuned Parakeet CoreML + base Parakeet for other European + Fluid English option | Product + ML | Phase 0 |

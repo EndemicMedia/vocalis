@@ -1,0 +1,16 @@
+# Homebrew Bundle for the Vocalis iPad toolchain.
+#
+# Install:
+#   brew bundle --file ios/Brewfile
+#   brew pin xcodegen xcbeautify
+#
+# Homebrew Bundle has no version constraints for formulae, so the exact
+# versions are pinned with `brew pin` and enforced by
+# `ios/scripts/check-toolchain.sh` (run by `ios/README.md` setup and CI).
+#
+# Pinned versions:
+#   xcodegen   2.49.1
+#   xcbeautify 3.2.1
+
+brew "xcodegen"
+brew "xcbeautify"

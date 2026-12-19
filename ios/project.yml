@@ -1,0 +1,139 @@
+name: Vocalis
+
+options:
+  bundleIdPrefix: com.vocalis
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  groupSortPosition: top
+  xcodeVersion: "26.6"
+
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "2"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ENABLE_STRICT_OBJC_MSGSEND: YES
+    DEAD_CODE_STRIPPING: YES
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      ONLY_ACTIVE_ARCH: YES
+    Release:
+      SWIFT_COMPILATION_MODE: wholemodule
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+      VALIDATE_PRODUCT: YES
+
+packages:
+  VocalisKit:
+    path: Packages/VocalisKit
+
+targets:
+  Vocalis:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Vocalis
+        excludes:
+          - "Resources/Info.plist"
+    dependencies:
+      # The app is the single composition root (13-repo-and-toolchain.md, section 3),
+      # so it links every VocalisKit library. VocalisTestSupport supplies the fakes
+      # wired in UI test mode.
+      - package: VocalisKit
+        products:
+          - VocalisContracts
+          - VocalisDesignSystem
+          - VocalisFeatures
+          - VocalisPersistence
+          - VocalisModelManager
+          - VocalisSecurity
+          - VocalisExportImport
+          - VocalisAI
+          - VocalisSpeech
+          - VocalisTTS
+          - VocalisTestSupport
+    settings:
+      base:
+        PRODUCT_NAME: Vocalis
+        PRODUCT_BUNDLE_IDENTIFIER: com.vocalis.app
+        INFOPLIST_FILE: Vocalis/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        MARKETING_VERSION: "0.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        SWIFT_EMIT_LOC_STRINGS: YES
+
+  # Hosted unit tests: run inside the app process on the iPad simulator.
+  # Package code is linked once, by the app host; do not add VocalisKit
+  # products here or their code is duplicated in the test bundle.
+  VocalisTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: VocalisTests
+    dependencies:
+      - target: Vocalis
+    settings:
+      base:
+        PRODUCT_NAME: VocalisTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.vocalis.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "2"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        SWIFT_EMIT_LOC_STRINGS: NO
+
+  # XCUITest E2E suites (E2E-00 onward), owned by A4.
+  VocalisUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: VocalisUITests
+    dependencies:
+      - target: Vocalis
+    settings:
+      base:
+        PRODUCT_NAME: VocalisUITests
+        PRODUCT_BUNDLE_IDENTIFIER: com.vocalis.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "2"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        SWIFT_EMIT_LOC_STRINGS: NO
+
+schemes:
+  Vocalis:
+    build:
+      targets:
+        Vocalis: all
+        VocalisTests: [test]
+        VocalisUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      testPlans:
+        - path: TestPlans/Vocalis.xctestplan
+          defaultPlan: true
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
