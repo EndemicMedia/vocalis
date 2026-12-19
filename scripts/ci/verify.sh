@@ -43,13 +43,40 @@ level_l2() {
     return 0
   fi
   bash scripts/models/fetch.sh
+  rm -rf build/dd-l2 build/l2.xcresult
   (
     cd ios/Packages/VocalisKit
     xcodebuild test \
       -scheme VocalisKit-Package \
       -destination 'platform=macOS' \
-      -derivedDataPath ../../../build/dd-l2
+      -derivedDataPath ../../../build/dd-l2 \
+      -resultBundlePath ../../../build/l2.xcresult
   )
+  if [ -d build/l2.xcresult ]; then
+    summary="$(xcrun xcresulttool get test-results summary --path build/l2.xcresult || true)"
+    printf '%s\n' "$summary"
+    python3 - "$summary" <<'PY'
+import json, sys
+try:
+    data = json.loads(sys.argv[1])
+except Exception:
+    raise SystemExit("invalid xcresult summary")
+if data.get("result") != "Passed":
+    raise SystemExit("xcresult result is not Passed")
+if int(data.get("passedTests", 0)) <= 0:
+    raise SystemExit("xcresult has no passed tests")
+if int(data.get("failedTests", 0)) != 0:
+    raise SystemExit("xcresult has failed tests")
+if int(data.get("skippedTests", 0)) != 0:
+    raise SystemExit("xcresult has skipped tests")
+PY
+    if ! xcrun xcresulttool get test-results tests --path build/l2.xcresult | grep -q 'RealModel'; then
+      echo "L2: no RealModel test executed" >&2
+      return 1
+    fi
+  else
+    return 1
+  fi
 }
 
 level_l3() {

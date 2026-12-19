@@ -11,6 +11,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 BASE="${1:-}"
+if [[ "$BASE" =~ ^swarm/(V[0-9]+)- ]]; then
+  VERSION="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
+  BASE="integration/$VERSION"
+fi
 if [ -z "$BASE" ]; then
   BRANCH="$(git branch --show-current 2>/dev/null || true)"
   if [[ "$BRANCH" =~ ^swarm/(V[0-9]+)- ]]; then
