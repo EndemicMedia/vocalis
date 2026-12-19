@@ -12,6 +12,8 @@
       "ios/Vocalis/App/**",
       "ios/Vocalis/Resources/**",
       "ios/Packages/VocalisKit/Sources/VocalisTestSupport/FakeAppService.swift",
+      "ios/Packages/VocalisKit/Sources/VocalisTestSupport/FakeShellViewModel.swift",
+      "ios/Packages/VocalisKit/Sources/VocalisTestSupport/FakeStatusPresenter.swift",
       "ios/VocalisTests/AppCompositionTests.swift",
       "ios/VocalisUITests/E2E00TestModeLaunchTests.swift",
       "ios/VocalisUITests/AccessibilitySmokeTests.swift",
