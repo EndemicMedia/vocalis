@@ -100,7 +100,46 @@ level_l4() {
 }
 
 level_l5() {
-  bash scripts/ci/run-e2e.sh
+  UDID="$(bash scripts/ci/sim-setup.sh)"
+  xcodegen generate --spec ios/project.yml
+  xcodebuild build-for-testing \
+    -project ios/Vocalis.xcodeproj \
+    -scheme Vocalis \
+    -destination "platform=iOS Simulator,id=$UDID" \
+    -derivedDataPath build/dd
+  rm -rf build/l5.xcresult
+  set +e
+  xcodebuild test-without-building \
+    -project ios/Vocalis.xcodeproj \
+    -scheme Vocalis \
+    -destination "platform=iOS Simulator,id=$UDID" \
+    -derivedDataPath build/dd \
+    -only-testing:VocalisUITests/AccessibilitySmokeTests \
+    -resultBundlePath build/l5.xcresult
+  status=$?
+  set -e
+  if [ -d build/l5.xcresult ]; then
+    summary="$(xcrun xcresulttool get test-results summary --path build/l5.xcresult || true)"
+    printf '%s\n' "$summary"
+    python3 - "$summary" <<'PY'
+import json, sys
+try:
+    data = json.loads(sys.argv[1])
+except Exception:
+    raise SystemExit("invalid xcresult summary")
+if data.get("result") != "Passed":
+    raise SystemExit("xcresult result is not Passed")
+if int(data.get("passedTests", 0)) <= 0:
+    raise SystemExit("xcresult has no passed tests")
+if int(data.get("failedTests", 0)) != 0:
+    raise SystemExit("xcresult has failed tests")
+if int(data.get("skippedTests", 0)) != 0:
+    raise SystemExit("xcresult has skipped tests")
+PY
+  else
+    return 1
+  fi
+  return "$status"
 }
 
 for level in "${LEVELS[@]}"; do

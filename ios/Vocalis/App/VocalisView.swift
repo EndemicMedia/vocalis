@@ -11,7 +11,7 @@ struct VocalisView: View {
 
       Text("Placeholder app shell")
         .font(.body)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.primary)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color(uiColor: .systemBackground))
