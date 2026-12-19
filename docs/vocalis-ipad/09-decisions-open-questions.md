@@ -95,7 +95,7 @@
 ### ADR-015: V0 verification scope for L2 and L5
 
 **Status:** Accepted  
-**Decision:** In V0, L2 skips when no `RealModel` tests exist, and L5 runs the accessibility audit only. Dynamic Type, orientation and screenshot checks, plus RealModel suite selection, are deferred to V4/V6 and V8 respectively.  
+**Decision:** In V0, L2 skips when no `RealModel` tests exist, and L5 runs the accessibility audit only. RealModel suite selection is deferred to V4/V6; Dynamic Type, orientation and screenshot checks are deferred to V8.  
 **Consequences:** V0-T03 L5 is not a full L5; it proves the accessibility audit path only.
 
 ## 2. Open Questions
