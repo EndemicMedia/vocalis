@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+LOCK_DIR="${TMPDIR:-/tmp}/vocalis-sim.lock"
+while ! mkdir "$LOCK_DIR" 2>/dev/null; do
+  sleep 1
+done
+trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
@@ -52,6 +58,10 @@ if int(data.get("failedTests", 0)) != 0:
 if int(data.get("skippedTests", 0)) != 0:
     raise SystemExit("xcresult has skipped tests")
 PY
+  if ! xcrun xcresulttool get test-results tests --path build/e2e.xcresult | grep -q 'E2E00LaunchTests'; then
+    echo "E2E-00 (E2E00LaunchTests) did not run" >&2
+    exit 1
+  fi
 else
   exit 1
 fi

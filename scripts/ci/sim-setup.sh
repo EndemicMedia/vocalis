@@ -2,12 +2,6 @@
 # Creates or reuses the dedicated headless iPad simulator and prints its UDID.
 set -euo pipefail
 
-LOCK_DIR="${TMPDIR:-/tmp}/vocalis-sim.lock"
-while ! mkdir "$LOCK_DIR" 2>/dev/null; do
-  sleep 1
-done
-trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
-
 NAME="${VOCALIS_SIM_NAME:-Vocalis CI iPad}"
 TYPE="${VOCALIS_SIM_TYPE:-com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB}"
 RUNTIME="${VOCALIS_SIM_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-26-4}"
