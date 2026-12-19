@@ -35,7 +35,14 @@ test_status=$?
 set -e
 
 if [ -d build/e2e.xcresult ]; then
-  xcrun xcresulttool get test-results summary --path build/e2e.xcresult || true
+  summary="$(xcrun xcresulttool get test-results summary --path build/e2e.xcresult || true)"
+  printf '%s\n' "$summary"
+  if ! printf '%s\n' "$summary" | grep -q '"result" : "Passed"'; then
+    exit 1
+  fi
+  if ! printf '%s\n' "$summary" | grep -q '"skippedTests" : 0'; then
+    exit 1
+  fi
 fi
 
 exit "$test_status"

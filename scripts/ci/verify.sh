@@ -19,10 +19,15 @@ level_l0() {
   xcrun swift build --package-path ios/Packages/VocalisKit
   bash scripts/ci/check-deps.sh
   if [ -z "${BASE_BRANCH:-}" ]; then
-    if git rev-parse --verify integration/v0 >/dev/null 2>&1; then
-      BASE_BRANCH=integration/v0
+    BRANCH="$(git branch --show-current 2>/dev/null || true)"
+    if [[ "$BRANCH" =~ ^swarm/(V[0-9]+)- ]]; then
+      VERSION="${BASH_REMATCH[1],,}"
+      BASE_BRANCH="integration/$VERSION"
     else
-      BASE_BRANCH=origin/integration/v0
+      BASE_BRANCH="integration/v0"
+    fi
+    if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      BASE_BRANCH="origin/$BASE_BRANCH"
     fi
   fi
   bash scripts/ci/check-ownership.sh "$BASE_BRANCH"
@@ -67,7 +72,14 @@ level_l3() {
   status=$?
   set -e
   if [ -d build/unit.xcresult ]; then
-    xcrun xcresulttool get test-results summary --path build/unit.xcresult || true
+    summary="$(xcrun xcresulttool get test-results summary --path build/unit.xcresult || true)"
+    printf '%s\n' "$summary"
+    if ! printf '%s\n' "$summary" | grep -q '"result" : "Passed"'; then
+      return 1
+    fi
+    if ! printf '%s\n' "$summary" | grep -q '"skippedTests" : 0'; then
+      return 1
+    fi
   fi
   return "$status"
 }
@@ -77,8 +89,7 @@ level_l4() {
 }
 
 level_l5() {
-  echo "L5 is not automated in V0; deferred to the V8 accessibility pass." >&2
-  return 1
+  bash scripts/ci/run-e2e.sh
 }
 
 for level in "${LEVELS[@]}"; do

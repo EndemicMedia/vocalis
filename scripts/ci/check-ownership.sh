@@ -5,7 +5,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-BASE="${1:-integration/v0}"
+BASE="${1:-}"
+if [ -z "$BASE" ]; then
+  BRANCH="$(git branch --show-current 2>/dev/null || true)"
+  if [[ "$BRANCH" =~ ^swarm/(V[0-9]+)- ]]; then
+    BASE="integration/${BASH_REMATCH[1],,}"
+  else
+    BASE="integration/v0"
+  fi
+fi
 if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
   echo "base branch not found: $BASE" >&2
   exit 2
