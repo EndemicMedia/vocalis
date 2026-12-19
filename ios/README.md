@@ -9,7 +9,7 @@ generated `ios/Vocalis.xcodeproj` is gitignored and must not be committed.
 Versions are pinned in `ios/Brewfile` and checked by
 `ios/scripts/check-toolchain.sh`.
 
-- macOS with Xcode 26.6 and the iOS 26.5 SDK (deployment target: iPadOS 18.0)
+- macOS with Xcode 27.3 and the iOS 26.4 SDK (deployment target: iPadOS 18.0)
 - `xcodegen` 2.49.1
 - `xcbeautify` 3.2.1
 
@@ -58,7 +58,7 @@ and boot it headless:
 ```sh
 UDID=$(xcrun simctl create "Vocalis CI iPad" \
   "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB" \
-  com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+  com.apple.CoreSimulator.SimRuntime.iOS-26-4)
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" \
   ios/build/dd/Build/Products/Debug-iphonesimulator/Vocalis.app

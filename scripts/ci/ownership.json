@@ -8,9 +8,8 @@
       "ios/scripts/**",
       "ios/Packages/VocalisKit/Package.swift",
       "ios/Packages/VocalisKit/.gitignore",
-      "ios/Vocalis/App/AppComposition.swift",
-      "ios/Vocalis/App/AppEnvironmentKey.swift",
-      "ios/Vocalis/App/Logging.swift",
+      "ios/Vocalis/App/**",
+      "ios/Vocalis/Resources/**",
       "ios/Packages/VocalisKit/Sources/VocalisContracts/**",
       "ios/Packages/VocalisKit/Tests/VocalisContractsTests/**",
       "ios/TestPlans/**",
@@ -28,11 +27,7 @@
       "ios/Packages/VocalisKit/Sources/VocalisDesignSystem/**",
       "ios/Packages/VocalisKit/Sources/VocalisFeatures/**",
       "ios/Packages/VocalisKit/Tests/VocalisDesignSystemTests/**",
-      "ios/Packages/VocalisKit/Tests/VocalisFeaturesTests/**",
-      "ios/Vocalis/App/ContentView.swift",
-      "ios/Vocalis/App/VocalisApp.swift",
-      "ios/Vocalis/App/VocalisView.swift",
-      "ios/Vocalis/Resources/**"
+      "ios/Packages/VocalisKit/Tests/VocalisFeaturesTests/**"
     ]
   },
   {

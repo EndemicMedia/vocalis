@@ -17,6 +17,13 @@ CHANGED="$(git diff --name-only "$BASE"...HEAD 2>/dev/null)" || {
 }
 
 TICKET="${TICKET:-}"
+if [ -z "$TICKET" ] && [ -n "${GITHUB_HEAD_REF:-}" ] && [[ "$GITHUB_HEAD_REF" =~ ^swarm/(.+)$ ]]; then
+  TICKET="${BASH_REMATCH[1]}"
+fi
+BRANCH="$(git branch --show-current 2>/dev/null || true)"
+if [ -z "$TICKET" ] && [[ "$BRANCH" =~ ^swarm/(.+)$ ]]; then
+  TICKET="${BASH_REMATCH[1]}"
+fi
 BRANCH="$(git branch --show-current 2>/dev/null || true)"
 if [ -z "$TICKET" ] && [[ "$BRANCH" =~ ^swarm/(.+)$ ]]; then
   TICKET="${BASH_REMATCH[1]}"

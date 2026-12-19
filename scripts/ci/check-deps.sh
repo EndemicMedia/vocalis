@@ -41,7 +41,8 @@ source_root = Path("ios/Packages/VocalisKit/Sources")
 def imports(target):
     result = set()
     for path in (source_root / target).rglob("*.swift"):
-        for line in path.read_text().splitlines():
+        for raw in path.read_text().splitlines():
+            line = raw.split("//", 1)[0]
             match = re.search(r"\bimport\s+(?:(?:public|internal|private|fileprivate|open|package)\s+)?(?:class|struct|enum|protocol|func|let|var|typealias|operator)?\s*([A-Za-z0-9_]+)", line)
             if match:
                 result.add(match.group(1))
