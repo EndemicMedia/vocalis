@@ -42,7 +42,7 @@ def imports(target):
     result = set()
     for path in (source_root / target).rglob("*.swift"):
         for line in path.read_text().splitlines():
-            match = re.search(r"\bimport\s+(?:\w+\s+)?([A-Za-z0-9_]+)", line)
+            match = re.search(r"\bimport\s+(?:(?:public|internal|private|fileprivate|open|package)\s+)?(?:class|struct|enum|protocol|func|let|var|typealias|operator)?\s*([A-Za-z0-9_]+)", line)
             if match:
                 result.add(match.group(1))
     return result

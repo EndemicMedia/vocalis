@@ -18,7 +18,14 @@ level_l0() {
   fi
   xcrun swift build --package-path ios/Packages/VocalisKit
   bash scripts/ci/check-deps.sh
-  bash scripts/ci/check-ownership.sh "${BASE_BRANCH:-integration/v0}"
+  if [ -z "${BASE_BRANCH:-}" ]; then
+    if git rev-parse --verify integration/v0 >/dev/null 2>&1; then
+      BASE_BRANCH=integration/v0
+    else
+      BASE_BRANCH=origin/integration/v0
+    fi
+  fi
+  bash scripts/ci/check-ownership.sh "$BASE_BRANCH"
 }
 
 level_l1() {

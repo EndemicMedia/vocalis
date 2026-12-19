@@ -4,7 +4,7 @@ set -euo pipefail
 
 NAME="${VOCALIS_SIM_NAME:-Vocalis CI iPad}"
 TYPE="${VOCALIS_SIM_TYPE:-com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB}"
-RUNTIME="${VOCALIS_SIM_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-26-5}"
+RUNTIME="${VOCALIS_SIM_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-26-4}"
 
 EXISTING="$(xcrun simctl list devices -j | python3 -c \
   'import json,sys

@@ -17,6 +17,10 @@ CHANGED="$(git diff --name-only "$BASE"...HEAD 2>/dev/null)" || {
 }
 
 TICKET="${TICKET:-}"
+BRANCH="$(git branch --show-current 2>/dev/null || true)"
+if [ -z "$TICKET" ] && [[ "$BRANCH" =~ ^swarm/(.+)$ ]]; then
+  TICKET="${BASH_REMATCH[1]}"
+fi
 
 python3 - "$CHANGED" "$TICKET" <<'PY'
 import fnmatch
