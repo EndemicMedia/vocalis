@@ -19,7 +19,11 @@ Each version is a vertical, testable increment. A version is done only when:
 - No network, no large model downloads.
 - Every version must pass all E2E tests from V0 through current version.
 
-### Lane B — Physical iPad real-model gate
+### Lane B1 — Mac host real-model gate (autonomous)
+- Runs on the Apple Silicon Mac with real models via `swift test --filter RealModel`; checks correctness, pt-BR quality, guardrails, and wiring without an iPad.
+- Required from V4 (LLM) and V6 (STT); results go to `evidence/Vn/`.
+
+### Lane B — Physical iPad real-model gate (Lane B2, human gate H4)
 - Runs on iPad M1/M2 with real models and real microphone/TTS.
 - Required starting V4 (LLM), V6 (STT), V7 (model manager), V8 (full MVP).
 - V4–V6 real-device gates use preinstalled/development-installed model artifacts; V7 delivers the user-facing download/verify/rollback/offline-readiness model manager.

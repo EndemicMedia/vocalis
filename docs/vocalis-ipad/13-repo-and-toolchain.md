@@ -1,0 +1,174 @@
+# 13 — Repo Layout, Toolchain, and Autonomous Test Strategy
+
+Goal: an agent swarm can build and verify the app end to end with shell commands only. No human starts a simulator, opens Xcode, or clicks through screens.
+
+## 1. Verified Environment (this Mac)
+
+| Item | Value |
+|---|---|
+| macOS / arch | 27.3, arm64 (Apple Silicon) |
+| Xcode | 26.6 (17F113) |
+| Swift | 6.3.3 |
+| Simulator runtimes | iOS 18.0, 26.4, 26.5 (no devices created yet; `simctl create` makes them) |
+| iPad device types | iPad Pro 11-inch / 13-inch (M4, M5) |
+| Tools present | `swift-format`, `brew`, `gh` (authenticated) |
+| Tools to install (V0-T01) | `xcodegen`, `xcbeautify` via `ios/Brewfile`, versions pinned |
+
+## 2. Project Generation Decision
+
+**Decision: XcodeGen for a thin app project, plus one local Swift package (`VocalisKit`) holding almost all code.** `.xcodeproj` is generated and gitignored.
+
+### Options compared
+
+| Option | Pros | Cons | Verdict |
+|---|---|---|---|
+| Hand-edited `.xcodeproj` | Nothing to install | `project.pbxproj` merge conflicts across parallel agents; the old plan forced every file add through A0 | Rejected |
+| SwiftPM only, no app project | Apple's own tool; `swift build` and `swift test` run headless in seconds; no manifest edit when adding files | Cannot produce the iPad app bundle with Info.plist, entitlements, and the XCUITest target by itself | Use for all code, not for the app shell |
+| Tuist | Swift manifests, dependency graph, module cache, selective testing | Its own sources say gains start at roughly 30 to 100+ modules and 20+ engineers; wants an owner for the tooling; weekly releases; cache and selective testing need its service for full value; heavier to learn | Rejected for MVP size |
+| XcodeGen | Single YAML spec; MIT; no account or server; folder-based sources so agents add files without touching the project; deterministic regeneration; easy exit by committing the generated project | YAML has no loops; no cache; community maintained | **Chosen** |
+
+Rationale: the swarm's main failure mode is concurrent edits to shared project config. XcodeGen removes that, and a local package puts most logic where `swift test` can run it on the Mac with no simulator at all. Revisit Tuist only if the package exceeds about 30 targets or CI exceeds 20 minutes.
+
+Sources reviewed: Tuist's SPM and XcodeGen comparison pages, and 2026 write-ups on module and tool selection and headless `xcodebuild` on CI.
+
+## 3. Repo Layout
+
+The website stays at the repo root exactly as `AGENTS.md` describes. All iOS work lives under `ios/`.
+
+```
+vocalis/
+├── index.html, translations.js, tests/      # existing static site (untouched)
+├── docs/vocalis-ipad/                       # plan, tickets, evidence
+├── scripts/swarm/                           # ticket tooling (tickets.py)
+├── scripts/ci/                              # verify.sh, run-e2e.sh, sim-setup.sh
+├── scripts/models/                          # fetch.sh, manifest checksum tools
+├── ios/
+│   ├── project.yml                          # XcodeGen spec (A0 only)
+│   ├── Brewfile                             # pinned tools
+│   ├── Vocalis/                             # thin app target (App/, Resources/)
+│   ├── VocalisUITests/                      # XCUITest E2E (A4)
+│   ├── VocalisTests/                        # hosted unit tests (A4 + owners)
+│   └── Packages/VocalisKit/
+│       ├── Package.swift                    # A0 only
+│       ├── Sources/
+│       │   ├── VocalisContracts/            # protocols and value types (A0)
+│       │   ├── VocalisDesignSystem/         # tokens, components (A1)
+│       │   ├── VocalisFeatures/             # SwiftUI screens and view models (A1)
+│       │   ├── VocalisPersistence/          # SwiftData, repositories, seed (A3)
+│       │   ├── VocalisModelManager/         # catalog, download, verify (A3)
+│       │   ├── VocalisSecurity/             # lock, protection, diagnostics (A3)
+│       │   ├── VocalisExportImport/         # bundles (A3)
+│       │   ├── VocalisAI/                   # LLM, prompts, guardrails (A2)
+│       │   ├── VocalisSpeech/               # capture, VAD, STT router (A2)
+│       │   ├── VocalisTTS/                  # TTS adapter (A2)
+│       │   └── VocalisTestSupport/          # fakes, fixtures loaders (A4)
+│       └── Tests/<TargetName>Tests/         # per-target unit tests
+└── TestFixtures/                            # audio, golden sets, model fixtures (A4)
+```
+
+### Path mapping from ticket text
+
+Tickets and `10-agent-execution-plan.md` use short paths. Read them as follows:
+
+| Ticket path | Real path under `ios/` |
+|---|---|
+| `Vocalis/App/**` | `Vocalis/App/**` |
+| `Vocalis/Core/Contracts/**` | `Packages/VocalisKit/Sources/VocalisContracts/**` |
+| `Vocalis/DesignSystem/**` | `Packages/VocalisKit/Sources/VocalisDesignSystem/**` |
+| `Vocalis/Features/**` | `Packages/VocalisKit/Sources/VocalisFeatures/**` |
+| `Vocalis/Persistence/**`, `Resources/SeedData/**` | `.../VocalisPersistence/**` |
+| `Vocalis/Services/AI/**` | `.../VocalisAI/**` |
+| `Vocalis/Services/Speech/**` | `.../VocalisSpeech/**` |
+| `Vocalis/Services/TTS/**` | `.../VocalisTTS/**` |
+| `Vocalis/Services/ModelManager/**` | `.../VocalisModelManager/**` |
+| `Vocalis/Services/Security/**` | `.../VocalisSecurity/**` |
+| `Vocalis/Services/ExportImport/**` | `.../VocalisExportImport/**` |
+| `VocalisTestSupport/**` | `.../VocalisTestSupport/**` |
+| `VocalisTests/**`, `VocalisUITests/**` | `ios/VocalisTests/**`, `ios/VocalisUITests/**` |
+| `TestFixtures/**`, `scripts/e2e/**` | `TestFixtures/**`, `scripts/ci/**` (E2E scripts) |
+| `Package.swift`, `project.yml`, `.github/workflows/**` | A0 only |
+
+Ownership stays per package target, so two agents never edit the same directory. Adding a source file needs no project change: XcodeGen and SwiftPM both pick up folders. Only A0 edits `Package.swift` and `project.yml`; target or dependency additions go through a one-line request in the handoff.
+
+## 4. Autonomous Test Pyramid
+
+All levels are shell commands. The dispatcher and agents run `scripts/ci/verify.sh <level>`.
+
+| Level | Command core | Runs where | Time | Covers |
+|---|---|---|---|---|
+| L0 static | `swift format lint --strict`, `swift build`, `tickets.py validate` | Mac host | <1 min | Style, compile, plan integrity |
+| L1 package unit | `swift test --package-path ios/Packages/VocalisKit` | Mac host, no simulator | seconds to minutes | View models, repositories, prompt builder, parser, guardrails, router, state machines, fakes |
+| L2 host real-model (Lane B1) | `swift test --filter RealModel` with models from `scripts/models/fetch.sh` | Mac host (Apple Silicon, Metal and Core ML) | minutes | Real LLM and STT correctness, pt-BR quality, guardrails, memory ceilings on a Mac |
+| L3 app build and hosted unit | `xcodegen generate`, `xcodebuild build-for-testing`, `test-without-building -only-testing:VocalisTests` | iPad simulator, headless | minutes | Linking, SwiftData on iOS, resources, entitlements |
+| L4 E2E | `scripts/ci/run-e2e.sh` runs XCUITest E2E-00 to E2E-08 with fakes via launch arguments | iPad simulator, headless | minutes | All user flows |
+| L5 accessibility and visual | XCUITest `performAccessibilityAudit()`, Dynamic Type and orientation passes, `simctl io screenshot`, agent reads PNGs | iPad simulator, headless | minutes | Labels, contrast, target sizes, clipping, visual regression review |
+| Lane B2 / C (human) | see `14-human-gates.md` | Physical iPad | manual | Thermal, battery, real iPad latency, VoiceOver and Switch Control by hand |
+
+### Headless simulator recipe (`scripts/ci/sim-setup.sh`, `run-e2e.sh`)
+
+```
+UDID=$(xcrun simctl list devices | rg 'Vocalis CI iPad' | ... ) || \
+  UDID=$(xcrun simctl create "Vocalis CI iPad" "iPad Pro 11-inch (M4)" \
+    com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+xcrun simctl bootstatus "$UDID" -b          # boots with no Simulator.app window
+xcrun simctl erase "$UDID"
+xcodegen generate --spec ios/project.yml
+xcodebuild build-for-testing -project ios/Vocalis.xcodeproj -scheme Vocalis \
+  -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd | xcbeautify
+xcodebuild test-without-building -project ios/Vocalis.xcodeproj -scheme Vocalis \
+  -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd \
+  -only-testing:VocalisUITests -resultBundlePath build/e2e.xcresult \
+  -retry-tests-on-failure -test-iterations 2
+xcrun xcresulttool get test-results summary --path build/e2e.xcresult
+```
+
+Rules that keep it autonomous and stable:
+- Pin destination by UDID of a dedicated CI device; never "latest iPad".
+- Tests set `UITEST_MODE=1` through launch arguments. The app composes fake LLM, STT, TTS and model manager. No real models, no network, no microphone.
+- Disable animations in test mode; use accessibility identifiers, never sleeps.
+- UI tests need a logged-in macOS user session. Your Mac already has one, so the swarm needs nothing else. Simulator.app does not have to be open.
+- `-retry-tests-on-failure` is allowed once, and a test that passes only on retry is logged as flaky and must be fixed before the version gate.
+- Real-device-only APIs (microphone capture, thermal state, real ANE speed) are behind protocols. Simulator tests use fakes; real behavior is verified in Lane B1 on the Mac or Lane B2 on an iPad.
+
+### Why L1 and L2 carry most of the load
+SwiftUI, SwiftData, Core ML and MLX all build for macOS. Keeping code in `VocalisKit` with macOS 15 and iOS 18 as platforms means most tests run on the Mac host in seconds and real models can be exercised without any iPad or simulator. Platform-specific code uses `#if canImport(UIKit)` and stays in thin adapters.
+
+## 5. Autonomous Quality Oracles
+
+The swarm needs pass/fail rules it can run itself.
+
+| Area | Oracle | Threshold |
+|---|---|---|
+| Audio fixtures | Generated on the Mac with `say` (voices `Samantha` for en, `Luciana` for pt-BR) then `afconvert` to 16 kHz mono WAV. Committed under `TestFixtures/audio/` with a generation script | Reproducible, no license issue |
+| STT smoke (Lane B1) | WER on the synthetic fixtures | en <= 10%, pt-BR <= 15%. This proves wiring and language routing, not real-world accuracy |
+| Expansion format | Structured output parses | >= 99% of golden set; malformed output always rejected |
+| Meaning preservation | Rule checks on the golden set: no new numbers or proper nouns absent from input, no medical-claim regexes, content-word retention | 0 violations on the adversarial set; retention >= 90% |
+| Language | `NLLanguageRecognizer` on pt-BR outputs | >= 98% Portuguese |
+| Latency (Mac host) | Time to first valid candidate with the real LLM | Recorded as a baseline. Hard iPad budgets (NFR-001/002/003) are checked in Lane B2 |
+| Privacy | Static scan for analytics SDKs; `rg` for log calls with content; network proxy test with `URLProtocol` stub asserting zero requests in core flows | 0 findings |
+| Accessibility | `performAccessibilityAudit()` plus target-size assertions in every E2E flow | 0 issues |
+| Visual review | Agent R captures a screenshot per screen at default and largest Dynamic Type and reads it for clipping or overlap | Findings filed as defects |
+
+Golden sets (fragments and expected properties) are authored by A4 into `TestFixtures/golden/` using the phrase categories in `07-testing-validation.md`, with pt-BR and English each at least 100 items before V4 closes.
+
+## 6. Model Artifacts for Autonomous Work
+
+- `scripts/models/fetch.sh` downloads pinned model revisions into `~/Library/Caches/vocalis-models/` (outside the repo, gitignored) and writes SHA-256 values into the model manifest. Agents compute checksums themselves; never invent them.
+- Default choices that unblock the swarm (final approval is human gate H2): LLM `mlx-community/Qwen3-1.7B-4bit` class model (small, permissive license to be verified at fetch time); STT `neoemu/parakeet-tdt-0.6b-v3-ptBR-coreml` for pt-BR and `FluidInference/parakeet-tdt-0.6b-v3-coreml` for others; Fluid Speech Mini and Moonshine as listed in `04-on-device-ai.md`.
+- If a default fails its license or quality check, the agent files an ADR change and swaps behind the existing protocol. It does not stop the swarm.
+
+## 7. Swift and Repo Conventions
+
+- Swift 6 language mode, strict concurrency complete. No `@unchecked Sendable` without a comment explaining why.
+- Two-space indentation (matches `AGENTS.md`), formatted by `swift format` with a committed `.swift-format` config. `verify.sh L0` enforces it.
+- No force unwraps in production code (`!`), no `print` of user content, no third-party analytics, minimal third-party dependencies (MLX Swift, and only what V4/V6 tickets require).
+- Every public type in `VocalisContracts` has doc comments and a fake in `VocalisTestSupport`.
+- Accessibility identifiers are constants in `VocalisDesignSystem` and shared with UI tests.
+- Website rules in `AGENTS.md` still apply to the website files; the website's `npm test` must still pass on any commit that touches the repo root.
+
+## 8. CI
+
+- Source of truth: `scripts/ci/verify.sh` run locally by agents on this Mac.
+- Mirror: `.github/workflows/ios.yml` (A0, V0-T03) on a GitHub-hosted macOS runner runs L0, L1, L3, L4 and uploads the `.xcresult`. Hosted runners may lag the local Xcode and runtime versions, so the workflow pins its own Xcode and iPad runtime and is informational until it passes once.
+- A failure on the mirror that does not reproduce locally is treated as a toolchain defect, not a ticket failure.
+- The website workflow keeps running `npm test`.

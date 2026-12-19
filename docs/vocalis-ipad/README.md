@@ -21,6 +21,9 @@ Target: iPad M1/M2, native SwiftUI app, no backend server, all inference local
 | [09-decisions-open-questions.md](09-decisions-open-questions.md) | ADRs, locked decisions, open questions, decision owners |
 | [10-agent-execution-plan.md](10-agent-execution-plan.md) | Agent roster, max parallelism, ownership, implementation order, merge rules |
 | [11-version-map.md](11-version-map.md) | V0 empty Xcode app to V8 MVP, feature map, E2E tests, gates |
+| [12-swarm-operating-protocol.md](12-swarm-operating-protocol.md) | Autonomous dispatch loop, review, retries, handoff format, prompts |
+| [13-repo-and-toolchain.md](13-repo-and-toolchain.md) | XcodeGen plus SwiftPM decision, `ios/` layout, headless test pyramid, quality oracles |
+| [14-human-gates.md](14-human-gates.md) | Items that need a person or device, and swarm fallbacks |
 | [tickets/README.md](tickets/README.md) | Ticket board: 115 tickets V0–V8, owners, dependencies, E2E mapping |
 | [tickets/POST-MVP-backlog.md](tickets/POST-MVP-backlog.md) | Post-V8 P1/P2 requirements and pilot gates not yet ticketed |
 

@@ -2,6 +2,8 @@
 
 ## 1. Operating Model
 
+See also `12-swarm-operating-protocol.md` (dispatch loop, review, retries, handoffs), `13-repo-and-toolchain.md` (all code lives under `ios/`; ticket paths map to `VocalisKit` package targets, and only A0 edits `Package.swift` and `project.yml`), and `14-human-gates.md`. A read-only Reviewer role (R) approves every merge and does not count toward the writer cap.
+
 Use **5 agents total**:
 
 - **A0 — Integrator / Tech Lead**
@@ -25,7 +27,7 @@ If A2 workload is too large, split into A2-LLM and A2-STT after contracts are fr
 ### A0 — Integrator / Tech Lead
 
 Responsibilities:
-- Create and own `Vocalis.xcodeproj` / project config and package dependencies.
+- Create and own `ios/project.yml` (XcodeGen), `Package.swift`, and package dependencies.
 - Own app entry point, environment composition, shared contracts folder, build settings.
 - Own CI, branch/worktree integration, version tags, release gates.
 - Freeze interfaces before parallel implementation.
@@ -33,7 +35,7 @@ Responsibilities:
 - Run device builds/signing and final gate checklist.
 
 Owned paths (proposed):
-- `Vocalis.xcodeproj/**`
+- `ios/project.yml` (the `.xcodeproj` is generated and gitignored)
 - `Vocalis/App/**`
 - `Vocalis/Core/Contracts/**`
 - `Package.swift` / dependency config
@@ -48,7 +50,7 @@ Deliverables:
 
 Does not:
 - Implement feature screens, persistence, or model logic in parallel with feature agents.
-- Let agents edit `project.pbxproj`; all project file changes go through A0.
+- Let agents edit `project.yml` or `Package.swift`; target and dependency changes go through A0. There is no hand-edited `project.pbxproj`.
 
 ### A1 — UI + Accessibility Agent
 

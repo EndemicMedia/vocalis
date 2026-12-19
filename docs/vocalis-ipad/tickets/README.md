@@ -4,10 +4,13 @@ Plan-only ticket set for building the native iPad app from empty Xcode project t
 
 ## Board Rules
 
-- **Status values:** Todo, In Progress, Blocked, Review, Done.
+- **Status values:** Todo, In Progress, Review, Blocked, Done, Done-Pending-Human. Live status is in `state.json` (written only by A0); `tickets.json` is generated from these files by `scripts/swarm/tickets.py build`.
+- **Human gates:** tickets marked `needs_human` in `tickets.json` end as `Done-Pending-Human`, which satisfies downstream dependencies (see `../14-human-gates.md`).
+- **Gate override:** any gate-ticket text that requires a physical-iPad or manual-audit step (Lane B2, Lane C) is a human gate. The swarm completes everything automatable, records the step in the human queue, and sets `Done-Pending-Human`. Tags follow `../14-human-gates.md`.
+- **Paths:** short paths in tickets map to `ios/` package targets per `../13-repo-and-toolchain.md`.
 - **Owners:** A0 Integrator, A1 UI/Accessibility, A2 AI Runtime, A3 Data/ModelManager/Privacy, A4 QA/E2E.
 - **Max parallel coding agents:** 4 code writers + 1 QA (see `../10-agent-execution-plan.md`).
-- **Version gate:** a version closes only when its tickets are Done, CI E2E lane passes, required physical-iPad lane passes, and A0 tags it.
+- **Version gate:** a version closes when its tickets are Done or Done-Pending-Human, all automated levels (L0 to L5, Lane B1) pass, and A0 tags it. Physical-iPad and manual items (Lane B2, Lane C) are human gates that must all be closed before the `v1.0.0-mvp` tag.
 - **Requirement trace:** every ticket lists requirement IDs from `../02-requirements.md` or `N/A` for setup chores.
 - **Do not skip tests:** skipped or disabled E2E tests do not count as passing.
 - **No network:** except model download/update and user-initiated export.

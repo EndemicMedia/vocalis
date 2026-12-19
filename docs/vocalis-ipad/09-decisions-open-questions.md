@@ -73,6 +73,17 @@
 **Decision:** V8 ends with tag `v1.0.0-mvp` when all V0–V8 E2E, Lane B real-model gates, and Lane C manual accessibility/security audit pass. AAC user/SLP pilot validation and the dysarthric checkpoint decision remain public-launch gates after V8.  
 **Consequences:** V8 tickets do not include pilot recruitment or fine-tune productionization; `07-testing-validation.md` separates the V8 MVP gate from the post-V8 public launch gate.
 
+### ADR-012: XcodeGen thin app project plus local SwiftPM package; headless simulator testing
+
+**Status:** Accepted  
+**Decision:** Generate the iOS project with XcodeGen from `ios/project.yml` (gitignored `.xcodeproj`), keep nearly all code in the local `VocalisKit` Swift package, and verify with shell-only levels L0 to L5 on a headless iPad simulator and the Mac host (`13-repo-and-toolchain.md`). Tuist and hand-edited projects rejected.  
+**Consequences:** Agents add files without touching project config; most tests run via `swift test` in seconds; no human starts a simulator.
+
+### ADR-013: Autonomous swarm with explicit human gates
+
+**Status:** Accepted  
+**Decision:** The swarm runs under `12-swarm-operating-protocol.md`. Items needing accounts, physical devices, native review or license approval are `Done-Pending-Human` and do not block downstream tickets; all must close before `v1.0.0-mvp` (`14-human-gates.md`).
+
 ## 2. Open Questions
 
 | ID | Question | Options | Owner | Needed by |

@@ -12,6 +12,8 @@ Layers:
 7. Security/privacy tests.
 8. Clinical/pilot usability evaluation.
 
+Autonomous execution: levels L0 to L5 and Lane B1 are defined in `13-repo-and-toolchain.md` and run by agents via `scripts/ci/verify.sh`. Only Lane B2 and Lane C need a person (`14-human-gates.md`).
+
 CI:
 - Unit tests and static checks on every change.
 - UI tests on simulator for layout/flow where valid.

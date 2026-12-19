@@ -1,0 +1,2932 @@
+[
+  {
+    "id": "V0-T01",
+    "version": "V0",
+    "title": "Create SwiftUI iPad app target",
+    "file": "V0-empty-xcode.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [],
+    "requirements": [
+      "NFR-040",
+      "NFR-041"
+    ],
+    "group": "G0",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V0-T02",
+    "version": "V0",
+    "title": "Add unit and UI test targets",
+    "file": "V0-empty-xcode.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V0-T01"
+    ],
+    "requirements": [
+      "NFR-044"
+    ],
+    "group": "G0",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V0-T03",
+    "version": "V0",
+    "title": "Add CI build and smoke workflow",
+    "file": "V0-empty-xcode.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V0-T02"
+    ],
+    "requirements": [
+      "NFR-044"
+    ],
+    "group": "G0",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V0-T04",
+    "version": "V0",
+    "title": "Add app entry and environment stub",
+    "file": "V0-empty-xcode.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V0-T01"
+    ],
+    "requirements": [
+      "NFR-043",
+      "NFR-044"
+    ],
+    "group": "G0",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V0-T05",
+    "version": "V0",
+    "title": "Add project hygiene and offline-safe defaults",
+    "file": "V0-empty-xcode.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V0-T01"
+    ],
+    "requirements": [
+      "NFR-020",
+      "NFR-023"
+    ],
+    "group": "G0",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V0-T06",
+    "version": "V0",
+    "title": "Device build smoke and V0 gate",
+    "file": "V0-empty-xcode.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V0-T01",
+      "V0-T02",
+      "V0-T03",
+      "V0-T04",
+      "V0-T05"
+    ],
+    "requirements": [
+      "NFR-040"
+    ],
+    "group": "G0",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T01",
+    "version": "V1",
+    "title": "Freeze V1 shell contracts and navigation destinations",
+    "file": "V1-shell.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V0-T04"
+    ],
+    "requirements": [
+      "NFR-043",
+      "NFR-044"
+    ],
+    "group": "G1A",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T02",
+    "version": "V1",
+    "title": "App environment injection seam and test-mode composition",
+    "file": "V1-shell.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V1-T01"
+    ],
+    "requirements": [
+      "NFR-043",
+      "NFR-044"
+    ],
+    "group": "G1A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T03",
+    "version": "V1",
+    "title": "Adaptive iPad shell root and navigation container",
+    "file": "V1-shell.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V1-T01"
+    ],
+    "requirements": [
+      "NFR-040",
+      "NFR-041"
+    ],
+    "group": "G1A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T04",
+    "version": "V1",
+    "title": "Design tokens: typography, spacing, semantic colors",
+    "file": "V1-shell.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V1-T01"
+    ],
+    "requirements": [
+      "NFR-030",
+      "NFR-033",
+      "NFR-036"
+    ],
+    "group": "G1B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T05",
+    "version": "V1",
+    "title": "Localized strings scaffolding for shell UI",
+    "file": "V1-shell.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V1-T01"
+    ],
+    "requirements": [
+      "NFR-042"
+    ],
+    "group": "G1B",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T06",
+    "version": "V1",
+    "title": "Top-level navigation UI with accessibility identifiers",
+    "file": "V1-shell.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V1-T01",
+      "V1-T04",
+      "V1-T05"
+    ],
+    "requirements": [
+      "FR-091",
+      "FR-092",
+      "NFR-030",
+      "NFR-033"
+    ],
+    "group": "G1B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T07",
+    "version": "V1",
+    "title": "Placeholder screens for all destinations",
+    "file": "V1-shell.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V1-T06"
+    ],
+    "requirements": [
+      "NFR-033",
+      "NFR-041"
+    ],
+    "group": "G1B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T08",
+    "version": "V1",
+    "title": "Basic error/status component",
+    "file": "V1-shell.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V1-T04",
+      "V1-T05"
+    ],
+    "requirements": [
+      "FR-091",
+      "FR-096",
+      "NFR-033",
+      "NFR-034",
+      "NFR-036"
+    ],
+    "group": "G1B",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T09",
+    "version": "V1",
+    "title": "Test fixtures, fakes, and test support for shell",
+    "file": "V1-shell.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V1-T01",
+      "V1-T02"
+    ],
+    "requirements": [
+      "NFR-044"
+    ],
+    "group": "G1C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T10",
+    "version": "V1",
+    "title": "E2E-00 launch and E2E-01 navigation tests",
+    "file": "V1-shell.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V1-T03",
+      "V1-T06",
+      "V1-T07",
+      "V1-T09"
+    ],
+    "requirements": [
+      "NFR-007",
+      "NFR-044",
+      "NFR-047"
+    ],
+    "group": "G1C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T11",
+    "version": "V1",
+    "title": "Accessibility smoke tests and CI integration for V1",
+    "file": "V1-shell.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V1-T06",
+      "V1-T08",
+      "V1-T10"
+    ],
+    "requirements": [
+      "FR-091",
+      "FR-092",
+      "FR-093",
+      "FR-094",
+      "FR-095",
+      "NFR-030",
+      "NFR-047"
+    ],
+    "group": "G1C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V1-T12",
+    "version": "V1",
+    "title": "V1 gate: verification, regression check, and tag `v0.1.0-shell`",
+    "file": "V1-shell.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V0-T06",
+      "V1-T01",
+      "V1-T02",
+      "V1-T03",
+      "V1-T04",
+      "V1-T05",
+      "V1-T06",
+      "V1-T07",
+      "V1-T08",
+      "V1-T09",
+      "V1-T10",
+      "V1-T11"
+    ],
+    "requirements": [
+      "NFR-040",
+      "NFR-041",
+      "NFR-044",
+      "NFR-047"
+    ],
+    "group": "G1A",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T01",
+    "version": "V2",
+    "title": "Freeze V2 repository contracts",
+    "file": "V2-local-data.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V1-T12"
+    ],
+    "requirements": [
+      "NFR-043",
+      "NFR-044"
+    ],
+    "group": "G2A",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T02",
+    "version": "V2",
+    "title": "Project wiring, merge order, and CI updates for V2",
+    "file": "V2-local-data.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V2-T01"
+    ],
+    "requirements": [
+      "NFR-044"
+    ],
+    "group": "G2A",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T03",
+    "version": "V2",
+    "title": "SwiftData/SQLite schema with versioned migrations",
+    "file": "V2-local-data.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V2-T01"
+    ],
+    "requirements": [
+      "NFR-046",
+      "NFR-014"
+    ],
+    "group": "G2B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T04",
+    "version": "V2",
+    "title": "Repository implementations with atomic writes",
+    "file": "V2-local-data.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V2-T03"
+    ],
+    "requirements": [
+      "FR-047",
+      "FR-048",
+      "FR-064",
+      "FR-065",
+      "FR-069",
+      "NFR-014",
+      "NFR-044"
+    ],
+    "group": "G2B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T05",
+    "version": "V2",
+    "title": "Seed phrase bank with English and pt-BR starter phrases",
+    "file": "V2-local-data.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V2-T03"
+    ],
+    "requirements": [
+      "FR-047",
+      "FR-048"
+    ],
+    "group": "G2B",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T06",
+    "version": "V2",
+    "title": "History persistence foundation and history-disable mode",
+    "file": "V2-local-data.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V2-T04"
+    ],
+    "requirements": [
+      "FR-063",
+      "FR-064",
+      "FR-065",
+      "FR-066",
+      "FR-067",
+      "NFR-014"
+    ],
+    "group": "G2B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T07",
+    "version": "V2",
+    "title": "App data protection baseline and no-network guardrails",
+    "file": "V2-local-data.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V2-T03"
+    ],
+    "requirements": [
+      "NFR-021",
+      "NFR-023",
+      "NFR-025",
+      "NFR-030"
+    ],
+    "group": "G2B",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T08",
+    "version": "V2",
+    "title": "Phrases UI: list, search, add, edit, favorite, delete, undo",
+    "file": "V2-local-data.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V2-T01"
+    ],
+    "requirements": [
+      "FR-047",
+      "FR-048",
+      "FR-068",
+      "FR-069",
+      "FR-091",
+      "FR-092",
+      "FR-099",
+      "NFR-030",
+      "NFR-036",
+      "NFR-054"
+    ],
+    "group": "G2C",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T09",
+    "version": "V2",
+    "title": "Minimal history UI and history-disable setting",
+    "file": "V2-local-data.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V2-T01"
+    ],
+    "requirements": [
+      "FR-063",
+      "FR-064",
+      "FR-065",
+      "FR-066",
+      "FR-091",
+      "FR-092",
+      "NFR-030",
+      "NFR-036"
+    ],
+    "group": "G2C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T10",
+    "version": "V2",
+    "title": "Deterministic fakes, fixtures, and repository/migration test suites",
+    "file": "V2-local-data.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V2-T01"
+    ],
+    "requirements": [
+      "NFR-044",
+      "NFR-046",
+      "NFR-014"
+    ],
+    "group": "G2D",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T11",
+    "version": "V2",
+    "title": "E2E-02, E2E-02b, and offline/no-network verification",
+    "file": "V2-local-data.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V2-T08",
+      "V2-T09",
+      "V2-T10"
+    ],
+    "requirements": [
+      "FR-047",
+      "FR-048",
+      "FR-064",
+      "FR-065",
+      "FR-066",
+      "FR-068",
+      "FR-069",
+      "NFR-023",
+      "NFR-030"
+    ],
+    "group": "G2D",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V2-T12",
+    "version": "V2",
+    "title": "V2 integration, device gate, and `v0.2.0-data` tag",
+    "file": "V2-local-data.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V2-T01",
+      "V2-T02",
+      "V2-T03",
+      "V2-T04",
+      "V2-T05",
+      "V2-T06",
+      "V2-T07",
+      "V2-T08",
+      "V2-T09",
+      "V2-T10",
+      "V2-T11"
+    ],
+    "requirements": [
+      "NFR-014",
+      "NFR-021",
+      "NFR-023",
+      "NFR-025",
+      "NFR-044",
+      "NFR-046"
+    ],
+    "group": "G2A",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T01",
+    "version": "V3",
+    "title": "Freeze TTSService and output/history wiring contracts",
+    "file": "V3-tts-speak.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V2-T12"
+    ],
+    "requirements": [
+      "NFR-043",
+      "NFR-044",
+      "FR-056",
+      "FR-063"
+    ],
+    "group": "G3 (pre-freeze, serial)",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T02",
+    "version": "V3",
+    "title": "AVSpeechSynthesizer TTS adapter",
+    "file": "V3-tts-speak.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T01"
+    ],
+    "requirements": [
+      "FR-056",
+      "FR-057",
+      "FR-058",
+      "NFR-003",
+      "NFR-013",
+      "NFR-043"
+    ],
+    "group": "G3A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T03",
+    "version": "V3",
+    "title": "System voice catalog and pt-BR voice availability check",
+    "file": "V3-tts-speak.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T01"
+    ],
+    "requirements": [
+      "FR-057",
+      "FR-058",
+      "NFR-042"
+    ],
+    "group": "G3A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T04",
+    "version": "V3",
+    "title": "Output card and speaking state UI",
+    "file": "V3-tts-speak.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V3-T01"
+    ],
+    "requirements": [
+      "FR-056",
+      "FR-058",
+      "FR-059",
+      "FR-091",
+      "FR-092",
+      "FR-096",
+      "NFR-030",
+      "NFR-034",
+      "NFR-036",
+      "NFR-041"
+    ],
+    "group": "G3B",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T05",
+    "version": "V3",
+    "title": "Phrase tap -> immediate speak pipeline and TTS error fallback",
+    "file": "V3-tts-speak.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T01",
+      "V3-T04"
+    ],
+    "requirements": [
+      "FR-011",
+      "FR-012",
+      "FR-056",
+      "FR-058",
+      "FR-097",
+      "NFR-012",
+      "NFR-013"
+    ],
+    "group": "G3B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T06",
+    "version": "V3",
+    "title": "TTS settings UI (rate, pitch, voice selection)",
+    "file": "V3-tts-speak.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T01",
+      "V3-T03"
+    ],
+    "requirements": [
+      "FR-057",
+      "FR-091",
+      "FR-092",
+      "NFR-030",
+      "NFR-036"
+    ],
+    "group": "G3B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T07",
+    "version": "V3",
+    "title": "History persistence for direct phrase speaks",
+    "file": "V3-tts-speak.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T01"
+    ],
+    "requirements": [
+      "FR-063",
+      "FR-064",
+      "FR-011",
+      "NFR-014",
+      "NFR-023"
+    ],
+    "group": "G3C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T08",
+    "version": "V3",
+    "title": "History delete single, clear all, and save utterance as phrase",
+    "file": "V3-tts-speak.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T07"
+    ],
+    "requirements": [
+      "FR-064",
+      "FR-065",
+      "FR-067",
+      "FR-068",
+      "FR-047",
+      "NFR-014"
+    ],
+    "group": "G3C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T09",
+    "version": "V3",
+    "title": "History UI: list, delete, clear, save-as-phrase actions",
+    "file": "V3-tts-speak.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T01",
+      "V3-T04"
+    ],
+    "requirements": [
+      "FR-063",
+      "FR-064",
+      "FR-065",
+      "FR-067",
+      "FR-091",
+      "FR-092",
+      "FR-096",
+      "NFR-034"
+    ],
+    "group": "G3B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T10",
+    "version": "V3",
+    "title": "Deterministic fake TTS adapter and test fixtures",
+    "file": "V3-tts-speak.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T01"
+    ],
+    "requirements": [
+      "NFR-044",
+      "NFR-013"
+    ],
+    "group": "G3D",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T11",
+    "version": "V3",
+    "title": "V3 unit, integration, and UI test suite",
+    "file": "V3-tts-speak.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V3-T10"
+    ],
+    "requirements": [
+      "FR-056",
+      "FR-057",
+      "FR-058",
+      "FR-063",
+      "FR-064",
+      "FR-065",
+      "FR-067",
+      "FR-091",
+      "FR-092",
+      "NFR-013",
+      "NFR-023",
+      "NFR-044"
+    ],
+    "group": "G3D",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T12",
+    "version": "V3",
+    "title": "E2E-03, E2E-03b, E2E-03c flows",
+    "file": "V3-tts-speak.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T10",
+      "V3-T11"
+    ],
+    "requirements": [
+      "FR-011",
+      "FR-056",
+      "FR-058",
+      "FR-063",
+      "FR-064",
+      "FR-065",
+      "FR-067",
+      "FR-097",
+      "NFR-010",
+      "NFR-013"
+    ],
+    "group": "G3D",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T13",
+    "version": "V3",
+    "title": "V3 integration merge and CI updates",
+    "file": "V3-tts-speak.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T02",
+      "V3-T03",
+      "V3-T04",
+      "V3-T05",
+      "V3-T06",
+      "V3-T07",
+      "V3-T08",
+      "V3-T09"
+    ],
+    "requirements": [
+      "NFR-043",
+      "NFR-044"
+    ],
+    "group": "G3 (integration, serial)",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V3-T14",
+    "version": "V3",
+    "title": "V3 device gate and version release gate",
+    "file": "V3-tts-speak.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V3-T01",
+      "V3-T02",
+      "V3-T03",
+      "V3-T04",
+      "V3-T05",
+      "V3-T06",
+      "V3-T07",
+      "V3-T08",
+      "V3-T09",
+      "V3-T10",
+      "V3-T11",
+      "V3-T12",
+      "V3-T13"
+    ],
+    "requirements": [
+      "FR-056",
+      "FR-057",
+      "FR-063",
+      "FR-072",
+      "NFR-003",
+      "NFR-010",
+      "NFR-013",
+      "NFR-023",
+      "NFR-030",
+      "NFR-034",
+      "NFR-036",
+      "NFR-043",
+      "NFR-044",
+      "NFR-054"
+    ],
+    "group": "G3 (gate, serial)",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T01",
+    "version": "V4",
+    "title": "Freeze V4 contracts: LLMService, ExpansionService, Candidate, GuardrailPolicy, save wiring",
+    "file": "V4-text-expansion.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V3-T14"
+    ],
+    "requirements": [
+      "NFR-043",
+      "NFR-044"
+    ],
+    "group": "G4A",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T02",
+    "version": "V4",
+    "title": "Local LLM runtime adapter (MLX Swift prototype or confirmed CoreML-LLM path)",
+    "file": "V4-text-expansion.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V4-T01"
+    ],
+    "requirements": [
+      "FR-031",
+      "FR-033",
+      "NFR-001",
+      "NFR-004",
+      "NFR-043"
+    ],
+    "group": "G4B",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T03",
+    "version": "V4",
+    "title": "Prompt builder with bounded context and structured output contract",
+    "file": "V4-text-expansion.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T01"
+    ],
+    "requirements": [
+      "FR-031",
+      "FR-033",
+      "FR-038",
+      "FR-045"
+    ],
+    "group": "G4B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T04",
+    "version": "V4",
+    "title": "Structured candidate parser and candidate ranker/diversity",
+    "file": "V4-text-expansion.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T03"
+    ],
+    "requirements": [
+      "FR-031",
+      "FR-033",
+      "FR-039"
+    ],
+    "group": "G4B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T05",
+    "version": "V4",
+    "title": "Guardrails: non-empty, length, meaning preservation, safety policy",
+    "file": "V4-text-expansion.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T01",
+      "V4-T04"
+    ],
+    "requirements": [
+      "FR-038",
+      "FR-045",
+      "FR-099",
+      "NFR-051",
+      "NFR-054"
+    ],
+    "group": "G4B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T06",
+    "version": "V4",
+    "title": "ExpansionService orchestration: cancel/retry/timeout and fallback routing",
+    "file": "V4-text-expansion.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T02",
+      "V4-T03",
+      "V4-T04",
+      "V4-T05"
+    ],
+    "requirements": [
+      "FR-012",
+      "FR-031",
+      "FR-039",
+      "FR-045",
+      "FR-097",
+      "NFR-012",
+      "NFR-013"
+    ],
+    "group": "G4B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T07",
+    "version": "V4",
+    "title": "Deterministic fake LLM adapter and expansion fixtures",
+    "file": "V4-text-expansion.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T01"
+    ],
+    "requirements": [
+      "NFR-044"
+    ],
+    "group": "G4C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T08",
+    "version": "V4",
+    "title": "Candidate UI: input, candidates, select/edit/speak, retry/cancel, states",
+    "file": "V4-text-expansion.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V4-T01"
+    ],
+    "requirements": [
+      "FR-010",
+      "FR-012",
+      "FR-031",
+      "FR-032",
+      "FR-033",
+      "FR-034",
+      "FR-035",
+      "FR-039",
+      "FR-045",
+      "FR-091",
+      "FR-092",
+      "FR-097",
+      "NFR-054"
+    ],
+    "group": "G4D",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T09",
+    "version": "V4",
+    "title": "Candidate/history/phrase-bank persistence wiring",
+    "file": "V4-text-expansion.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T01"
+    ],
+    "requirements": [
+      "FR-035",
+      "FR-063",
+      "FR-064",
+      "FR-067",
+      "FR-099",
+      "FR-100",
+      "NFR-014"
+    ],
+    "group": "G4D",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T10",
+    "version": "V4",
+    "title": "Golden eval harness and guardrail baseline report",
+    "file": "V4-text-expansion.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T05",
+      "V4-T07"
+    ],
+    "requirements": [
+      "FR-038",
+      "NFR-051"
+    ],
+    "group": "G4C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T11",
+    "version": "V4",
+    "title": "Lane B device gate script: real local model smoke",
+    "file": "V4-text-expansion.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T02",
+      "V4-T06",
+      "V4-T07"
+    ],
+    "requirements": [
+      "FR-031",
+      "FR-033",
+      "NFR-001",
+      "NFR-004",
+      "NFR-013"
+    ],
+    "group": "G4C",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T12",
+    "version": "V4",
+    "title": "E2E-04, 04b, 04c, 04d and expansion E2E suite",
+    "file": "V4-text-expansion.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T07",
+      "V4-T08",
+      "V4-T09"
+    ],
+    "requirements": [
+      "FR-010",
+      "FR-012",
+      "FR-031",
+      "FR-032",
+      "FR-033",
+      "FR-034",
+      "FR-035",
+      "FR-039",
+      "FR-045",
+      "FR-063",
+      "FR-064",
+      "FR-097",
+      "FR-099"
+    ],
+    "group": "G4C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V4-T13",
+    "version": "V4",
+    "title": "V4 integration, privacy audit, and version gate",
+    "file": "V4-text-expansion.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T01",
+      "V4-T02",
+      "V4-T03",
+      "V4-T04",
+      "V4-T05",
+      "V4-T06",
+      "V4-T07",
+      "V4-T08",
+      "V4-T09",
+      "V4-T10",
+      "V4-T11",
+      "V4-T12"
+    ],
+    "requirements": [
+      "FR-031",
+      "FR-033",
+      "FR-038",
+      "FR-045",
+      "FR-091",
+      "FR-097",
+      "FR-099",
+      "FR-100",
+      "NFR-001",
+      "NFR-004",
+      "NFR-010",
+      "NFR-012",
+      "NFR-013",
+      "NFR-023",
+      "NFR-043",
+      "NFR-044",
+      "NFR-051",
+      "NFR-054"
+    ],
+    "group": "G4A",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T01",
+    "version": "V5",
+    "title": "Freeze V5 contracts and integrate project wiring",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V4-T13"
+    ],
+    "requirements": [
+      "NFR-043",
+      "NFR-044"
+    ],
+    "group": "G5A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T02",
+    "version": "V5",
+    "title": "Profile, style, context, vocabulary, and feedback persistence",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V5-T01"
+    ],
+    "requirements": [
+      "FR-006",
+      "FR-040",
+      "FR-046",
+      "FR-049",
+      "FR-050",
+      "FR-051",
+      "FR-053",
+      "FR-054",
+      "NFR-014",
+      "NFR-046"
+    ],
+    "group": "G5B",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T03",
+    "version": "V5",
+    "title": "Style-aware and urgent-mode prompt behavior",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V5-T01"
+    ],
+    "requirements": [
+      "FR-036",
+      "FR-037",
+      "FR-038",
+      "FR-043",
+      "FR-044",
+      "FR-049",
+      "FR-050",
+      "FR-054",
+      "FR-061",
+      "FR-099",
+      "NFR-051",
+      "NFR-054",
+      "NFR-055"
+    ],
+    "group": "G5C",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T04",
+    "version": "V5",
+    "title": "Urgent phrase sheet provider (LLM-independent)",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V5-T01"
+    ],
+    "requirements": [
+      "FR-037",
+      "FR-098",
+      "FR-061",
+      "NFR-055"
+    ],
+    "group": "G5B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T05",
+    "version": "V5",
+    "title": "Personalize hub: style editor, context, vocabulary, learned preferences UI",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V5-T01",
+      "V5-T02"
+    ],
+    "requirements": [
+      "FR-040",
+      "FR-046",
+      "FR-049",
+      "FR-050",
+      "FR-051",
+      "FR-053",
+      "FR-054",
+      "FR-091",
+      "FR-093",
+      "FR-096",
+      "NFR-033"
+    ],
+    "group": "G5A",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T06",
+    "version": "V5",
+    "title": "Urgent mode and Quick Wit UI",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V5-T01",
+      "V5-T04"
+    ],
+    "requirements": [
+      "FR-037",
+      "FR-040",
+      "FR-043",
+      "FR-044",
+      "FR-058",
+      "FR-061",
+      "FR-091",
+      "FR-096",
+      "FR-098",
+      "NFR-055"
+    ],
+    "group": "G5A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T07",
+    "version": "V5",
+    "title": "pt-BR onboarding and first-run flow",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V5-T01",
+      "V5-T02"
+    ],
+    "requirements": [
+      "FR-001",
+      "FR-002",
+      "FR-006",
+      "FR-007",
+      "FR-023A",
+      "NFR-026",
+      "NFR-033",
+      "NFR-042"
+    ],
+    "group": "G5A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T08",
+    "version": "V5",
+    "title": "pt-BR phrase bank seed, TTS voice check, and history search/tag basics",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V5-T01",
+      "V5-T02"
+    ],
+    "requirements": [
+      "FR-011",
+      "FR-023A",
+      "FR-047",
+      "FR-069",
+      "NFR-042"
+    ],
+    "group": "G5B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T09",
+    "version": "V5",
+    "title": "pt-BR LLM prompt variants and evaluation",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V5-T01",
+      "V5-T03"
+    ],
+    "requirements": [
+      "FR-023A",
+      "FR-036",
+      "FR-038",
+      "NFR-051"
+    ],
+    "group": "G5C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T10",
+    "version": "V5",
+    "title": "QA fixtures, fakes, and E2E-05 suite",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V5-T01"
+    ],
+    "requirements": [
+      "FR-040",
+      "NFR-044",
+      "NFR-047"
+    ],
+    "group": "G5D",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T11",
+    "version": "V5",
+    "title": "Localization scaffolding and pt-BR string review",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V5-T01",
+      "V5-T07"
+    ],
+    "requirements": [
+      "FR-023A",
+      "NFR-042",
+      "NFR-033"
+    ],
+    "group": "G5A",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T12",
+    "version": "V5",
+    "title": "Lane B real-model pt-BR device smoke",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V5-T03",
+      "V5-T04",
+      "V5-T08",
+      "V5-T09",
+      "V5-T10"
+    ],
+    "requirements": [
+      "FR-023A",
+      "FR-036",
+      "FR-037",
+      "NFR-010",
+      "NFR-051",
+      "NFR-055"
+    ],
+    "group": "G5D",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V5-T13",
+    "version": "V5",
+    "title": "V5 gate: integration, full regression, and tag",
+    "file": "V5-personalization-ptbr.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V5-T01",
+      "V5-T02",
+      "V5-T03",
+      "V5-T04",
+      "V5-T05",
+      "V5-T06",
+      "V5-T07",
+      "V5-T08",
+      "V5-T09",
+      "V5-T10",
+      "V5-T11",
+      "V5-T12"
+    ],
+    "requirements": [
+      "FR-040",
+      "NFR-010",
+      "NFR-020",
+      "NFR-023",
+      "NFR-042",
+      "NFR-044",
+      "NFR-047"
+    ],
+    "group": "G5A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T01",
+    "version": "V6",
+    "title": "Freeze STT, audio, VAD, and session contracts",
+    "file": "V6-speech-stt.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V5-T13"
+    ],
+    "requirements": [
+      "NFR-043",
+      "NFR-044",
+      "FR-013",
+      "FR-021"
+    ],
+    "group": "G6A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T02",
+    "version": "V6",
+    "title": "STT model manifest metadata and registry seed",
+    "file": "V6-speech-stt.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V6-T01"
+    ],
+    "requirements": [
+      "FR-022",
+      "FR-024",
+      "FR-025",
+      "FR-070",
+      "NFR-048"
+    ],
+    "group": "G6A",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T03",
+    "version": "V6",
+    "title": "Microphone permission flow and denied guidance",
+    "file": "V6-speech-stt.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T01"
+    ],
+    "requirements": [
+      "FR-020",
+      "FR-023A",
+      "NFR-022",
+      "FR-097",
+      "NFR-033"
+    ],
+    "group": "G6B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T04",
+    "version": "V6",
+    "title": "Push-to-talk capture UI and listening state",
+    "file": "V6-speech-stt.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T01",
+      "V6-T03"
+    ],
+    "requirements": [
+      "FR-013",
+      "FR-012",
+      "FR-091",
+      "FR-092",
+      "NFR-032",
+      "NFR-034"
+    ],
+    "group": "G6B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T05",
+    "version": "V6",
+    "title": "AVAudioEngine capture and format conversion",
+    "file": "V6-speech-stt.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T01"
+    ],
+    "requirements": [
+      "FR-013",
+      "FR-021",
+      "FR-030",
+      "NFR-002",
+      "NFR-013"
+    ],
+    "group": "G6C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T06",
+    "version": "V6",
+    "title": "VAD and deterministic segmentation",
+    "file": "V6-speech-stt.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T01",
+      "V6-T05"
+    ],
+    "requirements": [
+      "FR-014",
+      "FR-028",
+      "NFR-013"
+    ],
+    "group": "G6C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T07",
+    "version": "V6",
+    "title": "STT router policy and language routing",
+    "file": "V6-speech-stt.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V6-T01",
+      "V6-T02",
+      "V6-T06"
+    ],
+    "requirements": [
+      "FR-016",
+      "FR-022",
+      "FR-023",
+      "FR-023A",
+      "FR-024",
+      "FR-025",
+      "FR-026",
+      "FR-030",
+      "NFR-012",
+      "NFR-043"
+    ],
+    "group": "G6C",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T08",
+    "version": "V6",
+    "title": "CoreML STT adapters (pt-BR Parakeet, base Parakeet, Fluid Speech Mini, Whisper, Moonshine)",
+    "file": "V6-speech-stt.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V6-T01",
+      "V6-T02",
+      "V6-T07"
+    ],
+    "requirements": [
+      "FR-022",
+      "FR-023",
+      "FR-024",
+      "FR-025",
+      "FR-030",
+      "NFR-002",
+      "NFR-004",
+      "NFR-043"
+    ],
+    "group": "G6C",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T09",
+    "version": "V6",
+    "title": "Transcript edit UI and low-confidence state",
+    "file": "V6-speech-stt.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T01",
+      "V6-T04"
+    ],
+    "requirements": [
+      "FR-015",
+      "FR-023A",
+      "FR-027",
+      "FR-091",
+      "FR-099",
+      "NFR-032",
+      "NFR-036"
+    ],
+    "group": "G6B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T10",
+    "version": "V6",
+    "title": "Temp audio storage, TTL, and cleanup",
+    "file": "V6-speech-stt.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T01",
+      "V6-T05"
+    ],
+    "requirements": [
+      "FR-076",
+      "FR-021",
+      "FR-080",
+      "NFR-020",
+      "NFR-023",
+      "NFR-025"
+    ],
+    "group": "G6C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T11",
+    "version": "V6",
+    "title": "Fake audio capture and fake STT fixtures for CI",
+    "file": "V6-speech-stt.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T01"
+    ],
+    "requirements": [
+      "NFR-044",
+      "FR-021"
+    ],
+    "group": "G6B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T12",
+    "version": "V6",
+    "title": "V6 E2E suite (Lane A)",
+    "file": "V6-speech-stt.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V6-T03",
+      "V6-T04",
+      "V6-T07",
+      "V6-T09",
+      "V6-T11"
+    ],
+    "requirements": [
+      "FR-012",
+      "FR-013",
+      "FR-015",
+      "FR-020",
+      "FR-021",
+      "FR-027",
+      "NFR-010",
+      "NFR-013",
+      "NFR-020"
+    ],
+    "group": "G6D",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T13",
+    "version": "V6",
+    "title": "V6 unit and integration test coverage",
+    "file": "V6-speech-stt.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T05",
+      "V6-T06",
+      "V6-T07",
+      "V6-T08",
+      "V6-T10"
+    ],
+    "requirements": [
+      "NFR-004",
+      "NFR-010",
+      "NFR-012",
+      "NFR-013",
+      "NFR-023",
+      "NFR-044"
+    ],
+    "group": "G6D",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T14",
+    "version": "V6",
+    "title": "Lane B real-device speech gate script and report",
+    "file": "V6-speech-stt.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T08",
+      "V6-T10",
+      "V6-T12",
+      "V6-T13"
+    ],
+    "requirements": [
+      "FR-013",
+      "FR-021",
+      "FR-022",
+      "FR-023",
+      "FR-023A",
+      "FR-028",
+      "NFR-002",
+      "NFR-004",
+      "NFR-005"
+    ],
+    "group": "G6D",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V6-T15",
+    "version": "V6",
+    "title": "V6 gate: integration, full CI, device gate, tag `v0.6.0-speech`",
+    "file": "V6-speech-stt.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T01",
+      "V6-T02",
+      "V6-T03",
+      "V6-T04",
+      "V6-T05",
+      "V6-T06",
+      "V6-T07",
+      "V6-T08",
+      "V6-T09",
+      "V6-T10",
+      "V6-T11",
+      "V6-T12",
+      "V6-T13",
+      "V6-T14"
+    ],
+    "requirements": [
+      "FR-021",
+      "FR-076",
+      "FR-023A",
+      "NFR-010",
+      "NFR-011",
+      "NFR-020",
+      "NFR-023",
+      "NFR-044"
+    ],
+    "group": "G6D",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T01",
+    "version": "V7",
+    "title": "Freeze ModelManager, ModelDescriptor, ModelInstallState contracts",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V6-T15"
+    ],
+    "requirements": [
+      "FR-003",
+      "FR-070",
+      "NFR-043",
+      "NFR-044"
+    ],
+    "group": "G7 (spine)",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T02",
+    "version": "V7",
+    "title": "Model catalog and approved manifests with license review",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T01"
+    ],
+    "requirements": [
+      "FR-070",
+      "FR-022",
+      "FR-024",
+      "FR-025",
+      "NFR-048",
+      "NFR-024"
+    ],
+    "group": "G7A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T03",
+    "version": "V7",
+    "title": "Model registry and atomic install layout",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T01",
+      "V7-T02"
+    ],
+    "requirements": [
+      "FR-070",
+      "FR-074",
+      "NFR-014",
+      "NFR-025"
+    ],
+    "group": "G7A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T04",
+    "version": "V7",
+    "title": "Download engine: HTTPS, resumable, pause/resume/cancel/retry",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V7-T01",
+      "V7-T03"
+    ],
+    "requirements": [
+      "FR-003",
+      "FR-073",
+      "NFR-024"
+    ],
+    "group": "G7A",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T05",
+    "version": "V7",
+    "title": "Checksum verification, quarantine, and last-known-good retention",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T03",
+      "V7-T04"
+    ],
+    "requirements": [
+      "FR-003",
+      "FR-070",
+      "FR-071",
+      "NFR-015",
+      "NFR-024"
+    ],
+    "group": "G7A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T06",
+    "version": "V7",
+    "title": "Storage accounting and free-space display",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V7-T03"
+    ],
+    "requirements": [
+      "FR-073",
+      "NFR-008"
+    ],
+    "group": "G7A",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T07",
+    "version": "V7",
+    "title": "Model load/unload hooks and adapter lifecycle integration",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T01"
+    ],
+    "requirements": [
+      "FR-003",
+      "FR-070",
+      "FR-071",
+      "NFR-012",
+      "NFR-043"
+    ],
+    "group": "G7B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T08",
+    "version": "V7",
+    "title": "Model mode (Fast/Balanced/Accurate) and capability/thermal gating",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T01",
+      "V7-T07"
+    ],
+    "requirements": [
+      "FR-025",
+      "FR-077",
+      "FR-078",
+      "NFR-004",
+      "NFR-005"
+    ],
+    "group": "G7B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T09",
+    "version": "V7",
+    "title": "Offline readiness evaluation and indicator state",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T03",
+      "V7-T05"
+    ],
+    "requirements": [
+      "FR-004",
+      "FR-072",
+      "FR-097",
+      "NFR-010"
+    ],
+    "group": "G7A",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T10",
+    "version": "V7",
+    "title": "Settings/Model Manager UI: list, progress, actions, storage",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V7-T01"
+    ],
+    "requirements": [
+      "FR-003",
+      "FR-070",
+      "FR-073",
+      "FR-091",
+      "NFR-008",
+      "NFR-033"
+    ],
+    "group": "G7C",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T11",
+    "version": "V7",
+    "title": "Offline readiness summary and model mode UI",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T01"
+    ],
+    "requirements": [
+      "FR-004",
+      "FR-072",
+      "FR-077",
+      "FR-078",
+      "FR-091",
+      "FR-097",
+      "NFR-034",
+      "NFR-036"
+    ],
+    "group": "G7C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T12",
+    "version": "V7",
+    "title": "Deterministic fake model manager and local model package fixture",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T01"
+    ],
+    "requirements": [
+      "NFR-044",
+      "NFR-010"
+    ],
+    "group": "G7D",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T13",
+    "version": "V7",
+    "title": "E2E-07 suite: install, offline-ready, corrupt, pause/resume, space, delete, rollback",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V7-T04",
+      "V7-T05",
+      "V7-T06",
+      "V7-T07",
+      "V7-T09",
+      "V7-T10",
+      "V7-T11",
+      "V7-T12"
+    ],
+    "requirements": [
+      "FR-003",
+      "FR-004",
+      "FR-070",
+      "FR-071",
+      "FR-072",
+      "FR-073",
+      "FR-074",
+      "NFR-010",
+      "NFR-015",
+      "NFR-025"
+    ],
+    "group": "G7D",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T14",
+    "version": "V7",
+    "title": "Lane B real-device offline gate script and report",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T13"
+    ],
+    "requirements": [
+      "FR-003",
+      "FR-004",
+      "FR-071",
+      "FR-072",
+      "FR-074",
+      "NFR-004",
+      "NFR-005",
+      "NFR-010",
+      "NFR-015"
+    ],
+    "group": "G7D",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V7-T15",
+    "version": "V7",
+    "title": "V7 gate: offline readiness, full E2E, device gate, tag v0.7.0-offline",
+    "file": "V7-model-manager-offline.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T01",
+      "V7-T02",
+      "V7-T03",
+      "V7-T04",
+      "V7-T05",
+      "V7-T06",
+      "V7-T07",
+      "V7-T08",
+      "V7-T09",
+      "V7-T10",
+      "V7-T11",
+      "V7-T12",
+      "V7-T13",
+      "V7-T14"
+    ],
+    "requirements": [
+      "FR-003",
+      "FR-004",
+      "FR-070",
+      "FR-071",
+      "FR-072",
+      "FR-073",
+      "FR-074",
+      "FR-078",
+      "FR-089",
+      "FR-091",
+      "FR-097",
+      "NFR-010",
+      "NFR-015",
+      "NFR-024",
+      "NFR-044",
+      "NFR-048"
+    ],
+    "group": "G7 (spine)",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T01",
+    "version": "V8",
+    "title": "Freeze V8 contracts: ExportImportService, SecurityService, DiagnosticsService, final states",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V7-T15"
+    ],
+    "requirements": [
+      "FR-083",
+      "FR-084",
+      "FR-087",
+      "FR-089",
+      "NFR-043",
+      "NFR-045"
+    ],
+    "group": "G8A (blocking for G8B/G8C/G8D)",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T02",
+    "version": "V8",
+    "title": "Local export bundle implementation",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V8-T01"
+    ],
+    "requirements": [
+      "FR-008",
+      "FR-083",
+      "FR-080",
+      "NFR-020",
+      "NFR-026"
+    ],
+    "group": "G8B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T03",
+    "version": "V8",
+    "title": "Local import with validation, preview, and safe rejection",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V8-T02"
+    ],
+    "requirements": [
+      "FR-008",
+      "FR-084",
+      "FR-081",
+      "NFR-014",
+      "NFR-025"
+    ],
+    "group": "G8B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T04",
+    "version": "V8",
+    "title": "Delete all data, model deletion separation, and retention cleanup",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V8-T01"
+    ],
+    "requirements": [
+      "FR-081",
+      "FR-090",
+      "FR-076",
+      "NFR-025",
+      "NFR-014",
+      "NFR-023"
+    ],
+    "group": "G8B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T05",
+    "version": "V8",
+    "title": "App lock via device authentication and file/backup protection",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V8-T01"
+    ],
+    "requirements": [
+      "FR-087",
+      "NFR-021",
+      "NFR-022"
+    ],
+    "group": "G8B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T06",
+    "version": "V8",
+    "title": "Local-only diagnostics ring buffer and content-free logging",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V8-T01"
+    ],
+    "requirements": [
+      "FR-089",
+      "FR-100",
+      "NFR-023",
+      "NFR-045",
+      "NFR-027"
+    ],
+    "group": "G8B",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T07",
+    "version": "V8",
+    "title": "Thermal/memory/battery fallback policy and real-model tuning",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V8-T01"
+    ],
+    "requirements": [
+      "FR-077",
+      "FR-023",
+      "FR-025",
+      "NFR-004",
+      "NFR-005",
+      "NFR-006",
+      "NFR-012"
+    ],
+    "group": "G8C",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T08",
+    "version": "V8",
+    "title": "Full accessibility remediation pass",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V8-T01"
+    ],
+    "requirements": [
+      "FR-091",
+      "FR-092",
+      "FR-093",
+      "FR-094",
+      "FR-095",
+      "FR-096",
+      "NFR-030",
+      "NFR-031",
+      "NFR-032",
+      "NFR-033",
+      "NFR-034",
+      "NFR-035",
+      "NFR-036",
+      "NFR-047"
+    ],
+    "group": "G8C",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T09",
+    "version": "V8",
+    "title": "Error/empty/offline state completion across all screens",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V8-T01"
+    ],
+    "requirements": [
+      "FR-097",
+      "FR-098",
+      "FR-020",
+      "FR-023",
+      "FR-027",
+      "NFR-010",
+      "NFR-012",
+      "NFR-013",
+      "NFR-033"
+    ],
+    "group": "G8C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T10",
+    "version": "V8",
+    "title": "Export/import/app lock/diagnostics/privacy UI and pt-BR + English localization verification",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V8-T01"
+    ],
+    "requirements": [
+      "FR-008",
+      "FR-083",
+      "FR-084",
+      "FR-086",
+      "FR-087",
+      "FR-089",
+      "FR-100",
+      "NFR-026",
+      "NFR-042"
+    ],
+    "group": "G8C",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T11",
+    "version": "V8",
+    "title": "E2E-08 suite, security/network/log tests, and fixtures",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V8-T01",
+      "V8-T02",
+      "V8-T03",
+      "V8-T04",
+      "V8-T05",
+      "V8-T06",
+      "V8-T08",
+      "V8-T09",
+      "V8-T10"
+    ],
+    "requirements": [
+      "FR-005",
+      "FR-008",
+      "FR-080",
+      "FR-081",
+      "FR-082",
+      "FR-083",
+      "FR-084",
+      "FR-087",
+      "FR-089",
+      "FR-091",
+      "NFR-010",
+      "NFR-020",
+      "NFR-023",
+      "NFR-025",
+      "NFR-047"
+    ],
+    "group": "G8D",
+    "needs_human": false,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T12",
+    "version": "V8",
+    "title": "Lane B real-model device gates: 30-minute soak, pt-BR end-to-end, offline, network capture",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V8-T07",
+      "V8-T11"
+    ],
+    "requirements": [
+      "FR-022",
+      "FR-072",
+      "FR-077",
+      "NFR-004",
+      "NFR-005",
+      "NFR-006",
+      "NFR-010",
+      "NFR-020",
+      "NFR-040"
+    ],
+    "group": "G8D",
+    "needs_human": true,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T13",
+    "version": "V8",
+    "title": "Lane C manual accessibility audit and security/privacy checklist",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A4",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V8-T05",
+      "V8-T06",
+      "V8-T08",
+      "V8-T09",
+      "V8-T10"
+    ],
+    "requirements": [
+      "FR-091",
+      "FR-092",
+      "FR-094",
+      "FR-095",
+      "FR-096",
+      "FR-086",
+      "NFR-021",
+      "NFR-022",
+      "NFR-023",
+      "NFR-026",
+      "NFR-027",
+      "NFR-030",
+      "NFR-031",
+      "NFR-032",
+      "NFR-047"
+    ],
+    "group": "G8D",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T14",
+    "version": "V8",
+    "title": "App Store privacy/license attribution prep and known limitations",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V8-T06",
+      "V8-T10"
+    ],
+    "requirements": [
+      "FR-086",
+      "NFR-026",
+      "NFR-027",
+      "NFR-048",
+      "NFR-050",
+      "NFR-054",
+      "NFR-055"
+    ],
+    "group": "G8A",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V8-T15",
+    "version": "V8",
+    "title": "V8 MVP release gate",
+    "file": "V8-mvp-hardening.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V8-T01",
+      "V8-T02",
+      "V8-T03",
+      "V8-T04",
+      "V8-T05",
+      "V8-T06",
+      "V8-T07",
+      "V8-T08",
+      "V8-T09",
+      "V8-T10",
+      "V8-T11",
+      "V8-T12",
+      "V8-T13",
+      "V8-T14"
+    ],
+    "requirements": [
+      "FR-005",
+      "FR-008",
+      "FR-082",
+      "NFR-005",
+      "NFR-010",
+      "NFR-011",
+      "NFR-020",
+      "NFR-025",
+      "NFR-030",
+      "NFR-047",
+      "NFR-048"
+    ],
+    "group": "G8A",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  }
+]
