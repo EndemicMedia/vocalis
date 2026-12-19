@@ -11,7 +11,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     env:
-      BASE_BRANCH: origin/integration/v0
+      BASE_BRANCH: ${{ github.base_ref && format('origin/{0}', github.base_ref) || 'origin/integration/v0' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,10 +29,8 @@ jobs:
         run: bash scripts/ci/verify.sh L1
       - name: L3
         run: bash scripts/ci/verify.sh L3
-        continue-on-error: true
       - name: L4
         run: bash scripts/ci/verify.sh L4
-        continue-on-error: true
       - name: Upload xcresult
         if: always()
         uses: actions/upload-artifact@v4

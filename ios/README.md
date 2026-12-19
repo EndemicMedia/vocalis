@@ -9,7 +9,7 @@ generated `ios/Vocalis.xcodeproj` is gitignored and must not be committed.
 Versions are pinned in `ios/Brewfile` and checked by
 `ios/scripts/check-toolchain.sh`.
 
-- macOS with Xcode 27.3 and the iOS 26.4 SDK (deployment target: iPadOS 18.0)
+- macOS with Xcode 27.3 and the iOS 27.3 SDK (deployment target: iPadOS 18.0); simulator runtime iOS 26.4
 - `xcodegen` 2.49.1
 - `xcbeautify` 3.2.1
 

@@ -53,6 +53,8 @@ else:
 
 def allowed(path):
     if path.startswith("docs/vocalis-ipad/evidence/"):
+        if ticket and ticket_owner and ticket_owner != "A0":
+            return path == "docs/vocalis-ipad/evidence/%s.md" % ticket
         return True
     return any(
         fnmatch.fnmatch(path, pattern)
