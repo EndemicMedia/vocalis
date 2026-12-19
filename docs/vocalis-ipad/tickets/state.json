@@ -19,7 +19,8 @@
   "V0-T04": {
     "agent": "A0",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R approved; L3 9 passed, L4 4 passed with Xcode 27.3",
+    "status": "Done"
   },
   "V0-T05": {
     "agent": "A0",
