@@ -5,6 +5,7 @@ final class AccessibilitySmokeTests: XCTestCase {
   @MainActor
   func testPlaceholderAccessibilityAudit() throws {
     let app = XCUIApplication()
+    app.launchArguments = ["--vocalis-test-mode"]
     app.launch()
 
     let root = app.descendants(matching: .any)["vocalis.placeholder.root"]

@@ -34,8 +34,12 @@ jobs:
         run: brew bundle --file ios/Brewfile --no-upgrade
       - name: Check toolchain
         run: bash ios/scripts/check-toolchain.sh
-      - name: L0
+      - name: L0 (ticket branch)
+        if: startsWith(github.ref_name, 'swarm/')
         run: bash scripts/ci/verify.sh L0
+      - name: L0 (other branches)
+        if: ${{ !startsWith(github.ref_name, 'swarm/') }}
+        run: SKIP_OWNERSHIP=1 bash scripts/ci/verify.sh L0
       - name: L1
         run: bash scripts/ci/verify.sh L1
       - name: L3

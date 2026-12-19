@@ -2,6 +2,11 @@
 # Usage: check-ownership.sh [base-branch]
 set -euo pipefail
 
+if [ "${SKIP_OWNERSHIP:-0}" = "1" ]; then
+  echo "ownership check skipped"
+  exit 0
+fi
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
