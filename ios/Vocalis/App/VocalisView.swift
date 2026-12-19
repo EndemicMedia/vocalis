@@ -15,6 +15,8 @@ struct VocalisView: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color(uiColor: .systemBackground))
+    // Keep the root identifier on a container so child identifiers stay queryable.
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier("vocalis.placeholder.root")
   }
 }

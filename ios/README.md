@@ -57,12 +57,16 @@ and boot it headless:
 
 ```sh
 UDID=$(xcrun simctl create "Vocalis CI iPad" \
-  "iPad Pro 11-inch (M4)" com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+  "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB" \
+  com.apple.CoreSimulator.SimRuntime.iOS-26-5)
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" \
   ios/build/dd/Build/Products/Debug-iphonesimulator/Vocalis.app
 xcrun simctl launch "$UDID" com.vocalis.app
 ```
+
+Pin the full simulator device type identifier: the short name
+`iPad Pro 11-inch (M4)` resolves to the 8 GB model, not the 16 GB model.
 
 The placeholder screen shows the `Vocalis` title with accessibility
 identifiers `vocalis.placeholder.root` and `vocalis.placeholder.title`.

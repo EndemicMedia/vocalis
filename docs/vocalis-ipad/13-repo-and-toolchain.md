@@ -124,7 +124,8 @@ All levels are shell commands. The dispatcher and agents run `scripts/ci/verify.
 NAME="Vocalis CI iPad"
 UDID=$(xcrun simctl list devices available -j | python3 -c \
   'import json,sys;n=sys.argv[1];d=[x["udid"] for r in json.load(sys.stdin)["devices"].values() for x in r if x["name"]==n];print(d[0] if d else "")' "$NAME")
-[ -n "$UDID" ] || UDID=$(xcrun simctl create "$NAME" "iPad Pro 11-inch (M4)" \
+[ -n "$UDID" ] || UDID=$(xcrun simctl create "$NAME" \
+  "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB" \
   com.apple.CoreSimulator.SimRuntime.iOS-26-5)
 xcrun simctl bootstatus "$UDID" -b          # boots with no Simulator.app window
 xcrun simctl erase "$UDID"
@@ -140,6 +141,7 @@ xcrun xcresulttool get test-results summary --path build/e2e.xcresult
 
 Rules that keep it autonomous and stable:
 - Pin destination by UDID of a dedicated CI device; never "latest iPad".
+- Create the CI device with the full device type identifier `com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB`. The short name `iPad Pro 11-inch (M4)` resolves to the 8 GB type (`iPad-Pro-11-inch-M4-8GB`). The lookup above matches by name only, so delete and recreate a `Vocalis CI iPad` that was created with the short name.
 - Tests set `UITEST_MODE=1` through launch arguments. The app composes fake LLM, STT, TTS and model manager. No real models, no network, no microphone.
 - Disable animations in test mode; use accessibility identifiers, never sleeps.
 - UI tests need a logged-in macOS user session. Your Mac already has one, so the swarm needs nothing else. Simulator.app does not have to be open.
