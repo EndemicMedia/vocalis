@@ -49,7 +49,7 @@ def imports(target):
     return result
 
 contracts_imports = imports("VocalisContracts")
-if not contracts_imports.issubset({"Foundation", "Swift", "os", "XCTest"}):
+if not contracts_imports.issubset({"Foundation", "Swift"}):
     raise SystemExit("VocalisContracts may import only Foundation/Swift/standard library")
 if "VocalisContracts" in contracts_imports:
     raise SystemExit("VocalisContracts must not import itself")
@@ -61,7 +61,7 @@ if "VocalisContracts" not in design_imports:
 features_imports = imports("VocalisFeatures")
 if not features_imports.issuperset({"VocalisContracts", "VocalisDesignSystem"}):
     raise SystemExit("VocalisFeatures must import VocalisContracts and VocalisDesignSystem")
-for prohibited in ["VocalisAI", "VocalisSpeech", "VocalisTTS", "VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "MLX", "CoreML", "AVFoundation", "SwiftData"]:
+for prohibited in ["VocalisAI", "VocalisSpeech", "VocalisTTS", "VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "MLX", "CoreML", "AVFoundation", "AVFAudio", "SwiftData"]:
     if prohibited in features_imports:
         raise SystemExit(f"VocalisFeatures must not import {prohibited}")
 
