@@ -34,10 +34,16 @@ final class E2E00LaunchTests: XCTestCase {
   @MainActor
   func testColdLaunchToShellInTestModeWithinBudget() throws {
     let app = XCUIApplication()
-    // Ensure any instance left running by a previous test is terminated before
-    // timing cold launch, so termination overhead is not billed to launch.
-    app.terminate()
     app.launchArguments = [ShellUITestIdentifiers.testModeArgument]
+
+    // On a freshly erased simulator, the very first launch pays one-time
+    // CoreSimulator/testmanagerd app-registration overhead unrelated to app startup.
+    // Prime once if the app has never run, then terminate so the timed launch is a
+    // true cold process launch without termination or first-registration noise.
+    if app.state == .notRunning {
+      app.launch()
+    }
+    app.terminate()
 
     let startTime = CFAbsoluteTimeGetCurrent()
     app.launch()

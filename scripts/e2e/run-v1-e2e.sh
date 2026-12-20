@@ -10,7 +10,8 @@
 #   --no-build  Skip xcodegen and build-for-testing (reuses build/dd)
 #
 # Environment:
-#   VOCALIS_E2E_RESULT_BUNDLE  Override .xcresult output path (default: build/e2e-v1.xcresult)
+#   VOCALIS_E2E_RESULT_BUNDLE  Override .xcresult output path (default: build/e2e-v1.xcresult;
+#                              must end in .xcresult and resolve under build/ or a temp dir)
 #   VOCALIS_E2E_LOG            Override raw xcodebuild log path (default: build/e2e-v1.log)
 set -euo pipefail
 
@@ -24,7 +25,7 @@ for arg in "$@"; do
     --all) RUN_ALL=1 ;;
     --no-build) NO_BUILD=1 ;;
     -h|--help)
-      sed -n '2,15p' "${BASH_SOURCE[0]}"
+      sed -n '2,16p' "${BASH_SOURCE[0]}"
       exit 0
       ;;
     *)
@@ -37,6 +38,51 @@ done
 RESULT_BUNDLE="${VOCALIS_E2E_RESULT_BUNDLE:-build/e2e-v1.xcresult}"
 LOG_PATH="${VOCALIS_E2E_LOG:-build/e2e-v1.log}"
 DERIVED_DATA="${VOCALIS_DERIVED_DATA:-build/dd}"
+
+# Validate VOCALIS_E2E_RESULT_BUNDLE before any deletion so an override cannot
+# direct `rm -rf` at an arbitrary path.
+RESULT_BUNDLE="$(python3 - "$ROOT" "$RESULT_BUNDLE" <<'PY'
+import os
+import sys
+import tempfile
+
+root = os.path.realpath(sys.argv[1])
+raw = sys.argv[2].strip()
+if not raw:
+    print("VOCALIS_E2E_RESULT_BUNDLE must not be empty", file=sys.stderr)
+    raise SystemExit(2)
+
+resolved = os.path.realpath(raw if os.path.isabs(raw) else os.path.join(root, raw))
+name = os.path.basename(resolved)
+if not name.endswith(".xcresult") or name == ".xcresult":
+    print(f"VOCALIS_E2E_RESULT_BUNDLE must end with .xcresult: {raw}", file=sys.stderr)
+    raise SystemExit(2)
+
+allowed_roots = {
+    os.path.realpath(os.path.join(root, "build")),
+    os.path.realpath(tempfile.gettempdir()),
+    os.path.realpath("/tmp"),
+}
+tmpdir_env = os.environ.get("TMPDIR")
+if tmpdir_env:
+    allowed_roots.add(os.path.realpath(tmpdir_env))
+
+def is_under(path, base):
+    try:
+        return os.path.commonpath([path, base]) == base and path != base
+    except ValueError:
+        return False
+
+if not any(is_under(resolved, base) for base in allowed_roots):
+    print(
+        f"VOCALIS_E2E_RESULT_BUNDLE must resolve inside build/ or a temp directory: {resolved}",
+        file=sys.stderr,
+    )
+    raise SystemExit(2)
+
+print(resolved)
+PY
+)"
 
 mkdir -p "$(dirname "$RESULT_BUNDLE")" "$(dirname "$LOG_PATH")"
 
@@ -68,7 +114,7 @@ if [ "$NO_BUILD" -eq 0 ]; then
   fi
 fi
 
-rm -rf "$RESULT_BUNDLE"
+rm -rf -- "$RESULT_BUNDLE"
 
 ONLY_TESTING=()
 if [ "$RUN_ALL" -eq 1 ]; then
@@ -111,6 +157,10 @@ log_path = sys.argv[4]
 
 cases = []
 
+def normalize_id(suite, name):
+    clean_name = name[:-2] if name.endswith("()") else name
+    return f"{suite}/{clean_name}" if suite else clean_name
+
 def walk(node, ancestors):
     node_type = node.get("nodeType", "")
     name = node.get("name", "")
@@ -120,6 +170,7 @@ def walk(node, ancestors):
             "suite": suite,
             "name": name,
             "id": f"{suite}/{name}" if suite else name,
+            "normalized_id": normalize_id(suite, name),
             "result": node.get("result", "Unknown"),
             "duration": node.get("duration", ""),
             "details": [
@@ -160,13 +211,32 @@ overall = summary.get("result", "Unknown")
 print(f"Summary: result={overall} passed={passed} failed={failed} skipped={skipped}")
 print(f"Artifacts: xcresult={bundle_path} log={log_path}")
 
-suites_seen = {case["suite"] for case in cases}
-required_suites = {"E2E00LaunchTests", "E2E01NavigationTests"}
-missing = sorted(required_suites - suites_seen)
+required_test_ids = [
+    "E2E00LaunchTests/testLaunchShowsVocalisPlaceholder",
+    "E2E00LaunchTests/testColdLaunchToShellInTestModeWithinBudget",
+    "E2E00TestModeLaunchTests/testLaunchArgumentShowsTestModeMarker",
+    "E2E00TestModeLaunchTests/testLaunchEnvironmentShowsTestModeMarker",
+    "E2E00TestModeLaunchTests/testLaunchWithoutFlagsHasNoTestModeMarker",
+    "E2E01NavigationTests/testNavigateAllTopLevelDestinationsAndReturnHome",
+    "E2E01NavigationTests/testOrientationSmokeMidFlowPortraitLandscapePortrait",
+]
+
+results_by_id = {}
+for case in cases:
+    results_by_id.setdefault(case["normalized_id"], []).append(case["result"])
+
+missing_ids = [tid for tid in required_test_ids if tid not in results_by_id]
+non_passing_required = [
+    f"{tid} ({','.join(results_by_id[tid])})"
+    for tid in required_test_ids
+    if tid in results_by_id and not all(r == "Passed" for r in results_by_id[tid])
+]
 
 errors = []
-if missing:
-    errors.append(f"Required E2E suites did not run: {', '.join(missing)}")
+if missing_ids:
+    errors.append(f"Required E2E test IDs did not run: {', '.join(missing_ids)}")
+if non_passing_required:
+    errors.append(f"Required E2E test IDs did not pass: {', '.join(non_passing_required)}")
 if passed <= 0:
     errors.append("No tests passed")
 if failed != 0:
@@ -174,7 +244,9 @@ if failed != 0:
     errors.append(f"Failed tests ({failed}): {', '.join(failed_ids)}")
 if skipped != 0:
     skipped_ids = [case["id"] for case in cases if case["result"] == "Skipped"]
-    errors.append(f"Skipped/disabled tests do not count toward the gate ({skipped}): {', '.join(skipped_ids)}")
+    errors.append(
+        f"Skipped/disabled tests do not count toward the gate ({skipped}): {', '.join(skipped_ids)}"
+    )
 if overall != "Passed":
     errors.append(f"Overall xcresult status is {overall}")
 

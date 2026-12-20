@@ -74,99 +74,148 @@ final class ShellNavigationLayoutHostedTests: XCTestCase {
   }
 
   /// Sidebar (regular width) navigation with `ShellNavigationView` + `DestinationRootView`
-  /// visits all five destinations and returns to Communicate without container breakage.
+  /// renders the split view and updates the rendered destination view and navigation title
+  /// for every destination, then returns to Communicate.
   func testFeatureShellSidebarNavigatesAllDestinationsAndReturnsHome() throws {
+    let strings = ShellStrings.current
     for spec in regularSpecs {
       let shell = AppShellModel()
-      let host = try showFeatureShell(shell: shell, spec: spec)
+      let builds = HostedDestinationLog()
+      let host = try showFeatureShell(shell: shell, builds: builds, spec: spec)
 
       let split = try XCTUnwrap(find(UISplitViewController.self, in: host), spec.name)
       XCTAssertFalse(split.isCollapsed, spec.name)
       XCTAssertEqual(split.displayMode, .oneBesideSecondary, spec.name)
       XCTAssertNil(find(UITabBarController.self, in: host), spec.name)
-      XCTAssertEqual(shell.selectedDestination, .communicate, spec.name)
+      XCTAssertEqual(builds.last, .communicate, spec.name)
+      try assertRenderedDestination(.communicate, in: host, strings: strings, context: spec.name)
 
       for destination in AppDestination.allCases {
         shell.select(destination)
         settle()
-        XCTAssertEqual(shell.selectedDestination, destination, "\(spec.name) \(destination)")
+        XCTAssertEqual(builds.last, destination, "\(spec.name) \(destination)")
         XCTAssertEqual(split.displayMode, .oneBesideSecondary, "\(spec.name) \(destination)")
+        try assertRenderedDestination(
+          destination,
+          in: host,
+          strings: strings,
+          context: "\(spec.name) \(destination)"
+        )
       }
 
       shell.goHome()
       settle()
-      XCTAssertEqual(shell.selectedDestination, .communicate, spec.name)
+      XCTAssertEqual(builds.last, .communicate, spec.name)
+      try assertRenderedDestination(.communicate, in: host, strings: strings, context: spec.name)
       closeWindow()
     }
   }
 
-  /// Compact width navigation with `ShellNavigationView` + `DestinationRootView` uses
-  /// `ShellBottomBar` (no split view, no system `UITabBarController`), visits all five
-  /// destinations, and returns to Communicate.
+  /// Compact width navigation with `ShellNavigationView` + `DestinationRootView` renders
+  /// `ShellBottomBar` below the destination `NavigationStack` (no split view, no system
+  /// `UITabBarController`), leaves at least 44 pt for the bottom bar and visible room for
+  /// content, and updates rendered destination content and navigation title for all five
+  /// destinations before returning to Communicate.
   func testFeatureShellCompactBarNavigatesAllDestinationsAndReturnsHome() throws {
+    let strings = ShellStrings.current
     for spec in compactSpecs {
       let shell = AppShellModel()
-      let host = try showFeatureShell(shell: shell, spec: spec)
+      let builds = HostedDestinationLog()
+      let host = try showFeatureShell(shell: shell, builds: builds, spec: spec)
 
       XCTAssertNil(find(UISplitViewController.self, in: host), spec.name)
       XCTAssertNil(find(UITabBarController.self, in: host), spec.name)
-      XCTAssertEqual(shell.selectedDestination, .communicate, spec.name)
-
-      let bounds = CGRect(origin: .zero, size: spec.size)
-      XCTAssertEqual(host.view.frame.size, bounds.size, spec.name)
+      XCTAssertEqual(builds.last, .communicate, spec.name)
+      try assertCompactBarLayoutAndDestination(
+        .communicate,
+        in: host,
+        spec: spec,
+        strings: strings
+      )
 
       for destination in AppDestination.allCases {
         shell.select(destination)
         settle()
-        XCTAssertEqual(shell.selectedDestination, destination, "\(spec.name) \(destination)")
+        XCTAssertEqual(builds.last, destination, "\(spec.name) \(destination)")
         XCTAssertNil(find(UISplitViewController.self, in: host), "\(spec.name) \(destination)")
+        try assertCompactBarLayoutAndDestination(
+          destination,
+          in: host,
+          spec: spec,
+          strings: strings
+        )
       }
 
       shell.goHome()
       settle()
-      XCTAssertEqual(shell.selectedDestination, .communicate, spec.name)
+      XCTAssertEqual(builds.last, .communicate, spec.name)
+      try assertCompactBarLayoutAndDestination(
+        .communicate,
+        in: host,
+        spec: spec,
+        strings: strings
+      )
       closeWindow()
     }
   }
 
   /// Resizing `ShellNavigationView` + `DestinationRootView` across regular (sidebar)
-  /// and compact (`ShellBottomBar`) size classes preserves the selected destination.
+  /// and compact (`ShellBottomBar`) size classes preserves the rendered destination.
   func testFeatureShellPreservesSelectionAcrossSidebarAndCompactResize() throws {
+    let strings = ShellStrings.current
     let shell = AppShellModel()
+    let builds = HostedDestinationLog()
     let regular = regularSpecs[1]
     let compact = compactSpecs[1]
-    let host = try showFeatureShell(shell: shell, spec: regular)
+    let host = try showFeatureShell(shell: shell, builds: builds, spec: regular)
 
     shell.select(.personalize)
     settle()
     XCTAssertNotNil(find(UISplitViewController.self, in: host))
-    XCTAssertEqual(shell.selectedDestination, .personalize)
+    XCTAssertEqual(builds.last, .personalize)
+    try assertRenderedDestination(.personalize, in: host, strings: strings, context: "regular")
 
     resize(host, to: compact)
     XCTAssertNil(find(UISplitViewController.self, in: host))
     XCTAssertNil(find(UITabBarController.self, in: host))
-    XCTAssertEqual(shell.selectedDestination, .personalize)
+    XCTAssertEqual(builds.last, .personalize)
+    try assertCompactBarLayoutAndDestination(
+      .personalize,
+      in: host,
+      spec: compact,
+      strings: strings
+    )
 
     shell.select(.settings)
     settle()
-    XCTAssertEqual(shell.selectedDestination, .settings)
+    XCTAssertEqual(builds.last, .settings)
+    try assertCompactBarLayoutAndDestination(
+      .settings,
+      in: host,
+      spec: compact,
+      strings: strings
+    )
 
     resize(host, to: regular)
     let split = try XCTUnwrap(find(UISplitViewController.self, in: host))
     XCTAssertFalse(split.isCollapsed)
-    XCTAssertEqual(shell.selectedDestination, .settings)
+    XCTAssertEqual(builds.last, .settings)
+    try assertRenderedDestination(.settings, in: host, strings: strings, context: "regular-return")
 
     shell.goHome()
     settle()
-    XCTAssertEqual(shell.selectedDestination, .communicate)
+    XCTAssertEqual(builds.last, .communicate)
+    try assertRenderedDestination(.communicate, in: host, strings: strings, context: "home")
   }
 
   /// Compact width navigation in the currently wired `VocalisShellView` exposes all five
-  /// destinations in the bottom tab bar and returns cleanly to Communicate.
+  /// destinations in the bottom tab bar and updates both `selectedIndex` and rendered
+  /// destination content on return to Communicate.
   func testAppShellCompactLayoutVisitsAllDestinationsAndReturnsHome() throws {
     for spec in compactSpecs {
       let shell = AppShellModel()
-      let host = try showAppShell(shell: shell, spec: spec)
+      let builds = HostedDestinationLog()
+      let host = try showAppShell(shell: shell, builds: builds, spec: spec)
 
       let tabs = try XCTUnwrap(find(UITabBarController.self, in: host), spec.name)
       XCTAssertNil(find(UISplitViewController.self, in: host), spec.name)
@@ -176,6 +225,10 @@ final class ShellNavigationLayoutHostedTests: XCTestCase {
         shell.select(destination)
         settle()
         XCTAssertEqual(tabs.selectedIndex, expectedIndex, "\(spec.name) \(destination)")
+        XCTAssertTrue(
+          builds.visited.contains(destination),
+          "\(spec.name): expected rendered content for \(destination)"
+        )
       }
 
       shell.goHome()
@@ -189,28 +242,128 @@ final class ShellNavigationLayoutHostedTests: XCTestCase {
 
   private func showFeatureShell(
     shell: AppShellModel,
+    builds: HostedDestinationLog,
     spec: WindowSpec
   ) throws -> UIViewController {
     let view = ShellNavigationView(shell: shell) { destination in
-      DestinationRootView(destination: destination)
+      builds.record(destination)
+      return DestinationRootView(destination: destination)
     }
     return try present(view, spec: spec)
   }
 
   private func showAppShell(
     shell: AppShellModel,
+    builds: HostedDestinationLog,
     spec: WindowSpec
   ) throws -> UIViewController {
     let view = VocalisShellView(
       shell: shell,
       destination: { destination in
-        ShellPlaceholderScreen(destination: destination, isTestMode: true)
+        builds.record(destination)
+        return ShellPlaceholderScreen(destination: destination, isTestMode: true)
       },
       statusBanner: { presenter in
         ShellStatusBar(presenter: presenter)
       }
     )
     return try present(view, spec: spec)
+  }
+
+  /// Verifies the rendered `NavigationStack` inside `ShellScreenContainer` displays the
+  /// expected localized screen title and has a non-empty rendered content frame.
+  private func assertRenderedDestination(
+    _ destination: AppDestination,
+    in host: UIViewController,
+    strings: ShellStrings,
+    context: String,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) throws {
+    let nav = try XCTUnwrap(
+      findDetailNavigationController(in: host),
+      "\(context): detail UINavigationController not found",
+      file: file,
+      line: line
+    )
+    let expectedTitle = strings.screenTitle(for: destination)
+    let renderedTitle =
+      nav.topViewController?.navigationItem.title ?? nav.navigationBar.topItem?.title
+    XCTAssertEqual(
+      renderedTitle,
+      expectedTitle,
+      "\(context): expected rendered screen title '\(expectedTitle)'",
+      file: file,
+      line: line
+    )
+    let navFrame = nav.view.convert(nav.view.bounds, to: nil)
+    XCTAssertGreaterThan(
+      navFrame.width, 0, "\(context): detail width must be > 0", file: file, line: line)
+    XCTAssertGreaterThan(
+      navFrame.height, 0, "\(context): detail height must be > 0", file: file, line: line)
+  }
+
+  /// Verifies compact `ShellNavigationView` places the rendered destination `NavigationStack`
+  /// above `ShellBottomBar`, reserving at least a 44 pt bottom bar strip while keeping the
+  /// content area visible and titled for `destination`.
+  private func assertCompactBarLayoutAndDestination(
+    _ destination: AppDestination,
+    in host: UIViewController,
+    spec: WindowSpec,
+    strings: ShellStrings,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) throws {
+    let context = "\(spec.name) \(destination.rawValue)"
+    try assertRenderedDestination(
+      destination,
+      in: host,
+      strings: strings,
+      context: context,
+      file: file,
+      line: line
+    )
+    let nav = try XCTUnwrap(
+      findDetailNavigationController(in: host),
+      "\(context): compact detail UINavigationController not found",
+      file: file,
+      line: line
+    )
+    let navFrame = nav.view.convert(nav.view.bounds, to: nil)
+    let barHeight = spec.size.height - navFrame.maxY
+    XCTAssertGreaterThanOrEqual(
+      barHeight,
+      44,
+      "\(context): expected ShellBottomBar height >= 44 pt below detail (got \(barHeight))",
+      file: file,
+      line: line
+    )
+    XCTAssertLessThanOrEqual(
+      barHeight,
+      spec.size.height * 0.4 + 1,
+      "\(context): expected ShellBottomBar height <= 40% of window (got \(barHeight))",
+      file: file,
+      line: line
+    )
+    XCTAssertGreaterThanOrEqual(
+      navFrame.height,
+      spec.size.height * 0.5,
+      "\(context): expected detail content area to remain visible above bottom bar",
+      file: file,
+      line: line
+    )
+  }
+
+  /// Returns the detail `UINavigationController` (secondary column in a split view, or
+  /// the sole navigation controller in compact `ShellNavigationView`).
+  private func findDetailNavigationController(in root: UIViewController) -> UINavigationController?
+  {
+    if let split = find(UISplitViewController.self, in: root),
+      let secondary = split.viewController(for: .secondary)
+    {
+      return find(UINavigationController.self, in: secondary)
+    }
+    return find(UINavigationController.self, in: root)
   }
 
   private func present<Content: View>(
@@ -258,5 +411,17 @@ final class ShellNavigationLayoutHostedTests: XCTestCase {
       }
     }
     return nil
+  }
+}
+
+/// Records destinations built by a hosted shell's destination closure.
+@MainActor
+private final class HostedDestinationLog {
+  private(set) var last: AppDestination?
+  private(set) var visited: Set<AppDestination> = []
+
+  func record(_ destination: AppDestination) {
+    last = destination
+    visited.insert(destination)
   }
 }
