@@ -87,5 +87,11 @@
     "attempts": 1,
     "note": "R approved after fixes (test support)",
     "status": "Done"
+  },
+  "V1-T10": {
+    "agent": "A4",
+    "attempts": 1,
+    "note": "R reviewed; findings fixed; L4 8 passed, e2e runner 7 mandatory IDs",
+    "status": "Done"
   }
 }
