@@ -70,6 +70,12 @@
     "note": "R approved after fixes (ShellNavigationView and identifiers)",
     "status": "Done"
   },
+  "V1-T07": {
+    "agent": "A1",
+    "attempts": 1,
+    "note": "R reviewed; findings fixed (tokens, heading, render tests, evidence)",
+    "status": "Done"
+  },
   "V1-T08": {
     "agent": "A1",
     "attempts": 1,
