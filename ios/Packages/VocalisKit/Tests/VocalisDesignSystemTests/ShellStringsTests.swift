@@ -5,7 +5,11 @@ import VocalisDesignSystem
 
 @Suite("ShellStrings")
 struct ShellStringsTests {
-  static let shippedLocales = ["en", "pt-BR"]
+  static let requiredLocales = ["en", "pt-BR"]
+
+  static let shippedLocales: [String] = ShellStrings.resourceBundle.localizations
+    .filter { $0 != "Base" }
+    .sorted()
 
   private func table(for locale: String) throws -> [String: String] {
     let path = try #require(
@@ -17,8 +21,8 @@ struct ShellStringsTests {
   }
 
   @Test func bundleDeclaresShippedLocales() {
-    let localizations = Set(ShellStrings.resourceBundle.localizations)
-    for locale in Self.shippedLocales {
+    let localizations = Set(Self.shippedLocales)
+    for locale in Self.requiredLocales {
       #expect(localizations.contains(locale), "missing locale \(locale)")
     }
   }
@@ -67,7 +71,9 @@ struct ShellStringsTests {
   }
 
   @Test func unsupportedLocaleFallsBackToEnglish() {
-    let strings = ShellStrings(localeIdentifier: "de")
+    let unsupported = "qaa"
+    #expect(!Self.shippedLocales.contains(unsupported))
+    let strings = ShellStrings(localeIdentifier: unsupported)
     #expect(strings.tabTitle(for: .communicate) == "Communicate")
     #expect(!strings.hasTranslation(for: ShellStringKey.tabTitle(.communicate)))
   }
