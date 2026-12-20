@@ -1,31 +1,61 @@
 #!/usr/bin/env bash
-# Runs the V1 E2E suite (E2E-00 launch, E2E-01 navigation + orientation smoke)
-# on the pinned headless iPad simulator and reports results by test ID with logs.
+# Runs the V1 UI E2E and Accessibility smoke suites on the pinned headless iPad
+# simulator, writes readable report + log + xcresult artifacts, and enforces
+# mandatory test IDs with zero failures and zero skipped tests.
 #
 # Usage:
-#   scripts/e2e/run-v1-e2e.sh [--all] [--no-build]
+#   scripts/e2e/run-v1-e2e.sh [--all | --e2e-only | --accessibility-only] [--no-build]
 #
 # Options:
-#   --all       Run every test class in VocalisUITests (default: E2E-00 + E2E-01)
-#   --no-build  Skip xcodegen and build-for-testing (reuses build/dd)
+#   --all                 Run every test class in VocalisUITests and enforce all
+#                         V1 E2E-00, E2E-01, and L5 AccessibilitySmokeTests IDs (default)
+#   --e2e-only            Run E2E-00 and E2E-01 only (enforces 7 E2E test IDs)
+#   --accessibility-only  Run AccessibilitySmokeTests only (enforces 6 L5 AX test IDs)
+#   --no-build            Skip xcodegen and build-for-testing (reuses build/dd)
 #
 # Environment:
-#   VOCALIS_E2E_RESULT_BUNDLE  Override .xcresult output path (default: build/e2e-v1.xcresult;
-#                              must end in .xcresult and resolve under build/ or a temp dir)
-#   VOCALIS_E2E_LOG            Override raw xcodebuild log path (default: build/e2e-v1.log)
+#   VOCALIS_E2E_RESULT_BUNDLE  Override .xcresult output path (must end in .xcresult
+#                              and resolve under build/ or a temp directory)
+#   VOCALIS_E2E_LOG            Override raw xcodebuild log path (under build/ or temp)
+#   VOCALIS_E2E_REPORT         Override readable text report path (under build/ or temp)
+#   VOCALIS_DERIVED_DATA       Override derived data path (default: build/dd)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-RUN_ALL=0
+MODE="all"
+MODE_SET=0
 NO_BUILD=0
 for arg in "$@"; do
   case "$arg" in
-    --all) RUN_ALL=1 ;;
+    --all)
+      if [ "$MODE_SET" -eq 1 ] && [ "$MODE" != "all" ]; then
+        echo "Conflicting mode options: cannot combine --all with --$MODE" >&2
+        exit 2
+      fi
+      MODE="all"
+      MODE_SET=1
+      ;;
+    --e2e-only)
+      if [ "$MODE_SET" -eq 1 ] && [ "$MODE" != "e2e-only" ]; then
+        echo "Conflicting mode options: cannot combine --e2e-only with --$MODE" >&2
+        exit 2
+      fi
+      MODE="e2e-only"
+      MODE_SET=1
+      ;;
+    --accessibility-only)
+      if [ "$MODE_SET" -eq 1 ] && [ "$MODE" != "accessibility-only" ]; then
+        echo "Conflicting mode options: cannot combine --accessibility-only with --$MODE" >&2
+        exit 2
+      fi
+      MODE="accessibility-only"
+      MODE_SET=1
+      ;;
     --no-build) NO_BUILD=1 ;;
     -h|--help)
-      sed -n '2,16p' "${BASH_SOURCE[0]}"
+      sed -n '2,21p' "${BASH_SOURCE[0]}"
       exit 0
       ;;
     *)
@@ -35,27 +65,43 @@ for arg in "$@"; do
   esac
 done
 
-RESULT_BUNDLE="${VOCALIS_E2E_RESULT_BUNDLE:-build/e2e-v1.xcresult}"
-LOG_PATH="${VOCALIS_E2E_LOG:-build/e2e-v1.log}"
+if [ "$MODE" = "accessibility-only" ]; then
+  DEFAULT_BUNDLE="build/l5-v1.xcresult"
+  DEFAULT_LOG="build/l5-v1.log"
+  DEFAULT_REPORT="build/l5-v1-report.txt"
+else
+  DEFAULT_BUNDLE="build/e2e-v1.xcresult"
+  DEFAULT_LOG="build/e2e-v1.log"
+  DEFAULT_REPORT="build/e2e-v1-report.txt"
+fi
+
+RESULT_BUNDLE="${VOCALIS_E2E_RESULT_BUNDLE:-$DEFAULT_BUNDLE}"
+LOG_PATH="${VOCALIS_E2E_LOG:-$DEFAULT_LOG}"
+REPORT_PATH="${VOCALIS_E2E_REPORT:-$DEFAULT_REPORT}"
 DERIVED_DATA="${VOCALIS_DERIVED_DATA:-build/dd}"
 
-# Validate VOCALIS_E2E_RESULT_BUNDLE before any deletion so an override cannot
-# direct `rm -rf` at an arbitrary path.
-RESULT_BUNDLE="$(python3 - "$ROOT" "$RESULT_BUNDLE" <<'PY'
+validate_output_path() {
+  local var_name="$1"
+  local raw_value="$2"
+  local required_suffix="${3:-}"
+  python3 - "$ROOT" "$var_name" "$raw_value" "$required_suffix" <<'PY'
 import os
 import sys
 import tempfile
 
 root = os.path.realpath(sys.argv[1])
-raw = sys.argv[2].strip()
+var_name = sys.argv[2]
+raw = sys.argv[3].strip()
+suffix = sys.argv[4]
+
 if not raw:
-    print("VOCALIS_E2E_RESULT_BUNDLE must not be empty", file=sys.stderr)
+    print(f"{var_name} must not be empty", file=sys.stderr)
     raise SystemExit(2)
 
 resolved = os.path.realpath(raw if os.path.isabs(raw) else os.path.join(root, raw))
 name = os.path.basename(resolved)
-if not name.endswith(".xcresult") or name == ".xcresult":
-    print(f"VOCALIS_E2E_RESULT_BUNDLE must end with .xcresult: {raw}", file=sys.stderr)
+if suffix and (not name.endswith(suffix) or name == suffix):
+    print(f"{var_name} must end with {suffix}: {raw}", file=sys.stderr)
     raise SystemExit(2)
 
 allowed_roots = {
@@ -75,19 +121,26 @@ def is_under(path, base):
 
 if not any(is_under(resolved, base) for base in allowed_roots):
     print(
-        f"VOCALIS_E2E_RESULT_BUNDLE must resolve inside build/ or a temp directory: {resolved}",
+        f"{var_name} must resolve inside build/ or a temp directory: {resolved}",
         file=sys.stderr,
     )
     raise SystemExit(2)
 
 print(resolved)
 PY
-)"
+}
 
-mkdir -p "$(dirname "$RESULT_BUNDLE")" "$(dirname "$LOG_PATH")"
+# Validate all output paths before any deletion or write so overrides cannot
+# target arbitrary paths outside build/ or temp directories.
+RESULT_BUNDLE="$(validate_output_path VOCALIS_E2E_RESULT_BUNDLE "$RESULT_BUNDLE" ".xcresult")"
+LOG_PATH="$(validate_output_path VOCALIS_E2E_LOG "$LOG_PATH" "")"
+REPORT_PATH="$(validate_output_path VOCALIS_E2E_REPORT "$REPORT_PATH" "")"
+
+mkdir -p "$(dirname "$RESULT_BUNDLE")" "$(dirname "$LOG_PATH")" "$(dirname "$REPORT_PATH")"
+: > "$LOG_PATH"
 
 UDID="$(bash scripts/ci/sim-setup.sh)"
-echo "E2E simulator UDID: $UDID"
+echo "V1 runner (mode=$MODE) simulator UDID: $UDID"
 
 if [ "$NO_BUILD" -eq 0 ]; then
   xcodegen generate --spec ios/project.yml
@@ -97,19 +150,19 @@ if [ "$NO_BUILD" -eq 0 ]; then
       -project ios/Vocalis.xcodeproj \
       -scheme Vocalis \
       -destination "platform=iOS Simulator,id=$UDID" \
-      -derivedDataPath "$DERIVED_DATA" 2>&1 | tee "$LOG_PATH" | xcbeautify
+      -derivedDataPath "$DERIVED_DATA" 2>&1 | tee -a "$LOG_PATH" | xcbeautify
     build_status=${PIPESTATUS[0]}
   else
     xcodebuild build-for-testing \
       -project ios/Vocalis.xcodeproj \
       -scheme Vocalis \
       -destination "platform=iOS Simulator,id=$UDID" \
-      -derivedDataPath "$DERIVED_DATA" 2>&1 | tee "$LOG_PATH"
+      -derivedDataPath "$DERIVED_DATA" 2>&1 | tee -a "$LOG_PATH"
     build_status=${PIPESTATUS[0]}
   fi
   set -e
   if [ "$build_status" -ne 0 ]; then
-    echo "E2E build-for-testing failed (exit $build_status). Log: $LOG_PATH" >&2
+    echo "V1 build-for-testing failed (exit $build_status). Log: $LOG_PATH" >&2
     exit "$build_status"
   fi
 fi
@@ -117,15 +170,21 @@ fi
 rm -rf -- "$RESULT_BUNDLE"
 
 ONLY_TESTING=()
-if [ "$RUN_ALL" -eq 1 ]; then
-  ONLY_TESTING+=("-only-testing:VocalisUITests")
-else
-  ONLY_TESTING+=(
-    "-only-testing:VocalisUITests/E2E00LaunchTests"
-    "-only-testing:VocalisUITests/E2E00TestModeLaunchTests"
-    "-only-testing:VocalisUITests/E2E01NavigationTests"
-  )
-fi
+case "$MODE" in
+  all)
+    ONLY_TESTING+=("-only-testing:VocalisUITests")
+    ;;
+  e2e-only)
+    ONLY_TESTING+=(
+      "-only-testing:VocalisUITests/E2E00LaunchTests"
+      "-only-testing:VocalisUITests/E2E00TestModeLaunchTests"
+      "-only-testing:VocalisUITests/E2E01NavigationTests"
+    )
+    ;;
+  accessibility-only)
+    ONLY_TESTING+=("-only-testing:VocalisUITests/AccessibilitySmokeTests")
+    ;;
+esac
 
 set +e
 xcodebuild test-without-building \
@@ -139,21 +198,23 @@ test_status=${PIPESTATUS[0]}
 set -e
 
 if [ ! -d "$RESULT_BUNDLE" ]; then
-  echo "E2E failed: missing result bundle at $RESULT_BUNDLE. Log: $LOG_PATH" >&2
+  echo "V1 suite failed: missing result bundle at $RESULT_BUNDLE. Log: $LOG_PATH" >&2
   exit 1
 fi
 
 summary_json="$(xcrun xcresulttool get test-results summary --path "$RESULT_BUNDLE")"
 tests_json="$(xcrun xcresulttool get test-results tests --path "$RESULT_BUNDLE")"
 
-python3 - "$summary_json" "$tests_json" "$RESULT_BUNDLE" "$LOG_PATH" <<'PY'
+python3 - "$MODE" "$summary_json" "$tests_json" "$RESULT_BUNDLE" "$LOG_PATH" "$REPORT_PATH" <<'PY'
 import json
 import sys
 
-summary = json.loads(sys.argv[1])
-tests_doc = json.loads(sys.argv[2])
-bundle_path = sys.argv[3]
-log_path = sys.argv[4]
+mode = sys.argv[1]
+summary = json.loads(sys.argv[2])
+tests_doc = json.loads(sys.argv[3])
+bundle_path = sys.argv[4]
+log_path = sys.argv[5]
+report_path = sys.argv[6]
 
 cases = []
 
@@ -187,7 +248,7 @@ def walk(node, ancestors):
 for root in tests_doc.get("testNodes", []):
     walk(root, [])
 
-def e2e_label(suite):
+def suite_tag(suite):
     if suite.startswith("E2E00"):
         return "E2E-00"
     if suite.startswith("E2E01"):
@@ -196,22 +257,7 @@ def e2e_label(suite):
         return "L5-AX"
     return suite
 
-print("=== Vocalis V1 E2E Report ===")
-for case in cases:
-    tag = e2e_label(case["suite"])
-    dur = f" ({case['duration']})" if case["duration"] else ""
-    print(f"  [{case['result']}] {tag} {case['id']}{dur}")
-    for detail in case["details"]:
-        print(f"      Failure: {detail}")
-
-passed = int(summary.get("passedTests", 0))
-failed = int(summary.get("failedTests", 0))
-skipped = int(summary.get("skippedTests", 0))
-overall = summary.get("result", "Unknown")
-print(f"Summary: result={overall} passed={passed} failed={failed} skipped={skipped}")
-print(f"Artifacts: xcresult={bundle_path} log={log_path}")
-
-required_test_ids = [
+e2e_required_ids = [
     "E2E00LaunchTests/testLaunchShowsVocalisPlaceholder",
     "E2E00LaunchTests/testColdLaunchToShellInTestModeWithinBudget",
     "E2E00TestModeLaunchTests/testLaunchArgumentShowsTestModeMarker",
@@ -220,6 +266,49 @@ required_test_ids = [
     "E2E01NavigationTests/testNavigateAllTopLevelDestinationsAndReturnHome",
     "E2E01NavigationTests/testOrientationSmokeMidFlowPortraitLandscapePortrait",
 ]
+
+ax_required_ids = [
+    "AccessibilitySmokeTests/testPlaceholderAccessibilityAudit",
+    "AccessibilitySmokeTests/testAccessibilityAuditAndVoiceOverLabelsAcrossAllDestinations",
+    "AccessibilitySmokeTests/testDynamicTypeLargestSizeLayoutAndAuditAcrossAllDestinations",
+    "AccessibilitySmokeTests/testOrientationAccessibilityAuditPortraitAndLandscape",
+    "AccessibilitySmokeTests/testFocusTraversalAcrossNavigationControls",
+    "AccessibilitySmokeTests/testReduceMotionLaunchAndNavigationSmoke",
+]
+
+if mode == "e2e-only":
+    required_test_ids = e2e_required_ids
+elif mode == "accessibility-only":
+    required_test_ids = ax_required_ids
+else:
+    required_test_ids = e2e_required_ids + ax_required_ids
+
+passed = int(summary.get("passedTests", 0))
+failed = int(summary.get("failedTests", 0))
+skipped = int(summary.get("skippedTests", 0))
+overall = summary.get("result", "Unknown")
+runtime_warnings = summary.get("runtimeWarnings", []) or []
+
+lines = [f"=== Vocalis V1 UI & Accessibility Report (mode={mode}) ==="]
+for case in cases:
+    tag = suite_tag(case["suite"])
+    dur = f" ({case['duration']})" if case["duration"] else ""
+    lines.append(f"  [{case['result']}] {tag} {case['id']}{dur}")
+    for detail in case["details"]:
+        lines.append(f"      Failure: {detail}")
+
+lines.append(
+    f"Summary: result={overall} passed={passed} failed={failed} skipped={skipped} "
+    f"runtimeWarnings={len(runtime_warnings)}"
+)
+lines.append(
+    f"Artifacts: xcresult={bundle_path} log={log_path} report={report_path}"
+)
+
+report_text = "\n".join(lines) + "\n"
+with open(report_path, "w", encoding="utf-8") as handle:
+    handle.write(report_text)
+print(report_text, end="")
 
 results_by_id = {}
 for case in cases:
@@ -234,9 +323,9 @@ non_passing_required = [
 
 errors = []
 if missing_ids:
-    errors.append(f"Required E2E test IDs did not run: {', '.join(missing_ids)}")
+    errors.append(f"Required test IDs did not run: {', '.join(missing_ids)}")
 if non_passing_required:
-    errors.append(f"Required E2E test IDs did not pass: {', '.join(non_passing_required)}")
+    errors.append(f"Required test IDs did not pass: {', '.join(non_passing_required)}")
 if passed <= 0:
     errors.append("No tests passed")
 if failed != 0:
@@ -251,10 +340,11 @@ if overall != "Passed":
     errors.append(f"Overall xcresult status is {overall}")
 
 if errors:
-    print("E2E GATE FAILED:", file=sys.stderr)
+    print("V1 UI/ACCESSIBILITY GATE FAILED:", file=sys.stderr)
     for err in errors:
         print(f"  - {err}", file=sys.stderr)
     print(f"Inspect full log at: {log_path}", file=sys.stderr)
+    print(f"Inspect report at: {report_path}", file=sys.stderr)
     raise SystemExit(1)
 PY
 
