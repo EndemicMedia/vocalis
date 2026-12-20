@@ -20,7 +20,8 @@
 ///    pair there before using a new combination.
 /// 6. **Touch targets.** Interactive controls are at least
 ///    ``VocalisTouchTarget/minimum`` points, primary actions
-///    ``VocalisTouchTarget/primary``.
+///    ``VocalisTouchTarget/primary``. Apply `vocalisTouchTarget` inside the
+///    control's label so the whole frame is tappable.
 /// 7. **Spacing** uses a 4 pt grid. Prefer the named steps over arithmetic.
 ///
 /// Previews: `VocalisTokenGallery` renders every token and is used by the

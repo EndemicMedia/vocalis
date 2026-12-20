@@ -104,20 +104,24 @@ public struct VocalisTokenGallery: View {
   private var touchTargetSection: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
       Text(verbatim: "Touch targets").vocalisFont(.title).vocalisForeground(.textPrimary)
-      Text(verbatim: "Minimum \(Int(VocalisTouchTarget.minimum)) pt")
-        .vocalisFont(.body)
-        .vocalisForeground(.onSecondary)
-        .vocalisTouchTarget()
-        .vocalisPadding(VocalisSpacing.xs)
-        .background(VocalisColor.secondary.color)
-        .vocalisCornerRadius(VocalisRadius.medium)
-      Text(verbatim: "Primary \(Int(VocalisTouchTarget.primary)) pt")
-        .vocalisFont(.bodyEmphasized)
-        .vocalisForeground(.onPrimary)
-        .vocalisTouchTarget(primary: true)
-        .vocalisPadding(VocalisSpacing.xs)
-        .background(VocalisColor.primary.color)
-        .vocalisCornerRadius(VocalisRadius.medium)
+      Button(action: {}) {
+        Text(verbatim: "Minimum \(Int(VocalisTouchTarget.minimum)) pt")
+          .vocalisFont(.body)
+          .vocalisForeground(.onSecondary)
+          .vocalisTouchTarget()
+          .vocalisPadding(VocalisSpacing.xs)
+          .background(VocalisColor.secondary.color)
+          .vocalisCornerRadius(VocalisRadius.medium)
+      }
+      Button(action: {}) {
+        Text(verbatim: "Primary \(Int(VocalisTouchTarget.primary)) pt")
+          .vocalisFont(.bodyEmphasized)
+          .vocalisForeground(.onPrimary)
+          .vocalisTouchTarget(primary: true)
+          .vocalisPadding(VocalisSpacing.xs)
+          .background(VocalisColor.primary.color)
+          .vocalisCornerRadius(VocalisRadius.medium)
+      }
     }
   }
 

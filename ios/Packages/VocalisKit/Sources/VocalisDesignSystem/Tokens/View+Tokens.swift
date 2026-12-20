@@ -21,11 +21,24 @@ extension View {
     padding(spacing)
   }
 
-  /// Ensures at least the minimum touch target size, or the primary size.
-  /// Uses minimum height only so wide content can grow at large text sizes.
+  /// Ensures at least the minimum touch target size, or the primary size, and
+  /// makes the whole expanded frame hittable. Content can still grow beyond
+  /// the minimum at large text sizes.
+  ///
+  /// Apply it inside the label of a `Button`, `Toggle`, or other control, on
+  /// the label content before any background or border, so the control's tap
+  /// area covers the padded frame and not only the glyphs:
+  ///
+  ///     Button(action: save) {
+  ///       Text("Save").vocalisTouchTarget(primary: true)
+  ///     }
+  ///
+  /// Applied outside a control it only changes layout. It adds no tap handling.
   public func vocalisTouchTarget(primary: Bool = false) -> some View {
     let side = primary ? VocalisTouchTarget.primary : VocalisTouchTarget.minimum
-    return frame(minWidth: side, minHeight: side)
+    return
+      frame(minWidth: side, minHeight: side)
+      .contentShape(Rectangle())
   }
 
   /// Clips to a rounded rectangle of a radius token.
