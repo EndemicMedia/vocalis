@@ -583,6 +583,13 @@ enum ShellUITestSupport {
       line: line
     )
     let comingSoonFrame = comingSoon.frame
+    XCTAssertGreaterThan(
+      comingSoonFrame.height,
+      0,
+      "Expected non-zero coming-soon height for '\(destination.rawValue)'",
+      file: file,
+      line: line
+    )
     XCTAssertGreaterThanOrEqual(
       comingSoonFrame.minX,
       screenFrame.minX - 1,
@@ -596,6 +603,22 @@ enum ShellUITestSupport {
       screenFrame.maxX + 1,
       "Expected coming-soon copy for '\(destination.rawValue)' not to overflow destination trailing edge "
         + "(\(comingSoonFrame) vs \(screenFrame))",
+      file: file,
+      line: line
+    )
+    XCTAssertGreaterThanOrEqual(
+      comingSoonFrame.minX,
+      appFrame.minX - 1,
+      "Expected coming-soon copy for '\(destination.rawValue)' not to clip past window leading edge "
+        + "(\(comingSoonFrame) vs \(appFrame))",
+      file: file,
+      line: line
+    )
+    XCTAssertLessThanOrEqual(
+      comingSoonFrame.maxX,
+      appFrame.maxX + 1,
+      "Expected coming-soon copy for '\(destination.rawValue)' not to clip past window trailing edge "
+        + "(\(comingSoonFrame) vs \(appFrame))",
       file: file,
       line: line
     )

@@ -137,6 +137,7 @@ LOG_PATH="$(validate_output_path VOCALIS_E2E_LOG "$LOG_PATH" "")"
 REPORT_PATH="$(validate_output_path VOCALIS_E2E_REPORT "$REPORT_PATH" "")"
 
 mkdir -p "$(dirname "$RESULT_BUNDLE")" "$(dirname "$LOG_PATH")" "$(dirname "$REPORT_PATH")"
+rm -rf -- "$RESULT_BUNDLE"
 : > "$LOG_PATH"
 
 REPORT_FINALIZED=0
@@ -396,7 +397,9 @@ if errors:
 PY
 gate_status=$?
 set -e
-REPORT_FINALIZED=1
+if ! grep -Fq "Run in progress (did not complete)" "$REPORT_PATH"; then
+  REPORT_FINALIZED=1
+fi
 
 if [ "$gate_status" -ne 0 ]; then
   exit "$gate_status"
