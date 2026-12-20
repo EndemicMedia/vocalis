@@ -76,3 +76,14 @@ public enum VocalisSidebarWidth {
   /// 520 pt.
   public static let maximum: CGFloat = 520
 }
+
+/// Width of reading content (`06-ux-accessibility.md`). Text columns stop at
+/// this width on wide windows so lines stay readable.
+///
+/// The width scales with Dynamic Type (use `@ScaledMetric`), so a larger text
+/// size does not shorten the line in characters. It never exceeds the window:
+/// views combine it with `maxWidth` limits, not fixed widths.
+public enum VocalisContentWidth {
+  /// 640 pt at the default text size.
+  public static let readable: CGFloat = 640
+}

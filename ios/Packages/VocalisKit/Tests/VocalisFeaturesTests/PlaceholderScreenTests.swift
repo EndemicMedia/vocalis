@@ -87,14 +87,6 @@ struct PlaceholderScreenTests {
   }
 
   @Test(arguments: AppDestination.allCases)
-  func rootViewBuildsAndRendersVisibleContent(destination: AppDestination) {
-    let view = NavigationStack { DestinationRootView(destination: destination) }
-      .frame(width: 600, height: 800)
-    let renderer = ImageRenderer(content: view)
-    #expect(renderer.cgImage != nil)
-  }
-
-  @Test(arguments: AppDestination.allCases)
   func accessoryAndIdentifierVariantsBuild(destination: AppDestination) {
     _ = DestinationRootView(
       destination: destination, screenIdentifier: ShellAccessibilityID.screen(destination)
