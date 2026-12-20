@@ -1,11 +1,16 @@
 import VocalisContracts
 
-/// Fake for the ``ShellViewModel`` contract.
+/// Fake for the ``ShellViewModel`` contract: the default conformer.
 ///
-/// Uses the protocol's default ``ShellViewModel/destinations``,
-/// ``ShellViewModel/select(_:)`` and ``ShellViewModel/goHome()``, so tests
-/// against it exercise the frozen default behavior. Records every change of
+/// Provides only the protocol requirements (`selectedDestination`,
+/// `statusPresenter`). It deliberately does not store `destinations` and
+/// does not implement `select(_:)` or `goHome()`, so tests against it
+/// exercise the frozen protocol-extension defaults (`destinations` is
+/// ``AppDestination/allCases``). Records every change of
 /// ``selectedDestination`` in ``selectionHistory``.
+///
+/// For a restricted destination list use ``RestrictedFakeShellViewModel``;
+/// splitting the two keeps default-behavior coverage honest (R on V1-T09).
 @MainActor
 public final class FakeShellViewModel: ShellViewModel {
   /// Destination on screen now. Starts at ``AppDestination/home`` unless the
@@ -30,5 +35,10 @@ public final class FakeShellViewModel: ShellViewModel {
   ) {
     self.selectedDestination = selectedDestination
     self.statusPresenter = statusPresenter
+  }
+
+  /// Clears ``selectionHistory`` without changing the current destination.
+  public func clearSelectionHistory() {
+    selectionHistory.removeAll()
   }
 }

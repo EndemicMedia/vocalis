@@ -46,6 +46,17 @@ public final class FakeStatusPresenter: StatusPresenter {
     retryAction = nil
   }
 
+  /// Hides any current message, drops its retry action, and clears every
+  /// recording. Added in V1-T09 so one fake can be reused between arrange
+  /// phases of a test without leaking recorded messages.
+  public func reset() {
+    currentMessage = nil
+    retryAction = nil
+    presentedMessages.removeAll()
+    dismissedMessageIDs.removeAll()
+    retriedMessageIDs.removeAll()
+  }
+
   /// Hides the current message, then runs its retry action.
   public func retry() {
     guard let message = currentMessage, let action = retryAction else {
