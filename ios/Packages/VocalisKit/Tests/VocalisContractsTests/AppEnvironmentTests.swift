@@ -142,6 +142,44 @@ struct AppEnvironmentTests {
     #expect(AppRunMode.live.allows(.fake))
   }
 
+  @Test func repositoriesDefaultToNilWhenNotWired() {
+    let environment = AppEnvironment(runMode: .test)
+    #expect(environment.phraseRepository == nil)
+    #expect(environment.historyRepository == nil)
+    #expect(environment.settingsRepository == nil)
+    #expect(AppEnvironment.test.phraseRepository == nil)
+    #expect(AppEnvironment.test.services.isEmpty)
+  }
+
+  @Test func wiredRepositoriesAreStoredAndListedInServices() {
+    let settings = FakeSettingsRepository()
+    let environment = AppEnvironment(
+      runMode: .test,
+      phraseRepository: FakePhraseRepository(),
+      historyRepository: FakeHistoryRepository(settings: settings),
+      settingsRepository: settings
+    )
+    #expect(environment.phraseRepository is FakePhraseRepository)
+    #expect(environment.historyRepository is FakeHistoryRepository)
+    #expect(environment.settingsRepository is FakeSettingsRepository)
+    #expect(
+      environment.services.compactMap { String(reflecting: type(of: $0)) } == [
+        "VocalisTestSupport.FakePhraseRepository",
+        "VocalisTestSupport.FakeHistoryRepository",
+        "VocalisTestSupport.FakeSettingsRepository",
+      ])
+    #expect(environment.wiresOnlyAllowedServices)
+  }
+
+  @Test func testModeRejectsLiveRepositoryProperty() {
+    let environment = AppEnvironment(
+      runMode: .test,
+      settingsRepository: LiveSettingsRepositoryStub()
+    )
+    #expect(!environment.wiresOnlyAllowedServices)
+    #expect(environment.disallowedServices.count == 1)
+  }
+
   @Test func sendableValueTypeAdoptsAppService() {
     let service: any AppService = StubService(origin: .fake)
     #expect(service.origin == .fake)
@@ -152,4 +190,21 @@ struct AppEnvironmentTests {
 private struct StubService: AppService {
   let origin: ServiceOrigin
   var name = ""
+}
+
+/// Stands in for a real (non-fake) settings store; audit tests only (V2-T02).
+private struct LiveSettingsRepositoryStub: SettingsRepository {
+  var origin: ServiceOrigin { .live }
+
+  func settings() async throws(RepositoryError) -> AppSettings {
+    throw .storageFailure
+  }
+
+  func setHistoryEnabled(_ isEnabled: Bool) async throws(RepositoryError) -> AppSettings {
+    throw .storageFailure
+  }
+
+  func setProfileBasics(_ profile: ProfileBasics) async throws(RepositoryError) -> AppSettings {
+    throw .storageFailure
+  }
 }
