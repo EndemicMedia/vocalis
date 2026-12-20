@@ -90,35 +90,31 @@ public struct StatusBanner: View {
 /// Shows the banner for the current message of a ``StatusPresenter``.
 ///
 /// Place it once near the top of the shell content. It hides when there is no
-/// message, wires Dismiss to ``StatusPresenter/dismiss()`` and Retry to
-/// ``StatusPresenter/retry()``, and posts a VoiceOver announcement whenever a
+/// message, wires Dismiss and Retry through ``StatusBannerBinding`` (so a button never
+/// acts on a newer message), and posts a VoiceOver announcement whenever a
 /// new message appears. Appearance animates only with Reduce Motion off, and
 /// the message never depends on the animation.
 ///
 /// It reads the presenter through the protocol. The presenter should be
 /// `@Observable` so changes refresh the view.
 public struct StatusBannerHost: View {
-  private let presenter: any StatusPresenter
-  private let strings: ShellStrings
+  private let binding: StatusBannerBinding
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   /// Creates the host.
   public init(presenter: any StatusPresenter, strings: ShellStrings = .current) {
-    self.presenter = presenter
-    self.strings = strings
+    self.binding = StatusBannerBinding(presenter: presenter, strings: strings)
   }
 
   public var body: some View {
-    let content = presenter.currentMessage.map {
-      StatusBannerContent(message: $0, canRetry: presenter.canRetry, strings: strings)
-    }
+    let content = binding.content
     ZStack {
       if let content {
         StatusBanner(
           content: content,
-          onDismiss: { presenter.dismiss() },
-          onRetry: { presenter.retry() }
+          onDismiss: { binding.dismiss(messageID: content.messageID) },
+          onRetry: { binding.retry(messageID: content.messageID) }
         )
         .transition(reduceMotion ? .identity : .opacity.combined(with: .move(edge: .top)))
       }

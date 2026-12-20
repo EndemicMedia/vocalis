@@ -98,76 +98,125 @@ struct StatusBannerContentTests {
 }
 
 @MainActor
-@Suite("StatusBanner presenter wiring")
-struct StatusBannerWiringTests {
+@Suite("StatusBannerBinding")
+struct StatusBannerBindingTests {
   private let english = ShellStrings(localeIdentifier: "en")
 
-  /// Builds content the way `StatusBannerHost` does.
-  private func hostContent(_ presenter: any StatusPresenter) -> StatusBannerContent? {
-    presenter.currentMessage.map {
-      StatusBannerContent(message: $0, canRetry: presenter.canRetry, strings: english)
-    }
+  private func binding(_ presenter: FakeStatusPresenter) -> StatusBannerBinding {
+    StatusBannerBinding(presenter: presenter, strings: english)
   }
 
-  @Test func noMessageMeansNoBanner() {
-    let presenter = FakeStatusPresenter()
-    #expect(hostContent(presenter) == nil)
+  private func message(_ severity: StatusSeverity = .error) -> StatusMessage {
+    StatusMessage(severity: severity, messageKey: ShellStringKey.unavailable)
+  }
+
+  @Test func noMessageMeansNoContent() {
+    #expect(binding(FakeStatusPresenter()).content == nil)
   }
 
   @Test func presentedMessageMapsToContentWithoutRetry() {
     let presenter = FakeStatusPresenter()
-    let message = StatusMessage(severity: .success, messageKey: ShellStringKey.unavailable)
-    presenter.present(message)
-    let content = hostContent(presenter)
-    #expect(content?.messageID == message.id)
+    let shown = message(.success)
+    presenter.present(shown)
+    let content = binding(presenter).content
+    #expect(content?.messageID == shown.id)
     #expect(content?.severity == .success)
     #expect(content?.showsRetry == false)
   }
 
-  @Test func dismissCallbackHidesBanner() {
+  @Test func contentShowsRetryWhenPresenterOffersIt() {
     let presenter = FakeStatusPresenter()
-    let message = StatusMessage(severity: .info, messageKey: ShellStringKey.unavailable)
-    presenter.present(message)
-    let onDismiss: () -> Void = { presenter.dismiss() }
-    onDismiss()
-    #expect(hostContent(presenter) == nil)
-    #expect(presenter.dismissedMessageIDs == [message.id])
+    presenter.present(message(), retry: {})
+    #expect(binding(presenter).content?.showsRetry == true)
   }
 
-  @Test func retryCallbackRunsActionOnceAndHidesBanner() {
+  @Test func dismissHidesCurrentMessage() {
+    let presenter = FakeStatusPresenter()
+    let shown = message(.info)
+    presenter.present(shown)
+    binding(presenter).dismiss(messageID: shown.id)
+    #expect(binding(presenter).content == nil)
+    #expect(presenter.dismissedMessageIDs == [shown.id])
+  }
+
+  @Test func retryRunsActionOnceAndHidesMessage() {
     let presenter = FakeStatusPresenter()
     var runs = 0
-    let message = StatusMessage(severity: .error, messageKey: ShellStringKey.unavailable)
-    presenter.present(message, retry: { runs += 1 })
-    #expect(hostContent(presenter)?.showsRetry == true)
-    let onRetry: () -> Void = { presenter.retry() }
-    onRetry()
+    let shown = message()
+    presenter.present(shown, retry: { runs += 1 })
+    binding(presenter).retry(messageID: shown.id)
     #expect(runs == 1)
-    #expect(hostContent(presenter) == nil)
-    #expect(presenter.retriedMessageIDs == [message.id])
+    #expect(binding(presenter).content == nil)
+    #expect(presenter.retriedMessageIDs == [shown.id])
   }
 
   @Test func retryCanPresentFollowUpMessage() {
     let presenter = FakeStatusPresenter()
-    let followUp = StatusMessage(severity: .success, messageKey: ShellStringKey.unavailable)
-    presenter.present(
-      StatusMessage(severity: .error, messageKey: ShellStringKey.unavailable),
-      retry: { presenter.present(followUp) })
-    presenter.retry()
-    let content = hostContent(presenter)
-    #expect(content?.messageID == followUp.id)
-    #expect(content?.severity == .success)
+    let failed = message()
+    let followUp = message(.success)
+    presenter.present(failed, retry: { presenter.present(followUp) })
+    binding(presenter).retry(messageID: failed.id)
+    #expect(binding(presenter).content?.messageID == followUp.id)
+    #expect(binding(presenter).content?.severity == .success)
   }
 
-  @Test func newMessageReplacesOldAndChangesID() {
+  @Test func staleDismissDoesNotHideReplacementMessage() {
     let presenter = FakeStatusPresenter()
-    let first = StatusMessage(severity: .warning, messageKey: ShellStringKey.unavailable)
-    let second = StatusMessage(severity: .error, messageKey: ShellStringKey.unavailable)
+    let old = message(.warning)
+    let replacement = message(.error)
+    presenter.present(old)
+    presenter.present(replacement)
+    binding(presenter).dismiss(messageID: old.id)
+    #expect(binding(presenter).content?.messageID == replacement.id)
+    #expect(presenter.dismissedMessageIDs.isEmpty)
+  }
+
+  @Test func staleRetryDoesNotRunReplacementRetryAction() {
+    let presenter = FakeStatusPresenter()
+    var oldRuns = 0
+    var newRuns = 0
+    let old = message(.error)
+    let replacement = message(.error)
+    presenter.present(old, retry: { oldRuns += 1 })
+    presenter.present(replacement, retry: { newRuns += 1 })
+    binding(presenter).retry(messageID: old.id)
+    #expect(oldRuns == 0)
+    #expect(newRuns == 0)
+    #expect(binding(presenter).content?.messageID == replacement.id)
+    #expect(presenter.retriedMessageIDs.isEmpty)
+  }
+
+  @Test func staleRetryDoesNothingWhenReplacementOffersNoRetry() {
+    let presenter = FakeStatusPresenter()
+    var runs = 0
+    let old = message(.error)
+    let replacement = message(.info)
+    presenter.present(old, retry: { runs += 1 })
+    presenter.present(replacement)
+    binding(presenter).retry(messageID: old.id)
+    #expect(runs == 0)
+    #expect(binding(presenter).content?.messageID == replacement.id)
+  }
+
+  @Test func retryAfterDismissDoesNothing() {
+    let presenter = FakeStatusPresenter()
+    var runs = 0
+    let shown = message()
+    presenter.present(shown, retry: { runs += 1 })
+    binding(presenter).dismiss(messageID: shown.id)
+    binding(presenter).retry(messageID: shown.id)
+    #expect(runs == 0)
+    #expect(presenter.retriedMessageIDs.isEmpty)
+  }
+
+  @Test func replacementMessageChangesContentID() {
+    let presenter = FakeStatusPresenter()
+    let first = message(.warning)
+    let second = message(.warning)
     presenter.present(first)
-    let firstID = hostContent(presenter)?.messageID
+    let firstID = binding(presenter).content?.messageID
     presenter.present(second)
-    let secondID = hostContent(presenter)?.messageID
     #expect(firstID == first.id)
-    #expect(secondID == second.id)
+    #expect(binding(presenter).content?.messageID == second.id)
   }
 }
