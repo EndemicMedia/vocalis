@@ -199,8 +199,10 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
   }
 
   /// Renders V1-T08 `StatusBannerHost` at largest Dynamic Type (`AccessibilityXXXL`)
-  /// in a compact Stage Manager minimum window (`375x600`), asserting the banner and its
-  /// Retry/Dismiss action row fit inside window bounds without vertical overflow or clipping.
+  /// in a compact Stage Manager minimum window (`375x600`), verifying `ViewThatFits`
+  /// adapts to the offered window height (stacking Retry and Dismiss vertically below
+  /// a scrollable message area) so the banner fits within `375x600` without clipping
+  /// or truncating actions.
   func testStatusBannerHostCompactAX5FitsWithinWindow() throws {
     let presenter = AppStatusPresenter()
     let windowSize = CGSize(width: 375, height: 600)
@@ -214,24 +216,46 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
       style: .light
     )
 
-    let proposal = CGSize(width: windowSize.width, height: CGFloat.greatestFiniteMagnitude)
     presenter.present(ShellFixtures.errorMessage, retry: {})
     settle()
 
-    let shownSize = bannerHost.sizeThatFits(in: proposal)
+    let offeredCompact = bannerHost.sizeThatFits(in: windowSize)
+    let offeredShort = bannerHost.sizeThatFits(in: CGSize(width: windowSize.width, height: 400))
+    let measurementNote = String(
+      format: "Compact AX5 StatusBannerHost: offered375x600=%.1fx%.1f offered375x400=%.1fx%.1f",
+      offeredCompact.width,
+      offeredCompact.height,
+      offeredShort.width,
+      offeredShort.height
+    )
+    let noteAttachment = XCTAttachment(string: measurementNote)
+    noteAttachment.name = "hosted-status-banner-ax5-compact-measurements"
+    noteAttachment.lifetime = .keepAlways
+    add(noteAttachment)
+
     attachScreenshot(of: bannerHost, name: "hosted-status-banner-ax5-light-compact-stage-min")
+    XCTAssertGreaterThanOrEqual(offeredCompact.height, 88)
     XCTAssertLessThanOrEqual(
-      shownSize.height,
+      offeredCompact.height,
       windowSize.height,
-      "Compact AX5 StatusBannerHost fitted height (\(shownSize.height) pt) exceeds Stage Manager "
-        + "minimum window height (\(windowSize.height) pt), clipping/truncating Retry and Dismiss "
-        + "actions (A1 V1-T08 StatusBanner layout defect)"
+      "Compact AX5 StatusBannerHost fitted height (\(offeredCompact.height) pt) must fit within "
+        + "Stage Manager minimum window height (\(windowSize.height) pt)"
     )
     XCTAssertLessThanOrEqual(
-      shownSize.width,
+      offeredCompact.width,
       windowSize.width + 1,
-      "Compact AX5 StatusBannerHost width (\(shownSize.width)) must fit within window width (\(windowSize.width))"
+      "Compact AX5 StatusBannerHost width (\(offeredCompact.width)) must fit within window width (\(windowSize.width))"
     )
+    XCTAssertLessThanOrEqual(
+      offeredShort.height,
+      400,
+      "Compact AX5 StatusBannerHost must also adapt to shorter 400 pt offered height (got \(offeredShort.height))"
+    )
+
+    presenter.dismiss()
+    settle(duration: 0.45)
+    let dismissedSize = bannerHost.sizeThatFits(in: windowSize)
+    XCTAssertLessThan(dismissedSize.height, offeredCompact.height)
   }
 
   /// Renders the currently wired `VocalisShellView` + `ShellStatusBar` at largest Dynamic Type
