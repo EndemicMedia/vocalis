@@ -136,10 +136,6 @@ RESULT_BUNDLE="$(validate_output_path VOCALIS_E2E_RESULT_BUNDLE "$RESULT_BUNDLE"
 LOG_PATH="$(validate_output_path VOCALIS_E2E_LOG "$LOG_PATH" "")"
 REPORT_PATH="$(validate_output_path VOCALIS_E2E_REPORT "$REPORT_PATH" "")"
 
-mkdir -p "$(dirname "$RESULT_BUNDLE")" "$(dirname "$LOG_PATH")" "$(dirname "$REPORT_PATH")"
-rm -rf -- "$RESULT_BUNDLE"
-: > "$LOG_PATH"
-
 REPORT_FINALIZED=0
 CURRENT_STEP="initialization"
 
@@ -165,7 +161,12 @@ on_exit() {
 trap on_exit EXIT
 
 # Overwrite any stale report from an earlier run immediately so an early failure
-# can never leave a prior "Gate: PASSED" report on disk.
+# can never leave a prior "Gate: PASSED" report on disk. This runs before the
+# artifact operations below, any of which may fail.
+write_failure_report "Run in progress (did not complete)" "1"
+mkdir -p "$(dirname "$RESULT_BUNDLE")" "$(dirname "$LOG_PATH")" "$(dirname "$REPORT_PATH")"
+rm -rf -- "$RESULT_BUNDLE"
+: > "$LOG_PATH"
 write_failure_report "Run in progress (did not complete)" "1"
 
 CURRENT_STEP="simulator setup (scripts/ci/sim-setup.sh)"
@@ -397,11 +398,16 @@ if errors:
 PY
 gate_status=$?
 set -e
-if ! grep -Fq "Run in progress (did not complete)" "$REPORT_PATH"; then
-  REPORT_FINALIZED=1
-fi
 
 if [ "$gate_status" -ne 0 ]; then
+  # The evaluator may have written a passing report and then died (for example
+  # on a closed stdout). Never leave a "Gate: PASSED" report behind a nonzero
+  # exit, but keep explicit failure diagnostics when they were written.
+  if ! grep -Fq "Gate: FAILED" "$REPORT_PATH"; then
+    write_failure_report "Gate evaluator failed (exit $gate_status)" "$gate_status"
+  fi
+  REPORT_FINALIZED=1
   exit "$gate_status"
 fi
+REPORT_FINALIZED=1
 exit "$test_status"
