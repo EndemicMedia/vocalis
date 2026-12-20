@@ -7,12 +7,12 @@ Goal: an agent swarm can build and verify the app end to end with shell commands
 | Item | Value |
 |---|---|
 | macOS / arch | 27.3, arm64 (Apple Silicon) |
-| Xcode | 26.6 (17F113) |
-| Swift | 6.3.3 |
-| Simulator runtimes | iOS 18.0, 26.4, 26.5 (no devices created yet; `simctl create` makes them) |
+| Xcode | 27.3 (27C47); always the Xcode that matches the macOS major version |
+| Swift | 6.4.4 (Xcode 27.3 toolchain) |
+| Simulator runtimes | iOS 18.0 and 26.4.1 installed (26.5 runtime belongs to the old Xcode). CI uses iOS 26.4.1 on the 16GB iPad Pro 11-inch (M4) device type; `simctl create` makes devices. |
 | iPad device types | iPad Pro 11-inch / 13-inch (M4, M5) |
-| Tools present | `swift-format`, `brew`, `gh` (authenticated) |
-| Tools to install (V0-T01) | `xcodegen`, `xcbeautify` via `ios/Brewfile`, versions pinned |
+| Tools present | `swift-format`, `brew`, `gh` (authenticated); `xcodegen` 2.49.1 and `xcbeautify` 3.2.1 installed and pinned (V0-T01) |
+| Toolchain rule | Xcode must not be older than the macOS major version: Xcode 26.6 cannot start `DTServiceHub` on macOS 27.3 (AMFI entitlement version), which hangs every simulator test. |
 
 ## 2. Project Generation Decision
 
@@ -126,7 +126,7 @@ UDID=$(xcrun simctl list devices available -j | python3 -c \
   'import json,sys;n=sys.argv[1];d=[x["udid"] for r in json.load(sys.stdin)["devices"].values() for x in r if x["name"]==n];print(d[0] if d else "")' "$NAME")
 [ -n "$UDID" ] || UDID=$(xcrun simctl create "$NAME" \
   "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB" \
-  com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+  com.apple.CoreSimulator.SimRuntime.iOS-26-4)
 xcrun simctl bootstatus "$UDID" -b          # boots with no Simulator.app window
 xcrun simctl erase "$UDID"
 xcodegen generate --spec ios/project.yml
@@ -142,7 +142,7 @@ xcrun xcresulttool get test-results summary --path build/e2e.xcresult
 Rules that keep it autonomous and stable:
 - Pin destination by UDID of a dedicated CI device; never "latest iPad".
 - Create the CI device with the full device type identifier `com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB`. The short name `iPad Pro 11-inch (M4)` resolves to the 8 GB type (`iPad-Pro-11-inch-M4-8GB`). The lookup above matches by name only, so delete and recreate a `Vocalis CI iPad` that was created with the short name.
-- Tests set `UITEST_MODE=1` through launch arguments. The app composes fake LLM, STT, TTS and model manager. No real models, no network, no microphone.
+- Tests set test mode through the launch argument `--vocalis-test-mode` (canonical; `UITEST_MODE=1` as argument or environment is also accepted by `LaunchOptions`). The app composes fake LLM, STT, TTS and model manager. No real models, no network, no microphone.
 - Disable animations in test mode; use accessibility identifiers, never sleeps.
 - UI tests need a logged-in macOS user session. Your Mac already has one, so the swarm needs nothing else. Simulator.app does not have to be open.
 - `-retry-tests-on-failure` is allowed once, and a test that passes only on retry is logged as flaky and must be fixed before the version gate.
