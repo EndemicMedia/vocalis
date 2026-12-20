@@ -9,8 +9,9 @@ import VocalisDesignSystem
 ///   are reachable with one tap at every Dynamic Type size. A top tab bar
 ///   would page its items ("Next Page") when titles are long or text is
 ///   large, which hides destinations.
-/// - Compact width (narrow Stage Manager or Split View windows): a bottom tab
-///   bar.
+/// - Compact width (narrow Stage Manager or Split View windows): a bottom bar
+///   of buttons (``ShellBottomBar``). It is not a system `TabView`, because the
+///   system bottom tab bar does not pass accessibility identifiers on.
 ///
 /// Both layouts show one item per destination of the shell view model and
 /// keep the selection in sync with ``ShellViewModel/selectedDestination``.
@@ -19,7 +20,7 @@ import VocalisDesignSystem
 /// model type.
 ///
 /// Identifiers (documented in ``ShellAccessibilityID``):
-/// - Each tab or sidebar item: `tab-<destination>`.
+/// - Each bottom bar or sidebar item, exactly one accessibility element: `tab-<destination>`.
 /// - Each root screen: `screen-<destination>`, set by this view on the
 ///   container of the destination content.
 ///
@@ -34,10 +35,7 @@ public struct ShellNavigationView<Content: View>: View {
   private let strings: ShellStrings
   private let content: (AppDestination) -> Content
 
-  /// Destination shown by the layouts. Mirrors ``ShellViewModel`` so the view
-  /// also updates for conformers that are not observable; observable ones
-  /// update it through `onChange`.
-  @State private var current: AppDestination
+  @State private var selection: ShellSelection
 
   /// Creates the navigation.
   ///
@@ -55,49 +53,51 @@ public struct ShellNavigationView<Content: View>: View {
     self.shell = shell
     self.strings = strings
     self.content = content
-    _current = State(initialValue: shell.selectedDestination)
+    _selection = State(initialValue: ShellSelection(shell: shell))
   }
 
   public var body: some View {
     Group {
       if horizontalSizeClass == .compact {
-        tabLayout
+        barLayout
       } else {
         sidebarLayout
       }
     }
-    .onChange(of: shell.selectedDestination) { _, destination in
-      current = destination
+    .onChange(of: shell.selectedDestination) {
+      selection.sync()
     }
   }
 
-  private var tabLayout: some View {
-    TabView(selection: selection) {
-      ForEach(items) { item in
-        Tab(value: item.destination) {
-          ShellScreenContainer(item: item) {
-            content(item.destination)
-          }
-        } label: {
-          Label(item.title, systemImage: item.systemImage)
-        }
-        .accessibilityLabel(Text(verbatim: item.title))
-        .accessibilityHint(Text(verbatim: item.hint))
-        .accessibilityIdentifier(item.tabIdentifier)
-      }
+  private var barLayout: some View {
+    VStack(spacing: 0) {
+      detail
+      ShellBottomBar(
+        items: items,
+        selected: selection.current,
+        label: navigationLabel,
+        onSelect: { selection.select($0) }
+      )
     }
+  }
+
+  private var detail: some View {
+    ShellScreenContainer(item: selectedItem) {
+      content(selection.current)
+    }
+    .id(selection.current)
   }
 
   private var sidebarLayout: some View {
     NavigationSplitView(columnVisibility: .constant(.all)) {
-      List(items, selection: optionalSelection) { item in
+      List(items, selection: selection.optionalBinding) { item in
         Label {
           Text(verbatim: item.title)
             .vocalisFont(.bodyEmphasized)
             .vocalisForeground(.textPrimary)
         } icon: {
           Image(systemName: item.systemImage)
-            .vocalisForeground(.primary)
+            .vocalisForeground(.textPrimary)
         }
         .vocalisTouchTarget()
         .tag(item.destination)
@@ -118,10 +118,7 @@ public struct ShellNavigationView<Content: View>: View {
         .navigationBarTitleDisplayMode(.inline)
       #endif
     } detail: {
-      ShellScreenContainer(item: selectedItem) {
-        content(current)
-      }
-      .id(current)
+      detail
     }
     .navigationSplitViewStyle(.balanced)
   }
@@ -131,34 +128,11 @@ public struct ShellNavigationView<Content: View>: View {
   }
 
   private var selectedItem: ShellNavigationItem {
-    ShellNavigationItem(destination: current, strings: strings)
+    ShellNavigationItem(destination: selection.current, strings: strings)
   }
 
   private var navigationLabel: String {
     strings.string(ShellStringKey.navigationLabel)
-  }
-
-  private var selection: Binding<AppDestination> {
-    Binding(
-      get: { current },
-      set: { select($0) }
-    )
-  }
-
-  private var optionalSelection: Binding<AppDestination?> {
-    Binding(
-      get: { current },
-      set: { destination in
-        if let destination {
-          select(destination)
-        }
-      }
-    )
-  }
-
-  private func select(_ destination: AppDestination) {
-    shell.select(destination)
-    current = shell.selectedDestination
   }
 }
 
