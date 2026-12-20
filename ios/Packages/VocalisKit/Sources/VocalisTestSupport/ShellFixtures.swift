@@ -93,15 +93,30 @@ public enum ShellFixtures {
 
   // MARK: Factories
 
-  /// Shell fake at `selectedDestination`, optionally with a restricted
-  /// destination list or a caller-owned presenter.
+  /// Default shell fake at `selectedDestination`, optionally with a
+  /// caller-owned presenter. Offers every destination (protocol default).
   @MainActor
   public static func makeShell(
     selectedDestination: AppDestination = .home,
-    destinations: [AppDestination] = AppDestination.allCases,
     statusPresenter: any StatusPresenter = FakeStatusPresenter()
   ) -> FakeShellViewModel {
     FakeShellViewModel(
+      selectedDestination: selectedDestination,
+      statusPresenter: statusPresenter
+    )
+  }
+
+  /// Restricted shell fake offering only `destinations`.
+  ///
+  /// - Throws: ``RestrictedFakeShellError/missingHome`` when
+  ///   `destinations` does not contain ``AppDestination/home``.
+  @MainActor
+  public static func makeRestrictedShell(
+    selectedDestination: AppDestination = .home,
+    destinations: [AppDestination],
+    statusPresenter: any StatusPresenter = FakeStatusPresenter()
+  ) throws(RestrictedFakeShellError) -> RestrictedFakeShellViewModel {
+    try RestrictedFakeShellViewModel(
       selectedDestination: selectedDestination,
       destinations: destinations,
       statusPresenter: statusPresenter
