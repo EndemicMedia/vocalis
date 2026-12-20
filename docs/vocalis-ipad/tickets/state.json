@@ -49,7 +49,8 @@
   "V1-T04": {
     "agent": "A1",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R approved code; Dynamic Type preview verification is A4 follow-up per evidence",
+    "status": "Done"
   },
   "V1-T05": {
     "agent": "A1",
