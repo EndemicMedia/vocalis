@@ -255,6 +255,9 @@ final class ShellLayoutTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(visibleSidebar.width, 200, "\(name) \(sidebarFrame)", line: line)
     XCTAssertLessThanOrEqual(sidebarFrame.maxX, bounds.maxX, name, line: line)
     XCTAssertLessThanOrEqual(detailFrame.maxX, bounds.maxX + 0.5, name, line: line)
+    // The split view children live in different coordinate spaces, so only the
+    // trailing-edge distance is meaningful: it proves the detail reaches at
+    // least 320 pt past the sidebar.
     XCTAssertGreaterThanOrEqual(
       detailFrame.maxX - sidebarFrame.maxX,
       320,
