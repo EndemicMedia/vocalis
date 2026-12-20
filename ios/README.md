@@ -68,8 +68,10 @@ xcrun simctl launch "$UDID" com.vocalis.app
 Pin the full simulator device type identifier: the short name
 `iPad Pro 11-inch (M4)` resolves to the 8 GB model, not the 16 GB model.
 
-The placeholder screen shows the `Vocalis` title with accessibility
-identifiers `vocalis.placeholder.root` and `vocalis.placeholder.title`.
+The shell shows five destinations with identifiers `tab-<destination>` and
+`screen-<destination>`. The temporary V0 markers `vocalis.placeholder.root`,
+`vocalis.placeholder.title` and `vocalis.placeholder.testMode` remain until
+E2E-00 moves to the shell identifiers.
 
 ## Project layout
 
@@ -79,9 +81,14 @@ ios/
   project.yml         XcodeGen spec (A0-owned)
   scripts/            toolchain checks
   Vocalis/
-    App/              thin SwiftUI app entry (VocalisApp, ContentView, VocalisView,
-                      Logging)
+    App/              thin SwiftUI app entry (VocalisApp, ContentView, Logging)
+    App/Shell/        A0 shell container (VocalisShellView, models, identifiers)
     Resources/        Info.plist, asset catalog (placeholder app icon, colors)
+  VocalisTests/       hosted unit tests
+  VocalisUITests/     XCUITest E2E and accessibility suites
+  TestPlans/          shared test plan
+  Packages/VocalisKit/
+                      local Swift package with all feature code
 ```
 
 Sources are folder-based: add Swift files under `ios/Vocalis/` and regenerate

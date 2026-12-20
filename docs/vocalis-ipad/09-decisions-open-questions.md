@@ -98,6 +98,13 @@
 **Decision:** In V0, L2 skips when no `RealModel` tests exist, and L5 runs the accessibility audit only. RealModel suite selection is deferred to V4/V6; Dynamic Type, orientation and screenshot checks are deferred to V8.  
 **Consequences:** V0-T03 L5 is not a full L5; it proves the accessibility audit path only.
 
+
+### ADR-016: V1 integration shell and identifier carry-over
+
+**Status:** Accepted  
+**Decision:** The app keeps the A0-owned `VocalisShellView` container (it passed the XCUITest accessibility audit) and mounts A1's `DestinationRootView` and `StatusBannerHost` inside it. The V0 placeholder markers (`vocalis.placeholder.*`) stay in the destination accessory until V2-T02 moves E2E-00 to the shell identifiers. `ShellNavigationView`/`ShellBottomBar` remain the feature-side implementation, exercised by package and hosted tests, and will replace the A0 container in V2. The interim `ShellStatusBar` and the `shell-status-*` identifiers remain only for their existing tests until the same V2 cleanup.  
+**Consequences:** One navigation container ships in V1; two identifier sets coexist temporarily; V2-T02 removes the interim code and migrates E2E-00.
+
 ## 2. Open Questions
 
 | ID | Question | Options | Owner | Needed by |
