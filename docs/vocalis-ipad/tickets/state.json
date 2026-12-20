@@ -46,6 +46,12 @@
     "note": "R approved; L0-L4 green",
     "status": "Done"
   },
+  "V1-T03": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R reviewed; iPadOS 18 audit tracked to V8-T08, contrast fixed, integration items documented",
+    "status": "Done"
+  },
   "V1-T04": {
     "agent": "A1",
     "attempts": 1,
@@ -57,5 +63,20 @@
     "attempts": 1,
     "note": "R approved; L0-L1 green",
     "status": "Done"
+  },
+  "V1-T06": {
+    "agent": "A1",
+    "attempts": 1,
+    "status": "In Progress"
+  },
+  "V1-T08": {
+    "agent": "A1",
+    "attempts": 1,
+    "status": "In Progress"
+  },
+  "V1-T09": {
+    "agent": "A4",
+    "attempts": 1,
+    "status": "In Progress"
   }
 }
