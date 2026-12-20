@@ -1,9 +1,9 @@
 /// Launch flags the composition root reads from the process.
 ///
 /// UI tests select ``AppRunMode/test`` with any one of:
-/// - launch argument `--vocalis-test-mode`
-/// - launch argument `UITEST_MODE=1`
-/// - launch environment variable `UITEST_MODE` set to `1`
+/// - launch argument `--vocalis-test-mode` (canonical; use it in new tests)
+/// - launch argument `UITEST_MODE=1` (alias)
+/// - launch environment variable `UITEST_MODE` set to `1` (alias)
 ///
 /// Anything else, including no flags, selects ``AppRunMode/live``.
 public struct LaunchOptions: Sendable, Equatable {

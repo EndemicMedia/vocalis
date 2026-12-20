@@ -3,21 +3,50 @@ import VocalisContracts
 
 /// Composition root: the only place that chooses concrete services.
 ///
-/// Live mode wires real services as their tickets land. Test mode wires only
-/// fakes from `VocalisTestSupport`, so UI tests never load a model, open a
-/// network connection or start the microphone.
+/// `LaunchOptions` picks the run mode. Live mode wires services through
+/// `LiveComposition`. Test mode wires only fakes from `VocalisTestSupport`
+/// through `TestComposition`, so UI tests never load a model, open a network
+/// connection or start the microphone. Every environment is audited before it
+/// reaches the view tree.
 enum AppComposition {
   /// Builds the environment for this launch from the process flags.
   static func makeEnvironment(
     arguments: [String] = ProcessInfo.processInfo.arguments,
     environment: [String: String] = ProcessInfo.processInfo.environment
   ) -> AppEnvironment {
-    let options = LaunchOptions(arguments: arguments, environment: environment)
+    makeEnvironment(options: LaunchOptions(arguments: arguments, environment: environment))
+  }
+
+  /// Builds the environment for the run mode in `options`.
+  static func makeEnvironment(options: LaunchOptions) -> AppEnvironment {
+    let composed: AppEnvironment
     switch options.runMode {
     case .live:
-      return AppEnvironment(runMode: .live)
+      composed = LiveComposition.makeEnvironment()
     case .test:
-      return AppEnvironment(runMode: .test)
+      composed = TestComposition.makeEnvironment()
     }
+    return audited(composed)
+  }
+
+  /// Returns `environment` when its run mode allows every wired service.
+  ///
+  /// Otherwise it fails closed: it logs a fault and returns
+  /// `AppEnvironment.test`, which wires no services. A wiring mistake can then
+  /// never put a real model, network or microphone service into a test run.
+  static func audited(_ environment: AppEnvironment) -> AppEnvironment {
+    let mode = environment.runMode.rawValue
+    guard environment.wiresOnlyAllowedServices else {
+      let disallowed = environment.disallowedServices.count
+      Log.composition.fault(
+        "composition.rejected mode=\(mode, privacy: .public) disallowed=\(disallowed, privacy: .public)"
+      )
+      return .test
+    }
+    let count = environment.services.count
+    Log.composition.info(
+      "composition.ready mode=\(mode, privacy: .public) services=\(count, privacy: .public)"
+    )
+    return environment
   }
 }
