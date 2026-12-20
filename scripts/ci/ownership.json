@@ -18,7 +18,6 @@
       "ios/VocalisTests/ShellModelTests.swift",
       "ios/VocalisTests/ShellLayoutTests.swift",
       "ios/VocalisUITests/E2E00TestModeLaunchTests.swift",
-      "ios/VocalisUITests/AccessibilitySmokeTests.swift",
       "ios/Packages/VocalisKit/Sources/VocalisContracts/**",
       "ios/Packages/VocalisKit/Tests/VocalisContractsTests/**",
       "ios/TestPlans/**",

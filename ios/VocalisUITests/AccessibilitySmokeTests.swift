@@ -28,10 +28,10 @@ final class AccessibilitySmokeTests: XCTestCase {
   func testPlaceholderAccessibilityAudit() throws {
     let app = ShellUITestSupport.launchInTestMode()
 
-    let root = app.descendants(matching: .any)[ShellUITestIdentifiers.placeholderRoot]
+    let screen = app.descendants(matching: .any)[ShellTestDestination.home.screenIdentifier]
     XCTAssertTrue(
-      ShellUITestSupport.ensureExists(root, timeout: ShellUITestSupport.launchTimeout),
-      "Expected placeholder root '\(ShellUITestIdentifiers.placeholderRoot)'"
+      ShellUITestSupport.ensureExists(screen, timeout: ShellUITestSupport.launchTimeout),
+      "Expected home screen '\(ShellTestDestination.home.screenIdentifier)'"
     )
 
     attachScreenshot(of: app, name: "l5-accessibility")

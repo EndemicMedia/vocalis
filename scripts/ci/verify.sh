@@ -150,19 +150,11 @@ PY
 }
 
 level_l4() {
-  if [ -x scripts/e2e/run-v1-e2e.sh ]; then
-    bash scripts/e2e/run-v1-e2e.sh --e2e-only
-  else
-    bash scripts/ci/run-e2e.sh
-  fi
+  bash scripts/e2e/run-v1-e2e.sh --e2e-only
 }
 
 level_l5() {
-  if [ -x scripts/e2e/run-v1-e2e.sh ]; then
-    bash scripts/e2e/run-v1-e2e.sh --accessibility-only
-  else
-    bash scripts/ci/run-e2e.sh
-  fi
+  bash scripts/e2e/run-v1-e2e.sh --accessibility-only
 }
 
 for level in "${LEVELS[@]}"; do

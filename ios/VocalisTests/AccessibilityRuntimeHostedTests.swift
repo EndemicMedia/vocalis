@@ -266,7 +266,7 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
     let view = VocalisShellView(
       shell: shell,
       destination: { destination in
-        ShellPlaceholderScreen(destination: destination, isTestMode: true)
+        DestinationRootView(destination: destination)
       },
       statusBanner: { presenter in
         ShellStatusBar(presenter: presenter)

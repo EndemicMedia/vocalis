@@ -99,5 +99,10 @@
     "attempts": 1,
     "note": "R reviewed; AX5 banner defect fixed by A1; runner fail-closed; FR-094/095 scoped",
     "status": "Done"
+  },
+  "V1-T12": {
+    "agent": "A0",
+    "attempts": 1,
+    "status": "In Progress"
   }
 }

@@ -261,7 +261,7 @@ final class ShellNavigationLayoutHostedTests: XCTestCase {
       shell: shell,
       destination: { destination in
         builds.record(destination)
-        return ShellPlaceholderScreen(destination: destination, isTestMode: true)
+        return DestinationRootView(destination: destination)
       },
       statusBanner: { presenter in
         ShellStatusBar(presenter: presenter)

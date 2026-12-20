@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import VocalisContracts
+import VocalisFeatures
 import XCTest
 
 @testable import Vocalis
@@ -194,7 +195,7 @@ final class ShellLayoutTests: XCTestCase {
       shell: shell,
       destination: { destination in
         builds.recordDestination(destination)
-        return ShellPlaceholderScreen(destination: destination)
+        return DestinationRootView(destination: destination)
       },
       statusBanner: { presenter in
         builds.recordBanner()

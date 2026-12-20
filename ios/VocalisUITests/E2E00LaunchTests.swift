@@ -14,19 +14,12 @@ final class E2E00LaunchTests: XCTestCase {
     let app = XCUIApplication()
     app.launch()
 
-    let root = app.descendants(matching: .any)[ShellUITestIdentifiers.placeholderRoot]
+    let screen = app.descendants(matching: .any)[ShellTestDestination.home.screenIdentifier]
     XCTAssertTrue(
-      ShellUITestSupport.ensureExists(root, timeout: ShellUITestSupport.launchTimeout),
-      "placeholder root not found"
+      ShellUITestSupport.ensureExists(screen, timeout: ShellUITestSupport.launchTimeout),
+      "home screen not found"
     )
     XCTAssertEqual(app.state, .runningForeground)
-
-    let title = app.staticTexts[ShellUITestIdentifiers.placeholderTitle]
-    XCTAssertTrue(
-      ShellUITestSupport.ensureExists(title, timeout: ShellUITestSupport.defaultTimeout),
-      "placeholder title not found"
-    )
-    XCTAssertEqual(title.label, "Vocalis")
 
     ShellUITestSupport.assertActiveScreen(.home, in: app)
   }
@@ -90,19 +83,10 @@ final class E2E00LaunchTests: XCTestCase {
       "E2E-00: cold launch exceeded NFR-007 budget (\(timingNote))"
     )
 
-    let root = app.descendants(matching: .any)[ShellUITestIdentifiers.placeholderRoot]
-    XCTAssertTrue(ShellUITestSupport.ensureExists(root, timeout: ShellUITestSupport.defaultTimeout))
-    let title = app.staticTexts[ShellUITestIdentifiers.placeholderTitle]
+    let screen = app.descendants(matching: .any)[ShellTestDestination.home.screenIdentifier]
     XCTAssertTrue(
-      ShellUITestSupport.ensureExists(title, timeout: ShellUITestSupport.defaultTimeout)
+      ShellUITestSupport.ensureExists(screen, timeout: ShellUITestSupport.defaultTimeout)
     )
-    XCTAssertEqual(title.label, "Vocalis")
-    let testMode = app.staticTexts[ShellUITestIdentifiers.placeholderTestMode]
-    XCTAssertTrue(
-      ShellUITestSupport.ensureExists(testMode, timeout: ShellUITestSupport.defaultTimeout),
-      "E2E-00: test mode marker missing with canonical launch flag"
-    )
-
     ShellUITestSupport.assertActiveScreen(.home, in: app)
   }
 }
