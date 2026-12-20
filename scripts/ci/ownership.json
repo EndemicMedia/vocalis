@@ -30,7 +30,8 @@
       "scripts/models/**",
       "docs/vocalis-ipad/**",
       ".github/workflows/**",
-      ".swift-format"
+      ".swift-format",
+      "ios/VocalisTests/ShellTestSupportHostedTests.swift"
     ]
   },
   {
