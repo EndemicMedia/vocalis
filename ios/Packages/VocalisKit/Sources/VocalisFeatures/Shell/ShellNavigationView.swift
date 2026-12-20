@@ -65,19 +65,25 @@ public struct ShellNavigationView<Content: View>: View {
       }
     }
     .onChange(of: shell.selectedDestination) {
-      selection.sync()
+      selection.sync(with: shell)
+    }
+    .onChange(of: ObjectIdentifier(shell)) {
+      selection.sync(with: shell)
     }
   }
 
   private var barLayout: some View {
-    VStack(spacing: 0) {
-      detail
-      ShellBottomBar(
-        items: items,
-        selected: selection.current,
-        label: navigationLabel,
-        onSelect: { selection.select($0) }
-      )
+    GeometryReader { proxy in
+      VStack(spacing: 0) {
+        detail
+        ShellBottomBar(
+          items: items,
+          selected: selection.current,
+          label: navigationLabel,
+          maxHeight: ShellBottomBar.maxHeight(containerHeight: proxy.size.height),
+          onSelect: { selection.select($0, in: shell) }
+        )
+      }
     }
   }
 
@@ -90,7 +96,7 @@ public struct ShellNavigationView<Content: View>: View {
 
   private var sidebarLayout: some View {
     NavigationSplitView(columnVisibility: .constant(.all)) {
-      List(items, selection: selection.optionalBinding) { item in
+      List(items, selection: selection.optionalBinding(for: shell)) { item in
         Label {
           Text(verbatim: item.title)
             .vocalisFont(.bodyEmphasized)
