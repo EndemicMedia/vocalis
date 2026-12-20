@@ -1,0 +1,55 @@
+/* Shell UI strings (V1-T05). English is the base language and the fallback.
+   Key structure: shell.<area>.<name>[.<part>]. Keys are the contract; never
+   reuse a key for different text. Add a locale by adding <locale>.lproj with
+   the same keys; no code change is needed. */
+
+/* Tab and sidebar titles */
+"shell.tab.communicate" = "Communicate";
+"shell.tab.phrases" = "Phrases";
+"shell.tab.history" = "History";
+"shell.tab.personalize" = "Personalize";
+"shell.tab.settings" = "Settings";
+
+/* Accessibility hints for tab and sidebar items */
+"shell.tab.communicate.hint" = "Shows the screen where you write or say what you want to communicate.";
+"shell.tab.phrases.hint" = "Shows your saved phrases and favorites.";
+"shell.tab.history.hint" = "Shows what you recently said.";
+"shell.tab.personalize.hint" = "Shows your styles and vocabulary.";
+"shell.tab.settings.hint" = "Shows app settings.";
+
+/* Screen titles */
+"shell.screen.communicate.title" = "Communicate";
+"shell.screen.phrases.title" = "Phrases";
+"shell.screen.history.title" = "History";
+"shell.screen.personalize.title" = "Personalize";
+"shell.screen.settings.title" = "Settings";
+
+/* Placeholder screen text */
+"shell.placeholder.comingSoon" = "Coming in a future version.";
+"shell.screen.communicate.placeholder" = "Writing and speaking will be available here in a future version.";
+"shell.screen.phrases.placeholder" = "Your saved phrases will be available here in a future version.";
+"shell.screen.history.placeholder" = "Your recent phrases will be available here in a future version.";
+"shell.screen.personalize.placeholder" = "Styles and vocabulary will be available here in a future version.";
+"shell.screen.settings.placeholder" = "Settings will be available here in a future version.";
+
+/* Navigation container */
+"shell.navigation.label" = "Main navigation";
+
+/* Status severity labels, read by VoiceOver next to the icon */
+"shell.status.severity.info" = "Information";
+"shell.status.severity.success" = "Success";
+"shell.status.severity.warning" = "Warning";
+"shell.status.severity.error" = "Error";
+
+/* Status actions */
+"shell.status.action.dismiss" = "Dismiss";
+"shell.status.action.dismiss.hint" = "Hides this message.";
+"shell.status.action.retry" = "Try again";
+"shell.status.action.retry.hint" = "Tries the action again.";
+
+/* Generic status messages */
+"shell.status.generic.info" = "Here is some information.";
+"shell.status.generic.success" = "Done.";
+"shell.status.generic.warning" = "Something may need your attention.";
+"shell.status.generic.error" = "Something went wrong. Please try again.";
+"shell.status.generic.unavailable" = "This feature is not available yet.";
