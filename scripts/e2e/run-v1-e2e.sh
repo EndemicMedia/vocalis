@@ -139,11 +139,42 @@ REPORT_PATH="$(validate_output_path VOCALIS_E2E_REPORT "$REPORT_PATH" "")"
 mkdir -p "$(dirname "$RESULT_BUNDLE")" "$(dirname "$LOG_PATH")" "$(dirname "$REPORT_PATH")"
 : > "$LOG_PATH"
 
+REPORT_FINALIZED=0
+CURRENT_STEP="initialization"
+
+write_failure_report() {
+  local reason="$1"
+  local runner_exit="${2:-1}"
+  cat > "$REPORT_PATH" <<EOF
+=== Vocalis V1 UI & Accessibility Report (mode=$MODE) ===
+Summary: xcresult=Failed passed=0 failed=0 skipped=0 runtimeWarnings=0 runnerExit=$runner_exit
+Gate: FAILED
+Gate Failures:
+  - $reason
+Artifacts: xcresult=$RESULT_BUNDLE log=$LOG_PATH report=$REPORT_PATH
+EOF
+}
+
+on_exit() {
+  local rc=$?
+  if [ "$REPORT_FINALIZED" -eq 0 ] && [ "$rc" -ne 0 ]; then
+    write_failure_report "Runner aborted during $CURRENT_STEP (exit $rc)" "$rc"
+  fi
+}
+trap on_exit EXIT
+
+# Overwrite any stale report from an earlier run immediately so an early failure
+# can never leave a prior "Gate: PASSED" report on disk.
+write_failure_report "Run in progress (did not complete)" "1"
+
+CURRENT_STEP="simulator setup (scripts/ci/sim-setup.sh)"
 UDID="$(bash scripts/ci/sim-setup.sh)"
 echo "V1 runner (mode=$MODE) simulator UDID: $UDID"
 
 if [ "$NO_BUILD" -eq 0 ]; then
+  CURRENT_STEP="xcodegen generate"
   xcodegen generate --spec ios/project.yml
+  CURRENT_STEP="xcodebuild build-for-testing"
   set +e
   if command -v xcbeautify >/dev/null 2>&1; then
     xcodebuild build-for-testing \
@@ -162,7 +193,9 @@ if [ "$NO_BUILD" -eq 0 ]; then
   fi
   set -e
   if [ "$build_status" -ne 0 ]; then
-    echo "V1 build-for-testing failed (exit $build_status). Log: $LOG_PATH" >&2
+    write_failure_report "xcodebuild build-for-testing failed (exit $build_status)" "$build_status"
+    REPORT_FINALIZED=1
+    echo "V1 build-for-testing failed (exit $build_status). Log: $LOG_PATH Report: $REPORT_PATH" >&2
     exit "$build_status"
   fi
 fi
@@ -186,6 +219,7 @@ case "$MODE" in
     ;;
 esac
 
+CURRENT_STEP="xcodebuild test-without-building"
 set +e
 xcodebuild test-without-building \
   -project ios/Vocalis.xcodeproj \
@@ -198,14 +232,19 @@ test_status=${PIPESTATUS[0]}
 set -e
 
 if [ ! -d "$RESULT_BUNDLE" ]; then
-  echo "V1 suite failed: missing result bundle at $RESULT_BUNDLE. Log: $LOG_PATH" >&2
+  write_failure_report "Missing result bundle at $RESULT_BUNDLE (xcodebuild exit $test_status)" "${test_status:-1}"
+  REPORT_FINALIZED=1
+  echo "V1 suite failed: missing result bundle at $RESULT_BUNDLE. Log: $LOG_PATH Report: $REPORT_PATH" >&2
   exit 1
 fi
 
+CURRENT_STEP="xcresulttool extraction"
 summary_json="$(xcrun xcresulttool get test-results summary --path "$RESULT_BUNDLE")"
 tests_json="$(xcrun xcresulttool get test-results tests --path "$RESULT_BUNDLE")"
 
-python3 - "$MODE" "$summary_json" "$tests_json" "$RESULT_BUNDLE" "$LOG_PATH" "$REPORT_PATH" <<'PY'
+CURRENT_STEP="gate evaluation"
+set +e
+python3 - "$MODE" "$summary_json" "$tests_json" "$RESULT_BUNDLE" "$LOG_PATH" "$REPORT_PATH" "$test_status" <<'PY'
 import json
 import sys
 
@@ -215,6 +254,7 @@ tests_doc = json.loads(sys.argv[3])
 bundle_path = sys.argv[4]
 log_path = sys.argv[5]
 report_path = sys.argv[6]
+runner_exit = int(sys.argv[7])
 
 cases = []
 
@@ -299,6 +339,8 @@ non_passing_required = [
 ]
 
 errors = []
+if runner_exit != 0:
+    errors.append(f"xcodebuild test-without-building exited with status {runner_exit}")
 if missing_ids:
     errors.append(f"Required test IDs did not run: {', '.join(missing_ids)}")
 if non_passing_required:
@@ -328,7 +370,7 @@ for case in cases:
 
 lines.append(
     f"Summary: xcresult={overall} passed={passed} failed={failed} skipped={skipped} "
-    f"runtimeWarnings={len(runtime_warnings)}"
+    f"runtimeWarnings={len(runtime_warnings)} runnerExit={runner_exit}"
 )
 lines.append(f"Gate: {gate_verdict}")
 if errors:
@@ -352,5 +394,11 @@ if errors:
     print(f"Inspect report at: {report_path}", file=sys.stderr)
     raise SystemExit(1)
 PY
+gate_status=$?
+set -e
+REPORT_FINALIZED=1
 
+if [ "$gate_status" -ne 0 ]; then
+  exit "$gate_status"
+fi
 exit "$test_status"

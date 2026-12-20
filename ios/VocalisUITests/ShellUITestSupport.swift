@@ -427,14 +427,28 @@ enum ShellUITestSupport {
       XCTAssertGreaterThanOrEqual(
         frame.minX,
         appFrame.minX - 1,
-        "Expected tab '\(destination.tabIdentifier)' not to clip past leading edge",
+        "Expected tab '\(destination.tabIdentifier)' not to clip past leading edge (\(frame) vs \(appFrame))",
         file: file,
         line: line
       )
       XCTAssertLessThanOrEqual(
         frame.maxX,
         appFrame.maxX + 1,
-        "Expected tab '\(destination.tabIdentifier)' not to clip past trailing edge",
+        "Expected tab '\(destination.tabIdentifier)' not to clip past trailing edge (\(frame) vs \(appFrame))",
+        file: file,
+        line: line
+      )
+      XCTAssertGreaterThanOrEqual(
+        frame.minY,
+        appFrame.minY - 1,
+        "Expected tab '\(destination.tabIdentifier)' not to clip past top edge (\(frame) vs \(appFrame))",
+        file: file,
+        line: line
+      )
+      XCTAssertLessThanOrEqual(
+        frame.maxY,
+        appFrame.maxY + 1,
+        "Expected tab '\(destination.tabIdentifier)' not to clip past bottom edge (\(frame) vs \(appFrame))",
         file: file,
         line: line
       )
@@ -456,8 +470,9 @@ enum ShellUITestSupport {
     let screenQuery = app.descendants(matching: .any).matching(
       identifier: destination.screenIdentifier
     )
+    let screen = screenQuery.element(boundBy: 0)
     XCTAssertTrue(
-      ensureExists(screenQuery.element(boundBy: 0), timeout: timeout),
+      ensureExists(screen, timeout: timeout),
       "Expected active screen '\(destination.screenIdentifier)' to exist",
       file: file,
       line: line
@@ -466,6 +481,22 @@ enum ShellUITestSupport {
       screenQuery.count,
       1,
       "Expected exactly one element with identifier '\(destination.screenIdentifier)'",
+      file: file,
+      line: line
+    )
+
+    let screenFrame = screen.frame
+    XCTAssertGreaterThan(
+      screenFrame.width,
+      0,
+      "Expected non-empty destination frame width for '\(destination.screenIdentifier)'",
+      file: file,
+      line: line
+    )
+    XCTAssertGreaterThan(
+      screenFrame.height,
+      0,
+      "Expected non-empty destination frame height for '\(destination.screenIdentifier)'",
       file: file,
       line: line
     )
@@ -511,10 +542,35 @@ enum ShellUITestSupport {
       file: file,
       line: line
     )
+    XCTAssertGreaterThanOrEqual(
+      bodyFrame.minX,
+      screenFrame.minX - 1,
+      "Expected placeholder body for '\(destination.rawValue)' not to overflow destination leading edge "
+        + "(\(bodyFrame) vs \(screenFrame))",
+      file: file,
+      line: line
+    )
+    XCTAssertLessThanOrEqual(
+      bodyFrame.maxX,
+      screenFrame.maxX + 1,
+      "Expected placeholder body for '\(destination.rawValue)' not to overflow destination trailing edge "
+        + "(\(bodyFrame) vs \(screenFrame))",
+      file: file,
+      line: line
+    )
+    XCTAssertGreaterThanOrEqual(
+      bodyFrame.minX,
+      appFrame.minX - 1,
+      "Expected placeholder body for '\(destination.rawValue)' not to clip past window leading edge "
+        + "(\(bodyFrame) vs \(appFrame))",
+      file: file,
+      line: line
+    )
     XCTAssertLessThanOrEqual(
       bodyFrame.maxX,
       appFrame.maxX + 1,
-      "Expected placeholder body for '\(destination.rawValue)' not to clip horizontally (\(bodyFrame) vs \(appFrame))",
+      "Expected placeholder body for '\(destination.rawValue)' not to clip past window trailing edge "
+        + "(\(bodyFrame) vs \(appFrame))",
       file: file,
       line: line
     )
@@ -523,6 +579,23 @@ enum ShellUITestSupport {
     XCTAssertTrue(
       ensureExists(comingSoon, timeout: timeout),
       "Expected shared coming-soon copy to be visible on '\(destination.rawValue)'",
+      file: file,
+      line: line
+    )
+    let comingSoonFrame = comingSoon.frame
+    XCTAssertGreaterThanOrEqual(
+      comingSoonFrame.minX,
+      screenFrame.minX - 1,
+      "Expected coming-soon copy for '\(destination.rawValue)' not to overflow destination leading edge "
+        + "(\(comingSoonFrame) vs \(screenFrame))",
+      file: file,
+      line: line
+    )
+    XCTAssertLessThanOrEqual(
+      comingSoonFrame.maxX,
+      screenFrame.maxX + 1,
+      "Expected coming-soon copy for '\(destination.rawValue)' not to overflow destination trailing edge "
+        + "(\(comingSoonFrame) vs \(screenFrame))",
       file: file,
       line: line
     )
