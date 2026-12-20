@@ -33,6 +33,15 @@ struct LayoutTokenTests {
   }
 }
 
+@Suite("Content width token")
+struct ContentWidthTokenTests {
+  @Test func readableWidthFitsAnIPadDetailColumnAndStaysReadable() {
+    #expect(VocalisContentWidth.readable >= 480)
+    #expect(VocalisContentWidth.readable <= 720)
+    #expect(VocalisContentWidth.readable.truncatingRemainder(dividingBy: 4) == 0)
+  }
+}
+
 @Suite("Typography tokens")
 struct TypographyTokenTests {
   @Test func everyTokenUsesRelativeTextStyle() {

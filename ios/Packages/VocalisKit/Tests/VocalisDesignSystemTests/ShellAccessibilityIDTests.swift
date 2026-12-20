@@ -23,6 +23,32 @@ struct ShellAccessibilityIDTests {
   }
 }
 
+@Suite("Placeholder identifiers")
+struct PlaceholderAccessibilityIDTests {
+  @Test(arguments: AppDestination.allCases)
+  func bodyIdentifierUsesFrozenRawValue(destination: AppDestination) {
+    #expect(
+      ShellAccessibilityID.placeholderBody(destination)
+        == "placeholder-\(destination.rawValue)-body")
+  }
+
+  @Test func sharedIdentifierAndPrefixAreStable() {
+    #expect(ShellAccessibilityID.placeholderPrefix == "placeholder-")
+    #expect(ShellAccessibilityID.placeholderComingSoon == "placeholder-coming-soon")
+  }
+
+  @Test func identifiersAreUniqueAcrossAllShellIdentifiers() {
+    let all =
+      AppDestination.allCases.flatMap {
+        [
+          ShellAccessibilityID.tab($0), ShellAccessibilityID.screen($0),
+          ShellAccessibilityID.placeholderBody($0),
+        ]
+      } + [ShellAccessibilityID.placeholderComingSoon]
+    #expect(Set(all).count == all.count)
+  }
+}
+
 @Suite("Sidebar width token")
 struct SidebarWidthTokenTests {
   @Test func widthsAreOrderedAndLeaveRoomForContent() {
