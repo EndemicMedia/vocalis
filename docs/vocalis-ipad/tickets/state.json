@@ -54,6 +54,7 @@
   "V1-T05": {
     "agent": "A1",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R approved; L0-L1 green",
+    "status": "Done"
   }
 }
