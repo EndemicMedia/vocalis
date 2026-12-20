@@ -93,5 +93,11 @@
     "attempts": 1,
     "note": "R reviewed; findings fixed; L4 8 passed, e2e runner 7 mandatory IDs",
     "status": "Done"
+  },
+  "V1-T11": {
+    "agent": "A4",
+    "attempts": 1,
+    "note": "R reviewed; AX5 banner defect fixed by A1; runner fail-closed; FR-094/095 scoped",
+    "status": "Done"
   }
 }
