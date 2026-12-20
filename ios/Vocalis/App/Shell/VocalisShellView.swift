@@ -158,6 +158,7 @@ struct VocalisShellView<Destination: View, StatusBanner: View>: View {
   private func itemLabel(_ item: AppDestination) -> some View {
     Label {
       Text(strings.tabTitle(for: item))
+        .vocalisForeground(.textPrimary)
     } icon: {
       Image(systemName: ShellDestinationSymbol.name(for: item))
         .accessibilityHidden(true)
