@@ -105,5 +105,11 @@
     "attempts": 1,
     "note": "Automated gates L0-L5 green on Xcode 27.3; device lanes H1/H4/H5 pending",
     "status": "Done-Pending-Human"
+  },
+  "V2-T01": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved 82f6772; 108 contract tests",
+    "status": "Done"
   }
 }
