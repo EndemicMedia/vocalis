@@ -4,6 +4,8 @@ import VocalisContracts
 /// Renders every token for preview and visual review. Used by the A4 contrast
 /// and Dynamic Type checks. Not used by production screens.
 public struct VocalisTokenGallery: View {
+  @State private var lastActivated = "None"
+
   /// Creates the gallery.
   public init() {}
 
@@ -104,21 +106,23 @@ public struct VocalisTokenGallery: View {
   private var touchTargetSection: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
       Text(verbatim: "Touch targets").vocalisFont(.title).vocalisForeground(.textPrimary)
-      Button(action: {}) {
+      Text(verbatim: "Last activated: \(lastActivated)")
+        .vocalisFont(.body).vocalisForeground(.textSecondary)
+      Button(action: { lastActivated = "Minimum" }) {
         Text(verbatim: "Minimum \(Int(VocalisTouchTarget.minimum)) pt")
           .vocalisFont(.body)
           .vocalisForeground(.onSecondary)
-          .vocalisTouchTarget()
           .vocalisPadding(VocalisSpacing.xs)
+          .vocalisTouchTarget()
           .background(VocalisColor.secondary.color)
           .vocalisCornerRadius(VocalisRadius.medium)
       }
-      Button(action: {}) {
+      Button(action: { lastActivated = "Primary" }) {
         Text(verbatim: "Primary \(Int(VocalisTouchTarget.primary)) pt")
           .vocalisFont(.bodyEmphasized)
           .vocalisForeground(.onPrimary)
-          .vocalisTouchTarget(primary: true)
           .vocalisPadding(VocalisSpacing.xs)
+          .vocalisTouchTarget(primary: true)
           .background(VocalisColor.primary.color)
           .vocalisCornerRadius(VocalisRadius.medium)
       }
