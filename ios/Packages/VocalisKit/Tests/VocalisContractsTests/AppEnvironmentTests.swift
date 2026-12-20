@@ -1,5 +1,6 @@
 import Testing
 import VocalisContracts
+import VocalisTestSupport
 
 @Suite("LaunchOptions")
 struct LaunchOptionsTests {
@@ -57,15 +58,78 @@ struct AppEnvironmentTests {
     #expect(environment.isTestMode == (runMode == .test))
   }
 
+  @Test(arguments: AppRunMode.allCases)
+  func defaultsToNoServices(runMode: AppRunMode) {
+    let environment = AppEnvironment(runMode: runMode)
+    #expect(environment.services.isEmpty)
+    #expect(environment.disallowedServices.isEmpty)
+    #expect(environment.wiresOnlyAllowedServices)
+  }
+
+  @Test func storesServicesInWiringOrder() {
+    let environment = AppEnvironment(
+      runMode: .live,
+      services: [
+        StubService(origin: .live, name: "first"),
+        StubService(origin: .fake, name: "second"),
+      ]
+    )
+    let names = environment.services.compactMap { ($0 as? StubService)?.name }
+    #expect(names == ["first", "second"])
+  }
+
   @Test func testEnvironmentIsTestMode() {
     #expect(AppEnvironment.test.runMode == .test)
     #expect(AppEnvironment.test.isTestMode)
+  }
+
+  @Test func testEnvironmentWiresNothingAndPassesAudit() {
+    #expect(AppEnvironment.test.services.isEmpty)
+    #expect(AppEnvironment.test.wiresOnlyAllowedServices)
   }
 
   @Test func environmentFromTestLaunchIsTestMode() {
     let options = LaunchOptions(arguments: ["--vocalis-test-mode"], environment: [:])
     let environment = AppEnvironment(runMode: options.runMode)
     #expect(environment.isTestMode)
+  }
+
+  @Test func environmentFromDefaultLaunchIsLiveMode() {
+    let options = LaunchOptions(arguments: ["/path/to/Vocalis"], environment: [:])
+    let environment = AppEnvironment(runMode: options.runMode)
+    #expect(!environment.isTestMode)
+  }
+
+  @Test func testModeWithFakesOnlyPassesAudit() {
+    let environment = AppEnvironment(
+      runMode: .test,
+      services: [FakeAppService(), StubService(origin: .fake)]
+    )
+    #expect(environment.disallowedServices.isEmpty)
+    #expect(environment.wiresOnlyAllowedServices)
+  }
+
+  @Test func testModeRejectsLiveService() {
+    let environment = AppEnvironment(
+      runMode: .test,
+      services: [
+        FakeAppService(),
+        StubService(origin: .live, name: "real"),
+        StubService(origin: .fake, name: "fake"),
+      ]
+    )
+    let disallowed = environment.disallowedServices.compactMap { ($0 as? StubService)?.name }
+    #expect(disallowed == ["real"])
+    #expect(!environment.wiresOnlyAllowedServices)
+  }
+
+  @Test func liveModeAcceptsLiveServicesAndPlaceholders() {
+    let environment = AppEnvironment(
+      runMode: .live,
+      services: [StubService(origin: .live), StubService(origin: .fake)]
+    )
+    #expect(environment.disallowedServices.isEmpty)
+    #expect(environment.wiresOnlyAllowedServices)
   }
 
   @Test func testModeAllowsFakesOnly() {
@@ -87,4 +151,5 @@ struct AppEnvironmentTests {
 
 private struct StubService: AppService {
   let origin: ServiceOrigin
+  var name = ""
 }

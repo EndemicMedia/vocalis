@@ -1,15 +1,29 @@
 import SwiftUI
 import VocalisContracts
+import VocalisFeatures
 
-/// Root content for the empty V0 app shell.
+/// Root content of the app window: the adaptive shell.
 ///
-/// V1 replaces this thin wrapper with the navigation shell while the app
-/// entry point stays stable.
+/// Owns the window's shell model and composes `VocalisShellView` with the
+/// destination views and the status banner. This is the single place where
+/// destination views plug in.
 struct ContentView: View {
   @Environment(\.appEnvironment) private var appEnvironment
+  @State private var shell = AppShellModel()
 
   var body: some View {
-    VocalisView(isTestMode: appEnvironment.isTestMode)
+    VocalisShellView(
+      shell: shell,
+      destination: { destination in
+        DestinationRootView(
+          destination: destination,
+          screenIdentifier: ShellAccessibilityID.screen(destination)
+        )
+      },
+      statusBanner: { presenter in
+        StatusBannerHost(presenter: presenter)
+      }
+    )
   }
 }
 

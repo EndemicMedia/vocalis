@@ -1,12 +1,12 @@
 import XCTest
 
-/// E2E-00 variant: launch flags select test mode, and the view tree receives it.
+/// E2E-00 variant: the app launches with each test-mode flag form.
 ///
 /// The flag strings mirror `LaunchOptions` in `VocalisContracts`. This target
-/// links no package product, so they are literals.
+/// links no package product, so they are literals. The flag-to-mode mapping
+/// itself is covered by unit and hosted tests (`LaunchOptionsTests`,
+/// `AppCompositionTests`); there is no visible marker in the shell anymore.
 final class E2E00TestModeLaunchTests: XCTestCase {
-  private let testModeMarker = "vocalis.placeholder.testMode"
-
   override func setUpWithError() throws {
     continueAfterFailure = false
   }
@@ -18,10 +18,6 @@ final class E2E00TestModeLaunchTests: XCTestCase {
     app.launch()
 
     assertPlaceholderLoaded(in: app)
-    XCTAssertTrue(
-      app.staticTexts[testModeMarker].waitForExistence(timeout: 5),
-      "test mode marker not found"
-    )
   }
 
   @MainActor
@@ -31,10 +27,6 @@ final class E2E00TestModeLaunchTests: XCTestCase {
     app.launch()
 
     assertPlaceholderLoaded(in: app)
-    XCTAssertTrue(
-      app.staticTexts[testModeMarker].waitForExistence(timeout: 5),
-      "test mode marker not found"
-    )
   }
 
   @MainActor
@@ -43,13 +35,12 @@ final class E2E00TestModeLaunchTests: XCTestCase {
     app.launch()
 
     assertPlaceholderLoaded(in: app)
-    XCTAssertFalse(app.staticTexts[testModeMarker].exists)
   }
 
   @MainActor
   private func assertPlaceholderLoaded(in app: XCUIApplication) {
-    let title = app.staticTexts["vocalis.placeholder.title"]
-    XCTAssertTrue(title.waitForExistence(timeout: 10), "placeholder title not found")
+    let screen = app.descendants(matching: .any)[ShellTestDestination.home.screenIdentifier]
+    XCTAssertTrue(screen.waitForExistence(timeout: 10), "home screen not found")
     XCTAssertEqual(app.state, .runningForeground)
   }
 }

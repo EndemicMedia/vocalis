@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "launch": {
+    "canonicalArgument": "--vocalis-test-mode",
+    "aliasArgument": "UITEST_MODE=1",
+    "environmentKey": "UITEST_MODE",
+    "environmentValue": "1"
+  },
+  "accessibilityIdentifiers": {
+    "tabs": {
+      "communicate": "tab-communicate",
+      "phrases": "tab-phrases",
+      "history": "tab-history",
+      "personalize": "tab-personalize",
+      "settings": "tab-settings"
+    },
+    "screens": {
+      "communicate": "screen-communicate",
+      "phrases": "screen-phrases",
+      "history": "screen-history",
+      "personalize": "screen-personalize",
+      "settings": "screen-settings"
+    },
+    "statusBanner": "shell-status-banner",
+    "statusDismiss": "shell-status-dismiss",
+    "statusRetry": "shell-status-retry",
+    "placeholderRoot": "vocalis.placeholder.root",
+    "placeholderTitle": "vocalis.placeholder.title",
+    "placeholderTestMode": "vocalis.placeholder.testMode"
+  },
+  "statusMessages": [
+    {
+      "severity": "info",
+      "id": "5348454C-4C00-0000-0000-000000000001",
+      "messageKey": "shell.status.generic.info"
+    },
+    {
+      "severity": "success",
+      "id": "5348454C-4C00-0000-0000-000000000002",
+      "messageKey": "shell.status.generic.success"
+    },
+    {
+      "severity": "warning",
+      "id": "5348454C-4C00-0000-0000-000000000003",
+      "messageKey": "shell.status.generic.warning"
+    },
+    {
+      "severity": "error",
+      "id": "5348454C-4C00-0000-0000-000000000004",
+      "messageKey": "shell.status.generic.error"
+    },
+    {
+      "severity": "warning",
+      "id": "5348454C-4C00-0000-0000-000000000005",
+      "messageKey": "shell.status.generic.unavailable"
+    }
+  ]
+}

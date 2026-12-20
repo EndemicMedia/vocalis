@@ -1,0 +1,53 @@
+/* Textos da interface do shell (V1-T05), em português do Brasil.
+   As chaves devem ser idênticas às do arquivo en.lproj. */
+
+/* Títulos das abas e da barra lateral */
+"shell.tab.communicate" = "Comunicar";
+"shell.tab.phrases" = "Frases";
+"shell.tab.history" = "Histórico";
+"shell.tab.personalize" = "Personalizar";
+"shell.tab.settings" = "Ajustes";
+
+/* Dicas de acessibilidade das abas e da barra lateral */
+"shell.tab.communicate.hint" = "Mostra a tela em que você escreve ou fala o que quer comunicar.";
+"shell.tab.phrases.hint" = "Mostra suas frases salvas e favoritas.";
+"shell.tab.history.hint" = "Mostra o que você disse recentemente.";
+"shell.tab.personalize.hint" = "Mostra seus estilos e seu vocabulário.";
+"shell.tab.settings.hint" = "Mostra os ajustes do app.";
+
+/* Títulos das telas */
+"shell.screen.communicate.title" = "Comunicar";
+"shell.screen.phrases.title" = "Frases";
+"shell.screen.history.title" = "Histórico";
+"shell.screen.personalize.title" = "Personalizar";
+"shell.screen.settings.title" = "Ajustes";
+
+/* Texto das telas provisórias */
+"shell.placeholder.comingSoon" = "Disponível em uma versão futura.";
+"shell.screen.communicate.placeholder" = "Escrever e falar estará disponível aqui em uma versão futura.";
+"shell.screen.phrases.placeholder" = "Suas frases salvas estarão disponíveis aqui em uma versão futura.";
+"shell.screen.history.placeholder" = "Suas frases recentes estarão disponíveis aqui em uma versão futura.";
+"shell.screen.personalize.placeholder" = "Estilos e vocabulário estarão disponíveis aqui em uma versão futura.";
+"shell.screen.settings.placeholder" = "Os ajustes estarão disponíveis aqui em uma versão futura.";
+
+/* Contêiner de navegação */
+"shell.navigation.label" = "Navegação principal";
+
+/* Rótulos de gravidade do status, lidos pelo VoiceOver junto ao ícone */
+"shell.status.severity.info" = "Informação";
+"shell.status.severity.success" = "Sucesso";
+"shell.status.severity.warning" = "Aviso";
+"shell.status.severity.error" = "Erro";
+
+/* Ações de status */
+"shell.status.action.dismiss" = "Dispensar";
+"shell.status.action.dismiss.hint" = "Oculta esta mensagem.";
+"shell.status.action.retry" = "Tentar novamente";
+"shell.status.action.retry.hint" = "Tenta a ação novamente.";
+
+/* Mensagens de status genéricas */
+"shell.status.generic.info" = "Aqui está uma informação.";
+"shell.status.generic.success" = "Pronto.";
+"shell.status.generic.warning" = "Algo pode precisar da sua atenção.";
+"shell.status.generic.error" = "Algo deu errado. Tente novamente.";
+"shell.status.generic.unavailable" = "Este recurso ainda não está disponível.";
