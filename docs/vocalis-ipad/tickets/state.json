@@ -67,16 +67,19 @@
   "V1-T06": {
     "agent": "A1",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R approved after fixes (ShellNavigationView and identifiers)",
+    "status": "Done"
   },
   "V1-T08": {
     "agent": "A1",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R approved after fixes (status banner)",
+    "status": "Done"
   },
   "V1-T09": {
     "agent": "A4",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R approved after fixes (test support)",
+    "status": "Done"
   }
 }
