@@ -1,4 +1,5 @@
 import SwiftUI
+import VocalisContracts
 
 /// Renders every token for preview and visual review. Used by the A4 contrast
 /// and Dynamic Type checks. Not used by production screens.
@@ -12,6 +13,9 @@ public struct VocalisTokenGallery: View {
         typographySection
         colorSection
         spacingSection
+        radiusAndBorderSection
+        touchTargetSection
+        statusSection
       }
       .vocalisPadding(VocalisSpacing.m)
     }
@@ -61,6 +65,82 @@ public struct VocalisTokenGallery: View {
             .vocalisFont(.footnote)
             .vocalisForeground(.textSecondary)
         }
+      }
+    }
+  }
+
+  private var radiusAndBorderSection: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
+      Text(verbatim: "Radius and border").vocalisFont(.title).vocalisForeground(.textPrimary)
+      ForEach(VocalisRadius.scale, id: \.self) { radius in
+        HStack(spacing: VocalisSpacing.s) {
+          RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(VocalisColor.surface.color)
+            .overlay(
+              RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .stroke(VocalisColor.border.color, lineWidth: VocalisBorderWidth.standard)
+            )
+            .frame(width: VocalisTouchTarget.primary, height: VocalisTouchTarget.primary)
+          Text(verbatim: "Radius \(Int(radius)) pt")
+            .vocalisFont(.body)
+            .vocalisForeground(.textPrimary)
+        }
+      }
+      HStack(spacing: VocalisSpacing.s) {
+        RoundedRectangle(cornerRadius: VocalisRadius.medium, style: .continuous)
+          .fill(VocalisColor.surface.color)
+          .overlay(
+            RoundedRectangle(cornerRadius: VocalisRadius.medium, style: .continuous)
+              .stroke(VocalisColor.focusRing.color, lineWidth: VocalisBorderWidth.strong)
+          )
+          .frame(width: VocalisTouchTarget.primary, height: VocalisTouchTarget.primary)
+        Text(verbatim: "Strong border \(Int(VocalisBorderWidth.strong)) pt")
+          .vocalisFont(.body)
+          .vocalisForeground(.textPrimary)
+      }
+    }
+  }
+
+  private var touchTargetSection: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
+      Text(verbatim: "Touch targets").vocalisFont(.title).vocalisForeground(.textPrimary)
+      Text(verbatim: "Minimum \(Int(VocalisTouchTarget.minimum)) pt")
+        .vocalisFont(.body)
+        .vocalisForeground(.onSecondary)
+        .vocalisTouchTarget()
+        .vocalisPadding(VocalisSpacing.xs)
+        .background(VocalisColor.secondary.color)
+        .vocalisCornerRadius(VocalisRadius.medium)
+      Text(verbatim: "Primary \(Int(VocalisTouchTarget.primary)) pt")
+        .vocalisFont(.bodyEmphasized)
+        .vocalisForeground(.onPrimary)
+        .vocalisTouchTarget(primary: true)
+        .vocalisPadding(VocalisSpacing.xs)
+        .background(VocalisColor.primary.color)
+        .vocalisCornerRadius(VocalisRadius.medium)
+    }
+  }
+
+  private var statusSection: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
+      Text(verbatim: "Status").vocalisFont(.title).vocalisForeground(.textPrimary)
+      ForEach(StatusSeverity.allCases, id: \.rawValue) { severity in
+        let style = VocalisStatusStyle.style(for: severity)
+        HStack(spacing: VocalisSpacing.s) {
+          Image(systemName: style.symbolName)
+            .vocalisForeground(style.color)
+            .accessibilityHidden(true)
+          Text(verbatim: severity.rawValue)
+            .vocalisFont(.body)
+            .vocalisForeground(style.color)
+        }
+        .vocalisPadding(VocalisSpacing.s)
+        .background(VocalisColor.surface.color)
+        .overlay(
+          RoundedRectangle(cornerRadius: VocalisRadius.large, style: .continuous)
+            .stroke(VocalisColor.border.color, lineWidth: VocalisBorderWidth.standard)
+        )
+        .vocalisCornerRadius(VocalisRadius.large)
       }
     }
   }
