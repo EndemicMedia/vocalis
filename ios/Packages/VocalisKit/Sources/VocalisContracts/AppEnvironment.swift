@@ -29,9 +29,10 @@ public enum AppRunMode: String, Sendable, CaseIterable {
 /// views. Views reach services only through the protocols stored here, never
 /// through concrete types, and never downcast them.
 ///
-/// Each contract freeze ticket (V2 to V8) adds one protocol-typed property per
-/// frozen service protocol from `Services/` and lists that property in
-/// ``services``, so the run-mode audit covers it.
+/// Each contract freeze ticket (V2 to V8) adds its service protocols to
+/// `Services/`. The same freeze ticket or that version's wiring ticket (V2-T02
+/// for the V2 repositories) adds one protocol-typed property per protocol here
+/// and lists it in ``services``, so the run-mode audit covers it.
 ///
 /// Shell UI state (``ShellViewModel``, ``StatusPresenter``) is not stored
 /// here. It is the same in both run modes, so UI tests exercise the real
