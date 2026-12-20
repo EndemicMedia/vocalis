@@ -13,6 +13,8 @@ public struct StatusBanner: View {
   private let onDismiss: () -> Void
   private let onRetry: () -> Void
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
   /// Creates a banner.
   public init(
     content: StatusBannerContent,
@@ -25,34 +27,19 @@ public struct StatusBanner: View {
   }
 
   public var body: some View {
-    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-      HStack(alignment: .firstTextBaseline, spacing: VocalisSpacing.s) {
-        Image(systemName: content.symbolName)
-          .vocalisFont(.headline)
-          .vocalisForeground(content.color)
-          .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
-          Text(verbatim: content.severityLabel)
-            .vocalisFont(.headline)
-            .vocalisForeground(content.color)
-          Text(verbatim: content.text)
-            .vocalisFont(.body)
-            .vocalisForeground(.textPrimary)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(content.accessibilityLabel)
-        .accessibilityIdentifier(StatusBannerIdentifier.message)
+    ViewThatFits(in: .vertical) {
+      VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+        messageRow
+        actions
       }
-      HStack(spacing: VocalisSpacing.s) {
-        if content.showsRetry {
-          actionButton(
-            title: content.retryLabel, hint: content.retryHint,
-            identifier: StatusBannerIdentifier.retry, action: onRetry)
+      // Not enough height (for example AX5 in a compact window): the message
+      // scrolls and the actions stay visible below it.
+      VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+        ScrollView {
+          messageRow.frame(maxWidth: .infinity, alignment: .leading)
         }
-        actionButton(
-          title: content.dismissLabel, hint: content.dismissHint,
-          identifier: StatusBannerIdentifier.dismiss, action: onDismiss)
+        .scrollBounceBehavior(.basedOnSize)
+        actions
       }
     }
     .vocalisPadding(VocalisSpacing.m)
@@ -67,6 +54,58 @@ public struct StatusBanner: View {
     .accessibilityIdentifier(StatusBannerIdentifier.banner)
   }
 
+  private var messageRow: some View {
+    HStack(alignment: .firstTextBaseline, spacing: VocalisSpacing.s) {
+      Image(systemName: content.symbolName)
+        .vocalisFont(.headline)
+        .vocalisForeground(content.color)
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
+        Text(verbatim: content.severityLabel)
+          .vocalisFont(.headline)
+          .vocalisForeground(content.color)
+        Text(verbatim: content.text)
+          .vocalisFont(.body)
+          .vocalisForeground(.textPrimary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel(content.accessibilityLabel)
+      .accessibilityIdentifier(StatusBannerIdentifier.message)
+    }
+  }
+
+  @ViewBuilder
+  private var actions: some View {
+    if StatusBannerLayout.actionsAxis(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+      == .vertical
+    {
+      actionButtons(axis: .vertical)
+    } else {
+      ViewThatFits(in: .horizontal) {
+        actionButtons(axis: .horizontal)
+        actionButtons(axis: .vertical)
+      }
+    }
+  }
+
+  private func actionButtons(axis: Axis) -> some View {
+    let layout =
+      axis == .horizontal
+      ? AnyLayout(HStackLayout(alignment: .center, spacing: VocalisSpacing.s))
+      : AnyLayout(VStackLayout(alignment: .leading, spacing: VocalisSpacing.s))
+    return layout {
+      if content.showsRetry {
+        actionButton(
+          title: content.retryLabel, hint: content.retryHint,
+          identifier: StatusBannerIdentifier.retry, action: onRetry)
+      }
+      actionButton(
+        title: content.dismissLabel, hint: content.dismissHint,
+        identifier: StatusBannerIdentifier.dismiss, action: onDismiss)
+    }
+  }
+
   private func actionButton(
     title: String, hint: String, identifier: String, action: @escaping () -> Void
   ) -> some View {
@@ -74,6 +113,8 @@ public struct StatusBanner: View {
       Text(verbatim: title)
         .vocalisFont(.bodyEmphasized)
         .vocalisForeground(.textPrimary)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
         .vocalisPadding(VocalisSpacing.xs)
         .vocalisTouchTarget()
     }
