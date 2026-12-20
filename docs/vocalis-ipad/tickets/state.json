@@ -33,5 +33,11 @@
     "attempts": 1,
     "note": "Automated gates green; device launch pending H1",
     "status": "Done-Pending-Human"
+  },
+  "V1-T01": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved ac8c495; contracts frozen",
+    "status": "Done"
   }
 }
