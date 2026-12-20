@@ -60,3 +60,19 @@ public enum VocalisTouchTarget {
   /// 56 pt. Minimum for primary actions.
   public static let primary: CGFloat = 56
 }
+
+/// Width of the navigation sidebar on regular-width screens.
+///
+/// The ideal width scales with Dynamic Type (use `@ScaledMetric`) and is
+/// clamped between ``minimum`` and ``maximum`` so titles wrap at word
+/// boundaries at large text sizes without crowding out the content.
+public enum VocalisSidebarWidth {
+  /// 280 pt.
+  public static let minimum: CGFloat = 280
+
+  /// 320 pt at the default text size.
+  public static let ideal: CGFloat = 320
+
+  /// 520 pt.
+  public static let maximum: CGFloat = 520
+}
