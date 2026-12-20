@@ -249,8 +249,11 @@ final class ShellLayoutTests: XCTestCase {
     let bounds = CGRect(origin: .zero, size: windowSize.size)
     let sidebarFrame = sidebar.convert(sidebar.bounds, to: nil)
     let detailFrame = detail.convert(detail.bounds, to: nil)
-    XCTAssertGreaterThan(sidebarFrame.width, 0, name, line: line)
-    XCTAssertTrue(bounds.contains(sidebarFrame.integral), "\(name) \(sidebarFrame)", line: line)
+    // iPadOS 18 extends the sidebar view past the leading edge, so check the
+    // part inside the window.
+    let visibleSidebar = sidebarFrame.intersection(bounds)
+    XCTAssertGreaterThanOrEqual(visibleSidebar.width, 200, "\(name) \(sidebarFrame)", line: line)
+    XCTAssertLessThanOrEqual(sidebarFrame.maxX, bounds.maxX, name, line: line)
     XCTAssertLessThanOrEqual(detailFrame.maxX, bounds.maxX + 0.5, name, line: line)
     XCTAssertGreaterThanOrEqual(
       detailFrame.maxX - sidebarFrame.maxX,
