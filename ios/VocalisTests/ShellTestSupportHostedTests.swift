@@ -22,8 +22,13 @@ final class ShellTestSupportHostedTests: XCTestCase {
     XCTAssertFalse(environment.services.isEmpty)
     for service in environment.services {
       XCTAssertEqual(service.origin, .fake)
-      XCTAssertTrue(service is FakeAppService)
     }
+    // A4 ownership exception (A0): the wired services now include the V2
+    // repository fakes, so assert the base fake plus the repositories.
+    XCTAssertTrue(environment.services.contains { $0 is FakeAppService })
+    XCTAssertNotNil(environment.phraseRepository)
+    XCTAssertNotNil(environment.historyRepository)
+    XCTAssertNotNil(environment.settingsRepository)
   }
 
   func testAliasLaunchHelperComposesTestEnvironment() {
