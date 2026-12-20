@@ -103,10 +103,6 @@ enum ShellUITestIdentifiers: Sendable {
   /// Launch argument pair that requests the largest Dynamic Type category in UIKit/SwiftUI.
   static let dynamicTypeCategoryFlag = "-UIPreferredContentSizeCategoryName"
   static let dynamicTypeLargestCategory = "UICTContentSizeCategoryAccessibilityXXXL"
-
-  /// Launch argument pair requesting Reduce Motion preference in the app domain.
-  static let reduceMotionFlag = "-UIAccessibilityReduceMotionEnabled"
-  static let reduceMotionEnabledValue = "YES"
 }
 
 /// Shared navigation and assertion helpers for E2E-00, E2E-01, and L5 accessibility tests.
@@ -352,7 +348,7 @@ enum ShellUITestSupport {
   /// Asserts accessibility properties for every top-level navigation item:
   /// unique `tab-*` count, button role, non-empty VoiceOver label matching the localized
   /// title, enabled state, >= 44 pt touch target, bounds inside app frame, exact selection,
-  /// and deterministic spatial focus order without overlapping frames.
+  /// and deterministic spatial display order without overlapping frames.
   static func assertTabAccessibility(
     in app: XCUIApplication,
     activeDestination: ShellTestDestination,
@@ -532,26 +528,6 @@ enum ShellUITestSupport {
     )
   }
 
-  /// Asserts logical focus traversal order of the five top-level navigation controls:
-  /// tabs appear in frozen display order with strictly monotonic spatial progression
-  /// (vertical in sidebar layout, horizontal in compact bar) and non-overlapping frames.
-  static func assertNavigationFocusOrder(
-    in app: XCUIApplication,
-    timeout: TimeInterval = defaultTimeout,
-    file: StaticString = #filePath,
-    line: UInt = #line
-  ) {
-    assertUniqueTabElements(in: app, timeout: timeout, file: file, line: line)
-    let frames: [(ShellTestDestination, CGRect)] = ShellTestDestination.allCases.map {
-      destination in
-      let tab = app.descendants(matching: .any)
-        .matching(identifier: destination.tabIdentifier)
-        .element(boundBy: 0)
-      return (destination, tab.frame)
-    }
-    assertMonotonicNonOverlappingFrames(frames, file: file, line: line)
-  }
-
   private static func assertMonotonicNonOverlappingFrames(
     _ frames: [(ShellTestDestination, CGRect)],
     file: StaticString,
@@ -573,7 +549,7 @@ enum ShellUITestSupport {
         XCTAssertLessThan(
           previousFrame.midY,
           currentFrame.midY,
-          "Expected '\(previousDest.tabIdentifier)' above '\(currentDest.tabIdentifier)' in sidebar focus order "
+          "Expected '\(previousDest.tabIdentifier)' above '\(currentDest.tabIdentifier)' in sidebar display order "
             + "(\(previousFrame) vs \(currentFrame))",
           file: file,
           line: line
@@ -591,7 +567,7 @@ enum ShellUITestSupport {
         XCTAssertLessThan(
           previousFrame.midX,
           currentFrame.midX,
-          "Expected '\(previousDest.tabIdentifier)' before '\(currentDest.tabIdentifier)' in bar focus order "
+          "Expected '\(previousDest.tabIdentifier)' before '\(currentDest.tabIdentifier)' in bar display order "
             + "(\(previousFrame) vs \(currentFrame))",
           file: file,
           line: line

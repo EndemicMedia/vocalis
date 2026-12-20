@@ -10,7 +10,7 @@
 #   --all                 Run every test class in VocalisUITests and enforce all
 #                         V1 E2E-00, E2E-01, and L5 AccessibilitySmokeTests IDs (default)
 #   --e2e-only            Run E2E-00 and E2E-01 only (enforces 7 E2E test IDs)
-#   --accessibility-only  Run AccessibilitySmokeTests only (enforces 6 L5 AX test IDs)
+#   --accessibility-only  Run AccessibilitySmokeTests only (enforces 4 L5 AX test IDs)
 #   --no-build            Skip xcodegen and build-for-testing (reuses build/dd)
 #
 # Environment:
@@ -272,8 +272,6 @@ ax_required_ids = [
     "AccessibilitySmokeTests/testAccessibilityAuditAndVoiceOverLabelsAcrossAllDestinations",
     "AccessibilitySmokeTests/testDynamicTypeLargestSizeLayoutAndAuditAcrossAllDestinations",
     "AccessibilitySmokeTests/testOrientationAccessibilityAuditPortraitAndLandscape",
-    "AccessibilitySmokeTests/testFocusTraversalAcrossNavigationControls",
-    "AccessibilitySmokeTests/testReduceMotionLaunchAndNavigationSmoke",
 ]
 
 if mode == "e2e-only":
@@ -288,27 +286,6 @@ failed = int(summary.get("failedTests", 0))
 skipped = int(summary.get("skippedTests", 0))
 overall = summary.get("result", "Unknown")
 runtime_warnings = summary.get("runtimeWarnings", []) or []
-
-lines = [f"=== Vocalis V1 UI & Accessibility Report (mode={mode}) ==="]
-for case in cases:
-    tag = suite_tag(case["suite"])
-    dur = f" ({case['duration']})" if case["duration"] else ""
-    lines.append(f"  [{case['result']}] {tag} {case['id']}{dur}")
-    for detail in case["details"]:
-        lines.append(f"      Failure: {detail}")
-
-lines.append(
-    f"Summary: result={overall} passed={passed} failed={failed} skipped={skipped} "
-    f"runtimeWarnings={len(runtime_warnings)}"
-)
-lines.append(
-    f"Artifacts: xcresult={bundle_path} log={log_path} report={report_path}"
-)
-
-report_text = "\n".join(lines) + "\n"
-with open(report_path, "w", encoding="utf-8") as handle:
-    handle.write(report_text)
-print(report_text, end="")
 
 results_by_id = {}
 for case in cases:
@@ -338,6 +315,34 @@ if skipped != 0:
     )
 if overall != "Passed":
     errors.append(f"Overall xcresult status is {overall}")
+
+gate_verdict = "FAILED" if errors else "PASSED"
+
+lines = [f"=== Vocalis V1 UI & Accessibility Report (mode={mode}) ==="]
+for case in cases:
+    tag = suite_tag(case["suite"])
+    dur = f" ({case['duration']})" if case["duration"] else ""
+    lines.append(f"  [{case['result']}] {tag} {case['id']}{dur}")
+    for detail in case["details"]:
+        lines.append(f"      Failure: {detail}")
+
+lines.append(
+    f"Summary: xcresult={overall} passed={passed} failed={failed} skipped={skipped} "
+    f"runtimeWarnings={len(runtime_warnings)}"
+)
+lines.append(f"Gate: {gate_verdict}")
+if errors:
+    lines.append("Gate Failures:")
+    for err in errors:
+        lines.append(f"  - {err}")
+lines.append(
+    f"Artifacts: xcresult={bundle_path} log={log_path} report={report_path}"
+)
+
+report_text = "\n".join(lines) + "\n"
+with open(report_path, "w", encoding="utf-8") as handle:
+    handle.write(report_text)
+print(report_text, end="")
 
 if errors:
     print("V1 UI/ACCESSIBILITY GATE FAILED:", file=sys.stderr)

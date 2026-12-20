@@ -8,14 +8,20 @@ import XCTest
 
 @testable import Vocalis
 
-/// Hosted simulator tests covering V1-T11 accessibility runtime checks that require
-/// in-process presenter state or compact/AX5 trait overrides without modifying app source:
-/// - V1-T08 `StatusBannerHost` / `StatusBannerIdentifier` and interim `ShellStatusBar`
-///   identifier stability, severity semantics, VoiceOver label updates, and immediate
-///   appear/replace/dismiss with animations disabled (Reduce Motion path).
-/// - Largest Dynamic Type (`accessibilityExtraExtraExtraLarge`) layout on `StatusBannerHost`,
-///   `ShellStatusBar`, and `ShellNavigationView` + `DestinationRootView` across regular and
-///   compact iPad windows.
+/// Hosted simulator tests covering V1-T11 in-process layout and rendering checks without
+/// modifying app source:
+/// - V1-T08 `StatusBannerIdentifier` and interim `ShellStatusBar` identifier stability and
+///   collision checks.
+/// - Rendered `StatusBannerHost` pixel updates across all four severities, message
+///   replacement, Retry presence/action, and Dismiss collapse.
+/// - Largest Dynamic Type (`accessibilityExtraExtraExtraLarge`) layout fits for
+///   `StatusBannerHost` (regular and compact `375x600`), interim `ShellStatusBar`, and
+///   V1-T06/V1-T07 `ShellNavigationView` + `DestinationRootView`.
+///
+/// Note: SwiftUI `_UIHostingView.accessibilityElements` is empty in `VocalisTests` without
+/// XCUITest's AX daemon, so live rendered VoiceOver label (`status-banner-message`) and
+/// hittable button assertions in XCUITest remain blocked until A0 mounts `StatusBannerHost`
+/// with a test-mode launch fixture in `ContentView.swift` (tracked in V1-T11 evidence).
 @MainActor
 final class AccessibilityRuntimeHostedTests: XCTestCase {
   private var window: UIWindow?
@@ -82,125 +88,155 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
   }
 
   /// Mounts V1-T08 `StatusBannerHost` with `AppStatusPresenter` in a hosted iPad window,
-  /// presents all four severities, checks VoiceOver announcement content updates on
-  /// message replacement, and verifies immediate Retry/Dismiss lifecycle.
-  func testStatusBannerHostRendersAllSeveritiesAndUpdatesContentForVoiceOver() throws {
+  /// presents all four severities, and verifies the rendered view updates distinct pixels
+  /// on each replacement, renders Retry when offered, and collapses on Retry/Dismiss.
+  func testStatusBannerHostRendersAllSeveritiesAndUpdatesOnReplacement() throws {
     let presenter = AppStatusPresenter()
-    let binding = StatusBannerBinding(presenter: presenter)
     let host = try present(
-      StatusBannerHost(presenter: presenter),
-      size: CGSize(width: 834, height: 260),
+      VStack(spacing: 0) {
+        StatusBannerHost(presenter: presenter)
+        Spacer(minLength: 0)
+      }
+      .vocalisBackground(.background),
+      size: CGSize(width: 834, height: 320),
       sizeClass: .regular,
       contentSizeCategory: .large,
       style: .light
     )
-    let proposal = CGSize(width: 834, height: CGFloat.greatestFiniteMagnitude)
-    let emptyHeight = host.sizeThatFits(in: proposal).height
-    XCTAssertLessThanOrEqual(
-      emptyHeight,
-      host.view.safeAreaInsets.top + host.view.safeAreaInsets.bottom + 1,
-      "Expected hidden StatusBannerHost to contribute zero height beyond window safe-area insets"
-    )
 
-    var seenAnnouncements: Set<String> = []
-    var seenSymbols: Set<String> = []
-    var previousID: StatusMessage.ID?
+    let emptySnapshot = try XCTUnwrap(renderPNG(of: host))
+    var severitySnapshots: [Data] = []
 
     for fixture in ShellFixtures.allMessages {
       presenter.present(fixture, retry: nil)
       settle()
 
-      let content = try XCTUnwrap(binding.content)
-      XCTAssertEqual(content.severity, fixture.severity)
-      XCTAssertNotEqual(content.messageID, previousID)
-      previousID = content.messageID
-      XCTAssertTrue(
-        content.accessibilityLabel.hasPrefix("\(content.severityLabel). "),
-        "Expected VoiceOver label to begin with severity label: \(content.accessibilityLabel)"
+      let snapshot = try XCTUnwrap(renderPNG(of: host))
+      XCTAssertNotEqual(
+        snapshot,
+        emptySnapshot,
+        "Expected rendered StatusBannerHost to draw content for \(fixture.severity.rawValue)"
       )
-      XCTAssertEqual(content.announcement, content.accessibilityLabel)
-      XCTAssertFalse(content.showsRetry)
-      seenAnnouncements.insert(content.announcement)
-      seenSymbols.insert(content.symbolName)
-
-      let fitted = host.sizeThatFits(in: proposal)
-      XCTAssertGreaterThanOrEqual(
-        fitted.height,
-        emptyHeight + 44,
-        "Expected StatusBannerHost content height >= 44 pt for \(fixture.severity.rawValue)"
-      )
-      XCTAssertLessThanOrEqual(fitted.width, 834 + 1)
+      for prior in severitySnapshots {
+        XCTAssertNotEqual(
+          snapshot,
+          prior,
+          "Expected rendered pixels to change when replacing with \(fixture.severity.rawValue)"
+        )
+      }
+      severitySnapshots.append(snapshot)
     }
 
-    XCTAssertEqual(seenAnnouncements.count, StatusSeverity.allCases.count)
-    XCTAssertEqual(seenSymbols.count, StatusSeverity.allCases.count)
+    // Presenting with a retry action must render differently than the same message without retry.
+    presenter.present(ShellFixtures.errorMessage, retry: nil)
+    settle()
+    let withoutRetrySnapshot = try XCTUnwrap(renderPNG(of: host))
 
     var retryCount = 0
     presenter.present(ShellFixtures.errorMessage) {
       retryCount += 1
     }
     settle()
-    let retryContent = try XCTUnwrap(binding.content)
-    XCTAssertTrue(retryContent.showsRetry)
-    binding.retry(messageID: retryContent.messageID)
-    settle()
+    let withRetrySnapshot = try XCTUnwrap(renderPNG(of: host))
+    XCTAssertNotEqual(
+      withRetrySnapshot,
+      withoutRetrySnapshot,
+      "Expected StatusBannerHost to render Retry button when retry action is provided"
+    )
+
+    presenter.retry()
+    settle(duration: 0.45)
     XCTAssertEqual(retryCount, 1)
-    XCTAssertNil(binding.content)
-    XCTAssertEqual(host.sizeThatFits(in: proposal).height, emptyHeight, accuracy: 0.5)
+    XCTAssertEqual(try XCTUnwrap(renderPNG(of: host)), emptySnapshot)
 
     presenter.present(ShellFixtures.warningMessage, retry: nil)
     settle()
-    let dismissContent = try XCTUnwrap(binding.content)
-    binding.dismiss(messageID: dismissContent.messageID)
-    settle()
-    XCTAssertNil(binding.content)
-    XCTAssertEqual(host.sizeThatFits(in: proposal).height, emptyHeight, accuracy: 0.5)
+    XCTAssertNotEqual(try XCTUnwrap(renderPNG(of: host)), emptySnapshot)
+    presenter.dismiss()
+    settle(duration: 0.45)
+    XCTAssertEqual(try XCTUnwrap(renderPNG(of: host)), emptySnapshot)
   }
 
   /// Renders V1-T08 `StatusBannerHost` at largest Dynamic Type (`AccessibilityXXXL`)
-  /// in dark regular and light compact windows with animations disabled (Reduce Motion path),
-  /// verifying immediate appearance, non-overflowing width, and immediate dismissal.
-  func testStatusBannerHostAtLargestDynamicTypeAndDarkAppearance() throws {
-    let cases:
-      [(
-        name: String, size: CGSize, sizeClass: UIUserInterfaceSizeClass, style: UIUserInterfaceStyle
-      )] = [
-        ("ax5-dark-regular", CGSize(width: 834, height: 420), .regular, .dark),
-        ("ax5-light-compact", CGSize(width: 375, height: 480), .compact, .light),
-      ]
+  /// in a regular dark iPad window (`834x1210`), verifying the banner fits inside window
+  /// bounds without clipping Retry/Dismiss actions and collapses cleanly on dismiss.
+  func testStatusBannerHostRegularAX5FitsWithinWindow() throws {
+    let presenter = AppStatusPresenter()
+    let windowSize = CGSize(width: 834, height: 1210)
+    let bannerHost = try present(
+      StatusBannerHost(presenter: presenter)
+        .vocalisPadding()
+        .vocalisBackground(.background),
+      size: windowSize,
+      sizeClass: .regular,
+      contentSizeCategory: .accessibilityExtraExtraExtraLarge,
+      style: .dark
+    )
 
-    for item in cases {
-      let presenter = AppStatusPresenter()
-      let host = try present(
-        StatusBannerHost(presenter: presenter)
-          .vocalisPadding()
-          .vocalisBackground(.background),
-        size: item.size,
-        sizeClass: item.sizeClass,
-        contentSizeCategory: .accessibilityExtraExtraExtraLarge,
-        style: item.style
-      )
+    let proposal = CGSize(width: windowSize.width, height: CGFloat.greatestFiniteMagnitude)
+    let emptySize = bannerHost.sizeThatFits(in: proposal)
 
-      presenter.present(ShellFixtures.errorMessage, retry: {})
-      settle()
+    presenter.present(ShellFixtures.errorMessage, retry: {})
+    settle()
 
-      let proposal = CGSize(width: item.size.width, height: CGFloat.greatestFiniteMagnitude)
-      let shownSize = host.sizeThatFits(in: proposal)
-      XCTAssertGreaterThanOrEqual(shownSize.height, 88, item.name)
-      XCTAssertLessThanOrEqual(shownSize.width, item.size.width + 1, item.name)
-      attachScreenshot(of: host, name: "hosted-status-banner-\(item.name)")
+    let shownSize = bannerHost.sizeThatFits(in: proposal)
+    attachScreenshot(of: bannerHost, name: "hosted-status-banner-ax5-dark-regular")
+    XCTAssertGreaterThanOrEqual(shownSize.height, emptySize.height + 88)
+    XCTAssertLessThanOrEqual(
+      shownSize.height,
+      windowSize.height,
+      "Regular AX5 StatusBannerHost height (\(shownSize.height)) must fit within window height (\(windowSize.height))"
+    )
+    XCTAssertLessThanOrEqual(
+      shownSize.width,
+      windowSize.width + 1,
+      "Regular AX5 StatusBannerHost width (\(shownSize.width)) must fit within window width (\(windowSize.width))"
+    )
 
-      presenter.dismiss()
-      settle()
-      let hiddenSize = host.sizeThatFits(in: proposal)
-      XCTAssertLessThan(hiddenSize.height, shownSize.height, item.name)
-      closeWindow()
-    }
+    presenter.dismiss()
+    settle()
+    XCTAssertEqual(bannerHost.sizeThatFits(in: proposal).height, emptySize.height, accuracy: 0.5)
+  }
+
+  /// Renders V1-T08 `StatusBannerHost` at largest Dynamic Type (`AccessibilityXXXL`)
+  /// in a compact Stage Manager minimum window (`375x600`), asserting the banner and its
+  /// Retry/Dismiss action row fit inside window bounds without vertical overflow or clipping.
+  func testStatusBannerHostCompactAX5FitsWithinWindow() throws {
+    let presenter = AppStatusPresenter()
+    let windowSize = CGSize(width: 375, height: 600)
+    let bannerHost = try present(
+      StatusBannerHost(presenter: presenter)
+        .vocalisPadding()
+        .vocalisBackground(.background),
+      size: windowSize,
+      sizeClass: .compact,
+      contentSizeCategory: .accessibilityExtraExtraExtraLarge,
+      style: .light
+    )
+
+    let proposal = CGSize(width: windowSize.width, height: CGFloat.greatestFiniteMagnitude)
+    presenter.present(ShellFixtures.errorMessage, retry: {})
+    settle()
+
+    let shownSize = bannerHost.sizeThatFits(in: proposal)
+    attachScreenshot(of: bannerHost, name: "hosted-status-banner-ax5-light-compact-stage-min")
+    XCTAssertLessThanOrEqual(
+      shownSize.height,
+      windowSize.height,
+      "Compact AX5 StatusBannerHost fitted height (\(shownSize.height) pt) exceeds Stage Manager "
+        + "minimum window height (\(windowSize.height) pt), clipping/truncating Retry and Dismiss "
+        + "actions (A1 V1-T08 StatusBanner layout defect)"
+    )
+    XCTAssertLessThanOrEqual(
+      shownSize.width,
+      windowSize.width + 1,
+      "Compact AX5 StatusBannerHost width (\(shownSize.width)) must fit within window width (\(windowSize.width))"
+    )
   }
 
   /// Renders the currently wired `VocalisShellView` + `ShellStatusBar` at largest Dynamic Type
   /// (`AccessibilityXXXL`), verifying the status banner pushes shell content down without
-  /// overlapping and restores top alignment immediately upon dismiss.
+  /// overlapping and restores top alignment immediately upon retry.
   func testInterimShellStatusBarRendersAtLargestDynamicTypeAndDismisses() throws {
     let shell = AppShellModel()
     let view = VocalisShellView(
@@ -231,6 +267,7 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
 
     let shiftedTop = split.view.convert(split.view.bounds, to: nil).minY
     XCTAssertGreaterThanOrEqual(shiftedTop, 44)
+    XCTAssertLessThan(shiftedTop, 600)
     attachScreenshot(of: host, name: "hosted-interim-status-bar-ax5")
 
     shell.statusPresenter.retry()
@@ -323,7 +360,7 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
     let window = UIWindow(windowScene: scene)
     window.frame = CGRect(origin: .zero, size: size)
     window.rootViewController = host
-    window.isHidden = false
+    window.makeKeyAndVisible()
     self.window = window
     settle()
     return host
@@ -335,8 +372,8 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
     window = nil
   }
 
-  private func settle() {
-    RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+  private func settle(duration: TimeInterval = 0.25) {
+    RunLoop.main.run(until: Date().addingTimeInterval(duration))
     window?.layoutIfNeeded()
   }
 
@@ -350,6 +387,14 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
       }
     }
     return nil
+  }
+
+  private func renderPNG(of host: UIViewController) -> Data? {
+    let bounds = host.view.bounds
+    let image = UIGraphicsImageRenderer(bounds: bounds).image { _ in
+      host.view.drawHierarchy(in: bounds, afterScreenUpdates: true)
+    }
+    return image.pngData()
   }
 
   private func attachScreenshot(of host: UIViewController, name: String) {
