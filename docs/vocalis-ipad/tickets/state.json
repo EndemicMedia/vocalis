@@ -198,6 +198,12 @@
     "note": "R approved",
     "status": "Done"
   },
+  "V3-T05": {
+    "agent": "A1",
+    "attempts": 1,
+    "note": "R approved 24a1b28; 658 package tests",
+    "status": "Done"
+  },
   "V3-T07": {
     "agent": "A3",
     "attempts": 1,
@@ -217,5 +223,10 @@
   "V3-T11": {
     "note": "R approved",
     "status": "Done"
+  },
+  "V3-T12": {
+    "agent": "A4",
+    "attempts": 1,
+    "status": "In Progress"
   }
 }
