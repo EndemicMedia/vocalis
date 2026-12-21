@@ -77,6 +77,8 @@ public struct DestinationRootView<Accessory: View>: View {
         HistoryView(
           historyRepository: historyRepository,
           settingsRepository: settingsRepository,
+          ttsService: ttsService,
+          phraseRepository: phraseRepository,
           screenIdentifier: screenIdentifier
         )
       } else {

@@ -117,6 +117,14 @@
 "history.disabled.banner" = "O histórico está desativado. Nada novo é armazenado. As entradas abaixo foram salvas antes de você desativá-lo.";
 "history.row.delete" = "Excluir";
 "history.row.delete.hint" = "Exclui esta entrada do histórico.";
+"history.row.speak" = "Falar";
+"history.row.speak.hint" = "Fala esta entrada novamente.";
+"history.row.speaking" = "Falando…";
+"history.row.savePhrase" = "Salvar como frase";
+"history.row.savePhrase.hint" = "Adiciona esta entrada à sua lista de frases.";
+"history.saved.feedback" = "Salvo na sua lista de frases.";
+"history.feedback.dismiss" = "Dispensar";
+"history.row.speak.error" = "Não foi possível falar esta entrada. Tente novamente.";
 "history.source.text" = "Digitado";
 "history.source.speech" = "Fala";
 "history.source.phraseBank" = "Frase";
