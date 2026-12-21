@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import VocalisContracts
 import VocalisPersistence
 
@@ -49,10 +50,27 @@ enum LiveLocalData {
     }
     do {
       let container = try PersistenceStoreFactory.makeContainer(storeURL: storeURL)
+      installSeeds(into: container, storeURL: storeURL)
       return SwiftDataRepository(container: container)
     } catch {
       Log.persistence.fault("liveStore.unavailable reason=open")
       return nil
+    }
+  }
+
+  /// Installs the curated starter bank once (V2-T05), recording progress in
+  /// `SeedState.json` next to the store.
+  ///
+  /// A seed failure never blocks the app: the store stays usable, the fault is
+  /// content-free, and the next launch retries idempotently.
+  private static func installSeeds(into container: ModelContainer, storeURL: URL) {
+    let stateURL = storeURL.deletingLastPathComponent()
+      .appending(path: "SeedState.json", directoryHint: .notDirectory)
+    do {
+      let installer = SeedInstaller(stateStore: SeedStateFile(url: stateURL))
+      _ = try installer.installIfNeeded(into: container)
+    } catch {
+      Log.persistence.fault("seed.unavailable reason=install")
     }
   }
 
