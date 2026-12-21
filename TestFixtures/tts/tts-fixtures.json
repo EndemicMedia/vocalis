@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "voices": {
+    "englishPremium": {
+      "identifier": "com.test.tts.en.samantha-premium",
+      "name": "Samantha Premium",
+      "language": "en",
+      "quality": "premium"
+    },
+    "englishEnhanced": {
+      "identifier": "com.test.tts.en.samantha-enhanced",
+      "name": "Samantha Enhanced",
+      "language": "en",
+      "quality": "enhanced"
+    },
+    "englishStandard": {
+      "identifier": "com.test.tts.en.samantha",
+      "name": "Samantha",
+      "language": "en",
+      "quality": "standard"
+    },
+    "portuguesePremium": {
+      "identifier": "com.test.tts.pt-br.luciana-premium",
+      "name": "Luciana Premium",
+      "language": "pt-BR",
+      "quality": "premium"
+    },
+    "portugueseStandard": {
+      "identifier": "com.test.tts.pt-br.luciana",
+      "name": "Luciana",
+      "language": "pt-BR",
+      "quality": "standard"
+    }
+  },
+  "voiceSets": {
+    "all": [
+      "englishPremium",
+      "englishEnhanced",
+      "englishStandard",
+      "portuguesePremium",
+      "portugueseStandard"
+    ],
+    "englishOnly": [
+      "englishPremium",
+      "englishEnhanced",
+      "englishStandard"
+    ],
+    "portugueseOnly": [
+      "portuguesePremium",
+      "portugueseStandard"
+    ],
+    "empty": []
+  },
+  "utterances": {
+    "english": {
+      "text": "Hello, how are you?",
+      "language": "en",
+      "voice": "englishPremium",
+      "rate": 0.5,
+      "pitch": 1.0
+    },
+    "portuguese": {
+      "text": "Olá, tudo bem?",
+      "language": "pt-BR",
+      "voice": "portuguesePremium",
+      "rate": 0.5,
+      "pitch": 1.0
+    },
+    "englishSlowLowPitch": {
+      "text": "Please speak more slowly.",
+      "language": "en",
+      "voice": "englishEnhanced",
+      "rate": 0.25,
+      "pitch": 0.75
+    },
+    "portugueseFastHighPitch": {
+      "text": "Por favor, fale mais devagar.",
+      "language": "pt-BR",
+      "voice": "portugueseStandard",
+      "rate": 0.75,
+      "pitch": 1.5
+    }
+  },
+  "availability": [
+    {
+      "catalog": "all",
+      "language": "en",
+      "preferredIdentifier": null,
+      "kind": "available",
+      "voice": "englishPremium",
+      "fallback": null
+    },
+    {
+      "catalog": "all",
+      "language": "pt-BR",
+      "preferredIdentifier": null,
+      "kind": "available",
+      "voice": "portuguesePremium",
+      "fallback": null
+    },
+    {
+      "catalog": "englishOnly",
+      "language": "pt-BR",
+      "preferredIdentifier": null,
+      "kind": "unavailable",
+      "voice": "englishPremium",
+      "fallback": "englishPremium"
+    },
+    {
+      "catalog": "portugueseOnly",
+      "language": "en",
+      "preferredIdentifier": null,
+      "kind": "unavailable",
+      "voice": "portuguesePremium",
+      "fallback": "portuguesePremium"
+    },
+    {
+      "catalog": "empty",
+      "language": "pt-BR",
+      "preferredIdentifier": null,
+      "kind": "unavailable",
+      "voice": null,
+      "fallback": null
+    }
+  ]
+}
