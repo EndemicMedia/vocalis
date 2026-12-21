@@ -22,7 +22,8 @@ struct ContentView: View {
           historyRepository: appEnvironment.historyRepository,
           settingsRepository: appEnvironment.settingsRepository,
           ttsService: appEnvironment.ttsService,
-          ttsVoiceCatalog: appEnvironment.ttsVoiceCatalog
+          ttsVoiceCatalog: appEnvironment.ttsVoiceCatalog,
+          historyRecording: appEnvironment.historyRecording
         ) {
           EmptyView()
         }

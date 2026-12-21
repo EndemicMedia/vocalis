@@ -68,6 +68,9 @@ public final class PhraseSpeakViewModel {
   /// are harmless.
   private var generation: UInt64 = 0
 
+  /// History recorder, or `nil` when the host wires none.
+  private let historyRecording: (any HistoryRecording)?
+
   /// Creates the pipeline over a speech service and a voice catalog.
   ///
   /// - Parameters:
@@ -77,11 +80,13 @@ public final class PhraseSpeakViewModel {
   public init(
     ttsService: any TTSService,
     voiceCatalog: any TTSVoiceCatalog,
-    preferredVoiceIdentifier: String? = nil
+    preferredVoiceIdentifier: String? = nil,
+    historyRecording: (any HistoryRecording)? = nil
   ) {
     self.outputCard = OutputCardViewModel(ttsService: ttsService)
     self.voiceCatalog = voiceCatalog
     self.preferredVoiceIdentifier = preferredVoiceIdentifier
+    self.historyRecording = historyRecording
   }
 
   // MARK: Derived state
@@ -148,6 +153,22 @@ public final class PhraseSpeakViewModel {
         text: phrase.text,
         language: phrase.language,
         voice: availability.voice
+      )
+    )
+    await recordSpokenPhrase(phrase)
+  }
+
+  /// Records one phrase-bank utterance after a new speak starts.
+  ///
+  /// Replay does not record; retry speaks again and records a new utterance,
+  /// matching the repository's append-only history.
+  private func recordSpokenPhrase(_ phrase: PhraseItem) async {
+    guard let historyRecording else { return }
+    _ = try? await historyRecording.record(
+      .phraseBank(
+        selectedText: phrase.text,
+        language: phrase.language,
+        spokenAt: Date()
       )
     )
   }

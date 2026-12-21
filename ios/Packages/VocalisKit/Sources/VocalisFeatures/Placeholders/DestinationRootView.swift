@@ -22,6 +22,7 @@ public struct DestinationRootView<Accessory: View>: View {
   private let settingsRepository: (any SettingsRepository)?
   private let ttsService: (any TTSService)?
   private let ttsVoiceCatalog: (any TTSVoiceCatalog)?
+  private let historyRecording: (any HistoryRecording)?
 
   /// Creates the root view of `destination`.
   ///
@@ -40,6 +41,7 @@ public struct DestinationRootView<Accessory: View>: View {
     settingsRepository: (any SettingsRepository)? = nil,
     ttsService: (any TTSService)? = nil,
     ttsVoiceCatalog: (any TTSVoiceCatalog)? = nil,
+    historyRecording: (any HistoryRecording)? = nil,
     @ViewBuilder accessory: () -> Accessory
   ) {
     self.destination = destination
@@ -50,6 +52,7 @@ public struct DestinationRootView<Accessory: View>: View {
     self.settingsRepository = settingsRepository
     self.ttsService = ttsService
     self.ttsVoiceCatalog = ttsVoiceCatalog
+    self.historyRecording = historyRecording
     self.accessory = accessory()
   }
 
@@ -64,6 +67,7 @@ public struct DestinationRootView<Accessory: View>: View {
           repository: phraseRepository,
           ttsService: ttsService,
           voiceCatalog: ttsVoiceCatalog,
+          historyRecording: historyRecording,
           screenIdentifier: screenIdentifier
         )
       } else if let phraseRepository {

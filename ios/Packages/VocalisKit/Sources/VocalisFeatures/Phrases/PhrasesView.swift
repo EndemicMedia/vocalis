@@ -88,6 +88,7 @@ public struct PhrasesView: View {
     voiceCatalog: any TTSVoiceCatalog,
     defaultLanguage: LanguageTag = .english,
     preferredVoiceIdentifier: String? = nil,
+    historyRecording: (any HistoryRecording)? = nil,
     strings: PhrasesStrings = PhrasesStrings(),
     speakStrings: PhraseSpeakStrings = PhraseSpeakStrings(),
     outputStrings: OutputCardStrings = OutputCardStrings(),
@@ -100,7 +101,8 @@ public struct PhrasesView: View {
       speakViewModel: PhraseSpeakViewModel(
         ttsService: ttsService,
         voiceCatalog: voiceCatalog,
-        preferredVoiceIdentifier: preferredVoiceIdentifier
+        preferredVoiceIdentifier: preferredVoiceIdentifier,
+        historyRecording: historyRecording
       ),
       speakStrings: speakStrings,
       outputStrings: outputStrings
