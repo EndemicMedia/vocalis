@@ -245,6 +245,7 @@
   "V3-T13": {
     "agent": "A0",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "All V3 branches merged in order; TTS/history wired; V3 runner 8 passed",
+    "status": "Done"
   }
 }
