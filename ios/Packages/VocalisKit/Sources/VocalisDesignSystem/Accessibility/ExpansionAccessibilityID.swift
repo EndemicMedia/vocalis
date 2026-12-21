@@ -128,14 +128,15 @@ public enum ExpansionAccessibilityID {
     candidate(id: id) + "-authorship"
   }
 
-  /// Every fixed identifier, for uniqueness tests.
+  /// Every fixed identifier string, including the candidate prefix, for
+  /// uniqueness and stability tests.
   public static var allFixed: [String] {
     [
       screen, input, submit, cancel, retry, regenerate, fragment, loading, error,
       partialNotice, emptyPrompt, emptyResult, candidates, singleCandidateNotice,
       speakingStatus, stopSpeaking, replaySpeaking, fallback, fallbackSpeak,
-      saveFeedback, saveFeedbackDismiss, saveError, historyError, editor, editorText,
-      editorSave, editorCancel, editorError,
+      saveFeedback, saveFeedbackDismiss, saveError, historyError, historyErrorDismiss,
+      editor, editorText, editorSave, editorCancel, editorError, candidatePrefix,
     ]
   }
 }

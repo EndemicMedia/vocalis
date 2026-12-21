@@ -238,6 +238,12 @@ public final class ExpansionViewModel {
     submittedFragment != nil && !state.isExpanding
   }
 
+  /// Whether the retry control is shown: a fragment exists and no candidate is
+  /// listed, which covers a failure, an empty result and a cancellation.
+  public var showsRetryAction: Bool {
+    canRetry && candidates.isEmpty
+  }
+
   /// Whether new candidates can be requested while old ones are shown.
   public var canRegenerate: Bool {
     !candidates.isEmpty && !state.isExpanding
@@ -335,7 +341,17 @@ public final class ExpansionViewModel {
     do {
       let result = try await expansionService.expand(request)
       guard generation == expansionGeneration else { return }
-      candidates = result.candidates
+      // Candidates carry the model provenance the result reports, so the
+      // selection recorded in history keeps it. A candidate's own metadata
+      // (when the service attaches it) wins.
+      candidates = result.candidates.map { candidate in
+        guard candidate.modelMetadata == nil, let metadata = result.modelMetadata else {
+          return candidate
+        }
+        var copy = candidate
+        copy.modelMetadata = metadata
+        return copy
+      }
       isPartial = result.isPartial
       modelMetadata = result.modelMetadata
       apply(result.candidates.isEmpty ? .empty : .ready)
@@ -401,9 +417,13 @@ public final class ExpansionViewModel {
   }
 
   /// Replaces the listed candidate that has the same ID.
+  ///
+  /// The saved marker is dropped: the phrase bank holds the old text, so the
+  /// edited candidate can be saved again.
   private func replace(_ candidate: Candidate) {
     guard let index = candidates.firstIndex(where: { $0.id == candidate.id }) else { return }
     candidates[index] = candidate
+    savedCandidateIDs.remove(candidate.id)
   }
 
   // MARK: Speaking
@@ -415,11 +435,18 @@ public final class ExpansionViewModel {
   /// text readable.
   public func speak(_ candidateID: UUID) async {
     guard let candidate = candidate(withID: candidateID) else { return }
+    await speak(candidate, historyInput: submittedFragment ?? candidate.text)
+  }
+
+  /// Speaks `candidate` and records `historyInput` as the fragment it came
+  /// from. Manual user-authored text passes its own text, because it expands
+  /// nothing.
+  private func speak(_ candidate: Candidate, historyInput: String) async {
     speechGeneration &+= 1
     let generation = speechGeneration
-    selectedCandidateID = candidateID
-    speakingCandidateID = candidateID
-    await recordHistory(for: candidate)
+    selectedCandidateID = candidate.id
+    speakingCandidateID = candidate.id
+    await recordHistory(for: candidate, inputText: historyInput)
     guard generation == speechGeneration else { return }
     speakingState = .speaking
     do {
@@ -472,21 +499,23 @@ public final class ExpansionViewModel {
     guard !trimmedInput.isEmpty else { return }
     let manual = Candidate(text: inputText, isUserAuthored: true)
     if let existing = candidates.first(where: { $0.isUserAuthored && $0.text == manual.text }) {
-      await speak(existing.id)
+      await speak(existing, historyInput: existing.text)
       return
     }
     candidates.append(manual)
+    isPartial = false
     if !state.isReady {
       apply(.ready)
     }
-    await speak(manual.id)
+    await speak(manual, historyInput: manual.text)
   }
 
   /// Records `candidate` in history through the save seam. A failure is kept
   /// in ``historyError`` and never blocks speaking.
-  private func recordHistory(for candidate: Candidate) async {
+  private func recordHistory(for candidate: Candidate, inputText: String) async {
     do {
-      _ = try await candidateSaving.recordInHistory(selection(for: candidate))
+      _ = try await candidateSaving.recordInHistory(
+        selection(for: candidate, inputText: inputText))
       historyError = nil
     } catch {
       historyError = error
@@ -525,13 +554,16 @@ public final class ExpansionViewModel {
 
   /// The contract value for one save or history call. The fragment is the
   /// submitted one, never candidate text, and the timestamp is the moment of
-  /// the action.
-  private func selection(for candidate: Candidate, at date: Date = Date())
-    -> CandidateSelection
-  {
+  /// the action. `inputText` overrides the fragment for the manual path, where
+  /// the spoken text is the input.
+  private func selection(
+    for candidate: Candidate,
+    inputText: String? = nil,
+    at date: Date = Date()
+  ) -> CandidateSelection {
     CandidateSelection(
       candidate: candidate,
-      inputText: submittedFragment ?? candidate.text,
+      inputText: inputText ?? submittedFragment ?? candidate.text,
       language: language,
       styleName: style?.name,
       spokenAt: date

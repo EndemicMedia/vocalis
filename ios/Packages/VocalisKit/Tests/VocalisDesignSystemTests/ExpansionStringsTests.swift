@@ -148,17 +148,40 @@ struct ExpansionStringsTests {
 @Suite("ExpansionAccessibilityID")
 struct ExpansionAccessibilityIDTests {
   @Test func identifiersAreStable() {
-    #expect(ExpansionAccessibilityID.screen == "expansion-screen")
-    #expect(ExpansionAccessibilityID.input == "expansion-input")
-    #expect(ExpansionAccessibilityID.submit == "expansion-submit")
-    #expect(ExpansionAccessibilityID.cancel == "expansion-cancel")
-    #expect(ExpansionAccessibilityID.retry == "expansion-retry")
-    #expect(ExpansionAccessibilityID.regenerate == "expansion-regenerate")
-    #expect(ExpansionAccessibilityID.error == "expansion-error")
-    #expect(ExpansionAccessibilityID.partialNotice == "expansion-partial")
-    #expect(ExpansionAccessibilityID.editor == "expansion-editor")
-    #expect(ExpansionAccessibilityID.stopSpeaking == "expansion-stop-speaking")
-    #expect(ExpansionAccessibilityID.fallbackSpeak == "expansion-fallback-speak")
+    // The full E2E contract: every fixed identifier, pinned literally.
+    let expected = [
+      "expansion-screen",
+      "expansion-input",
+      "expansion-submit",
+      "expansion-cancel",
+      "expansion-retry",
+      "expansion-regenerate",
+      "expansion-fragment",
+      "expansion-loading",
+      "expansion-error",
+      "expansion-partial",
+      "expansion-empty-prompt",
+      "expansion-empty-result",
+      "expansion-candidates",
+      "expansion-single-candidate",
+      "expansion-speaking-status",
+      "expansion-stop-speaking",
+      "expansion-replay-speaking",
+      "expansion-fallback",
+      "expansion-fallback-speak",
+      "expansion-save-feedback",
+      "expansion-save-dismiss",
+      "expansion-save-error",
+      "expansion-history-error",
+      "expansion-history-dismiss",
+      "expansion-editor",
+      "expansion-editor-text",
+      "expansion-editor-save",
+      "expansion-editor-cancel",
+      "expansion-editor-error",
+      "expansion-candidate-",
+    ]
+    #expect(ExpansionAccessibilityID.allFixed == expected)
   }
 
   @Test func candidateIdentifiersCarryTheCandidateID() {

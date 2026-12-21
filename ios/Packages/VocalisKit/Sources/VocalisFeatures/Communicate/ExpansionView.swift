@@ -179,7 +179,7 @@ public struct ExpansionView: View {
     submitButton
     if viewModel.canCancel {
       cancelButton
-    } else if viewModel.canRetry && (viewModel.failure != nil || viewModel.state == .empty) {
+    } else if viewModel.showsRetryAction {
       retryButton
     } else if viewModel.canRegenerate {
       regenerateButton
@@ -475,6 +475,8 @@ public struct ExpansionView: View {
     }
   }
 
+  /// Stop and replay are primary communication controls (56 pt), matching the
+  /// output card's stop and replay.
   @ViewBuilder private var speechButtons: some View {
     Button {
       Task { await viewModel.stopSpeaking() }
@@ -486,7 +488,7 @@ public struct ExpansionView: View {
           .accessibilityHidden(true)
       }
       .vocalisFont(.bodyEmphasized)
-      .vocalisTouchTarget()
+      .vocalisTouchTarget(primary: true)
     }
     .buttonStyle(.borderedProminent)
     .disabled(!viewModel.canStopSpeaking)
@@ -504,7 +506,7 @@ public struct ExpansionView: View {
           .accessibilityHidden(true)
       }
       .vocalisFont(.bodyEmphasized)
-      .vocalisTouchTarget()
+      .vocalisTouchTarget(primary: true)
     }
     .buttonStyle(.bordered)
     .disabled(!viewModel.canReplaySpeaking)

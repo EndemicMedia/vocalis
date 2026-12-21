@@ -153,6 +153,7 @@ struct ExpansionViewModelTests {
     #expect(viewModel.state == .idle)
     #expect(viewModel.candidates.isEmpty)
     #expect(viewModel.submittedFragment == "Hello")
+    #expect(viewModel.showsRetryAction)
     #expect(await expansion.cancelCount == 1)
 
     await viewModel.retry()
@@ -267,6 +268,35 @@ struct ExpansionViewModelTests {
     #expect(await expansion.requests.count == 1)
   }
 
+  @Test func manualSpeakRecordsTheTextActuallySpoken() async {
+    let (viewModel, expansion, saving, _) = makeViewModel()
+    await expansion.enqueue(.failure(.modelUnavailable))
+    viewModel.inputText = "hello"
+    await viewModel.submit()
+    // The user rewrites the field before choosing the manual path.
+    viewModel.inputText = "I need water"
+
+    await viewModel.speakTypedText()
+
+    let selection = await saving.recordedSelections.first
+    #expect(selection?.inputText == "I need water")
+    #expect(selection?.candidate.text == "I need water")
+  }
+
+  @Test func manualSpeakClearsPartialNotice() async {
+    let (viewModel, expansion, _, _) = makeViewModel()
+    await expansion.enqueue(.partial([]))
+    viewModel.inputText = "hello"
+    await viewModel.submit()
+    #expect(viewModel.state == .empty)
+    #expect(viewModel.isPartial)
+
+    await viewModel.speakTypedText()
+
+    #expect(!viewModel.isPartial)
+    #expect(viewModel.state == .ready)
+  }
+
   // MARK: Speaking
 
   @Test func speakUsesCandidateTextAndRecordsHistory() async {
@@ -289,6 +319,26 @@ struct ExpansionViewModelTests {
     #expect(selections.first?.candidate == suggestion)
     #expect(selections.first?.inputText == "ola")
     #expect(selections.first?.language == .brazilianPortuguese)
+  }
+
+  @Test func resultModelMetadataReachesHistory() async {
+    let metadata = LLMModelMetadata(
+      id: "qwen3-1.7b-4bit", displayName: "Qwen3 1.7B", version: "4bit")
+    let expansion = FakeExpansionService(modelMetadata: metadata)
+    let saving = FakeCandidateSaving()
+    let viewModel = ExpansionViewModel(
+      expansionService: expansion, candidateSaving: saving, ttsService: FakeTTSService())
+    let suggestion = candidate("Hello there")
+    await expansion.enqueue(.candidates([suggestion]))
+    viewModel.inputText = "hello"
+    await viewModel.submit()
+
+    #expect(viewModel.candidates.first?.modelMetadata == metadata)
+    #expect(viewModel.modelMetadata == metadata)
+
+    await viewModel.speak(suggestion.id)
+    let selection = await saving.recordedSelections.first
+    #expect(selection?.spokenUtterance().modelMetadata == .localLLM(metadata))
   }
 
   @Test func speakingStateRunsWhilePlaybackIsActive() async {
@@ -475,6 +525,22 @@ struct ExpansionViewModelTests {
 
     viewModel.dismissSaveFeedback()
     #expect(!viewModel.isShowingSaveFeedback)
+  }
+
+  @Test func editingASavedCandidateClearsTheSavedMarker() async {
+    let (viewModel, expansion, _, _) = makeViewModel()
+    let suggestion = candidate("Hello")
+    await expansion.enqueue(.candidates([suggestion]))
+    viewModel.inputText = "hello"
+    await viewModel.submit()
+    await viewModel.saveAsPhrase(suggestion.id)
+    #expect(viewModel.savedCandidateIDs.contains(suggestion.id))
+
+    viewModel.beginEditing(suggestion.id)
+    viewModel.updateEditText("Hello, friend")
+    viewModel.commitEdit()
+
+    #expect(!viewModel.savedCandidateIDs.contains(suggestion.id))
   }
 
   @Test func saveFailureIsShownContentFree() async {
