@@ -117,8 +117,14 @@ public struct PhraseRowContent: Equatable, Sendable {
   /// Delete action hint.
   public let deleteHint: String
 
+  /// Hint of the action that speaks the phrase (V3-T05).
+  public let speakHint: String
+
   /// Accessibility identifier of the row container.
   public let rowIdentifier: String
+
+  /// Accessibility identifier of the speak action.
+  public let speakIdentifier: String
 
   /// Accessibility identifier of the favorite action.
   public let favoriteIdentifier: String
@@ -130,7 +136,14 @@ public struct PhraseRowContent: Equatable, Sendable {
   public let deleteIdentifier: String
 
   /// Creates row content for `phrase` with `strings`.
-  public init(phrase: PhraseItem, strings: PhrasesStrings = PhrasesStrings()) {
+  ///
+  /// `speakStrings` supplies the hint of the speak action added in V3-T05;
+  /// the default follows the system language.
+  public init(
+    phrase: PhraseItem,
+    strings: PhrasesStrings = PhrasesStrings(),
+    speakStrings: PhraseSpeakStrings = PhraseSpeakStrings()
+  ) {
     self.id = phrase.id
     self.text = phrase.text
     self.tagsText = phrase.tags.joined(separator: ", ")
@@ -144,9 +157,11 @@ public struct PhraseRowContent: Equatable, Sendable {
     self.editHint = strings.editHint
     self.deleteLabel = strings.deleteAction
     self.deleteHint = strings.deleteHint
+    self.speakHint = speakStrings.speakHint
     self.rowIdentifier = PhrasesAccessibilityID.row(phrase: phrase)
     self.favoriteIdentifier = PhrasesAccessibilityID.favorite(phrase: phrase)
     self.editIdentifier = PhrasesAccessibilityID.edit(phrase: phrase)
     self.deleteIdentifier = PhrasesAccessibilityID.delete(phrase: phrase)
+    self.speakIdentifier = PhrasesAccessibilityID.speak(phrase: phrase)
   }
 }
