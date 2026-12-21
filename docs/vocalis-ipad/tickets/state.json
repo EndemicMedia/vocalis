@@ -127,7 +127,8 @@
   "V2-T08": {
     "agent": "A1",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R approved e97b989; L0/L1 green",
+    "status": "Done"
   },
   "V2-T10": {
     "agent": "A4",
