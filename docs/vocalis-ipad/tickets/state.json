@@ -171,5 +171,9 @@
     "attempts": 1,
     "note": "A0 accepted confirm-dialog exception; V2 runner 15 passed; L3 59",
     "status": "Done"
+  },
+  "V2-T12": {
+    "note": "Automated gates L0-L5 green on Xcode 27.3; device lanes H1/H4/H5 pending",
+    "status": "Done-Pending-Human"
   }
 }
