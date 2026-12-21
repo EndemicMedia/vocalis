@@ -43,8 +43,9 @@ public struct AppEnvironment: Sendable {
   public let runMode: AppRunMode
 
   /// Every service wired into this environment, in wiring order: the
-  /// services passed explicitly first, then any wired repositories in
-  /// property order (phrase, history, settings).
+  /// services passed explicitly first, then any wired services in property
+  /// order (phrase, history, settings, TTS, voice catalog, history recording,
+  /// LLM, expansion, guardrail, candidate saving).
   ///
   /// The composition root and tests audit this list against ``runMode``; see
   /// ``disallowedServices``.
@@ -76,6 +77,21 @@ public struct AppEnvironment: Sendable {
   /// V3-T13), or `nil`.
   public let historyRecording: (any HistoryRecording)?
 
+  /// Local LLM runtime (V4-T01 contract), or `nil`. In test mode this is the
+  /// deterministic fake; the adapter in `VocalisAI` is the only place that
+  /// imports MLX or Core ML.
+  public let llmService: (any LLMService)?
+
+  /// Fragment-to-candidates orchestration (V4-T01 contract), or `nil`.
+  public let expansionService: (any ExpansionService)?
+
+  /// Candidate validation policy (V4-T01 contract), or `nil`.
+  public let guardrailPolicy: (any GuardrailPolicy)?
+
+  /// Candidate save wiring for history and the phrase bank (V4-T01
+  /// contract), or `nil`.
+  public let candidateSaving: (any CandidateSaving)?
+
   /// Creates an environment for `runMode` that wires `services` plus any
   /// repositories passed here.
   ///
@@ -89,7 +105,11 @@ public struct AppEnvironment: Sendable {
     settingsRepository: (any SettingsRepository)? = nil,
     ttsService: (any TTSService)? = nil,
     ttsVoiceCatalog: (any TTSVoiceCatalog)? = nil,
-    historyRecording: (any HistoryRecording)? = nil
+    historyRecording: (any HistoryRecording)? = nil,
+    llmService: (any LLMService)? = nil,
+    expansionService: (any ExpansionService)? = nil,
+    guardrailPolicy: (any GuardrailPolicy)? = nil,
+    candidateSaving: (any CandidateSaving)? = nil
   ) {
     self.runMode = runMode
     var wired = services
@@ -111,6 +131,18 @@ public struct AppEnvironment: Sendable {
     if let historyRecording {
       wired.append(historyRecording)
     }
+    if let llmService {
+      wired.append(llmService)
+    }
+    if let expansionService {
+      wired.append(expansionService)
+    }
+    if let guardrailPolicy {
+      wired.append(guardrailPolicy)
+    }
+    if let candidateSaving {
+      wired.append(candidateSaving)
+    }
     self.services = wired
     self.phraseRepository = phraseRepository
     self.historyRepository = historyRepository
@@ -118,6 +150,10 @@ public struct AppEnvironment: Sendable {
     self.ttsService = ttsService
     self.ttsVoiceCatalog = ttsVoiceCatalog
     self.historyRecording = historyRecording
+    self.llmService = llmService
+    self.expansionService = expansionService
+    self.guardrailPolicy = guardrailPolicy
+    self.candidateSaving = candidateSaving
   }
 
   /// `true` when every service is a fake and the app must not touch real

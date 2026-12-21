@@ -19,6 +19,11 @@ public enum UtteranceSource: String, Sendable, Hashable, Codable, CaseIterable {
 
 /// What a caller records in history. The repository assigns the ID and, unless
 /// ``spokenAt`` is given, the time.
+///
+/// The V4-T01 expansion fields are optional/defaulted so V2 and V3 call sites
+/// are unchanged: `inputText` is the fragment a candidate expanded,
+/// `modelMetadata` is model provenance, `isUserAuthored` marks edited or typed
+/// text and `styleName` names the active style preset.
 public struct HistoryDraft: Hashable, Sendable {
   /// Utterance text as output to the listener, stored exactly as given
   /// (FR-099).
@@ -35,25 +40,51 @@ public struct HistoryDraft: Hashable, Sendable {
   /// default) keeps the V2 behavior: the repository stamps the time.
   public var spokenAt: Date?
 
+  /// Fragment the candidate expanded, or `nil` when the text was not
+  /// expanded (V4-T01).
+  public var inputText: String?
+
+  /// Model provenance (V4-T01). ``UtteranceModelMetadata/notApplicable``
+  /// when no model produced the text.
+  public var modelMetadata: UtteranceModelMetadata
+
+  /// Whether the text is the user's own wording, typed or edited (V4-T01).
+  public var isUserAuthored: Bool
+
+  /// Style preset name active at generation time, or `nil` (V4-T01).
+  public var styleName: String?
+
   /// Creates a draft.
   public init(
     text: String,
     language: LanguageTag,
     source: UtteranceSource,
-    spokenAt: Date? = nil
+    spokenAt: Date? = nil,
+    inputText: String? = nil,
+    modelMetadata: UtteranceModelMetadata = .notApplicable,
+    isUserAuthored: Bool = false,
+    styleName: String? = nil
   ) {
     self.text = text
     self.language = language
     self.source = source
     self.spokenAt = spokenAt
+    self.inputText = inputText
+    self.modelMetadata = modelMetadata
+    self.isUserAuthored = isUserAuthored
+    self.styleName = styleName
   }
 
-  /// Checks the shared input rule (``ContentLimits/validate(_:maximumLength:)``).
+  /// Checks the shared input rule (``ContentLimits/validate(_:maximumLength:)``)
+  /// for ``text`` and, when present, ``inputText``.
   ///
   /// - Throws: ``RepositoryError/emptyText`` or
   ///   ``RepositoryError/textTooLong(limit:)``.
   public func validate() throws(RepositoryError) {
     try ContentLimits.validate(text)
+    if let inputText {
+      try ContentLimits.validate(inputText)
+    }
   }
 }
 
@@ -61,6 +92,11 @@ public struct HistoryDraft: Hashable, Sendable {
 ///
 /// An immutable snapshot. History entries are never edited: they are
 /// appended, deleted one at a time, or cleared.
+///
+/// The V4-T01 expansion fields (`inputText`, `modelMetadata`,
+/// `isUserAuthored`, `styleName`) default for entries recorded by V2/V3 code.
+/// Decoding a V3 export that lacks them yields the same defaults instead of
+/// failing, so old and new entries can be read together.
 public struct HistoryEntry: Identifiable, Hashable, Sendable, Codable {
   /// Stable identity, assigned on append.
   public let id: UUID
@@ -78,19 +114,83 @@ public struct HistoryEntry: Identifiable, Hashable, Sendable, Codable {
   /// ``HistoryDraft/spokenAt`` supplied it). Orders the history list.
   public let createdAt: Date
 
+  /// Fragment the candidate expanded, or `nil` (V4-T01).
+  public let inputText: String?
+
+  /// Model provenance (V4-T01).
+  public let modelMetadata: UtteranceModelMetadata
+
+  /// Whether the text is the user's own wording, typed or edited (V4-T01).
+  public let isUserAuthored: Bool
+
+  /// Style preset name active at generation time, or `nil` (V4-T01).
+  public let styleName: String?
+
   /// Creates a snapshot. Repositories and fixtures use this.
   public init(
     id: UUID,
     text: String,
     language: LanguageTag,
     source: UtteranceSource,
-    createdAt: Date
+    createdAt: Date,
+    inputText: String? = nil,
+    modelMetadata: UtteranceModelMetadata = .notApplicable,
+    isUserAuthored: Bool = false,
+    styleName: String? = nil
   ) {
     self.id = id
     self.text = text
     self.language = language
     self.source = source
     self.createdAt = createdAt
+    self.inputText = inputText
+    self.modelMetadata = modelMetadata
+    self.isUserAuthored = isUserAuthored
+    self.styleName = styleName
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case id
+    case text
+    case language
+    case source
+    case createdAt
+    case inputText
+    case modelMetadata
+    case isUserAuthored
+    case styleName
+  }
+
+  /// Decodes a snapshot, defaulting the V4 fields when the payload predates
+  /// them.
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(
+      id: try container.decode(UUID.self, forKey: .id),
+      text: try container.decode(String.self, forKey: .text),
+      language: try container.decode(LanguageTag.self, forKey: .language),
+      source: try container.decode(UtteranceSource.self, forKey: .source),
+      createdAt: try container.decode(Date.self, forKey: .createdAt),
+      inputText: try container.decodeIfPresent(String.self, forKey: .inputText),
+      modelMetadata: try container.decodeIfPresent(
+        UtteranceModelMetadata.self, forKey: .modelMetadata) ?? .notApplicable,
+      isUserAuthored: try container.decodeIfPresent(Bool.self, forKey: .isUserAuthored) ?? false,
+      styleName: try container.decodeIfPresent(String.self, forKey: .styleName)
+    )
+  }
+
+  /// Encodes every field.
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(id, forKey: .id)
+    try container.encode(text, forKey: .text)
+    try container.encode(language, forKey: .language)
+    try container.encode(source, forKey: .source)
+    try container.encode(createdAt, forKey: .createdAt)
+    try container.encodeIfPresent(inputText, forKey: .inputText)
+    try container.encode(modelMetadata, forKey: .modelMetadata)
+    try container.encode(isUserAuthored, forKey: .isUserAuthored)
+    try container.encodeIfPresent(styleName, forKey: .styleName)
   }
 
   /// Entries a repository keeps unless it documents another limit through
