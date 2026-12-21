@@ -239,7 +239,8 @@
   "V3-T12": {
     "agent": "A4",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "V3 runner 8 passed, 0 failed, 0 skipped",
+    "status": "Done"
   },
   "V3-T13": {
     "agent": "A0",
