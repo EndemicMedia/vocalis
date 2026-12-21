@@ -159,7 +159,11 @@ PY
 }
 
 level_l4() {
-  bash scripts/e2e/run-v1-e2e.sh --e2e-only
+  if [ -x scripts/e2e/run-v2-e2e.sh ]; then
+    bash scripts/e2e/run-v2-e2e.sh --all
+  else
+    bash scripts/e2e/run-v1-e2e.sh --e2e-only
+  fi
 }
 
 level_l5() {
