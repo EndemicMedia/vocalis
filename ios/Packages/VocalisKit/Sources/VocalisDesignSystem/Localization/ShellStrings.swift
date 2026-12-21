@@ -222,6 +222,7 @@ public enum ShellStringKey {
     keys.append(contentsOf: [
       comingSoon, navigationLabel, dismissAction, dismissHint, retryAction, retryHint, unavailable,
     ])
+    keys.append(contentsOf: PhrasesStringKey.all)
     return keys
   }
 }
