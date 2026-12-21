@@ -191,3 +191,30 @@
 "phraseSpeak.fallback.body" = "The text stays on screen. Try again, or check that a voice is installed in Settings.";
 "phraseSpeak.fallback.retry" = "Try again";
 "phraseSpeak.fallback.retry.hint" = "Speaks the phrase again.";
+
+/* Speech settings (V3-T06) */
+"settings.tts.section.title" = "Speech";
+"settings.tts.voice.label" = "Voice";
+"settings.tts.voice.hint" = "Chooses the offline system voice used to speak.";
+"settings.tts.voice.automatic" = "Automatic (best installed voice)";
+"settings.tts.voice.none" = "No offline system voices are installed. Speech is unavailable until a voice is installed on this iPad.";
+"settings.tts.voice.displayName" = "%@ (%@)";
+"settings.tts.voice.quality.standard" = "Standard";
+"settings.tts.voice.quality.enhanced" = "Enhanced";
+"settings.tts.voice.quality.premium" = "Premium";
+"settings.tts.rate.label" = "Speaking rate";
+"settings.tts.rate.hint" = "Changes how fast speech plays. Applies to the next playback.";
+"settings.tts.rate.value" = "%d%%";
+"settings.tts.pitch.label" = "Pitch";
+"settings.tts.pitch.hint" = "Changes how high or low the voice sounds. Applies to the next playback.";
+"settings.tts.pitch.value" = "%.2f×";
+"settings.tts.ptbr.unavailable" = "No offline Brazilian Portuguese voice is installed. %@ is used instead.";
+"settings.tts.ptbr.none" = "No offline Brazilian Portuguese voice is installed, and no other voice is available. Install a voice in the iPad Settings app to hear speech.";
+"settings.tts.preview.action" = "Test voice";
+"settings.tts.preview.hint" = "Speaks a short sample with the current voice, rate and pitch.";
+"settings.tts.preview.stop" = "Stop test";
+"settings.tts.preview.stop.hint" = "Stops the voice sample.";
+"settings.tts.preview.sample.en" = "This is how the voice sounds.";
+"settings.tts.preview.sample.pt-BR" = "É assim que a voz soa.";
+"settings.tts.loading" = "Loading voices…";
+"settings.tts.error.settings" = "Your saved settings could not be read. Defaults are used for now.";
