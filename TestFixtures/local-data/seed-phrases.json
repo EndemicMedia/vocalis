@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "phrases": [
+    {
+      "text": "Hello, how are you?",
+      "language": "en",
+      "tags": [
+        "greeting"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Olá, tudo bem?",
+      "language": "pt-BR",
+      "tags": [
+        "saudação"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Good morning!",
+      "language": "en",
+      "tags": [
+        "greeting"
+      ],
+      "isFavorite": true
+    },
+    {
+      "text": "Bom dia!",
+      "language": "pt-BR",
+      "tags": [
+        "saudação"
+      ],
+      "isFavorite": true
+    },
+    {
+      "text": "Thank you so much.",
+      "language": "en",
+      "tags": [
+        "polite"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Muito obrigado pela ajuda.",
+      "language": "pt-BR",
+      "tags": [
+        "educado"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Could you repeat that, please?",
+      "language": "en",
+      "tags": [
+        "conversation"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Você pode repetir, por favor?",
+      "language": "pt-BR",
+      "tags": [
+        "conversa"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Please speak more slowly.",
+      "language": "en",
+      "tags": [
+        "conversation"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Por favor, fale mais devagar.",
+      "language": "pt-BR",
+      "tags": [
+        "conversa"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "I need a moment, please.",
+      "language": "en",
+      "tags": [
+        "needs"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Preciso de um momento, por favor.",
+      "language": "pt-BR",
+      "tags": [
+        "necessidades"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Can you help me?",
+      "language": "en",
+      "tags": [
+        "needs"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Pode me ajudar?",
+      "language": "pt-BR",
+      "tags": [
+        "necessidades"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "I would like a glass of water.",
+      "language": "en",
+      "tags": [
+        "needs"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Eu gostaria de um copo de água.",
+      "language": "pt-BR",
+      "tags": [
+        "necessidades"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Where is the restroom?",
+      "language": "en",
+      "tags": [
+        "travel"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Onde fica o banheiro?",
+      "language": "pt-BR",
+      "tags": [
+        "viagem"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "How much does this cost?",
+      "language": "en",
+      "tags": [
+        "travel"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Quanto custa isto?",
+      "language": "pt-BR",
+      "tags": [
+        "viagem"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "I am feeling well today.",
+      "language": "en",
+      "tags": [
+        "feelings"
+      ],
+      "isFavorite": true
+    },
+    {
+      "text": "Estou me sentindo bem hoje.",
+      "language": "pt-BR",
+      "tags": [
+        "sentimentos"
+      ],
+      "isFavorite": true
+    },
+    {
+      "text": "Let's take a break.",
+      "language": "en",
+      "tags": [
+        "work"
+      ],
+      "isFavorite": false
+    },
+    {
+      "text": "Vamos fazer uma pausa.",
+      "language": "pt-BR",
+      "tags": [
+        "trabalho"
+      ],
+      "isFavorite": false
+    }
+  ]
+}

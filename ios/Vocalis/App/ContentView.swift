@@ -17,8 +17,13 @@ struct ContentView: View {
       destination: { destination in
         DestinationRootView(
           destination: destination,
-          screenIdentifier: ShellAccessibilityID.screen(destination)
-        )
+          screenIdentifier: ShellAccessibilityID.screen(destination),
+          phraseRepository: appEnvironment.phraseRepository,
+          historyRepository: appEnvironment.historyRepository,
+          settingsRepository: appEnvironment.settingsRepository
+        ) {
+          EmptyView()
+        }
       },
       statusBanner: { presenter in
         StatusBannerHost(presenter: presenter)

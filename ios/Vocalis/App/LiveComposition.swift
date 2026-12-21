@@ -1,15 +1,98 @@
+import Foundation
+import SwiftData
 import VocalisContracts
+import VocalisPersistence
 
 /// Live wiring: real services from the VocalisKit service targets.
 ///
-/// Must not import `VocalisTestSupport`. Until a service's live implementation
-/// lands, its slot holds a placeholder with no model, network, microphone or
-/// storage access. No service protocol is frozen before V2-T01, so V1 wires
-/// one `PlaceholderAppService` for the base `AppService` contract.
+/// Must not import `VocalisTestSupport`. V1 wires one `PlaceholderAppService`
+/// for the base `AppService` contract. V2-T04 wires the SwiftData-backed
+/// repositories from `VocalisPersistence`; when the store cannot be opened the
+/// fail-closed placeholders stay, so no caller mistakes a broken store for an
+/// empty one.
 enum LiveComposition {
   /// Builds the production environment.
   static func makeEnvironment() -> AppEnvironment {
-    AppEnvironment(runMode: .live, services: [PlaceholderAppService()])
+    let baseService = PlaceholderAppService()
+    guard let repository = LiveLocalData.repository else {
+      return AppEnvironment(
+        runMode: .live,
+        services: [baseService],
+        phraseRepository: PlaceholderPhraseRepository(),
+        historyRepository: PlaceholderHistoryRepository(),
+        settingsRepository: PlaceholderSettingsRepository()
+      )
+    }
+    return AppEnvironment(
+      runMode: .live,
+      services: [baseService],
+      phraseRepository: repository,
+      historyRepository: repository,
+      settingsRepository: repository
+    )
+  }
+}
+
+/// The one persistent store of the live app.
+///
+/// Opened once per process: every live repository is the same actor, so calls
+/// serialize and the history switch and history appends share one queue and
+/// one store (the V2-T01 contract rule).
+enum LiveLocalData {
+  /// The store repository, or `nil` when the store cannot be opened.
+  static let repository: SwiftDataRepository? = makeRepository()
+
+  /// Opens the store under Application Support, creating the directory.
+  private static func makeRepository() -> SwiftDataRepository? {
+    guard let storeURL = storeURL else {
+      Log.persistence.fault("liveStore.unavailable reason=url")
+      return nil
+    }
+    do {
+      let container = try PersistenceStoreFactory.makeContainer(storeURL: storeURL)
+      installSeeds(into: container, storeURL: storeURL)
+      return SwiftDataRepository(container: container)
+    } catch {
+      Log.persistence.fault("liveStore.unavailable reason=open")
+      return nil
+    }
+  }
+
+  /// Installs the curated starter bank once (V2-T05), recording progress in
+  /// `SeedState.json` next to the store.
+  ///
+  /// A seed failure never blocks the app: the store stays usable, the fault is
+  /// content-free, and the next launch retries idempotently.
+  private static func installSeeds(into container: ModelContainer, storeURL: URL) {
+    let stateURL = storeURL.deletingLastPathComponent()
+      .appending(path: "SeedState.json", directoryHint: .notDirectory)
+    do {
+      let installer = SeedInstaller(stateStore: SeedStateFile(url: stateURL))
+      _ = try installer.installIfNeeded(into: container)
+    } catch {
+      Log.persistence.fault("seed.unavailable reason=install")
+    }
+  }
+
+  /// `<Application Support>/Vocalis/Vocalis.store`, or `nil` when the
+  /// directory cannot be located or created.
+  private static var storeURL: URL? {
+    let fileManager = FileManager.default
+    guard
+      let support = fileManager.urls(
+        for: .applicationSupportDirectory,
+        in: .userDomainMask
+      ).first
+    else {
+      return nil
+    }
+    let directory = support.appending(path: "Vocalis", directoryHint: .isDirectory)
+    do {
+      try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+    } catch {
+      return nil
+    }
+    return directory.appending(path: "Vocalis.store", directoryHint: .notDirectory)
   }
 }
 
@@ -19,4 +102,92 @@ enum LiveComposition {
 /// origin is `.fake` because it is not a real implementation.
 struct PlaceholderAppService: AppService {
   var origin: ServiceOrigin { .fake }
+}
+
+/// Phrase repository placeholder for a store that cannot be opened.
+///
+/// Fail-closed: every operation throws ``RepositoryError/storageFailure``
+/// instead of returning empty data, so no caller can mistake a broken store
+/// for an empty phrase bank or lose writes silently. Touches no storage.
+struct PlaceholderPhraseRepository: PhraseRepository {
+  var origin: ServiceOrigin { .fake }
+
+  func phrases(matching filter: PhraseFilter) async throws(RepositoryError) -> [PhraseItem] {
+    throw .storageFailure
+  }
+
+  func addPhrase(
+    _ content: PhraseContent,
+    source: PhraseSource,
+    isFavorite: Bool
+  ) async throws(RepositoryError) -> PhraseItem {
+    throw .storageFailure
+  }
+
+  func updatePhrase(id: UUID, with content: PhraseContent) async throws(RepositoryError)
+    -> PhraseItem
+  {
+    throw .storageFailure
+  }
+
+  func setFavorite(_ isFavorite: Bool, forPhraseID id: UUID) async throws(RepositoryError)
+    -> PhraseItem
+  {
+    throw .storageFailure
+  }
+
+  func deletePhrase(id: UUID) async throws(RepositoryError) -> PhraseDeletion {
+    throw .storageFailure
+  }
+
+  func undoPhraseDeletion(_ deletion: PhraseDeletion) async throws(RepositoryError)
+    -> PhraseItem
+  {
+    throw .storageFailure
+  }
+}
+
+/// History repository placeholder for a store that cannot be opened.
+/// Fail-closed like `PlaceholderPhraseRepository`; stores nothing.
+struct PlaceholderHistoryRepository: HistoryRepository {
+  var origin: ServiceOrigin { .fake }
+  var historyRetentionLimit: Int { HistoryEntry.defaultRetentionLimit }
+
+  func historyEntries(matching filter: HistoryFilter) async throws(RepositoryError)
+    -> [HistoryEntry]
+  {
+    throw .storageFailure
+  }
+
+  func appendHistoryEntry(_ draft: HistoryDraft) async throws(RepositoryError)
+    -> HistoryAppendResult
+  {
+    throw .storageFailure
+  }
+
+  func deleteHistoryEntry(id: UUID) async throws(RepositoryError) {
+    throw .storageFailure
+  }
+
+  func clearHistory() async throws(RepositoryError) {
+    throw .storageFailure
+  }
+}
+
+/// Settings repository placeholder for a store that cannot be opened.
+/// Fail-closed like `PlaceholderPhraseRepository`; stores nothing.
+struct PlaceholderSettingsRepository: SettingsRepository {
+  var origin: ServiceOrigin { .fake }
+
+  func settings() async throws(RepositoryError) -> AppSettings {
+    throw .storageFailure
+  }
+
+  func setHistoryEnabled(_ isEnabled: Bool) async throws(RepositoryError) -> AppSettings {
+    throw .storageFailure
+  }
+
+  func setProfileBasics(_ profile: ProfileBasics) async throws(RepositoryError) -> AppSettings {
+    throw .storageFailure
+  }
 }

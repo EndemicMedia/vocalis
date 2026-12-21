@@ -32,8 +32,11 @@ enum AppComposition {
   /// Returns `environment` when its run mode allows every wired service.
   ///
   /// Otherwise it fails closed: it logs a fault and returns
-  /// `AppEnvironment.test`, which wires no services. A wiring mistake can then
-  /// never put a real model, network or microphone service into a test run.
+  /// `AppEnvironment.test`, which wires no services and no repositories. A
+  /// wiring mistake can then never put a real model, network, microphone or
+  /// persistent-store service into a test run. Repositories passed to
+  /// `AppEnvironment` are listed in its `services`, so this audit covers
+  /// every wired repository too.
   static func audited(_ environment: AppEnvironment) -> AppEnvironment {
     let mode = environment.runMode.rawValue
     guard environment.wiresOnlyAllowedServices else {

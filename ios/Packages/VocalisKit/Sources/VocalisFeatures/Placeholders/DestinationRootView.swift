@@ -17,6 +17,9 @@ public struct DestinationRootView<Accessory: View>: View {
   private let strings: ShellStrings
   private let screenIdentifier: String?
   private let accessory: Accessory
+  private let phraseRepository: (any PhraseRepository)?
+  private let historyRepository: (any HistoryRepository)?
+  private let settingsRepository: (any SettingsRepository)?
 
   /// Creates the root view of `destination`.
   ///
@@ -30,11 +33,17 @@ public struct DestinationRootView<Accessory: View>: View {
     destination: AppDestination,
     strings: ShellStrings = .current,
     screenIdentifier: String? = nil,
+    phraseRepository: (any PhraseRepository)? = nil,
+    historyRepository: (any HistoryRepository)? = nil,
+    settingsRepository: (any SettingsRepository)? = nil,
     @ViewBuilder accessory: () -> Accessory
   ) {
     self.destination = destination
     self.strings = strings
     self.screenIdentifier = screenIdentifier
+    self.phraseRepository = phraseRepository
+    self.historyRepository = historyRepository
+    self.settingsRepository = settingsRepository
     self.accessory = accessory()
   }
 
@@ -44,11 +53,23 @@ public struct DestinationRootView<Accessory: View>: View {
       CommunicatePlaceholderView(
         strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
     case .phrases:
-      PhrasesPlaceholderView(
-        strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
+      if let phraseRepository {
+        PhrasesView(repository: phraseRepository, screenIdentifier: screenIdentifier)
+      } else {
+        PhrasesPlaceholderView(
+          strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
+      }
     case .history:
-      HistoryPlaceholderView(
-        strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
+      if let historyRepository, let settingsRepository {
+        HistoryView(
+          historyRepository: historyRepository,
+          settingsRepository: settingsRepository,
+          screenIdentifier: screenIdentifier
+        )
+      } else {
+        HistoryPlaceholderView(
+          strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
+      }
     case .personalize:
       PersonalizePlaceholderView(
         strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })

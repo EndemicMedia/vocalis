@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
 # Autonomous verification entry point. Usage: verify.sh [L0] [L1] ... [L5]
 # With no arguments, runs L0 and L1.
+#
+# V2 notes (wiring ticket V2-T02): the L0-L5 ladder above is also the V2 gate.
+# L0/L1 cover the frozen V2 repository contracts (V2-T01) and their fakes;
+# L3 covers the app-target composition root wiring those contracts in
+# (V2-T02), real repositories in V2-T04, and the hosted VocalisTests suite.
+# L4/L5 still dispatch to the V1 runner (scripts/e2e/run-v1-e2e.sh, E2E-00/
+# E2E-01 + accessibility smoke) and must stay green unchanged through V2;
+# the V2 runner for E2E-02/E2E-02b lands with V2-T11 (A4-owned scripts/e2e/)
+# and plugs into level_l4/level_l5 then, without retiring the V1 IDs.
+# V2 branch integration order (merge into integration/v2 in this sequence):
+#   V2-T01 contracts freeze -> V2-T02 wiring/CI -> V2-T03 schema ->
+#   V2-T04 repositories -> V2-T05 seed -> V2-T06 history ->
+#   V2-T07 data protection -> V2-T08/V2-T09 UI -> V2-T10/V2-T11 tests ->
+#   V2-T12 gate (tag v0.2.0-data). Only A0 edits this file and
+#   ios/project.yml / Package.swift; other agents never edit project files.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

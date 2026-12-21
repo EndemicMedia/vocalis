@@ -5,11 +5,24 @@ import VocalisTestSupport
 ///
 /// Selected by `--vocalis-test-mode` or `UITEST_MODE=1`. This is the only app
 /// file that imports `VocalisTestSupport`. Each service slot added by a
-/// contract freeze ticket gets its fake here, for example
-/// `FakePhraseRepository` in V2-T02.
+/// contract freeze ticket gets its fake here; V2-T02 wires the three V2
+/// repository fakes frozen in V2-T01.
 enum TestComposition {
   /// Builds the environment UI tests run against.
+  ///
+  /// The history fake shares the injected settings fake, so toggling the
+  /// history switch through `settingsRepository` is exactly what the history
+  /// fake reads on its next append (the V2-T01 contract rule).
   static func makeEnvironment() -> AppEnvironment {
-    AppEnvironment(runMode: .test, services: [FakeAppService()])
+    let settingsRepository = FakeSettingsRepository()
+    let historyRepository = FakeHistoryRepository(settings: settingsRepository)
+    let phraseRepository = FakePhraseRepository()
+    return AppEnvironment(
+      runMode: .test,
+      services: [FakeAppService()],
+      phraseRepository: phraseRepository,
+      historyRepository: historyRepository,
+      settingsRepository: settingsRepository
+    )
   }
 }
