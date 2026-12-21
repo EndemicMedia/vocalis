@@ -227,6 +227,7 @@ public enum ShellStringKey {
     keys.append(contentsOf: HistoryStringKey.all)
     keys.append(contentsOf: OutputCardStringKey.all)
     keys.append(contentsOf: TTSSettingsStringKey.all)
+    keys.append(contentsOf: ExpansionStringKey.all)
     return keys
   }
 }
