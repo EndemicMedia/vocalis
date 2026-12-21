@@ -27,6 +27,37 @@ private func collect(_ stream: AsyncStream<LLMStreamEvent>) async -> [LLMStreamE
   return events
 }
 
+/// Drains `stream`, giving up after `timeout` so an orphaned stream fails an
+/// assertion instead of hanging the test.
+private func collectWithTimeout(
+  _ stream: AsyncStream<LLMStreamEvent>,
+  timeout: Duration = .seconds(1)
+) async -> [LLMStreamEvent] {
+  await withTaskGroup(of: [LLMStreamEvent].self) { group in
+    group.addTask { await collect(stream) }
+    group.addTask {
+      try? await Task.sleep(for: timeout)
+      return []
+    }
+    let events = await group.next() ?? []
+    group.cancelAll()
+    for await _ in group {}
+    return events
+  }
+}
+
+extension LLMStreamEvent {
+  /// Whether this event ends a stream.
+  fileprivate var isTerminal: Bool {
+    switch self {
+    case .token:
+      false
+    case .completed, .failed:
+      true
+    }
+  }
+}
+
 /// Polls `condition` while yielding, so a test can wait for another task
 /// without sleeping or depending on wall-clock time.
 private func waitUntil(
@@ -280,6 +311,37 @@ struct LocalLLMServiceTests {
             finishReason: .stop
           ))
       ])
+  }
+
+  @Test func concurrentStreamCallsEachReceiveOneTerminalEvent() async throws {
+    let runtime = DeterministicStubRuntime()
+    let service = LocalLLMService(runtime: runtime)
+    try await service.load(LLMTestFixtures.descriptor)
+    await runtime.enqueue(.hang)
+    _ = await service.stream(prompt: "Antigo", config: LLMGenerationConfig())
+
+    // Gate cancellation so both callers can be in flight at once: without
+    // serialization the second overwrites the first generation and the first
+    // stream never gets a terminal event.
+    await runtime.holdCancellation()
+    async let firstStream = service.stream(prompt: "Primeiro", config: LLMGenerationConfig())
+    async let secondStream = service.stream(prompt: "Segundo", config: LLMGenerationConfig())
+
+    let gated = await waitUntil {
+      let count = await runtime.cancelCount
+      return count >= 1
+    }
+    #expect(gated)
+    for _ in 0..<100 {
+      await Task.yield()
+    }
+    await runtime.releaseCancellation()
+
+    let firstEvents = await collectWithTimeout(await firstStream)
+    let secondEvents = await collectWithTimeout(await secondStream)
+
+    #expect(firstEvents.filter(\.isTerminal).count == 1)
+    #expect(secondEvents.filter(\.isTerminal).count == 1)
   }
 
   @Test func cancelWithoutActiveGenerationIsAllowed() async throws {

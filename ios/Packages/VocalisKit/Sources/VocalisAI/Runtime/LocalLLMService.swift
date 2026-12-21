@@ -28,6 +28,8 @@ public actor LocalLLMService: LLMService {
   private let runtime: any LocalModelRuntime
   private var activeGeneration: ActiveGeneration?
   private var nextGenerationID = 0
+  private var isLifecycleLocked = false
+  private var lifecycleWaiters: [CheckedContinuation<Void, Never>] = []
 
   /// Creates the adapter over `runtime`.
   public init(runtime: any LocalModelRuntime) {
@@ -35,6 +37,8 @@ public actor LocalLLMService: LLMService {
   }
 
   public func load(_ model: LLMModelDescriptor) async throws(LLMError) {
+    await acquireLifecycleLock()
+    defer { releaseLifecycleLock() }
     await stopActiveGeneration()
     do {
       try await runtime.load(model)
@@ -61,6 +65,11 @@ public actor LocalLLMService: LLMService {
     } catch {
       return Self.singleEventStream(.failed(error))
     }
+    // Serialized with load/unload and other stream calls: without this, two
+    // callers that both suspend in stopActiveGeneration could each install a
+    // generation and orphan the first stream (no terminal event).
+    await acquireLifecycleLock()
+    defer { releaseLifecycleLock() }
     guard let metadata = modelMetadata else {
       return Self.singleEventStream(.failed(.modelNotLoaded))
     }
@@ -92,6 +101,8 @@ public actor LocalLLMService: LLMService {
   }
 
   public func unload() async {
+    await acquireLifecycleLock()
+    defer { releaseLifecycleLock() }
     await stopActiveGeneration()
     await runtime.unload()
     modelMetadata = nil
@@ -248,6 +259,33 @@ public actor LocalLLMService: LLMService {
     failGeneration(id: id, error: .cancelled)
     generation.task.cancel()
     await runtime.cancel()
+  }
+
+  /// Acquires the lifecycle lock.
+  ///
+  /// Stream creation, model loading and unloading hold it across their
+  /// suspension points. Without it, actor reentrancy lets a second caller
+  /// install a generation over the first (orphaning its stream) or assign
+  /// metadata for a model that is no longer loaded. `cancel()` and
+  /// `consumerCancelled(id:)` stay lock-free so they can always unblock a
+  /// generation the lock holder is waiting for.
+  private func acquireLifecycleLock() async {
+    if !isLifecycleLocked {
+      isLifecycleLocked = true
+      return
+    }
+    await withCheckedContinuation { continuation in
+      lifecycleWaiters.append(continuation)
+    }
+  }
+
+  /// Releases the lifecycle lock, handing it directly to the next waiter.
+  private func releaseLifecycleLock() {
+    if lifecycleWaiters.isEmpty {
+      isLifecycleLocked = false
+    } else {
+      lifecycleWaiters.removeFirst().resume()
+    }
   }
 
   /// A stream with exactly one terminal event and no generation behind it.

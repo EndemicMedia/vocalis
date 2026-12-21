@@ -60,9 +60,29 @@ public actor DeterministicStubRuntime: LocalModelRuntime {
   private var scripts: [StubRuntimeScript] = []
   private var loadFailures: [LocalModelRuntimeError] = []
   private var hungContinuation: AsyncThrowingStream<String, any Error>.Continuation?
+  private var isCancellationHeld = false
+  private var cancellationWaiters: [CheckedContinuation<Void, Never>] = []
 
   /// Creates an empty runtime.
   public init() {}
+
+  /// Test control: makes ``cancel()`` suspend until ``releaseCancellation()``.
+  ///
+  /// Lets a test force two callers into cancellation at once and prove their
+  /// streams are not orphaned.
+  public func holdCancellation() {
+    isCancellationHeld = true
+  }
+
+  /// Test control: resumes every ``cancel()`` waiting on ``holdCancellation()``.
+  public func releaseCancellation() {
+    isCancellationHeld = false
+    let waiters = cancellationWaiters
+    cancellationWaiters.removeAll()
+    for waiter in waiters {
+      waiter.resume()
+    }
+  }
 
   /// Queues `script` for the next generation.
   public func enqueue(_ script: StubRuntimeScript) {
@@ -125,6 +145,11 @@ public actor DeterministicStubRuntime: LocalModelRuntime {
 
   public func cancel() async {
     cancelCount += 1
+    if isCancellationHeld {
+      await withCheckedContinuation { continuation in
+        cancellationWaiters.append(continuation)
+      }
+    }
     finishHungContinuation(throwing: CancellationError())
   }
 
