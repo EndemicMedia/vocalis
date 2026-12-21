@@ -121,7 +121,8 @@
   "V2-T03": {
     "agent": "A3",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R reviewed; L3 54 passed; error mapping documented",
+    "status": "Done"
   },
   "V2-T08": {
     "agent": "A1",
