@@ -59,16 +59,34 @@ public enum PersistenceStoreFactory {
   /// Opens (creating if needed) the store file at `storeURL`, migrated to
   /// and stamped at ``currentSchemaVersion``.
   ///
+  /// The store directory and every store file carry the app data-protection
+  /// class (``LocalDataFiles/protection``) before data is served: the
+  /// directory is protected before the container opens, so files SQLite
+  /// creates inherit it, and the store plus its sidecars are protected again
+  /// after the version stamp is written (V2-T07, NFR-021).
+  ///
   /// - Throws: `RepositoryError/schemaTooNew` for a store stamped by a
   ///   newer build, `RepositoryError/storeCorrupted` for an unreadable
   ///   stamp or a store file SwiftData cannot open at any known schema,
-  ///   `RepositoryError/storageFailure` for other stamp read/write
-  ///   failures. In every failure case the store is left untouched.
+  ///   `RepositoryError/storageFailure` for other stamp read/write or file
+  ///   protection failures. In every failure case the store is left
+  ///   untouched.
   public static func makeContainer(storeURL: URL) throws(RepositoryError) -> ModelContainer {
-    try makeContainer(
+    do {
+      try LocalDataFiles.applyProtection(toStoreAt: storeURL)
+    } catch {
+      throw .storageFailure
+    }
+    let container = try makeContainer(
       configuration: ModelConfiguration(schema: currentSchema, url: storeURL),
       failureError: .storeCorrupted
     )
+    do {
+      try LocalDataFiles.applyProtection(toStoreAt: storeURL)
+    } catch {
+      throw .storageFailure
+    }
+    return container
   }
 
   /// The version stamped in `container`, if it has been stamped.
