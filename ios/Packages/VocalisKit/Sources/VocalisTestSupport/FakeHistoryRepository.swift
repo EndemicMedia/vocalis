@@ -7,7 +7,9 @@ import VocalisContracts
 /// as the contract requires, so a test toggles history through the same
 /// ``SettingsRepository`` it injects. Deterministic: IDs come from
 /// ``LocalDataFixtures/historyID(_:)`` counting from 1, and the clock starts
-/// at `startDate` and moves forward by `timeStep` per recorded entry.
+/// at `startDate` and moves forward by `timeStep` per entry appended without
+/// an explicit ``HistoryDraft/spokenAt``. An explicit `spokenAt` becomes the
+/// entry's ``HistoryEntry/createdAt`` and leaves the clock unchanged.
 ///
 /// An append suspends while it reads the settings actor, so the fake
 /// serializes calls only as far as actor isolation does; tests drive it
@@ -111,14 +113,17 @@ public actor FakeHistoryRepository: HistoryRepository {
       return .historyDisabled
     }
     entryCounter += 1
+    let recordedAt = draft.spokenAt ?? now
+    if draft.spokenAt == nil {
+      now = now.addingTimeInterval(timeStep)
+    }
     let entry = HistoryEntry(
       id: LocalDataFixtures.historyID(entryCounter),
       text: draft.text,
       language: draft.language,
       source: draft.source,
-      createdAt: now
+      createdAt: recordedAt
     )
-    now = now.addingTimeInterval(timeStep)
     storage = Array(
       ([entry] + storage).sorted(by: HistoryEntry.precedesInList)
         .prefix(historyRetentionLimit))

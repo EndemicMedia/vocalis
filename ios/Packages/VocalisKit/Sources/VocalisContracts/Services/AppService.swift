@@ -2,10 +2,10 @@
 ///
 /// `Services/` holds the service protocols. Contract freeze tickets add one
 /// protocol per service here, for example `PhraseRepository` (V2-T01),
-/// `TTSService` (V3-T01) and `LLMService` (V4-T01). Each one refines
-/// `AppService` and gets a fake in `VocalisTestSupport`. Protocols here use
-/// only the standard library and Foundation types, never MLX, Core ML,
-/// AVFoundation or SwiftData types.
+/// `TTSService`, `TTSVoiceCatalog` and `HistoryRecording` (V3-T01) and
+/// `LLMService` (V4-T01). Each one refines `AppService` and gets a fake in
+/// `VocalisTestSupport`. Protocols here use only the standard library and
+/// Foundation types, never MLX, Core ML, AVFoundation or SwiftData types.
 public protocol AppService: Sendable {
   /// Whether this instance is a real implementation or a fake.
   var origin: ServiceOrigin { get }

@@ -17,7 +17,8 @@ public enum UtteranceSource: String, Sendable, Hashable, Codable, CaseIterable {
   case imported
 }
 
-/// What a caller records in history. The repository assigns the ID and time.
+/// What a caller records in history. The repository assigns the ID and, unless
+/// ``spokenAt`` is given, the time.
 public struct HistoryDraft: Hashable, Sendable {
   /// Utterance text as output to the listener, stored exactly as given
   /// (FR-099).
@@ -29,11 +30,22 @@ public struct HistoryDraft: Hashable, Sendable {
   /// How the utterance was produced.
   public var source: UtteranceSource
 
+  /// When the utterance was spoken (V3-T01). When set, repositories record it
+  /// as ``HistoryEntry/createdAt`` instead of the append time. `nil` (the
+  /// default) keeps the V2 behavior: the repository stamps the time.
+  public var spokenAt: Date?
+
   /// Creates a draft.
-  public init(text: String, language: LanguageTag, source: UtteranceSource) {
+  public init(
+    text: String,
+    language: LanguageTag,
+    source: UtteranceSource,
+    spokenAt: Date? = nil
+  ) {
     self.text = text
     self.language = language
     self.source = source
+    self.spokenAt = spokenAt
   }
 
   /// Checks the shared input rule (``ContentLimits/validate(_:maximumLength:)``).
@@ -62,7 +74,8 @@ public struct HistoryEntry: Identifiable, Hashable, Sendable, Codable {
   /// How the utterance was produced.
   public let source: UtteranceSource
 
-  /// When the utterance was recorded. Orders the history list.
+  /// When the utterance was recorded (or spoken, when
+  /// ``HistoryDraft/spokenAt`` supplied it). Orders the history list.
   public let createdAt: Date
 
   /// Creates a snapshot. Repositories and fixtures use this.
