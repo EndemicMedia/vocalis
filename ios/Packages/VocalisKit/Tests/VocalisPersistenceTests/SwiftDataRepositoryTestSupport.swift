@@ -101,19 +101,19 @@ func expectError<T>(
 /// Phrase rows as contract snapshots, in list order.
 func storedPhraseItems(in container: ModelContainer) throws -> [PhraseItem] {
   let context = ModelContext(container)
-  let records = try context.fetch(FetchDescriptor<VocalisSchemaV1.PhraseRecord>())
+  let records = try context.fetch(FetchDescriptor<VocalisSchemaV2.PhraseRecord>())
   return records.compactMap(\.phraseItem).sorted(by: PhraseItem.precedesInList)
 }
 
 /// Number of phrase rows, including damaged ones.
 func storedPhraseCount(in container: ModelContainer) throws -> Int {
-  try ModelContext(container).fetchCount(FetchDescriptor<VocalisSchemaV1.PhraseRecord>())
+  try ModelContext(container).fetchCount(FetchDescriptor<VocalisSchemaV2.PhraseRecord>())
 }
 
 /// History rows as contract snapshots, newest first.
 func storedHistoryEntries(in container: ModelContainer) throws -> [HistoryEntry] {
   let context = ModelContext(container)
-  let records = try context.fetch(FetchDescriptor<VocalisSchemaV1.HistoryRecord>())
+  let records = try context.fetch(FetchDescriptor<VocalisSchemaV2.HistoryRecord>())
   return records.compactMap(\.historyEntry).sorted(by: HistoryEntry.precedesInList)
 }
 
@@ -125,13 +125,13 @@ func storedHistoryTexts(in container: ModelContainer) throws -> [String] {
 
 /// Number of history rows, including damaged ones.
 func storedHistoryCount(in container: ModelContainer) throws -> Int {
-  try ModelContext(container).fetchCount(FetchDescriptor<VocalisSchemaV1.HistoryRecord>())
+  try ModelContext(container).fetchCount(FetchDescriptor<VocalisSchemaV2.HistoryRecord>())
 }
 
 /// The settings row as a contract snapshot, or `nil` when no row is stored.
 func storedSettings(in container: ModelContainer) throws -> AppSettings? {
   let context = ModelContext(container)
-  let records = try context.fetch(FetchDescriptor<VocalisSchemaV1.SettingsRecord>())
+  let records = try context.fetch(FetchDescriptor<VocalisSchemaV2.SettingsRecord>())
   return records.first?.appSettings
 }
 

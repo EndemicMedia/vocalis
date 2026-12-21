@@ -110,7 +110,7 @@ struct SwiftDataSettingsRepositoryTests {
   @Test func damagedSettingsRowSurfacesAsCorruptedStore() async throws {
     let container = try PersistenceStoreFactory.makeInMemoryContainer()
     let context = ModelContext(container)
-    let record = VocalisSchemaV1.SettingsRecord(
+    let record = VocalisSchemaV2.SettingsRecord(
       settings: AppSettings.defaults(primaryLanguage: .english))
     record.primaryLanguageRaw = "not a language"
     context.insert(record)

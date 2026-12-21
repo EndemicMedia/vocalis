@@ -2,19 +2,22 @@ import Foundation
 import SwiftData
 import VocalisContracts
 
-/// Opens the local store (`ModelContainer`) for this build (V2-T03).
+/// Opens the local store (`ModelContainer`) for this build (V2-T03, V4-T09).
 ///
 /// `VocalisContracts` owns the `DataSchemaVersion` numbering; this target
-/// owns the version it currently writes, ``currentSchemaVersion`` (v1).
+/// owns the version it currently writes, ``currentSchemaVersion`` (v2 since
+/// V4-T09).
 /// Opening a store means:
 ///
 /// 1. Create/open the SwiftData container at ``currentSchema`` with
-///    ``VocalisMigrationPlan``. A fresh store starts empty at v1; an older
-///    store migrates forward through the plan's stages (none yet in v1).
+///    ``VocalisMigrationPlan``. A fresh store starts empty at v2; an older
+///    store migrates forward through the plan's stages (v1 to v2 is one
+///    lightweight stage).
 /// 2. Read the schema version stamp in the store. No stamp means a fresh
 ///    store, so stamp it with ``currentSchemaVersion`` in a single save.
 ///    A stamp equal to ``currentSchemaVersion`` is left as is, which makes
-///    reopening idempotent.
+///    reopening idempotent. A stamp from an older version is advanced to
+///    ``currentSchemaVersion`` after the plan migrated the data.
 /// 3. Refuse, without modifying the store, when the stamp is unreadable
 ///    (below 1 or duplicated: `RepositoryError/storeCorrupted`) or newer
 ///    than this build supports (`RepositoryError/schemaTooNew`).
@@ -27,22 +30,17 @@ import VocalisContracts
 /// Error mapping: a store SwiftData cannot open (including a failed
 /// migration stage) surfaces as `storeCorrupted` (file store) or
 /// `storageFailure` (in-memory), because the stamp cannot be read before the
-/// container opens. `migrationFailed` is thrown only when a readable stamp is
-/// older than this build supports.
-///
-/// When a v2 schema lands, `ensureVersionStamp` must also advance the stamp
-/// after the migration plan ran (the plan stages migrate data; this factory
-/// owns the stamp write), and that path needs a test.
+/// container opens.
 public enum PersistenceStoreFactory {
-  /// The schema version this build writes: v1, the initial schema.
-  public static let currentSchemaVersion: DataSchemaVersion = .initial
+  /// The schema version this build writes: v2, the V4 expansion schema.
+  public static let currentSchemaVersion: DataSchemaVersion = .initial.next
 
   /// SwiftData schema of ``currentSchemaVersion``, with the plan below.
   public static var currentSchema: Schema {
-    Schema(versionedSchema: VocalisSchemaV1.self)
+    Schema(versionedSchema: VocalisSchemaV2.self)
   }
 
-  /// Creates an in-memory store at v1, stamped and ready for tests.
+  /// Creates an in-memory store at v2, stamped and ready for tests.
   ///
   /// - Throws: `RepositoryError/storageFailure` if the in-memory container
   ///   or its version stamp cannot be created.
@@ -111,17 +109,14 @@ public enum PersistenceStoreFactory {
   /// Checks a stamped version against what this build writes.
   ///
   /// - Throws: `RepositoryError/schemaTooNew` when `version` is newer than
-  ///   ``currentSchemaVersion``; `RepositoryError/migrationFailed` when it
-  ///   is older and no plan stage in this build advances it (unreachable
-  ///   while v1 is current, since v1 is the first version).
+  ///   ``currentSchemaVersion``. Older versions are accepted because
+  ///   ``VocalisMigrationPlan`` migrates them forward before the stamp is
+  ///   advanced.
   public static func validateStoredVersion(
     _ version: DataSchemaVersion
   ) throws(RepositoryError) {
     if version > currentSchemaVersion {
       throw .schemaTooNew(stored: version, supported: currentSchemaVersion)
-    }
-    if version < currentSchemaVersion {
-      throw .migrationFailed(from: version, to: currentSchemaVersion)
     }
   }
 
@@ -148,7 +143,7 @@ public enum PersistenceStoreFactory {
   ) throws(RepositoryError) {
     guard let record = try stamp(in: context) else {
       context.insert(
-        VocalisSchemaV1.SchemaVersionRecord(version: currentSchemaVersion)
+        VocalisSchemaV2.SchemaVersionRecord(version: currentSchemaVersion)
       )
       do {
         try context.save()
@@ -160,16 +155,30 @@ public enum PersistenceStoreFactory {
     guard let version = record.schemaVersion else {
       throw .storeCorrupted
     }
-    try validateStoredVersion(version)
+    if version > currentSchemaVersion {
+      throw .schemaTooNew(stored: version, supported: currentSchemaVersion)
+    }
+    guard version < currentSchemaVersion else {
+      return
+    }
+    // The container opened, so the migration plan already migrated the data.
+    // Only the stamp write is left.
+    record.versionRaw = currentSchemaVersion.rawValue
+    record.updatedAt = Date()
+    do {
+      try context.save()
+    } catch {
+      throw RepositoryError.storageFailure
+    }
   }
 
   private static func stamp(
     in context: ModelContext
-  ) throws(RepositoryError) -> VocalisSchemaV1.SchemaVersionRecord? {
-    let records: [VocalisSchemaV1.SchemaVersionRecord]
+  ) throws(RepositoryError) -> VocalisSchemaV2.SchemaVersionRecord? {
+    let records: [VocalisSchemaV2.SchemaVersionRecord]
     do {
       records = try context.fetch(
-        FetchDescriptor<VocalisSchemaV1.SchemaVersionRecord>()
+        FetchDescriptor<VocalisSchemaV2.SchemaVersionRecord>()
       )
     } catch {
       throw RepositoryError.storageFailure

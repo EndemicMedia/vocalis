@@ -36,7 +36,7 @@ extension SwiftDataRepository {
       updatedAt: date
     )
     return try mutate { context throws(RepositoryError) in
-      context.insert(VocalisSchemaV1.PhraseRecord(item: phrase))
+      context.insert(VocalisSchemaV2.PhraseRecord(item: phrase))
       return (phrase, true)
     }
   }
@@ -128,7 +128,7 @@ extension SwiftDataRepository {
       guard try phraseRecord(id: deletion.phrase.id, in: context) == nil else {
         throw .undoUnavailable
       }
-      context.insert(VocalisSchemaV1.PhraseRecord(item: deletion.phrase))
+      context.insert(VocalisSchemaV2.PhraseRecord(item: deletion.phrase))
       return (deletion.phrase, true)
     }
     pendingDeletions[deletion.id] = nil

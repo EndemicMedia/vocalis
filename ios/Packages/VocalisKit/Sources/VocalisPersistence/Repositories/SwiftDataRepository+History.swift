@@ -31,9 +31,13 @@ extension SwiftDataRepository {
         text: draft.text,
         language: draft.language,
         source: draft.source,
-        createdAt: draft.spokenAt ?? now()
+        createdAt: draft.spokenAt ?? now(),
+        inputText: draft.inputText,
+        modelMetadata: draft.modelMetadata,
+        isUserAuthored: draft.isUserAuthored,
+        styleName: draft.styleName
       )
-      context.insert(VocalisSchemaV1.HistoryRecord(entry: entry))
+      context.insert(VocalisSchemaV2.HistoryRecord(entry: entry))
       try trimHistory(in: context)
       return (.recorded(entry), true)
     }
@@ -69,7 +73,7 @@ extension SwiftDataRepository {
     guard records.count > historyRetentionLimit else {
       return
     }
-    var ordered: [(record: VocalisSchemaV1.HistoryRecord, entry: HistoryEntry)] = []
+    var ordered: [(record: VocalisSchemaV2.HistoryRecord, entry: HistoryEntry)] = []
     for record in records {
       ordered.append((record, try historyEntry(from: record)))
     }

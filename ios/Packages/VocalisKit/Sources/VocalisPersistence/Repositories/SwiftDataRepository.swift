@@ -2,13 +2,15 @@ import Foundation
 import SwiftData
 import VocalisContracts
 
-/// SwiftData-backed implementation of the three V2 local data repositories
-/// (V2-T04) over ``VocalisSchemaV1``.
+/// SwiftData-backed implementation of the V2 local data repositories
+/// (V2-T04) and the V4 candidate save wiring (V4-T09) over
+/// ``VocalisSchemaV2``.
 ///
-/// One actor conforms to ``PhraseRepository``, ``HistoryRepository`` and
-/// ``SettingsRepository``, so every call on the same instance is serialized
-/// and the history switch and history appends share one store and one queue
-/// (the V2-T01 contract rule). Pass one instance for all three slots.
+/// One actor conforms to ``PhraseRepository``, ``HistoryRepository``,
+/// ``SettingsRepository`` and ``CandidateSaving``, so every call on the same
+/// instance is serialized and the history switch, history appends, phrase
+/// saves and the expansion audit share one store and one queue (the V2-T01
+/// contract rule). Pass one instance for all four slots.
 ///
 /// Every mutation opens a fresh `ModelContext` with autosave off, applies all
 /// of its changes in memory, and saves exactly once. If anything throws, the
@@ -24,7 +26,7 @@ import VocalisContracts
 /// single-use and die with the instance, so they never survive a relaunch
 /// (FR-068).
 public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
-  SettingsRepository
+  SettingsRepository, CandidateSaving
 {
   /// Always ``ServiceOrigin/live``: this is the real persistent store.
   public nonisolated var origin: ServiceOrigin { .live }
@@ -143,9 +145,9 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   /// Every phrase row.
   func phraseRecords(
     in context: ModelContext
-  ) throws(RepositoryError) -> [VocalisSchemaV1.PhraseRecord] {
+  ) throws(RepositoryError) -> [VocalisSchemaV2.PhraseRecord] {
     do {
-      return try context.fetch(FetchDescriptor<VocalisSchemaV1.PhraseRecord>())
+      return try context.fetch(FetchDescriptor<VocalisSchemaV2.PhraseRecord>())
     } catch {
       throw .storageFailure
     }
@@ -155,8 +157,8 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   func phraseRecord(
     id: UUID,
     in context: ModelContext
-  ) throws(RepositoryError) -> VocalisSchemaV1.PhraseRecord? {
-    var descriptor = FetchDescriptor<VocalisSchemaV1.PhraseRecord>(
+  ) throws(RepositoryError) -> VocalisSchemaV2.PhraseRecord? {
+    var descriptor = FetchDescriptor<VocalisSchemaV2.PhraseRecord>(
       predicate: #Predicate { record in record.id == id }
     )
     descriptor.fetchLimit = 1
@@ -169,7 +171,7 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
 
   /// Contract snapshot of a phrase row.
   func phraseItem(
-    from record: VocalisSchemaV1.PhraseRecord
+    from record: VocalisSchemaV2.PhraseRecord
   ) throws(RepositoryError) -> PhraseItem {
     guard let item = record.phraseItem else {
       throw .storeCorrupted
@@ -180,9 +182,9 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   /// Every history row.
   func historyRecords(
     in context: ModelContext
-  ) throws(RepositoryError) -> [VocalisSchemaV1.HistoryRecord] {
+  ) throws(RepositoryError) -> [VocalisSchemaV2.HistoryRecord] {
     do {
-      return try context.fetch(FetchDescriptor<VocalisSchemaV1.HistoryRecord>())
+      return try context.fetch(FetchDescriptor<VocalisSchemaV2.HistoryRecord>())
     } catch {
       throw .storageFailure
     }
@@ -192,8 +194,8 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   func historyRecord(
     id: UUID,
     in context: ModelContext
-  ) throws(RepositoryError) -> VocalisSchemaV1.HistoryRecord? {
-    var descriptor = FetchDescriptor<VocalisSchemaV1.HistoryRecord>(
+  ) throws(RepositoryError) -> VocalisSchemaV2.HistoryRecord? {
+    var descriptor = FetchDescriptor<VocalisSchemaV2.HistoryRecord>(
       predicate: #Predicate { record in record.id == id }
     )
     descriptor.fetchLimit = 1
@@ -206,7 +208,7 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
 
   /// Contract snapshot of a history row.
   func historyEntry(
-    from record: VocalisSchemaV1.HistoryRecord
+    from record: VocalisSchemaV2.HistoryRecord
   ) throws(RepositoryError) -> HistoryEntry {
     guard let entry = record.historyEntry else {
       throw .storeCorrupted
@@ -217,9 +219,9 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   /// Every settings row. The store keeps at most one.
   func settingsRecords(
     in context: ModelContext
-  ) throws(RepositoryError) -> [VocalisSchemaV1.SettingsRecord] {
+  ) throws(RepositoryError) -> [VocalisSchemaV2.SettingsRecord] {
     do {
-      return try context.fetch(FetchDescriptor<VocalisSchemaV1.SettingsRecord>())
+      return try context.fetch(FetchDescriptor<VocalisSchemaV2.SettingsRecord>())
     } catch {
       throw .storageFailure
     }
@@ -257,7 +259,7 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
       throw .storeCorrupted
     }
     guard let record = records.first else {
-      context.insert(VocalisSchemaV1.SettingsRecord(settings: settings))
+      context.insert(VocalisSchemaV2.SettingsRecord(settings: settings))
       return
     }
     record.isHistoryEnabled = settings.isHistoryEnabled
