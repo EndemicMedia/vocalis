@@ -17,12 +17,16 @@ enum TestComposition {
     let settingsRepository = FakeSettingsRepository()
     let historyRepository = FakeHistoryRepository(settings: settingsRepository)
     let phraseRepository = FakePhraseRepository()
+    let ttsService = FakeTTSService()
+    let ttsVoiceCatalog = FakeTTSVoiceCatalog()
     return AppEnvironment(
       runMode: .test,
       services: [FakeAppService()],
       phraseRepository: phraseRepository,
       historyRepository: historyRepository,
-      settingsRepository: settingsRepository
+      settingsRepository: settingsRepository,
+      ttsService: ttsService,
+      ttsVoiceCatalog: ttsVoiceCatalog
     )
   }
 }

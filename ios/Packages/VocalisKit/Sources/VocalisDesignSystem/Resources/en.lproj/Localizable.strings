@@ -171,3 +171,15 @@
 "output.error.voiceUnavailable" = "No offline voice is available for this language.";
 "output.error.synthesisFailed" = "The text could not be spoken. Please try again.";
 "output.error.audioUnavailable" = "Audio is not available right now. Check the volume and try again.";
+
+/* Phrase speak output (V3-T05) */
+"phraseSpeak.title" = "Speak phrase";
+"phraseSpeak.done" = "Done";
+"phraseSpeak.done.hint" = "Closes the output card and stops speaking.";
+"phraseSpeak.speak.hint" = "Speaks this phrase.";
+"phraseSpeak.voice.fallback" = "No offline %@ voice is installed. Using %@ instead.";
+"phraseSpeak.voice.none" = "No offline %@ voice is installed. The text stays on screen; install a voice in Settings to hear it.";
+"phraseSpeak.fallback.title" = "Could not speak this phrase.";
+"phraseSpeak.fallback.body" = "The text stays on screen. Try again, or check that a voice is installed in Settings.";
+"phraseSpeak.fallback.retry" = "Try again";
+"phraseSpeak.fallback.retry.hint" = "Speaks the phrase again.";

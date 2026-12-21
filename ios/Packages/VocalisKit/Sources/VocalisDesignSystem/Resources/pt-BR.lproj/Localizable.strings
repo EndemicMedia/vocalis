@@ -169,3 +169,15 @@
 "output.error.voiceUnavailable" = "Nenhuma voz offline está disponível para este idioma.";
 "output.error.synthesisFailed" = "Não foi possível falar o texto. Tente novamente.";
 "output.error.audioUnavailable" = "O áudio não está disponível agora. Verifique o volume e tente novamente.";
+
+/* Fala de frases (V3-T05) */
+"phraseSpeak.title" = "Falar frase";
+"phraseSpeak.done" = "Concluído";
+"phraseSpeak.done.hint" = "Fecha o cartão de saída e para de falar.";
+"phraseSpeak.speak.hint" = "Fala esta frase.";
+"phraseSpeak.voice.fallback" = "Nenhuma voz offline de %@ está instalada. Usando %@.";
+"phraseSpeak.voice.none" = "Nenhuma voz offline de %@ está instalada. O texto continua na tela; instale uma voz nos Ajustes para ouvi-lo.";
+"phraseSpeak.fallback.title" = "Não foi possível falar esta frase.";
+"phraseSpeak.fallback.body" = "O texto continua na tela. Tente novamente ou verifique se há uma voz instalada nos Ajustes.";
+"phraseSpeak.fallback.retry" = "Tentar novamente";
+"phraseSpeak.fallback.retry.hint" = "Fala a frase novamente.";

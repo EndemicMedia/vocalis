@@ -65,6 +65,13 @@ public struct AppEnvironment: Sendable {
   /// the ``historyRepository`` reads its history switch from.
   public let settingsRepository: (any SettingsRepository)?
 
+  /// Speech output (V3-T01 contract, wired in V3-T13), or `nil` when
+  /// unwired. In test mode this is the deterministic fake.
+  public let ttsService: (any TTSService)?
+
+  /// Installed system voices (V3-T01 contract, wired in V3-T13), or `nil`.
+  public let ttsVoiceCatalog: (any TTSVoiceCatalog)?
+
   /// Creates an environment for `runMode` that wires `services` plus any
   /// repositories passed here.
   ///
@@ -75,7 +82,9 @@ public struct AppEnvironment: Sendable {
     services: [any AppService] = [],
     phraseRepository: (any PhraseRepository)? = nil,
     historyRepository: (any HistoryRepository)? = nil,
-    settingsRepository: (any SettingsRepository)? = nil
+    settingsRepository: (any SettingsRepository)? = nil,
+    ttsService: (any TTSService)? = nil,
+    ttsVoiceCatalog: (any TTSVoiceCatalog)? = nil
   ) {
     self.runMode = runMode
     var wired = services
@@ -88,10 +97,18 @@ public struct AppEnvironment: Sendable {
     if let settingsRepository {
       wired.append(settingsRepository)
     }
+    if let ttsService {
+      wired.append(ttsService)
+    }
+    if let ttsVoiceCatalog {
+      wired.append(ttsVoiceCatalog)
+    }
     self.services = wired
     self.phraseRepository = phraseRepository
     self.historyRepository = historyRepository
     self.settingsRepository = settingsRepository
+    self.ttsService = ttsService
+    self.ttsVoiceCatalog = ttsVoiceCatalog
   }
 
   /// `true` when every service is a fake and the app must not touch real

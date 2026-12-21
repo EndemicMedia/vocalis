@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 import VocalisContracts
 import VocalisPersistence
+import VocalisTTS
 
 /// Live wiring: real services from the VocalisKit service targets.
 ///
@@ -12,15 +13,23 @@ import VocalisPersistence
 /// empty one.
 enum LiveComposition {
   /// Builds the production environment.
+  ///
+  /// Main-actor bound because the speech engine is `@MainActor`. The
+  /// composition root runs from the app's `init` on the main thread.
+  @MainActor
   static func makeEnvironment() -> AppEnvironment {
     let baseService = PlaceholderAppService()
+    let ttsService = SystemTTSService()
+    let ttsVoiceCatalog = SystemVoiceCatalog()
     guard let repository = LiveLocalData.repository else {
       return AppEnvironment(
         runMode: .live,
         services: [baseService],
         phraseRepository: PlaceholderPhraseRepository(),
         historyRepository: PlaceholderHistoryRepository(),
-        settingsRepository: PlaceholderSettingsRepository()
+        settingsRepository: PlaceholderSettingsRepository(),
+        ttsService: ttsService,
+        ttsVoiceCatalog: ttsVoiceCatalog
       )
     }
     return AppEnvironment(
@@ -28,7 +37,9 @@ enum LiveComposition {
       services: [baseService],
       phraseRepository: repository,
       historyRepository: repository,
-      settingsRepository: repository
+      settingsRepository: repository,
+      ttsService: ttsService,
+      ttsVoiceCatalog: ttsVoiceCatalog
     )
   }
 }

@@ -22,7 +22,9 @@ enum AppComposition {
     let composed: AppEnvironment
     switch options.runMode {
     case .live:
-      composed = LiveComposition.makeEnvironment()
+      // The app's `init` runs on the main thread; the live speech engine is
+      // main-actor bound.
+      composed = MainActor.assumeIsolated { LiveComposition.makeEnvironment() }
     case .test:
       composed = TestComposition.makeEnvironment()
     }

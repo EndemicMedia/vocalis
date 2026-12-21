@@ -79,9 +79,29 @@ public enum PhrasesAccessibilityID {
   /// Cancel action of the form.
   public static let formCancel = "phrases-form-cancel"
 
+  /// Container of the phrase-speak output card sheet (V3-T05).
+  public static let speakSheet = "phrases-speak-sheet"
+
+  /// Done action of the phrase-speak card.
+  public static let speakDone = "phrases-speak-done"
+
+  /// Voice availability notice of the phrase-speak card.
+  public static let speakVoiceNotice = "phrases-speak-voice-notice"
+
+  /// Error fallback of the phrase-speak card.
+  public static let speakFallback = "phrases-speak-fallback"
+
+  /// Retry action of the phrase-speak fallback.
+  public static let speakRetry = "phrases-speak-retry"
+
   /// Container of the phrase row with `id`.
   public static func row(id: UUID) -> String {
     "phrases-row-\(id.uuidString)"
+  }
+
+  /// Speak action of the phrase row with `id`.
+  public static func speak(id: UUID) -> String {
+    "phrases-row-\(id.uuidString)-speak"
   }
 
   /// Favorite toggle of the phrase row with `id`.
@@ -102,6 +122,11 @@ public enum PhrasesAccessibilityID {
   /// Container of the phrase row with `phrase`.
   public static func row(phrase: PhraseItem) -> String {
     row(id: phrase.id)
+  }
+
+  /// Speak action of the phrase row with `phrase`.
+  public static func speak(phrase: PhraseItem) -> String {
+    speak(id: phrase.id)
   }
 
   /// Favorite toggle of the phrase row with `phrase`.
