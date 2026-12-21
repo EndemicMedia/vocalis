@@ -27,6 +27,33 @@ struct SwiftDataHistoryRepositoryTests {
     #expect(noMatches == [])
   }
 
+  @Test func spokenAtBecomesCreatedAtAndDoesNotAdvanceTheClock() async throws {
+    let container = try PersistenceStoreFactory.makeInMemoryContainer()
+    let probe = TestStoreProbe()
+    let repository = makeRepository(container: container, probe: probe)
+    let spokenAt = LocalDataFixtures.referenceDate.addingTimeInterval(-120)
+
+    let explicitResult = try await repository.appendHistoryEntry(
+      HistoryDraft(
+        text: "Spoken earlier",
+        language: .english,
+        source: .phraseBank,
+        spokenAt: spokenAt
+      ))
+    let explicit = try #require(explicitResult.entry)
+    #expect(explicit.createdAt == spokenAt)
+    #expect(explicit.source == .phraseBank)
+
+    let implicitResult = try await repository.appendHistoryEntry(
+      HistoryDraft(text: "Appended now", language: .english, source: .text))
+    let implicit = try #require(implicitResult.entry)
+    #expect(implicit.createdAt == LocalDataFixtures.referenceDate)
+
+    let entries = try await repository.allHistoryEntries()
+    #expect(entries == [implicit, explicit])
+    #expect(try storedHistoryEntries(in: container) == entries)
+  }
+
   @Test func disabledHistoryStoresNoTextButKeepsOldEntriesManageable() async throws {
     let container = try PersistenceStoreFactory.makeInMemoryContainer()
     let repository = makeRepository(container: container)
