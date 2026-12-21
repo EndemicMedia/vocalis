@@ -1,0 +1,13 @@
+{
+  "catalogVersion": 1,
+  "total": 24,
+  "byLanguage": {
+    "en": 12,
+    "pt-BR": 12
+  },
+  "favorites": 4,
+  "favoritesByLanguage": {
+    "en": 2,
+    "pt-BR": 2
+  }
+}
