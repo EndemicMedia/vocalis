@@ -224,6 +224,7 @@ public enum ShellStringKey {
     ])
     keys.append(contentsOf: PhrasesStringKey.all)
     keys.append(contentsOf: HistoryStringKey.all)
+    keys.append(contentsOf: OutputCardStringKey.all)
     return keys
   }
 }

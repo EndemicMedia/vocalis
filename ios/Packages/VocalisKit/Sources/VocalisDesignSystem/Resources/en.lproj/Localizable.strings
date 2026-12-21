@@ -148,3 +148,26 @@
 "history.error.notFound" = "This entry is no longer available.";
 "history.error.unavailable" = "This action is no longer available.";
 "history.error.storage" = "Your history could not be accessed. Please try again.";
+
+/* Output card (V3-T04) */
+"output.title" = "Output";
+"output.card.label" = "Spoken output";
+"output.empty.prompt" = "Choose a phrase to see its text here.";
+"output.status.ready" = "Ready to speak";
+"output.status.speaking" = "Speaking";
+"output.status.paused" = "Paused";
+"output.status.failed" = "Could not speak";
+"output.stop.action" = "Stop";
+"output.stop.hint" = "Stops speaking.";
+"output.replay.action" = "Replay";
+"output.replay.hint" = "Speaks the last text again.";
+"output.retry.action" = "Try again";
+"output.retry.hint" = "Tries to speak the last text again.";
+"output.error.emptyText" = "There is no text to speak.";
+"output.error.textTooLong" = "This text is too long to speak.";
+"output.error.invalidRate" = "The speaking speed setting is not valid.";
+"output.error.invalidPitch" = "The voice pitch setting is not valid.";
+"output.error.nothingToReplay" = "There is nothing to replay yet.";
+"output.error.voiceUnavailable" = "No offline voice is available for this language.";
+"output.error.synthesisFailed" = "The text could not be spoken. Please try again.";
+"output.error.audioUnavailable" = "Audio is not available right now. Check the volume and try again.";
