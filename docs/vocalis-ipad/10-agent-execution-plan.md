@@ -179,7 +179,7 @@ Rules:
 
 ## 4. Branch, Worktree, and Merge Strategy
 
-- One branch and worktree per ticket (`swarm/<ticket-id>`), cut from the version integration branch `integration/vN`. A0 merges each ticket after Reviewer approval (`12-swarm-operating-protocol.md`).
+- One branch and worktree per ticket (`swarm/<ticket-id>`), cut from `main`. A0 merges each ticket into `main` after Reviewer approval (`12-swarm-operating-protocol.md`). `main` is always the integration branch; there is no separate per-version integration branch.
 - When several approved branches are ready, A0 merges them in this dependency order:
   1. Contracts/app shell.
   2. A3 data/model manager foundation.

@@ -23,7 +23,7 @@ jobs:
             VERSION="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
             BASE="origin/integration/$VERSION"
           else
-            BASE="origin/integration/v0"
+            BASE="origin/main"
           fi
           git fetch --no-tags origin "${BASE#origin/}" || true
           echo "BASE_BRANCH=$BASE" >> "$GITHUB_ENV"

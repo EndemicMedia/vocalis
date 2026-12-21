@@ -17,10 +17,10 @@ Repeat until `tickets.py ready` is empty and no ticket is In Progress:
 
 1. `python3 scripts/swarm/tickets.py ready` lists tickets whose dependencies are `Done` or `Done-Pending-Human`.
 2. Pick tickets by: version order, then critical path (L before M before S, contract freezes first), then parallel group. Never exceed 4 code-writing tickets at once; A4 tickets are extra. Never run two tickets that own the same package target.
-3. For each pick: `tickets.py claim ID AGENT`, create a worktree and branch (`swarm/<ID>`, from the version integration branch `integration/vN`), and spawn the agent with the prompt template in section 7.
+3. For each pick: `tickets.py claim ID AGENT`, create a worktree and branch (`swarm/<ID>`, from `main`), and spawn the agent with the prompt template in section 7.
 4. When an agent returns a handoff (section 5), run `scripts/ci/verify.sh` at the ticket's required level (section 4). Then spawn R.
-5. R approves or returns findings. On approval A0 merges to `integration/vN`, runs L0 to L1 again, and sets the ticket `Done` (or `Done-Pending-Human` if `needs_human`). On failure the ticket goes back to the owner with the failing command output (attempt counter +1).
-6. When all tickets of a version are satisfied and the version gate ticket's automated checks pass, A0 merges `integration/vN` to `main` and tags (tag policy in `14-human-gates.md`).
+5. R approves or returns findings. On approval A0 merges to `main`, runs L0 to L1 again, and sets the ticket `Done` (or `Done-Pending-Human` if `needs_human`). On failure the ticket goes back to the owner with the failing command output (attempt counter +1).
+6. When all tickets of a version are satisfied and the version gate ticket's automated checks pass, A0 tags (tag policy in `14-human-gates.md`).
 7. Regenerate `evidence/human-queue.md` and commit `state.json` with each state change (`chore(swarm): V2-T08 Done`).
 
 Only A0 writes `state.json`. Agents never edit it.
@@ -67,7 +67,7 @@ A0 rejects a handoff with a missing section.
 | A0 re-plan fails twice | Set `Blocked`; only then use the human escalation in `14-human-gates.md` |
 | Per-ticket time budget | S 30 min, M 90 min, L 180 min of agent wall-clock; exceeding it triggers a re-plan, not silent continuation |
 | Flaky test | Passing only on retry counts as failing; the owner fixes the root cause before Done |
-| Bad merge breaks `integration/vN` | A0 reverts the merge commit immediately, reopens the ticket (attempts +1), and files the failing test |
+| Bad merge breaks `main` | A0 reverts the merge commit immediately, reopens the ticket (attempts +1), and files the failing test |
 | Toolchain or CI-only failure | A0 fixes the toolchain; does not charge the ticket |
 | Stuck detection | If an agent shows no commits or command runs for 15 minutes, A0 interrupts and re-dispatches |
 | Version budget | Default cap of 3x the sum of ticket budgets; hitting it pauses the swarm and writes a status report |
@@ -102,6 +102,6 @@ A0's freeze ticket writes real Swift protocols and value types in `VocalisContra
 
 ## 10. Bootstrap (first run)
 
-1. A0 runs `tickets.py build`, `validate`, creates branch `integration/v0`.
+1. A0 runs `tickets.py build`, `validate`. All work happens on `main` through per-ticket branches.
 2. V0 runs serially by A0: `ios/Brewfile` and tool install, `project.yml`, `Package.swift` skeleton with all targets, `verify.sh`, `sim-setup.sh`, `run-e2e.sh`, `check-ownership.sh`, `.swift-format`, `.github/workflows/ios.yml`. V0-T01 to T05 deliverables are extended accordingly (see tickets).
 3. From V1 on, the dispatch loop in section 2 runs with parallel agents.
