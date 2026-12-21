@@ -29,7 +29,8 @@ enum LiveComposition {
         historyRepository: PlaceholderHistoryRepository(),
         settingsRepository: PlaceholderSettingsRepository(),
         ttsService: ttsService,
-        ttsVoiceCatalog: ttsVoiceCatalog
+        ttsVoiceCatalog: ttsVoiceCatalog,
+        historyRecording: HistoryRecorder(repository: PlaceholderHistoryRepository())
       )
     }
     return AppEnvironment(
@@ -39,7 +40,8 @@ enum LiveComposition {
       historyRepository: repository,
       settingsRepository: repository,
       ttsService: ttsService,
-      ttsVoiceCatalog: ttsVoiceCatalog
+      ttsVoiceCatalog: ttsVoiceCatalog,
+      historyRecording: HistoryRecorder(repository: repository)
     )
   }
 }

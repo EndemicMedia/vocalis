@@ -61,8 +61,8 @@ public struct OutputCardView: View {
     )
     .vocalisCornerRadius(VocalisRadius.large)
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(Text(verbatim: strings.cardLabel))
     .accessibilityIdentifier(OutputCardAccessibilityID.card)
+    .accessibilityLabel(Text(verbatim: strings.cardLabel))
     .onChange(of: viewModel.stateChangeCount) { _, _ in
       guard
         let announcement = strings.announcement(
