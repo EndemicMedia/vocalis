@@ -72,6 +72,20 @@ struct OutputCardStringsTests {
     #expect(strings.replayHint(for: .failed(.voiceUnavailable)) == strings.retryHint)
   }
 
+  @Test func announcementsCoverPausedAndFailures() {
+    let strings = OutputCardStrings(localeIdentifier: "en")
+    #expect(strings.announcement(for: .idle, hasText: false) == nil)
+    #expect(strings.announcement(for: .idle, hasText: true) == strings.pausedStatus)
+    #expect(strings.announcement(for: .speaking, hasText: true) == strings.speakingStatus)
+    let failure = strings.announcement(for: .failed(.synthesisFailed), hasText: true)
+    #expect(failure?.contains(strings.failedStatus) == true)
+    #expect(failure?.contains(strings.errorText(for: .synthesisFailed)) == true)
+    // The same failure twice still produces the same full announcement; the
+    // view re-posts it because the view model counts every application.
+    #expect(
+      strings.announcement(for: .failed(.synthesisFailed), hasText: true) == failure)
+  }
+
   @Test(arguments: locales)
   func everyTTSErrorHasContentFreeText(locale: String) {
     let strings = OutputCardStrings(localeIdentifier: locale)

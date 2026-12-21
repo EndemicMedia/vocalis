@@ -175,4 +175,63 @@ struct OutputCardViewModelTests {
     #expect(viewModel.displayedText == "Hello!")
     #expect(viewModel.canReplay)
   }
+
+  // MARK: Ownership and announcements
+
+  @Test func invalidSpeakDuringPlaybackWinsOverStaleCompletion() async {
+    let (viewModel, tts) = makeViewModel(speechDuration: .seconds(60))
+    let first = Task { await viewModel.speak(Self.hello) }
+    await tts.waitUntilSpeaking()
+    await viewModel.speak(TTSUtterance(text: "   ", language: .english))
+    #expect(viewModel.speakingState == .failed(.emptyText))
+    // End the first playback without going through the view model, so its
+    // stale completion returns while the failure is the newest state.
+    await tts.stop()
+    await first.value
+    #expect(viewModel.speakingState == .failed(.emptyText))
+    #expect(viewModel.displayedText == "Hello!")
+  }
+
+  @Test func speakAdoptsServiceStateChangedElsewhere() async {
+    let service = SupersededTTSService()
+    let viewModel = OutputCardViewModel(ttsService: service)
+    await viewModel.speak(Self.hello)
+    // The service was already speaking again when speak returned; the card
+    // must not claim idle.
+    #expect(viewModel.speakingState == .speaking)
+    #expect(viewModel.isSpeaking)
+  }
+
+  @Test func repeatedIdenticalFailureCountsAsANewChange() async {
+    let (viewModel, tts) = makeViewModel()
+    await tts.enqueueSpeakFailure(.synthesisFailed)
+    await viewModel.speak(Self.hello)
+    let firstCount = viewModel.stateChangeCount
+    #expect(viewModel.speakingState == .failed(.synthesisFailed))
+    await tts.enqueueSpeakFailure(.synthesisFailed)
+    await viewModel.speak(Self.hello)
+    #expect(viewModel.speakingState == .failed(.synthesisFailed))
+    #expect(viewModel.stateChangeCount > firstCount)
+  }
+}
+
+/// Service that reports speaking again by the time `speak` returns, as when
+/// another owner superseded the utterance. Used to prove the view model
+/// reconciles with the service after awaits (V3-T04 review).
+private actor SupersededTTSService: TTSService {
+  nonisolated var origin: ServiceOrigin { .fake }
+
+  private(set) var speakingState: TTSSpeakingState = .idle
+
+  func speak(_ utterance: TTSUtterance) async throws(TTSError) {
+    speakingState = .speaking
+  }
+
+  func stop() async {
+    speakingState = .idle
+  }
+
+  func replay() async throws(TTSError) {
+    speakingState = .speaking
+  }
 }

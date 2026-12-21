@@ -22,17 +22,33 @@ import VocalisContracts
 ///
 /// A generation token makes stale completions harmless: when a newer speak,
 /// replay or stop starts, the older awaiting call returns without changing the
-/// newer state. Errors are content-free ``TTSError`` values; no utterance text
-/// reaches errors or logs (NFR-023).
+/// newer state. ``speak(_:)`` takes its token before validation, so an invalid
+/// utterance also invalidates an older in-flight completion.
+///
+/// Ownership: one view model drives one ``TTSService`` for one output flow,
+/// and is the only caller while its card is visible. The service exposes no
+/// last-utterance text, so ``displayedText`` is owned here; after every
+/// successful await the view model still reconciles ``speakingState`` with
+/// ``TTSService/speakingState`` to notice playback superseded elsewhere. A
+/// shared service across cards remains out of scope.
+///
+/// Errors are content-free ``TTSError`` values; no utterance text reaches
+/// errors or logs (NFR-023).
 @MainActor
 @Observable
 public final class OutputCardViewModel {
   /// Speech service the card drives. Protocol only.
   public let ttsService: any TTSService
 
-  /// Last known playback state, mirroring ``TTSService/speakingState`` across
-  /// this view model's own operations.
+  /// Last known playback state, kept in sync with
+  /// ``TTSService/speakingState`` after each successful operation.
   public private(set) var speakingState: TTSSpeakingState = .idle
+
+  /// How many times ``speakingState`` was applied, including re-applying the
+  /// same value (for example the same failure twice). The view announces on
+  /// each change of this counter, so repeated identical failures are spoken
+  /// again by VoiceOver.
+  public private(set) var stateChangeCount = 0
 
   /// Text on the card: the last utterance handed to the service, or `nil`
   /// before the first one. It is never cleared by stop, completion or failure,
@@ -89,29 +105,31 @@ public final class OutputCardViewModel {
 
   /// Speaks `utterance`, showing its text on the card first.
   ///
-  /// An invalid utterance is rejected before the service is called, so the
-  /// service keeps its current speech and replay target; the card reports the
-  /// typed error. Valid utterances become the replay target even when
-  /// synthesis fails, so ``replay()`` retries them.
+  /// The generation token is taken before validation, so an invalid utterance
+  /// also wins over an older in-flight speak or replay: the card keeps the
+  /// failure instead of letting the older completion reset it. An invalid
+  /// utterance is rejected before the service is called, so the service keeps
+  /// its current speech and replay target. Valid utterances become the replay
+  /// target even when synthesis fails, so ``replay()`` retries them.
   public func speak(_ utterance: TTSUtterance) async {
+    generation &+= 1
+    let current = generation
     do {
       try utterance.validate()
     } catch {
-      speakingState = .failed(error)
+      apply(.failed(error))
       return
     }
     displayedText = utterance.text
     canReplay = true
-    generation &+= 1
-    let current = generation
-    speakingState = .speaking
+    apply(.speaking)
     do {
       try await ttsService.speak(utterance)
       guard current == generation else { return }
-      speakingState = .idle
+      await reconcile()
     } catch {
       guard current == generation else { return }
-      speakingState = .failed(error)
+      await reconcile(keeping: error)
     }
   }
 
@@ -132,8 +150,11 @@ public final class OutputCardViewModel {
   /// the replay target.
   public func stop() async {
     generation &+= 1
-    speakingState = .idle
+    let current = generation
+    apply(.idle)
     await ttsService.stop()
+    guard current == generation else { return }
+    await reconcile()
   }
 
   /// Speaks the last accepted utterance again, with the same text, language,
@@ -141,17 +162,39 @@ public final class OutputCardViewModel {
   public func replay() async {
     generation &+= 1
     let current = generation
-    speakingState = .speaking
+    apply(.speaking)
     do {
       try await ttsService.replay()
       guard current == generation else { return }
-      speakingState = .idle
+      await reconcile()
     } catch {
       guard current == generation else { return }
       if error == .nothingToReplay {
         canReplay = false
       }
-      speakingState = .failed(error)
+      await reconcile(keeping: error)
+    }
+  }
+
+  // MARK: Private
+
+  /// Records `state` and counts the application, so the view can announce
+  /// even a repeated identical failure.
+  private func apply(_ state: TTSSpeakingState) {
+    speakingState = state
+    stateChangeCount &+= 1
+  }
+
+  /// Adopts the service's current state after an await. `error` is the typed
+  /// failure of the finished call: it is kept when the service reports idle,
+  /// because some failures (`.nothingToReplay`) leave the service state
+  /// unchanged.
+  private func reconcile(keeping error: TTSError? = nil) async {
+    let serviceState = await ttsService.speakingState
+    if let error, serviceState.isIdle {
+      apply(.failed(error))
+    } else {
+      apply(serviceState)
     }
   }
 }

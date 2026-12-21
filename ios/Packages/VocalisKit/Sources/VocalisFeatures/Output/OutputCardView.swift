@@ -63,11 +63,14 @@ public struct OutputCardView: View {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: strings.cardLabel))
     .accessibilityIdentifier(OutputCardAccessibilityID.card)
-    .onChange(of: viewModel.speakingState) { _, newState in
-      guard newState != .idle else { return }
-      AccessibilityNotification.Announcement(
-        strings.statusText(for: newState, hasText: viewModel.hasDisplayedText)
-      ).post()
+    .onChange(of: viewModel.stateChangeCount) { _, _ in
+      guard
+        let announcement = strings.announcement(
+          for: viewModel.speakingState, hasText: viewModel.hasDisplayedText)
+      else {
+        return
+      }
+      AccessibilityNotification.Announcement(announcement).post()
     }
   }
 

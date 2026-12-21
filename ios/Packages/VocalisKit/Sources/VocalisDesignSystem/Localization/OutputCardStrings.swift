@@ -85,6 +85,22 @@ public struct OutputCardStrings: Sendable {
     }
   }
 
+  /// VoiceOver announcement for `state`, or `nil` when there is nothing to
+  /// announce (the initial idle state without text).
+  ///
+  /// Paused is announced too, so a stop or a finished playback is not silent
+  /// for VoiceOver users (NFR-034). A failure reads the status plus its
+  /// content-free error text.
+  public func announcement(for state: TTSSpeakingState, hasText: Bool) -> String? {
+    if let error = state.failure {
+      return "\(failedStatus). \(errorText(for: error))"
+    }
+    if state.isSpeaking {
+      return speakingStatus
+    }
+    return hasText ? pausedStatus : nil
+  }
+
   // MARK: Controls
 
   /// Label of the stop control.
