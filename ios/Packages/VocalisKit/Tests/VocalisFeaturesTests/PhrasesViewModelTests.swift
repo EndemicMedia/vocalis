@@ -82,6 +82,46 @@ struct PhrasesViewModelTests {
     #expect(!viewModel.showsEmptyState)
   }
 
+  // MARK: Load races
+
+  @Test func olderSlowerLoadCannotOverwriteNewerResults() async {
+    let older = LocalDataFixtures.starterPhrases[0]
+    let newer = LocalDataFixtures.starterPhrases[1]
+    let repository = ScriptedDelayPhraseRepository(
+      phrasesByQuery: ["older": [older], "newer": [newer]],
+      heldQuery: "older"
+    )
+    let viewModel = PhrasesViewModel(repository: repository)
+
+    viewModel.searchText = "older"
+    let olderLoad = Task { await viewModel.load() }
+    await repository.waitUntilHeldLoadStarts()
+
+    viewModel.searchText = "newer"
+    await viewModel.load()
+    #expect(viewModel.phrases == [newer])
+
+    // The older load finishes last; its result must be dropped.
+    await repository.releaseHeldLoadResult()
+    await olderLoad.value
+    #expect(viewModel.phrases == [newer])
+    #expect(!viewModel.isLoading)
+  }
+
+  @Test func failedLoadDoesNotMarkLoadedOrShowEmptyState() async {
+    let repository = ScriptedDelayPhraseRepository(
+      errorsByQuery: ["fail": .storageFailure],
+      heldQuery: "never held"
+    )
+    let viewModel = PhrasesViewModel(repository: repository)
+    await viewModel.search("fail")
+    #expect(viewModel.error == .storageFailure)
+    #expect(!viewModel.hasLoaded)
+    #expect(!viewModel.showsEmptyState)
+    #expect(!viewModel.showsNoResultsState)
+    #expect(!viewModel.isLoading)
+  }
+
   @Test func searchKeepsFavoriteGroupingWithinResults() async {
     let (viewModel, _) = makeViewModel()
     await viewModel.search("o")  // every starter phrase contains "o"
@@ -360,5 +400,92 @@ struct PhrasesViewModelTests {
       initialDraft: PhraseFormDraft(language: .english),
       showsFavoriteToggle: true
     ) { _ in true }
+  }
+}
+
+/// Repository whose loads are scripted: the load for `heldQuery` waits until
+/// the test releases it, so an older load can be made to finish after a
+/// newer one. Other queries answer at once from `phrasesByQuery` or throw
+/// `errorsByQuery`. Stands in for a slow real repository (V2-T08 race fix).
+private actor ScriptedDelayPhraseRepository: PhraseRepository {
+  nonisolated var origin: ServiceOrigin { .fake }
+
+  private let storage = FakePhraseRepository()
+  private let phrasesByQuery: [String: [PhraseItem]]
+  private let errorsByQuery: [String: RepositoryError]
+  private let heldQuery: String
+  private var didHoldQuery = false
+  private var heldLoadStarted: CheckedContinuation<Void, Never>?
+  private var releaseHeldLoad: CheckedContinuation<Void, Never>?
+
+  init(
+    phrasesByQuery: [String: [PhraseItem]] = [:],
+    errorsByQuery: [String: RepositoryError] = [:],
+    heldQuery: String
+  ) {
+    self.phrasesByQuery = phrasesByQuery
+    self.errorsByQuery = errorsByQuery
+    self.heldQuery = heldQuery
+  }
+
+  func phrases(matching filter: PhraseFilter) async throws(RepositoryError) -> [PhraseItem] {
+    let query = filter.query.text
+    if query == heldQuery && !didHoldQuery {
+      didHoldQuery = true
+      heldLoadStarted?.resume()
+      heldLoadStarted = nil
+      await withCheckedContinuation { releaseHeldLoad = $0 }
+    }
+    if let error = errorsByQuery[query] {
+      throw error
+    }
+    return phrasesByQuery[query] ?? []
+  }
+
+  /// Suspends until the held load reached the repository.
+  func waitUntilHeldLoadStarts() async {
+    guard !didHoldQuery else { return }
+    await withCheckedContinuation { heldLoadStarted = $0 }
+  }
+
+  /// Lets the held load return its (now stale) result.
+  func releaseHeldLoadResult() {
+    releaseHeldLoad?.resume()
+    releaseHeldLoad = nil
+  }
+
+  // The remaining contract calls go to the standard fake; these tests only load.
+
+  @discardableResult
+  func addPhrase(
+    _ content: PhraseContent,
+    source: PhraseSource,
+    isFavorite: Bool
+  ) async throws(RepositoryError) -> PhraseItem {
+    try await storage.addPhrase(content, source: source, isFavorite: isFavorite)
+  }
+
+  @discardableResult
+  func updatePhrase(id: UUID, with content: PhraseContent) async throws(RepositoryError)
+    -> PhraseItem
+  {
+    try await storage.updatePhrase(id: id, with: content)
+  }
+
+  @discardableResult
+  func setFavorite(_ isFavorite: Bool, forPhraseID id: UUID) async throws(RepositoryError)
+    -> PhraseItem
+  {
+    try await storage.setFavorite(isFavorite, forPhraseID: id)
+  }
+
+  @discardableResult
+  func deletePhrase(id: UUID) async throws(RepositoryError) -> PhraseDeletion {
+    try await storage.deletePhrase(id: id)
+  }
+
+  @discardableResult
+  func undoPhraseDeletion(_ deletion: PhraseDeletion) async throws(RepositoryError) -> PhraseItem {
+    try await storage.undoPhraseDeletion(deletion)
   }
 }

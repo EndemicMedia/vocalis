@@ -9,8 +9,9 @@ import VocalisDesignSystem
 /// an edit keeps the favorite flag by contract — favorites change through
 /// the row action instead, so the form never promises a change it drops.
 /// Save is a primary action (at least 56 pt); cancel is at least 44 pt.
-/// The form is presented in a sheet by the phrases screen; it creates no
-/// navigation stack of its own.
+/// The form is presented in a sheet by the phrases screen, so it owns the
+/// small navigation stack that shows its title inside the sheet; the shell
+/// stack below stays untouched.
 public struct PhraseFormView: View {
   @Environment(\.dismiss) private var dismiss
 
@@ -56,7 +57,7 @@ public struct PhraseFormView: View {
           Label(errorText, systemImage: "exclamationmark.triangle")
             .vocalisFont(.callout)
             .vocalisForeground(.statusError)
-            .accessibilityIdentifier(PhrasesAccessibilityID.errorState)
+            .accessibilityIdentifier(PhrasesAccessibilityID.formErrorState)
         }
 
         TextField(

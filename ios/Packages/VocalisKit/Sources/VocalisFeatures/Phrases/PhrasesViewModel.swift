@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 import VocalisContracts
-import VocalisDesignSystem
 
 /// View model of the phrases screen (V2-T08, FR-047, FR-048).
 ///
@@ -54,6 +53,10 @@ public final class PhrasesViewModel {
   /// Phrase waiting for delete confirmation, if any.
   public private(set) var phrasePendingDeletion: PhraseItem?
 
+  /// Token of the newest load. A load only applies its result while it is
+  /// still the newest, so a slow older search cannot overwrite a newer one.
+  private var loadGeneration = 0
+
   /// Creates the view model.
   public init(
     repository: any PhraseRepository,
@@ -85,14 +88,14 @@ public final class PhrasesViewModel {
     !searchQuery.isEmpty
   }
 
-  /// Whether the bank is empty: loaded, not searching, no phrases.
+  /// Whether the bank is empty: a successful load, not searching, no phrases.
   public var showsEmptyState: Bool {
-    hasLoaded && !isLoading && !isSearching && phrases.isEmpty
+    hasLoaded && !isLoading && error == nil && !isSearching && phrases.isEmpty
   }
 
-  /// Whether a search returned nothing.
+  /// Whether a search returned nothing after a successful load.
   public var showsNoResultsState: Bool {
-    hasLoaded && !isLoading && isSearching && phrases.isEmpty
+    hasLoaded && !isLoading && error == nil && isSearching && phrases.isEmpty
   }
 
   /// Whether the undo bar is shown.
@@ -110,16 +113,28 @@ public final class PhrasesViewModel {
   // MARK: Loading and search
 
   /// Loads phrases matching the current search text.
+  ///
+  /// Every call takes a new generation token and applies its result only
+  /// while it is still the newest call (checked after the repository
+  /// returns), so an older, slower load never overwrites a newer one. A
+  /// cancelled load (a superseded search task) drops its result too.
+  /// ``hasLoaded`` is set only by a successful load, so empty states never
+  /// claim the bank is empty after a failure.
   public func load() async {
+    loadGeneration += 1
+    let generation = loadGeneration
     isLoading = true
-    defer { isLoading = false }
     do {
-      phrases = try await repository.phrases(matching: PhraseFilter(query: searchQuery))
+      let loaded = try await repository.phrases(matching: PhraseFilter(query: searchQuery))
+      guard generation == loadGeneration, !Task.isCancelled else { return }
+      phrases = loaded
       hasLoaded = true
       error = nil
+      isLoading = false
     } catch let repositoryError {
+      guard generation == loadGeneration, !Task.isCancelled else { return }
       error = repositoryError
-      hasLoaded = true
+      isLoading = false
     }
   }
 

@@ -110,6 +110,9 @@ struct PhrasesAccessibilityIDTests {
     #expect(PhrasesAccessibilityID.undoBar == "phrases-undo-bar")
     #expect(PhrasesAccessibilityID.undoAction == "phrases-undo-action")
     #expect(PhrasesAccessibilityID.formSave == "phrases-form-save")
+    #expect(PhrasesAccessibilityID.formErrorState == "phrases-form-error")
+    #expect(PhrasesAccessibilityID.deleteConfirm == "phrases-delete-confirm")
+    #expect(PhrasesAccessibilityID.formErrorState != PhrasesAccessibilityID.errorState)
   }
 
   @Test func rowIdentifiersCarryThePhraseID() {
@@ -139,7 +142,8 @@ struct PhrasesAccessibilityIDTests {
       PhrasesAccessibilityID.favoritesSection, PhrasesAccessibilityID.otherSection,
       PhrasesAccessibilityID.emptyState, PhrasesAccessibilityID.emptyAdd,
       PhrasesAccessibilityID.noResultsState, PhrasesAccessibilityID.loadingState,
-      PhrasesAccessibilityID.errorState, PhrasesAccessibilityID.undoBar,
+      PhrasesAccessibilityID.errorState, PhrasesAccessibilityID.formErrorState,
+      PhrasesAccessibilityID.deleteConfirm, PhrasesAccessibilityID.undoBar,
       PhrasesAccessibilityID.undoAction, PhrasesAccessibilityID.undoDismiss,
       PhrasesAccessibilityID.form, PhrasesAccessibilityID.formText,
       PhrasesAccessibilityID.formLanguage, PhrasesAccessibilityID.formTags,

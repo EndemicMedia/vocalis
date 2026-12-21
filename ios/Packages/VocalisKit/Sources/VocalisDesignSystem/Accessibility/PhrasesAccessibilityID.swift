@@ -39,8 +39,15 @@ public enum PhrasesAccessibilityID {
   /// Loading state.
   public static let loadingState = "phrases-loading"
 
-  /// Error state banner.
+  /// Error banner of the list or screen.
   public static let errorState = "phrases-error"
+
+  /// Error label inside the add/edit form. Distinct from ``errorState``
+  /// so tests can tell which surface shows the error.
+  public static let formErrorState = "phrases-form-error"
+
+  /// Confirm action of the delete dialog.
+  public static let deleteConfirm = "phrases-delete-confirm"
 
   /// Undo bar shown after a deletion.
   public static let undoBar = "phrases-undo-bar"

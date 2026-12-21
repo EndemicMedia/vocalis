@@ -78,7 +78,7 @@ public struct PhrasesView: View {
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
         Button {
-          isShowingAddForm = true
+          presentAddForm()
         } label: {
           Label {
             Text(verbatim: strings.addTitle)
@@ -109,14 +109,17 @@ public struct PhrasesView: View {
       Button(strings.deleteConfirmAction, role: .destructive) {
         Task { _ = await viewModel.confirmPendingDeletion() }
       }
-      .accessibilityIdentifier(confirmDeleteIdentifier)
+      .accessibilityIdentifier(PhrasesAccessibilityID.deleteConfirm)
       Button(strings.cancelAction, role: .cancel) {
         viewModel.cancelDelete()
       }
     } message: {
       Text(verbatim: strings.deleteConfirmBody)
     }
-    .sheet(isPresented: $isShowingAddForm) {
+    .sheet(
+      isPresented: $isShowingAddForm,
+      onDismiss: { viewModel.clearError() }
+    ) {
       PhraseFormView(
         title: strings.addTitle,
         initialDraft: PhraseFormDraft(language: viewModel.defaultLanguage),
@@ -127,7 +130,10 @@ public struct PhrasesView: View {
         await viewModel.addPhrase(from: draft) != nil
       }
     }
-    .sheet(item: $phraseBeingEdited) { phrase in
+    .sheet(
+      item: $phraseBeingEdited,
+      onDismiss: { viewModel.clearError() }
+    ) { phrase in
       PhraseFormView(
         title: strings.editTitle,
         initialDraft: PhraseFormDraft(phrase: phrase),
@@ -139,11 +145,15 @@ public struct PhrasesView: View {
       }
     }
     .modifier(ScreenIdentifierModifier(identifier: screenIdentifier))
-    .task {
+    // One structured load path: a search change cancels the previous task
+    // and starts the next one, and the view model drops any older result
+    // that still finishes late.
+    .task(id: viewModel.searchText) {
       await viewModel.load()
     }
-    .onChange(of: viewModel.searchText) {
-      Task { await viewModel.load() }
+    .onChange(of: viewModel.pendingUndo?.id, initial: true) { _, deletionID in
+      guard deletionID != nil else { return }
+      AccessibilityNotification.Announcement(strings.undoMessage).post()
     }
   }
 
@@ -214,7 +224,7 @@ public struct PhrasesView: View {
         .vocalisForeground(.textSecondary)
         .fixedSize(horizontal: false, vertical: true)
       Button {
-        isShowingAddForm = true
+        presentAddForm()
       } label: {
         Text(verbatim: strings.addTitle)
           .vocalisFont(.bodyEmphasized)
@@ -287,7 +297,7 @@ public struct PhrasesView: View {
       phrase: phrase,
       strings: strings,
       onToggleFavorite: { Task { _ = await viewModel.toggleFavorite(phrase) } },
-      onEdit: { phraseBeingEdited = phrase },
+      onEdit: { presentEditForm(phrase) },
       onDelete: { viewModel.requestDelete(phrase) }
     )
     .listRowBackground(VocalisColor.surface.color)
@@ -343,11 +353,16 @@ public struct PhrasesView: View {
     viewModel.error.map { strings.errorText(for: $0) }
   }
 
-  private var confirmDeleteIdentifier: String {
-    if let phrase = viewModel.phrasePendingDeletion {
-      return PhrasesAccessibilityID.delete(phrase: phrase) + "-confirm"
-    }
-    return PhrasesAccessibilityID.delete(id: UUID()) + "-confirm"
+  /// Opens the add form without a stale error from an earlier action.
+  private func presentAddForm() {
+    viewModel.clearError()
+    isShowingAddForm = true
+  }
+
+  /// Opens the edit form without a stale error from an earlier action.
+  private func presentEditForm(_ phrase: PhraseItem) {
+    viewModel.clearError()
+    phraseBeingEdited = phrase
   }
 
   private var deleteConfirmationBinding: Binding<Bool> {
