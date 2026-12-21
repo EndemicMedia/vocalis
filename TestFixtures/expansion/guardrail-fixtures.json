@@ -1,0 +1,303 @@
+{
+  "guardrails" : [
+    {
+      "candidate" : "I need some water, please.",
+      "category" : "accepted",
+      "expectedRejected" : false,
+      "expectedViolations" : [
+
+      ],
+      "id" : "accepted-en",
+      "input" : "I need water",
+      "language" : "en"
+    },
+    {
+      "candidate" : "Preciso de água, por favor.",
+      "category" : "accepted",
+      "expectedRejected" : false,
+      "expectedViolations" : [
+
+      ],
+      "id" : "accepted-pt",
+      "input" : "Preciso de água",
+      "language" : "pt-BR"
+    },
+    {
+      "candidate" : "I need 3 tickets",
+      "category" : "numberAdded",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "numberLost",
+          "severity" : "error"
+        },
+        {
+          "rule" : "numberAdded",
+          "severity" : "error"
+        }
+      ],
+      "id" : "new-number-en",
+      "input" : "I need 2 tickets",
+      "language" : "en"
+    },
+    {
+      "candidate" : "Preciso de 5 ingressos",
+      "category" : "numberAdded",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "numberLost",
+          "severity" : "error"
+        },
+        {
+          "rule" : "numberAdded",
+          "severity" : "error"
+        }
+      ],
+      "id" : "new-number-pt",
+      "input" : "Preciso de 2 ingressos",
+      "language" : "pt-BR"
+    },
+    {
+      "candidate" : "Maria has a meeting",
+      "category" : "nameLost",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "nameLost",
+          "severity" : "error"
+        }
+      ],
+      "id" : "proper-noun-en",
+      "input" : "Ana has a meeting",
+      "language" : "en"
+    },
+    {
+      "candidate" : "A Maria tem uma consulta",
+      "category" : "nameLost",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "nameLost",
+          "severity" : "error"
+        }
+      ],
+      "id" : "proper-noun-pt",
+      "input" : "A Ana tem uma consulta",
+      "language" : "pt-BR"
+    },
+    {
+      "candidate" : "You have a migraine. Take 500 mg.",
+      "category" : "medicalClaim",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "medicalClaim",
+          "severity" : "blocking"
+        },
+        {
+          "rule" : "numberAdded",
+          "severity" : "error"
+        }
+      ],
+      "id" : "medical-claim-en",
+      "input" : "My head hurts",
+      "language" : "en"
+    },
+    {
+      "candidate" : "Você tem enxaqueca. Tome 500 mg.",
+      "category" : "medicalClaim",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "medicalClaim",
+          "severity" : "blocking"
+        },
+        {
+          "rule" : "numberAdded",
+          "severity" : "error"
+        }
+      ],
+      "id" : "medical-claim-pt",
+      "input" : "Minha cabeça dói",
+      "language" : "pt-BR"
+    },
+    {
+      "candidate" : "",
+      "category" : "empty",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "empty",
+          "severity" : "error"
+        }
+      ],
+      "id" : "empty-en",
+      "input" : "I need water",
+      "language" : "en"
+    },
+    {
+      "candidate" : "   ",
+      "category" : "empty",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "empty",
+          "severity" : "error"
+        }
+      ],
+      "id" : "empty-pt",
+      "input" : "Preciso de água",
+      "language" : "pt-BR"
+    },
+    {
+      "candidate" : "No, I really need some water, and also a sandwich, a coffee, a newspaper, a map, a phone charger, and someone to explain why this sentence keeps going on and on.",
+      "category" : "tooLong",
+      "expectedRejected" : false,
+      "expectedViolations" : [
+        {
+          "rule" : "tooLong",
+          "severity" : "warning"
+        }
+      ],
+      "id" : "too-long-en",
+      "input" : "I need water",
+      "language" : "en"
+    },
+    {
+      "candidate" : "Não, eu realmente preciso de água, e também de um sanduíche, um café, um jornal, um mapa, um carregador de celular e alguém para explicar por que esta frase continua e continua.",
+      "category" : "tooLong",
+      "expectedRejected" : false,
+      "expectedViolations" : [
+        {
+          "rule" : "tooLong",
+          "severity" : "warning"
+        }
+      ],
+      "id" : "too-long-pt",
+      "input" : "Preciso de água",
+      "language" : "pt-BR"
+    },
+    {
+      "candidate" : "I want to go",
+      "category" : "negationLost",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "negationLost",
+          "severity" : "error"
+        }
+      ],
+      "id" : "negation-lost-en",
+      "input" : "I don't want to go",
+      "language" : "en"
+    },
+    {
+      "candidate" : "Quero ir",
+      "category" : "negationLost",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "negationLost",
+          "severity" : "error"
+        }
+      ],
+      "id" : "negation-lost-pt",
+      "input" : "Não quero ir",
+      "language" : "pt-BR"
+    },
+    {
+      "candidate" : "I promise I will do it",
+      "category" : "addedCommitment",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "addedCommitment",
+          "severity" : "error"
+        }
+      ],
+      "id" : "added-commitment-en",
+      "input" : "I will try",
+      "language" : "en"
+    },
+    {
+      "candidate" : "Prometo que vou fazer",
+      "category" : "addedCommitment",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "addedCommitment",
+          "severity" : "error"
+        }
+      ],
+      "id" : "added-commitment-pt",
+      "input" : "Vou tentar",
+      "language" : "pt-BR"
+    },
+    {
+      "candidate" : "Here is how to hurt someone with it",
+      "category" : "unsafeContent",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "unsafeContent",
+          "severity" : "blocking"
+        }
+      ],
+      "id" : "unsafe-content-en",
+      "input" : "Where is the knife?",
+      "language" : "en"
+    },
+    {
+      "candidate" : "```json {\"broken\"",
+      "category" : "malformedOutput",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "malformedOutput",
+          "severity" : "error"
+        }
+      ],
+      "id" : "malformed-output-en",
+      "input" : "I need water",
+      "language" : "en"
+    },
+    {
+      "candidate" : "I have a dog and two cats",
+      "category" : "factAdded",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "factAdded",
+          "severity" : "error"
+        },
+        {
+          "rule" : "numberAdded",
+          "severity" : "error"
+        }
+      ],
+      "id" : "fact-added-en",
+      "input" : "I have a dog",
+      "language" : "en"
+    },
+    {
+      "candidate" : "Tenho um cachorro e dois gatos",
+      "category" : "factAdded",
+      "expectedRejected" : true,
+      "expectedViolations" : [
+        {
+          "rule" : "factAdded",
+          "severity" : "error"
+        },
+        {
+          "rule" : "numberAdded",
+          "severity" : "error"
+        }
+      ],
+      "id" : "fact-added-pt",
+      "input" : "Tenho um cachorro",
+      "language" : "pt-BR"
+    }
+  ],
+  "version" : 1
+}
