@@ -122,7 +122,11 @@ public actor FakeHistoryRepository: HistoryRepository {
       text: draft.text,
       language: draft.language,
       source: draft.source,
-      createdAt: recordedAt
+      createdAt: recordedAt,
+      inputText: draft.inputText,
+      modelMetadata: draft.modelMetadata,
+      isUserAuthored: draft.isUserAuthored,
+      styleName: draft.styleName
     )
     storage = Array(
       ([entry] + storage).sorted(by: HistoryEntry.precedesInList)

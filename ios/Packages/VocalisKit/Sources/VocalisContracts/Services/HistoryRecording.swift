@@ -2,22 +2,42 @@ import Foundation
 
 /// Model provenance recorded with an utterance.
 ///
-/// V3 records direct phrase speaks: no AI model produces the text, so the only
-/// frozen value is ``notApplicable``. V4 freezes LLM model metadata and
-/// extends this type as an A0 contract change; V3 code must not invent a model
+/// V3 recorded direct phrase speaks: no AI model produces the text, so the
+/// only frozen value was ``notApplicable``. V4-T01 extends the enum with
+/// ``localLLM(_:)`` as an A0 contract change; ``notApplicable`` keeps its
+/// meaning and every V3 call site still compiles. Never invent a model
 /// identifier or attach fake metadata.
 public enum UtteranceModelMetadata: Hashable, Sendable, Codable {
   /// No model produced the utterance (typed text, phrase bank speak or
   /// import).
   case notApplicable
+
+  /// A local LLM produced or expanded the utterance. The payload is
+  /// provenance only: no content, path or runtime type.
+  case localLLM(LLMModelMetadata)
+
+  /// The LLM metadata when this is ``localLLM(_:)``, otherwise `nil`.
+  public var llmMetadata: LLMModelMetadata? {
+    if case .localLLM(let metadata) = self {
+      return metadata
+    }
+    return nil
+  }
+
+  /// `true` for ``notApplicable``.
+  public var isNotApplicable: Bool {
+    self == .notApplicable
+  }
 }
 
 /// One spoken utterance to record in history.
 ///
 /// Carries exactly the fields the V3 history wiring contract names:
-/// `inputSource`, `selectedText`, `spokenAt` and `modelMetadata`. For a direct
-/// phrase-bank speak use ``phraseBank(selectedText:language:spokenAt:)``:
-/// `inputSource` is ``UtteranceSource/phraseBank`` and `modelMetadata` is
+/// `inputSource`, `selectedText`, `spokenAt` and `modelMetadata`, plus the
+/// V4-T01 expansion fields `inputText`, `styleName` and `isUserAuthored`
+/// (all defaulted, so V3 call sites are unchanged). For a direct phrase-bank
+/// speak use ``phraseBank(selectedText:language:spokenAt:)``: `inputSource` is
+/// ``UtteranceSource/phraseBank`` and `modelMetadata` is
 /// ``UtteranceModelMetadata/notApplicable``. Text is stored verbatim
 /// (FR-099); ``validate()`` only rejects invalid values.
 public struct SpokenUtterance: Hashable, Sendable {
@@ -34,9 +54,18 @@ public struct SpokenUtterance: Hashable, Sendable {
   /// history entry's ``HistoryEntry/createdAt``.
   public var spokenAt: Date
 
-  /// Model provenance. Always ``UtteranceModelMetadata/notApplicable`` for V3
-  /// direct phrase speaks.
+  /// Model provenance. ``UtteranceModelMetadata/notApplicable`` for V3 direct
+  /// phrase speaks, ``UtteranceModelMetadata/localLLM(_:)`` for expanded text.
   public var modelMetadata: UtteranceModelMetadata
+
+  /// The fragment an expanded utterance came from, or `nil` for direct speaks.
+  public var inputText: String?
+
+  /// Style preset name active at generation time, or `nil`.
+  public var styleName: String?
+
+  /// Whether the text is the user's own wording (typed or edited).
+  public var isUserAuthored: Bool
 
   /// Creates an utterance to record.
   public init(
@@ -44,13 +73,19 @@ public struct SpokenUtterance: Hashable, Sendable {
     language: LanguageTag,
     inputSource: UtteranceSource,
     spokenAt: Date,
-    modelMetadata: UtteranceModelMetadata
+    modelMetadata: UtteranceModelMetadata,
+    inputText: String? = nil,
+    styleName: String? = nil,
+    isUserAuthored: Bool = false
   ) {
     self.selectedText = selectedText
     self.language = language
     self.inputSource = inputSource
     self.spokenAt = spokenAt
     self.modelMetadata = modelMetadata
+    self.inputText = inputText
+    self.styleName = styleName
+    self.isUserAuthored = isUserAuthored
   }
 
   /// A direct phrase-bank speak: source ``UtteranceSource/phraseBank`` and
@@ -69,26 +104,30 @@ public struct SpokenUtterance: Hashable, Sendable {
     )
   }
 
-  /// Checks ``selectedText`` against the shared text rule.
+  /// Checks ``selectedText`` and, when present, ``inputText`` against the
+  /// shared text rule.
   ///
   /// - Throws: ``RepositoryError/emptyText`` or
   ///   ``RepositoryError/textTooLong(limit:)``.
   public func validate() throws(RepositoryError) {
     try ContentLimits.validate(selectedText)
+    if let inputText {
+      try ContentLimits.validate(inputText)
+    }
   }
 
-  /// The repository draft for this utterance, preserving source and
-  /// ``spokenAt``.
-  ///
-  /// `modelMetadata` is not persisted by the V2 history schema; V3 only
-  /// records ``UtteranceModelMetadata/notApplicable``, so there is no model
-  /// field to store.
+  /// The repository draft for this utterance, preserving source,
+  /// ``spokenAt``, model provenance and the V4 expansion fields.
   public func historyDraft() -> HistoryDraft {
     HistoryDraft(
       text: selectedText,
       language: language,
       source: inputSource,
-      spokenAt: spokenAt
+      spokenAt: spokenAt,
+      inputText: inputText,
+      modelMetadata: modelMetadata,
+      isUserAuthored: isUserAuthored,
+      styleName: styleName
     )
   }
 }
@@ -105,7 +144,9 @@ public struct SpokenUtterance: Hashable, Sendable {
 /// - Maps each utterance with ``SpokenUtterance/historyDraft()``: text is
 ///   `selectedText`, language is `language`, source is `inputSource`, and
 ///   `spokenAt` becomes `HistoryDraft/spokenAt`, which the repository records
-///   as ``HistoryEntry/createdAt``. Direct phrase speaks use source
+///   as ``HistoryEntry/createdAt``. Model provenance and the V4 expansion
+///   fields (`inputText`, `styleName`, `isUserAuthored`) are carried through
+///   unchanged. Direct phrase speaks use source
 ///   ``UtteranceSource/phraseBank`` and model metadata
 ///   ``UtteranceModelMetadata/notApplicable``.
 /// - Validates through ``SpokenUtterance/validate()`` before writing; a
