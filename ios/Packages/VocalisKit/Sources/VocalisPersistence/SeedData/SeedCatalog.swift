@@ -12,6 +12,7 @@ public enum SeedPhraseID {
   /// The deterministic ID for `number`, for example
   /// `5eed0000-4000-4000-8000-000000000001`.
   public static func make(_ number: Int) -> UUID {
+    precondition((0...0xFFFF).contains(number), "seed ID number must fit 16 bits: \(number)")
     let low = UInt8(truncatingIfNeeded: number)
     let high = UInt8(truncatingIfNeeded: number >> 8)
     return UUID(

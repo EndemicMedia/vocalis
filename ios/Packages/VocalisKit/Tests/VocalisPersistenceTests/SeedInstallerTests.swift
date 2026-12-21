@@ -100,6 +100,52 @@ struct SeedInstallerTests {
     #expect(Set(catalog.phrases.map(\.language)) == Set(LanguageTag.mvpLanguages))
   }
 
+  @Test func catalogMatchesTheA4SeedCountFixture() throws {
+    // TestFixtures/seed/expected-seed-counts.json is the A4 fixture (A0
+    // added it here under an ownership exception until A4 takes it in V2-T10).
+    let url = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()  // VocalisPersistenceTests
+      .deletingLastPathComponent()  // Tests
+      .deletingLastPathComponent()  // VocalisKit
+      .deletingLastPathComponent()  // Packages
+      .deletingLastPathComponent()  // ios
+      .deletingLastPathComponent()  // repo root
+      .appendingPathComponent("TestFixtures/seed/expected-seed-counts.json")
+    struct Fixture: Decodable {
+      let catalogVersion: Int
+      let total: Int
+      let byLanguage: [String: Int]
+      let favorites: Int
+      let favoritesByLanguage: [String: Int]
+    }
+    let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
+    let catalog = SeedCatalog.current
+
+    #expect(catalog.version == fixture.catalogVersion)
+    #expect(catalog.phrases.count == fixture.total)
+    for language in LanguageTag.mvpLanguages {
+      #expect(catalog.phrases(for: language).count == fixture.byLanguage[language.rawValue])
+      #expect(
+        catalog.favorites.filter { $0.language == language }.count
+          == fixture.favoritesByLanguage[language.rawValue]
+      )
+    }
+    #expect(catalog.favorites.count == fixture.favorites)
+  }
+
+  @Test func newerRecordedVersionDoesNotAddOldSeeds() throws {
+    let container = try PersistenceStoreFactory.makeInMemoryContainer()
+    let store = InMemorySeedStateStore(
+      state: SeedState(version: SeedCatalog.current.version + 1, installedIDs: [])
+    )
+    let installer = SeedInstaller(catalog: SeedCatalog.current, stateStore: store)
+
+    let result = try installer.installIfNeeded(into: container)
+
+    #expect(result.insertedIDs.isEmpty)
+    #expect(result.state.version == SeedCatalog.current.version + 1)
+  }
+
   @Test func catalogIDsAreUniqueAndContentIsValid() throws {
     let catalog = SeedCatalog.current
 
