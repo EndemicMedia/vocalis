@@ -146,3 +146,26 @@
 "history.error.notFound" = "Esta entrada não está mais disponível.";
 "history.error.unavailable" = "Esta ação não está mais disponível.";
 "history.error.storage" = "Não foi possível acessar seu histórico. Tente novamente.";
+
+/* Cartão de saída (V3-T04) */
+"output.title" = "Saída";
+"output.card.label" = "Saída falada";
+"output.empty.prompt" = "Escolha uma frase para ver o texto aqui.";
+"output.status.ready" = "Pronto para falar";
+"output.status.speaking" = "Falando";
+"output.status.paused" = "Pausado";
+"output.status.failed" = "Não foi possível falar";
+"output.stop.action" = "Parar";
+"output.stop.hint" = "Para de falar.";
+"output.replay.action" = "Repetir";
+"output.replay.hint" = "Fala o último texto novamente.";
+"output.retry.action" = "Tentar novamente";
+"output.retry.hint" = "Tenta falar o último texto novamente.";
+"output.error.emptyText" = "Não há texto para falar.";
+"output.error.textTooLong" = "Este texto é muito longo para falar.";
+"output.error.invalidRate" = "O ajuste de velocidade da fala não é válido.";
+"output.error.invalidPitch" = "O ajuste de tom da voz não é válido.";
+"output.error.nothingToReplay" = "Ainda não há nada para repetir.";
+"output.error.voiceUnavailable" = "Nenhuma voz offline está disponível para este idioma.";
+"output.error.synthesisFailed" = "Não foi possível falar o texto. Tente novamente.";
+"output.error.audioUnavailable" = "O áudio não está disponível agora. Verifique o volume e tente novamente.";
