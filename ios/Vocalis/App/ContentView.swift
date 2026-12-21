@@ -20,7 +20,9 @@ struct ContentView: View {
           screenIdentifier: ShellAccessibilityID.screen(destination),
           phraseRepository: appEnvironment.phraseRepository,
           historyRepository: appEnvironment.historyRepository,
-          settingsRepository: appEnvironment.settingsRepository
+          settingsRepository: appEnvironment.settingsRepository,
+          ttsService: appEnvironment.ttsService,
+          ttsVoiceCatalog: appEnvironment.ttsVoiceCatalog
         ) {
           EmptyView()
         }

@@ -429,7 +429,7 @@ final class V3TTSFlowHostedTests: XCTestCase {
     let forbiddenTypeTokens = ["Model", "LLM", "Speech", "STT", "CoreML", "AI"]
     for environment in [
       TestComposition.makeEnvironment(),
-      LiveComposition.makeEnvironment(),
+      MainActor.assumeIsolated { LiveComposition.makeEnvironment() },
     ] {
       XCTAssertTrue(environment.wiresOnlyAllowedServices)
       for service in environment.services {

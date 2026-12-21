@@ -20,6 +20,8 @@ public struct DestinationRootView<Accessory: View>: View {
   private let phraseRepository: (any PhraseRepository)?
   private let historyRepository: (any HistoryRepository)?
   private let settingsRepository: (any SettingsRepository)?
+  private let ttsService: (any TTSService)?
+  private let ttsVoiceCatalog: (any TTSVoiceCatalog)?
 
   /// Creates the root view of `destination`.
   ///
@@ -36,6 +38,8 @@ public struct DestinationRootView<Accessory: View>: View {
     phraseRepository: (any PhraseRepository)? = nil,
     historyRepository: (any HistoryRepository)? = nil,
     settingsRepository: (any SettingsRepository)? = nil,
+    ttsService: (any TTSService)? = nil,
+    ttsVoiceCatalog: (any TTSVoiceCatalog)? = nil,
     @ViewBuilder accessory: () -> Accessory
   ) {
     self.destination = destination
@@ -44,6 +48,8 @@ public struct DestinationRootView<Accessory: View>: View {
     self.phraseRepository = phraseRepository
     self.historyRepository = historyRepository
     self.settingsRepository = settingsRepository
+    self.ttsService = ttsService
+    self.ttsVoiceCatalog = ttsVoiceCatalog
     self.accessory = accessory()
   }
 
@@ -53,7 +59,14 @@ public struct DestinationRootView<Accessory: View>: View {
       CommunicatePlaceholderView(
         strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
     case .phrases:
-      if let phraseRepository {
+      if let phraseRepository, let ttsService, let ttsVoiceCatalog {
+        PhrasesView(
+          repository: phraseRepository,
+          ttsService: ttsService,
+          voiceCatalog: ttsVoiceCatalog,
+          screenIdentifier: screenIdentifier
+        )
+      } else if let phraseRepository {
         PhrasesView(repository: phraseRepository, screenIdentifier: screenIdentifier)
       } else {
         PhrasesPlaceholderView(

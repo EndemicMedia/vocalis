@@ -7,6 +7,7 @@ import XCTest
 @testable import Vocalis
 
 /// Hosted tests for the composition root in `AppComposition`.
+@MainActor
 final class AppCompositionTests: XCTestCase {
   private let testSupportModulePrefix = "VocalisTestSupport."
 
