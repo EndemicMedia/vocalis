@@ -59,10 +59,7 @@ public struct PhraseSpeakCardView: View {
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
           Button {
-            Task {
-              await viewModel.stop()
-              dismiss()
-            }
+            dismiss()
           } label: {
             Text(verbatim: strings.doneAction)
               .vocalisTouchTarget()

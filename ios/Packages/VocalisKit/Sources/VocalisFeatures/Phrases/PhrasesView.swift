@@ -448,10 +448,11 @@ public struct PhrasesView: View {
     )
   }
 
-  /// Stops speech when the card is dismissed by swipe, so audio never
-  /// continues without visible controls. The Done action already stops.
+  /// Stops speech when the card is dismissed (Done or swipe), so audio never
+  /// continues without visible controls. `stop` is harmless when idle and also
+  /// invalidates a speak that is still resolving its voice.
   private func stopSpeechAfterCardDismiss() {
-    guard let speakViewModel, speakViewModel.isSpeaking else {
+    guard let speakViewModel else {
       return
     }
     Task { await speakViewModel.stop() }
