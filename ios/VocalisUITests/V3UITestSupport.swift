@@ -394,9 +394,13 @@ enum V3UITestSupport {
     line: UInt = #line
   ) {
     let predicate = NSPredicate(format: "label == %@", text)
-    let element = app.staticTexts.matching(predicate).firstMatch
+    let element = app.descendants(matching: .any).matching(predicate).firstMatch
+    let exists = element.waitForExistence(timeout: timeout)
+    if !exists {
+      print("TREE-DUMP after missing phrase text '\(text)':\n\(app.debugDescription)")
+    }
     XCTAssertTrue(
-      element.waitForExistence(timeout: timeout),
+      exists,
       "expected phrase text '\(text)' in the phrases list",
       file: file,
       line: line
