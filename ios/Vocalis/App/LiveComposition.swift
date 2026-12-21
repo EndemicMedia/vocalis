@@ -1,27 +1,80 @@
 import Foundation
 import VocalisContracts
+import VocalisPersistence
 
 /// Live wiring: real services from the VocalisKit service targets.
 ///
-/// Must not import `VocalisTestSupport`. Until a service's live implementation
-/// lands, its slot holds a placeholder with no model, network, microphone or
-/// storage access. V1 wires one `PlaceholderAppService` for the base
-/// `AppService` contract. V2-T02 wires one placeholder per V2 repository
-/// (contracts frozen in V2-T01); the real SwiftData-backed implementations
-/// replace them in V2-T04, in this file only.
+/// Must not import `VocalisTestSupport`. V1 wires one `PlaceholderAppService`
+/// for the base `AppService` contract. V2-T04 wires the SwiftData-backed
+/// repositories from `VocalisPersistence`; when the store cannot be opened the
+/// fail-closed placeholders stay, so no caller mistakes a broken store for an
+/// empty one.
 enum LiveComposition {
   /// Builds the production environment.
   static func makeEnvironment() -> AppEnvironment {
-    let phraseRepository = PlaceholderPhraseRepository()
-    let historyRepository = PlaceholderHistoryRepository()
-    let settingsRepository = PlaceholderSettingsRepository()
+    let baseService = PlaceholderAppService()
+    guard let repository = LiveLocalData.repository else {
+      return AppEnvironment(
+        runMode: .live,
+        services: [baseService],
+        phraseRepository: PlaceholderPhraseRepository(),
+        historyRepository: PlaceholderHistoryRepository(),
+        settingsRepository: PlaceholderSettingsRepository()
+      )
+    }
     return AppEnvironment(
       runMode: .live,
-      services: [PlaceholderAppService()],
-      phraseRepository: phraseRepository,
-      historyRepository: historyRepository,
-      settingsRepository: settingsRepository
+      services: [baseService],
+      phraseRepository: repository,
+      historyRepository: repository,
+      settingsRepository: repository
     )
+  }
+}
+
+/// The one persistent store of the live app.
+///
+/// Opened once per process: every live repository is the same actor, so calls
+/// serialize and the history switch and history appends share one queue and
+/// one store (the V2-T01 contract rule).
+enum LiveLocalData {
+  /// The store repository, or `nil` when the store cannot be opened.
+  static let repository: SwiftDataRepository? = makeRepository()
+
+  /// Opens the store under Application Support, creating the directory.
+  private static func makeRepository() -> SwiftDataRepository? {
+    guard let storeURL = storeURL else {
+      Log.persistence.fault("liveStore.unavailable reason=url")
+      return nil
+    }
+    do {
+      let container = try PersistenceStoreFactory.makeContainer(storeURL: storeURL)
+      return SwiftDataRepository(container: container)
+    } catch {
+      Log.persistence.fault("liveStore.unavailable reason=open")
+      return nil
+    }
+  }
+
+  /// `<Application Support>/Vocalis/Vocalis.store`, or `nil` when the
+  /// directory cannot be located or created.
+  private static var storeURL: URL? {
+    let fileManager = FileManager.default
+    guard
+      let support = fileManager.urls(
+        for: .applicationSupportDirectory,
+        in: .userDomainMask
+      ).first
+    else {
+      return nil
+    }
+    let directory = support.appending(path: "Vocalis", directoryHint: .isDirectory)
+    do {
+      try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+    } catch {
+      return nil
+    }
+    return directory.appending(path: "Vocalis.store", directoryHint: .notDirectory)
   }
 }
 
@@ -33,11 +86,11 @@ struct PlaceholderAppService: AppService {
   var origin: ServiceOrigin { .fake }
 }
 
-/// Phrase repository placeholder until V2-T04.
+/// Phrase repository placeholder for a store that cannot be opened.
 ///
 /// Fail-closed: every operation throws ``RepositoryError/storageFailure``
-/// instead of returning empty data, so no caller can mistake "not wired yet"
-/// for an empty phrase bank or lose writes silently. Touched no storage.
+/// instead of returning empty data, so no caller can mistake a broken store
+/// for an empty phrase bank or lose writes silently. Touches no storage.
 struct PlaceholderPhraseRepository: PhraseRepository {
   var origin: ServiceOrigin { .fake }
 
@@ -76,8 +129,8 @@ struct PlaceholderPhraseRepository: PhraseRepository {
   }
 }
 
-/// History repository placeholder until V2-T04. Fail-closed like
-/// `PlaceholderPhraseRepository`; stores nothing.
+/// History repository placeholder for a store that cannot be opened.
+/// Fail-closed like `PlaceholderPhraseRepository`; stores nothing.
 struct PlaceholderHistoryRepository: HistoryRepository {
   var origin: ServiceOrigin { .fake }
   var historyRetentionLimit: Int { HistoryEntry.defaultRetentionLimit }
@@ -103,8 +156,8 @@ struct PlaceholderHistoryRepository: HistoryRepository {
   }
 }
 
-/// Settings repository placeholder until V2-T04. Fail-closed like
-/// `PlaceholderPhraseRepository`; stores nothing.
+/// Settings repository placeholder for a store that cannot be opened.
+/// Fail-closed like `PlaceholderPhraseRepository`; stores nothing.
 struct PlaceholderSettingsRepository: SettingsRepository {
   var origin: ServiceOrigin { .fake }
 
