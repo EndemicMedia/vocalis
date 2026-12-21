@@ -243,12 +243,11 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   }
 
   /// Whether history recording is on; on by default on a fresh install.
+  ///
+  /// Reads through ``currentSettings`` so a damaged settings row is rejected
+  /// consistently with `settings()` instead of being partially readable.
   func isHistoryEnabled(in context: ModelContext) throws(RepositoryError) -> Bool {
-    let records = try settingsRecords(in: context)
-    guard records.count <= 1 else {
-      throw .storeCorrupted
-    }
-    return records.first?.isHistoryEnabled ?? true
+    try currentSettings(in: context).isHistoryEnabled
   }
 
   /// Writes `settings` into the singleton row, inserting it when missing.
