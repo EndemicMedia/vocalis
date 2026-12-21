@@ -23,6 +23,16 @@ import VocalisContracts
 /// build cannot read is left on disk untouched for a future build to open.
 /// Errors carry versions only, never user content (NFR-023); concrete
 /// SwiftData errors are mapped to `RepositoryError` and never leak out.
+///
+/// Error mapping: a store SwiftData cannot open (including a failed
+/// migration stage) surfaces as `storeCorrupted` (file store) or
+/// `storageFailure` (in-memory), because the stamp cannot be read before the
+/// container opens. `migrationFailed` is thrown only when a readable stamp is
+/// older than this build supports.
+///
+/// When a v2 schema lands, `ensureVersionStamp` must also advance the stamp
+/// after the migration plan ran (the plan stages migrate data; this factory
+/// owns the stamp write), and that path needs a test.
 public enum PersistenceStoreFactory {
   /// The schema version this build writes: v1, the initial schema.
   public static let currentSchemaVersion: DataSchemaVersion = .initial
