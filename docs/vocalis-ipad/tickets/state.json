@@ -111,5 +111,26 @@
     "attempts": 1,
     "note": "R approved 82f6772; 108 contract tests",
     "status": "Done"
+  },
+  "V2-T02": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved 977f779; L1 111 tests, L3 57 passed",
+    "status": "Done"
+  },
+  "V2-T03": {
+    "agent": "A3",
+    "attempts": 1,
+    "status": "In Progress"
+  },
+  "V2-T08": {
+    "agent": "A1",
+    "attempts": 1,
+    "status": "In Progress"
+  },
+  "V2-T10": {
+    "agent": "A4",
+    "attempts": 1,
+    "status": "In Progress"
   }
 }
