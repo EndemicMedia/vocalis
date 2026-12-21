@@ -47,6 +47,27 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
     }
   }
 
+  /// Whether a real V2 screen replaced the V1 placeholder in this destination.
+  ///
+  /// Phrases and history were mounted by the V2 integration commit; their
+  /// screens no longer show the placeholder body or the coming-soon copy.
+  var hostsMountedLocalDataScreen: Bool {
+    self == .phrases || self == .history
+  }
+
+  /// Identifier of the stable content state a mounted screen shows on a
+  /// fresh test-mode launch (empty in-memory store, history enabled).
+  var mountedContentIdentifier: String {
+    switch self {
+    case .phrases:
+      return "phrases-empty"
+    case .history:
+      return "history-empty"
+    default:
+      return ""
+    }
+  }
+
   /// Expected English placeholder body text from `VocalisDesignSystem` `Localizable.strings`.
   var expectedPlaceholderBody: String {
     switch self {
@@ -220,20 +241,32 @@ enum ShellUITestSupport {
       )
     }
 
-    let body = app.staticTexts[destination.expectedPlaceholderBody]
-    XCTAssertTrue(
-      ensureExists(body, timeout: timeout),
-      "Expected placeholder body for '\(destination.rawValue)' to be visible",
-      file: file,
-      line: line
-    )
-    let comingSoon = app.staticTexts[ShellUITestIdentifiers.comingSoonText]
-    XCTAssertTrue(
-      ensureExists(comingSoon, timeout: timeout),
-      "Expected shared coming-soon copy to be visible on '\(destination.rawValue)'",
-      file: file,
-      line: line
-    )
+    if destination.hostsMountedLocalDataScreen {
+      let content = app.descendants(matching: .any).matching(
+        identifier: destination.mountedContentIdentifier)
+      XCTAssertTrue(
+        ensureExists(content.element(boundBy: 0), timeout: timeout),
+        "Expected mounted content '\(destination.mountedContentIdentifier)' "
+          + "for '\(destination.rawValue)' to be visible",
+        file: file,
+        line: line
+      )
+    } else {
+      let body = app.staticTexts[destination.expectedPlaceholderBody]
+      XCTAssertTrue(
+        ensureExists(body, timeout: timeout),
+        "Expected placeholder body for '\(destination.rawValue)' to be visible",
+        file: file,
+        line: line
+      )
+      let comingSoon = app.staticTexts[ShellUITestIdentifiers.comingSoonText]
+      XCTAssertTrue(
+        ensureExists(comingSoon, timeout: timeout),
+        "Expected shared coming-soon copy to be visible on '\(destination.rawValue)'",
+        file: file,
+        line: line
+      )
+    }
   }
 
   /// Taps the unique tab element for `destination`.
@@ -362,6 +395,23 @@ enum ShellUITestSupport {
       appFrame.width, 0, "Expected non-empty app frame width", file: file, line: line)
     XCTAssertGreaterThan(
       appFrame.height, 0, "Expected non-empty app frame height", file: file, line: line)
+
+    // A rotation animation can still be settling when this runs right after
+    // `rotate`; wait until the navigation items are inside the window instead
+    // of sampling one transient frame.
+    let homeTab = app.descendants(matching: .any)
+      .matching(identifier: ShellTestDestination.home.tabIdentifier)
+      .element(boundBy: 0)
+    let settled = NSPredicate { _, _ in
+      let frame = homeTab.frame
+      return frame.width > 0 && frame.height > 0
+        && frame.minX >= appFrame.minX - 0.5
+        && frame.maxX <= appFrame.maxX + 0.5
+        && frame.minY >= appFrame.minY - 0.5
+        && frame.maxY <= appFrame.maxY + 0.5
+    }
+    _ = XCTWaiter.wait(
+      for: [XCTNSPredicateExpectation(predicate: settled, object: app)], timeout: timeout)
 
     var frames: [(ShellTestDestination, CGRect)] = []
     for destination in ShellTestDestination.allCases {
@@ -520,6 +570,46 @@ enum ShellUITestSupport {
       file: file,
       line: line
     )
+
+    if destination.hostsMountedLocalDataScreen {
+      let content = app.descendants(matching: .any).matching(
+        identifier: destination.mountedContentIdentifier)
+      let contentElement = content.element(boundBy: 0)
+      XCTAssertTrue(
+        ensureExists(contentElement, timeout: timeout),
+        "Expected mounted content '\(destination.mountedContentIdentifier)' "
+          + "for '\(destination.rawValue)' to be visible",
+        file: file,
+        line: line
+      )
+      // `.contain` containers expose no label of their own; their controls
+      // carry the VoiceOver labels and the E2E flows assert those directly.
+      let contentFrame = contentElement.frame
+      XCTAssertGreaterThan(
+        contentFrame.height,
+        0,
+        "Expected non-zero height for '\(destination.mountedContentIdentifier)'",
+        file: file,
+        line: line
+      )
+      XCTAssertGreaterThanOrEqual(
+        contentFrame.minX,
+        screenFrame.minX - 1,
+        "Expected '\(destination.mountedContentIdentifier)' not to overflow destination leading edge "
+          + "(\(contentFrame) vs \(screenFrame))",
+        file: file,
+        line: line
+      )
+      XCTAssertLessThanOrEqual(
+        contentFrame.maxX,
+        screenFrame.maxX + 1,
+        "Expected '\(destination.mountedContentIdentifier)' not to overflow destination trailing edge "
+          + "(\(contentFrame) vs \(screenFrame))",
+        file: file,
+        line: line
+      )
+      return
+    }
 
     let body = app.staticTexts[destination.expectedPlaceholderBody]
     XCTAssertTrue(

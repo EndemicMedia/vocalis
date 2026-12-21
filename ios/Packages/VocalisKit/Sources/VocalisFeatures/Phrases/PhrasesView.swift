@@ -107,7 +107,14 @@ public struct PhrasesView: View {
       titleVisibility: .visible
     ) {
       Button(strings.deleteConfirmAction, role: .destructive) {
-        Task { _ = await viewModel.confirmPendingDeletion() }
+        // Capture before the Task runs: dismissing the dialog clears the
+        // pending phrase through the isPresented binding, and the task would
+        // otherwise find nothing to delete.
+        let phrase = viewModel.phrasePendingDeletion
+        Task {
+          guard let phrase else { return }
+          _ = await viewModel.deletePhrase(id: phrase.id)
+        }
       }
       .accessibilityIdentifier(PhrasesAccessibilityID.deleteConfirm)
       Button(strings.cancelAction, role: .cancel) {

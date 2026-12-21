@@ -47,14 +47,15 @@ public actor FakeHistoryRepository: HistoryRepository {
   ///   - retentionLimit: Most entries kept; values below 1 become 1.
   public init(
     settings: any SettingsRepository = FakeSettingsRepository(),
-    entries: [HistoryEntry] = [],
+    entries: [HistoryEntry] = UITestLocalDataConfiguration.current.historySeed,
     retentionLimit: Int = HistoryEntry.defaultRetentionLimit,
     startDate: Date = LocalDataFixtures.referenceDate,
     timeStep: TimeInterval = 1
   ) {
     self.settingsRepository = settings
     self.historyRetentionLimit = max(1, retentionLimit)
-    self.storage = entries
+    self.storage = UITestLocalDataConfiguration.current.load(
+      [HistoryEntry].self, fileName: UITestLocalDataConfiguration.historyFileName, seed: entries)
     self.now = startDate
     self.timeStep = timeStep
   }
@@ -121,6 +122,7 @@ public actor FakeHistoryRepository: HistoryRepository {
     storage = Array(
       ([entry] + storage).sorted(by: HistoryEntry.precedesInList)
         .prefix(historyRetentionLimit))
+    persist()
     return .recorded(entry)
   }
 
@@ -130,10 +132,18 @@ public actor FakeHistoryRepository: HistoryRepository {
       throw .notFound(id: id)
     }
     storage.remove(at: index)
+    persist()
   }
 
   public func clearHistory() async throws(RepositoryError) {
     try await behavior.prepare(.historyClear)
     storage.removeAll()
+    persist()
+  }
+
+  /// Writes the current entries to the UI-test store, when one is configured.
+  private func persist() {
+    UITestLocalDataConfiguration.current.save(
+      storedEntries(), fileName: UITestLocalDataConfiguration.historyFileName)
   }
 }
