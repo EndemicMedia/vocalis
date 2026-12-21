@@ -130,6 +130,12 @@
     "note": "R reviewed; A0 accepted wiring exception; L3 57 passed",
     "status": "Done"
   },
+  "V2-T05": {
+    "agent": "A3",
+    "attempts": 1,
+    "note": "R reviewed; A0 accepted ownership and seed-format deviations; 15 seed tests",
+    "status": "Done"
+  },
   "V2-T08": {
     "agent": "A1",
     "attempts": 1,
