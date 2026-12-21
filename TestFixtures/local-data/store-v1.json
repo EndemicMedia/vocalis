@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "phrases": [
+    {
+      "id": "46000000-0000-0000-0000-000000000001",
+      "text": "Hello!",
+      "language": "en",
+      "tags": [
+        "greeting"
+      ],
+      "isFavorite": true,
+      "source": "seeded",
+      "createdAt": 820454396,
+      "updatedAt": 820454396
+    },
+    {
+      "id": "46000000-0000-0000-0000-000000000002",
+      "text": "Yes, thank you.",
+      "language": "en",
+      "tags": [
+        "reply"
+      ],
+      "isFavorite": false,
+      "source": "seeded",
+      "createdAt": 820454397,
+      "updatedAt": 820454397
+    },
+    {
+      "id": "46000000-0000-0000-0000-000000000003",
+      "text": "Olá!",
+      "language": "pt-BR",
+      "tags": [
+        "saudação"
+      ],
+      "isFavorite": true,
+      "source": "seeded",
+      "createdAt": 820454398,
+      "updatedAt": 820454398
+    }
+  ],
+  "history": [
+    {
+      "id": "46000000-0000-0000-0000-000000000065",
+      "text": "Hello!",
+      "language": "en",
+      "source": "text",
+      "createdAt": 820454400
+    },
+    {
+      "id": "46000000-0000-0000-0000-000000000066",
+      "text": "Você pode repetir, por favor?",
+      "language": "pt-BR",
+      "source": "speech",
+      "createdAt": 820454410
+    }
+  ],
+  "settings": {
+    "isHistoryEnabled": true,
+    "primaryLanguage": "pt-BR"
+  }
+}
