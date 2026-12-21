@@ -1,0 +1,321 @@
+import XCTest
+
+/// Pinned TTS launch environment for V3 UI tests (V3-T11).
+///
+/// Mirrors `UITestTTSConfiguration` in `VocalisTestSupport`. `VocalisUITests`
+/// links no package product (A0-owned `project.yml`), so the key names, voice
+/// fixtures and frozen `TTSError` codes are pinned as literals here;
+/// `VocalisTestSupportTests` pins the same values on the package side, so a
+/// drift breaks a unit test instead of silently doing nothing in a UI test.
+///
+/// The app's test composition must read these keys and build the TTS fakes
+/// from them (A0 wiring request in the V3-T11 handoff). With none set, the
+/// fakes keep their defaults: every fixture voice, zero latency, no failure.
+enum V3UITestTTS {
+  /// Voice fixture selection accepted by ``voicesKey``.
+  enum VoiceFixture: String, CaseIterable, Sendable {
+    case all
+    case englishOnly
+    case portugueseOnly
+    case empty
+  }
+
+  /// Frozen `TTSError/code` values accepted by the failure keys.
+  enum FailureCode: String, CaseIterable, Sendable {
+    case emptyText = "empty-text"
+    case textTooLong = "text-too-long"
+    case invalidRate = "invalid-rate"
+    case invalidPitch = "invalid-pitch"
+    case nothingToReplay = "nothing-to-replay"
+    case voiceUnavailable = "voice-unavailable"
+    case synthesisFailed = "synthesis-failed"
+    case audioUnavailable = "audio-unavailable"
+  }
+
+  static let voicesKey = "VOCALIS_UITEST_TTS_VOICES"
+  static let speechDurationKey = "VOCALIS_UITEST_TTS_SPEECH_MS"
+  static let speakFailureKey = "VOCALIS_UITEST_TTS_SPEAK_FAILURE"
+  static let replayFailureKey = "VOCALIS_UITEST_TTS_REPLAY_FAILURE"
+
+  /// Every key the app-side test composition reads.
+  static var allKeys: [String] {
+    [voicesKey, speechDurationKey, speakFailureKey, replayFailureKey]
+  }
+}
+
+/// Accessibility identifiers of the output card, pinned from
+/// `OutputCardAccessibilityID` (V3-T04, A1-owned `VocalisDesignSystem`).
+///
+/// E2E-03 finds the card and its controls only through these values. The
+/// spoken text stays on the card while speaking and after a failure
+/// (NFR-034), so the text identifier must exist in every non-initial state.
+enum OutputCardUIIdentifier {
+  /// Card container.
+  static let card = "output-card"
+
+  /// Visible status text and icon.
+  static let status = "output-status"
+
+  /// Spoken text, or the empty-state prompt before the first utterance.
+  static let text = "output-text"
+
+  /// Inline error text after a failure.
+  static let error = "output-error"
+
+  /// Stop control.
+  static let stop = "output-stop"
+
+  /// Replay control; also retries after a failure.
+  static let replay = "output-replay"
+
+  /// Every identifier the mounted output card must expose for E2E-03.
+  static var all: [String] {
+    [card, status, text, error, stop, replay]
+  }
+}
+
+/// English output-card copy pinned from `OutputCardStrings` (V3-T04) for
+/// label assertions. pt-BR runs assert the identifier and not this literal.
+enum OutputCardUIText {
+  static let readyStatus = "Ready to speak"
+  static let speakingStatus = "Speaking"
+  static let pausedStatus = "Paused"
+  static let failedStatus = "Could not speak"
+  static let stopAction = "Stop"
+  static let replayAction = "Replay"
+  static let retryAction = "Try again"
+}
+
+/// Launch configuration, element helpers and accessibility smoke assertions
+/// for the V3 output, TTS controls and history actions (V3-T11).
+///
+/// Extends `LocalDataUITest` with the V3 TTS environment. These helpers are
+/// used by E2E-03 once the output card is mounted and the TTS fakes are wired;
+/// the V3 runner (`scripts/e2e/run-v3-e2e.sh`) refuses to run the E2E gate
+/// before then instead of skipping silently.
+@MainActor
+enum V3UITestSupport {
+  static let timeout: TimeInterval = 5
+  static let launchTimeout: TimeInterval = 15
+
+  /// Primary controls are at least 56 pt (V3-T04).
+  static let primaryTouchTarget: CGFloat = 56
+
+  // MARK: Launch
+
+  /// Launches the app in test mode with the V2 store seeds and the V3 TTS
+  /// environment.
+  ///
+  /// - Parameters:
+  ///   - store: UI-test store name, unique per test.
+  ///   - resetting: `true` for a first launch that starts from the seeds.
+  ///   - voices: Installed voice fixture.
+  ///   - speechMilliseconds: Fake playback duration; a long value keeps the
+  ///     card in the speaking state until stop or replay.
+  ///   - speakFailure: One-shot failure for the next speak.
+  ///   - replayFailure: One-shot failure for the next replay.
+  ///   - historySeed: JSON `[HistoryEntry]` seed, or `nil`.
+  ///   - settingsSeed: JSON `AppSettings` seed, or `nil`.
+  static func launch(
+    store: String,
+    resetting: Bool,
+    voices: V3UITestTTS.VoiceFixture = .all,
+    speechMilliseconds: Int = 0,
+    speakFailure: V3UITestTTS.FailureCode? = nil,
+    replayFailure: V3UITestTTS.FailureCode? = nil,
+    historySeed: String? = nil,
+    settingsSeed: String? = nil
+  ) -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchArguments = [LocalDataUITest.testModeArgument]
+    app.launchEnvironment = environment(
+      store: store,
+      resetting: resetting,
+      voices: voices,
+      speechMilliseconds: speechMilliseconds,
+      speakFailure: speakFailure,
+      replayFailure: replayFailure,
+      historySeed: historySeed,
+      settingsSeed: settingsSeed
+    )
+    app.launch()
+    return app
+  }
+
+  /// Terminates `app` and launches it again against the same persisted store
+  /// and TTS fixture, with no seeds and no scripted failure.
+  static func relaunch(
+    _ app: XCUIApplication,
+    store: String,
+    voices: V3UITestTTS.VoiceFixture = .all,
+    speechMilliseconds: Int = 0
+  ) {
+    app.terminate()
+    app.launchEnvironment = environment(
+      store: store,
+      resetting: false,
+      voices: voices,
+      speechMilliseconds: speechMilliseconds
+    )
+    app.launch()
+  }
+
+  /// Launch environment for one V3 UI-test launch.
+  static func environment(
+    store: String,
+    resetting: Bool,
+    voices: V3UITestTTS.VoiceFixture = .all,
+    speechMilliseconds: Int = 0,
+    speakFailure: V3UITestTTS.FailureCode? = nil,
+    replayFailure: V3UITestTTS.FailureCode? = nil,
+    historySeed: String? = nil,
+    settingsSeed: String? = nil
+  ) -> [String: String] {
+    var environment = LocalDataUITest.environment(
+      store: store, resetting: resetting, historySeed: historySeed, settingsSeed: settingsSeed)
+    environment[V3UITestTTS.voicesKey] = voices.rawValue
+    environment[V3UITestTTS.speechDurationKey] = String(speechMilliseconds)
+    if let speakFailure {
+      environment[V3UITestTTS.speakFailureKey] = speakFailure.rawValue
+    }
+    if let replayFailure {
+      environment[V3UITestTTS.replayFailureKey] = replayFailure.rawValue
+    }
+    return environment
+  }
+
+  // MARK: Output card
+
+  /// The unique output card.
+  static func outputCard(in app: XCUIApplication) -> XCUIElement {
+    LocalDataUITest.element(OutputCardUIIdentifier.card, in: app, timeout: launchTimeout)
+  }
+
+  /// Asserts the card is mounted and its status, text, stop and replay
+  /// elements are all present.
+  static func assertOutputCardMounted(in app: XCUIApplication) {
+    outputCard(in: app)
+    for identifier in OutputCardUIIdentifier.all
+    where identifier != OutputCardUIIdentifier.card && identifier != OutputCardUIIdentifier.error {
+      LocalDataUITest.element(identifier, in: app)
+    }
+  }
+
+  /// Asserts the status element shows `text` (the visible status is the
+  /// VoiceOver label, never a color-only change).
+  static func assertStatus(
+    _ text: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let status = LocalDataUITest.element(
+      OutputCardUIIdentifier.status, in: app, file: file, line: line)
+    XCTAssertEqual(status.label, text, "Unexpected output status", file: file, line: line)
+  }
+
+  /// Asserts the speaking state with its visible text.
+  static func assertSpeaking(
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    assertStatus(OutputCardUIText.speakingStatus, in: app, file: file, line: line)
+  }
+
+  /// Asserts the paused state: nothing plays and the text stays readable.
+  static func assertPaused(
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    assertStatus(OutputCardUIText.pausedStatus, in: app, file: file, line: line)
+  }
+
+  /// Asserts the failure fallback: status text, inline content-free error and
+  /// the spoken text all stay visible, with retry reachable.
+  static func assertFailureFallback(
+    spokenText: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    assertStatus(OutputCardUIText.failedStatus, in: app, file: file, line: line)
+    LocalDataUITest.element(OutputCardUIIdentifier.error, in: app, file: file, line: line)
+    assertSpokenText(spokenText, in: app, file: file, line: line)
+    LocalDataUITest.assertTouchTarget(
+      OutputCardUIIdentifier.replay, in: app, minimum: primaryTouchTarget, file: file, line: line)
+    XCTAssertEqual(
+      LocalDataUITest.element(
+        OutputCardUIIdentifier.replay, in: app, file: file, line: line
+      ).label,
+      OutputCardUIText.retryAction,
+      "Replay control must retry after a failure",
+      file: file,
+      line: line
+    )
+  }
+
+  /// Asserts the spoken text is visible as text (hearing accessibility).
+  static func assertSpokenText(
+    _ text: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    XCTAssertTrue(
+      app.staticTexts[text].waitForExistence(timeout: timeout),
+      "Expected spoken text to stay visible on the card",
+      file: file,
+      line: line
+    )
+  }
+
+  /// Asserts stop and replay are hittable, labeled and at least 56 pt.
+  static func assertPrimaryControlsAccessible(
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    for identifier in [OutputCardUIIdentifier.stop, OutputCardUIIdentifier.replay] {
+      LocalDataUITest.assertTouchTarget(
+        identifier, in: app, minimum: primaryTouchTarget, file: file, line: line)
+      LocalDataUITest.assertNonEmptyLabel(identifier, in: app, file: file, line: line)
+    }
+  }
+
+  /// Asserts the card is not mounted.
+  static func assertNoOutputCard(
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    XCTAssertEqual(
+      app.descendants(matching: .any).matching(identifier: OutputCardUIIdentifier.card).count,
+      0,
+      "Expected no output card",
+      file: file,
+      line: line
+    )
+  }
+
+  // MARK: History actions
+
+  /// Identifier of a V3 history row action. `action` is the A1 suffix, for
+  /// example `speak`, `save-phrase` or `delete`.
+  static func historyRowAction(_ action: String, entryID: String) -> String {
+    "history-row-\(entryID)-\(action)"
+  }
+
+  /// Asserts a history row action is a real, labeled touch target.
+  static func assertHistoryActionAccessible(
+    _ identifier: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    LocalDataUITest.assertTouchTarget(
+      identifier, in: app, minimum: LocalDataUITest.minimumTouchTarget, file: file, line: line)
+    LocalDataUITest.assertNonEmptyLabel(identifier, in: app, file: file, line: line)
+  }
+}
