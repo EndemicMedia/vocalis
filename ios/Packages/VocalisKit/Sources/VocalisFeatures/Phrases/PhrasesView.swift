@@ -1,0 +1,378 @@
+import SwiftUI
+import VocalisContracts
+import VocalisDesignSystem
+
+/// Phrases screen: searchable list with a favorites section, add, edit,
+/// favorite, delete with confirmation, and session-scoped undo (V2-T08).
+///
+/// Holds a ``PhrasesViewModel`` that depends only on the frozen
+/// ``PhraseRepository`` protocol; no concrete persistence type is visible
+/// here. The shell owns the navigation stack and the `screen-phrases`
+/// identifier, so this view sets only the navigation title and creates no
+/// stack of its own. Until the composition root wires this screen in
+/// place of ``PhrasesPlaceholderView``, callers build it with a repository:
+///
+///     PhrasesView(repository: repository)
+///
+/// Empty and no-search-results states are distinct. Delete asks for
+/// confirmation, then shows the undo bar until it is used or dismissed.
+/// Every action is at least 44 pt (primary actions 56 pt), text follows
+/// Dynamic Type through the design tokens, and every control carries a
+/// stable identifier from ``PhrasesAccessibilityID`` for E2E-02.
+public struct PhrasesView: View {
+  @State private var viewModel: PhrasesViewModel
+  @State private var isShowingAddForm = false
+  @State private var phraseBeingEdited: PhraseItem?
+
+  private let strings: PhrasesStrings
+  private let screenIdentifier: String?
+
+  /// Creates the screen around `viewModel`.
+  ///
+  /// - Parameters:
+  ///   - viewModel: Screen state over a ``PhraseRepository``.
+  ///   - strings: String source. Defaults to the system language.
+  ///   - screenIdentifier: Identifier for the whole screen, or `nil` when
+  ///     the host already sets `screen-phrases`.
+  public init(
+    viewModel: PhrasesViewModel,
+    strings: PhrasesStrings = PhrasesStrings(),
+    screenIdentifier: String? = nil
+  ) {
+    _viewModel = State(initialValue: viewModel)
+    self.strings = strings
+    self.screenIdentifier = screenIdentifier
+  }
+
+  /// Creates the screen with a view model over `repository`.
+  public init(
+    repository: any PhraseRepository,
+    defaultLanguage: LanguageTag = .english,
+    strings: PhrasesStrings = PhrasesStrings(),
+    screenIdentifier: String? = nil
+  ) {
+    self.init(
+      viewModel: PhrasesViewModel(repository: repository, defaultLanguage: defaultLanguage),
+      strings: strings,
+      screenIdentifier: screenIdentifier
+    )
+  }
+
+  public var body: some View {
+    VStack(spacing: 0) {
+      searchField
+      Group {
+        if viewModel.isLoading && !viewModel.hasLoaded {
+          loadingState
+        } else if viewModel.showsEmptyState {
+          ScrollView { emptyState }
+        } else if viewModel.showsNoResultsState {
+          ScrollView { noResultsState }
+        } else {
+          phraseList
+        }
+      }
+    }
+    .vocalisBackground(.background)
+    .navigationTitle(Text(verbatim: strings.screenTitle))
+    .toolbar {
+      ToolbarItem(placement: .primaryAction) {
+        Button {
+          isShowingAddForm = true
+        } label: {
+          Label {
+            Text(verbatim: strings.addTitle)
+          } icon: {
+            Image(systemName: "plus")
+              .accessibilityHidden(true)
+          }
+          .vocalisTouchTarget(primary: true)
+        }
+        .accessibilityLabel(Text(verbatim: strings.addTitle))
+        .accessibilityHint(Text(verbatim: strings.addHint))
+        .accessibilityIdentifier(PhrasesAccessibilityID.add)
+      }
+    }
+    .safeAreaInset(edge: .bottom) {
+      if viewModel.showsUndoBar {
+        undoBar
+      }
+      if let error = viewModel.error {
+        errorBanner(error)
+      }
+    }
+    .confirmationDialog(
+      strings.deleteConfirmTitle,
+      isPresented: deleteConfirmationBinding,
+      titleVisibility: .visible
+    ) {
+      Button(strings.deleteConfirmAction, role: .destructive) {
+        Task { _ = await viewModel.confirmPendingDeletion() }
+      }
+      .accessibilityIdentifier(confirmDeleteIdentifier)
+      Button(strings.cancelAction, role: .cancel) {
+        viewModel.cancelDelete()
+      }
+    } message: {
+      Text(verbatim: strings.deleteConfirmBody)
+    }
+    .sheet(isPresented: $isShowingAddForm) {
+      PhraseFormView(
+        title: strings.addTitle,
+        initialDraft: PhraseFormDraft(language: viewModel.defaultLanguage),
+        showsFavoriteToggle: true,
+        strings: strings,
+        errorText: errorText
+      ) { draft in
+        await viewModel.addPhrase(from: draft) != nil
+      }
+    }
+    .sheet(item: $phraseBeingEdited) { phrase in
+      PhraseFormView(
+        title: strings.editTitle,
+        initialDraft: PhraseFormDraft(phrase: phrase),
+        showsFavoriteToggle: false,
+        strings: strings,
+        errorText: errorText
+      ) { draft in
+        await viewModel.updatePhrase(phrase, from: draft) != nil
+      }
+    }
+    .modifier(ScreenIdentifierModifier(identifier: screenIdentifier))
+    .task {
+      await viewModel.load()
+    }
+    .onChange(of: viewModel.searchText) {
+      Task { await viewModel.load() }
+    }
+  }
+
+  // MARK: Search field
+
+  /// Search field with an explicit identifier and clear action, instead of
+  /// the system search controller whose element does not reliably carry
+  /// identifiers (the same reason the shell bar is built from buttons).
+  private var searchField: some View {
+    HStack(spacing: VocalisSpacing.s) {
+      Image(systemName: "magnifyingglass")
+        .vocalisForeground(.textSecondary)
+        .accessibilityHidden(true)
+      TextField(strings.searchLabel, text: $viewModel.searchText)
+        .vocalisFont(.body)
+        .accessibilityLabel(Text(verbatim: strings.searchLabel))
+        .accessibilityHint(Text(verbatim: strings.searchHint))
+        .accessibilityIdentifier(PhrasesAccessibilityID.search)
+      if !viewModel.searchText.isEmpty {
+        Button {
+          viewModel.searchText = ""
+        } label: {
+          Label {
+            Text(verbatim: strings.searchClearAction)
+          } icon: {
+            Image(systemName: "xmark.circle.fill")
+              .accessibilityHidden(true)
+          }
+          .vocalisTouchTarget()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: strings.searchClearAction))
+        .accessibilityIdentifier(PhrasesAccessibilityID.searchClear)
+      }
+    }
+    .vocalisPadding(VocalisSpacing.m)
+    .vocalisBackground(.surface)
+  }
+
+  // MARK: States
+
+  private var loadingState: some View {
+    VStack(spacing: VocalisSpacing.m) {
+      ProgressView()
+        .accessibilityHidden(true)
+      Text(verbatim: strings.loadingLabel)
+        .vocalisFont(.body)
+        .vocalisForeground(.textSecondary)
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(Text(verbatim: strings.loadingLabel))
+    .accessibilityIdentifier(PhrasesAccessibilityID.loadingState)
+  }
+
+  private var emptyState: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.m) {
+      Image(systemName: "text.quote")
+        .vocalisFont(.largeTitle)
+        .vocalisForeground(.textSecondary)
+        .accessibilityHidden(true)
+      Text(verbatim: strings.emptyTitle)
+        .vocalisFont(.title)
+        .vocalisForeground(.textPrimary)
+        .fixedSize(horizontal: false, vertical: true)
+      Text(verbatim: strings.emptyBody)
+        .vocalisFont(.body)
+        .vocalisForeground(.textSecondary)
+        .fixedSize(horizontal: false, vertical: true)
+      Button {
+        isShowingAddForm = true
+      } label: {
+        Text(verbatim: strings.addTitle)
+          .vocalisFont(.bodyEmphasized)
+          .vocalisTouchTarget(primary: true)
+      }
+      .buttonStyle(.borderedProminent)
+      .accessibilityLabel(Text(verbatim: strings.addTitle))
+      .accessibilityHint(Text(verbatim: strings.addHint))
+      .accessibilityIdentifier(PhrasesAccessibilityID.emptyAdd)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .vocalisPadding(VocalisSpacing.l)
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(PhrasesAccessibilityID.emptyState)
+  }
+
+  private var noResultsState: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.m) {
+      Image(systemName: "magnifyingglass")
+        .vocalisFont(.largeTitle)
+        .vocalisForeground(.textSecondary)
+        .accessibilityHidden(true)
+      Text(verbatim: strings.noResultsTitle)
+        .vocalisFont(.title)
+        .vocalisForeground(.textPrimary)
+        .fixedSize(horizontal: false, vertical: true)
+      Text(verbatim: strings.noResultsBody)
+        .vocalisFont(.body)
+        .vocalisForeground(.textSecondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .vocalisPadding(VocalisSpacing.l)
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(PhrasesAccessibilityID.noResultsState)
+  }
+
+  // MARK: List
+
+  private var phraseList: some View {
+    List {
+      if !viewModel.favoritePhrases.isEmpty {
+        Section {
+          ForEach(viewModel.favoritePhrases) { phrase in
+            row(for: phrase)
+          }
+        } header: {
+          Text(verbatim: strings.favoritesSectionTitle)
+            .accessibilityIdentifier(PhrasesAccessibilityID.favoritesSection)
+        }
+      }
+      if !viewModel.otherPhrases.isEmpty {
+        Section {
+          ForEach(viewModel.otherPhrases) { phrase in
+            row(for: phrase)
+          }
+        } header: {
+          Text(verbatim: strings.otherSectionTitle)
+            .accessibilityIdentifier(PhrasesAccessibilityID.otherSection)
+        }
+      }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(Text(verbatim: strings.listLabel))
+    .accessibilityIdentifier(PhrasesAccessibilityID.list)
+  }
+
+  private func row(for phrase: PhraseItem) -> some View {
+    PhraseRowView(
+      phrase: phrase,
+      strings: strings,
+      onToggleFavorite: { Task { _ = await viewModel.toggleFavorite(phrase) } },
+      onEdit: { phraseBeingEdited = phrase },
+      onDelete: { viewModel.requestDelete(phrase) }
+    )
+    .listRowBackground(VocalisColor.surface.color)
+  }
+
+  // MARK: Undo and errors
+
+  private var undoBar: some View {
+    HStack(spacing: VocalisSpacing.m) {
+      Text(verbatim: strings.undoMessage)
+        .vocalisFont(.body)
+        .vocalisForeground(.textPrimary)
+        .fixedSize(horizontal: false, vertical: true)
+      Spacer()
+      Button {
+        Task { _ = await viewModel.undoLastDeletion() }
+      } label: {
+        Text(verbatim: strings.undoAction)
+          .vocalisFont(.bodyEmphasized)
+          .vocalisTouchTarget(primary: true)
+      }
+      .accessibilityHint(Text(verbatim: strings.undoHint))
+      .accessibilityIdentifier(PhrasesAccessibilityID.undoAction)
+      Button {
+        viewModel.dismissUndo()
+      } label: {
+        Text(verbatim: strings.undoDismissAction)
+          .vocalisFont(.body)
+          .vocalisTouchTarget()
+      }
+      .accessibilityIdentifier(PhrasesAccessibilityID.undoDismiss)
+    }
+    .vocalisPadding(VocalisSpacing.m)
+    .vocalisBackground(.surface)
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(PhrasesAccessibilityID.undoBar)
+  }
+
+  private func errorBanner(_ error: RepositoryError) -> some View {
+    Label(strings.errorText(for: error), systemImage: "exclamationmark.triangle")
+      .vocalisFont(.callout)
+      .vocalisForeground(.statusError)
+      .vocalisPadding(VocalisSpacing.m)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel(Text(verbatim: strings.errorText(for: error)))
+      .accessibilityIdentifier(PhrasesAccessibilityID.errorState)
+  }
+
+  // MARK: Helpers
+
+  private var errorText: String? {
+    viewModel.error.map { strings.errorText(for: $0) }
+  }
+
+  private var confirmDeleteIdentifier: String {
+    if let phrase = viewModel.phrasePendingDeletion {
+      return PhrasesAccessibilityID.delete(phrase: phrase) + "-confirm"
+    }
+    return PhrasesAccessibilityID.delete(id: UUID()) + "-confirm"
+  }
+
+  private var deleteConfirmationBinding: Binding<Bool> {
+    Binding(
+      get: { viewModel.phrasePendingDeletion != nil },
+      set: { isPresented in
+        if !isPresented {
+          viewModel.cancelDelete()
+        }
+      }
+    )
+  }
+}
+
+/// Adds a container identifier only when one is given.
+private struct ScreenIdentifierModifier: ViewModifier {
+  let identifier: String?
+
+  func body(content: Content) -> some View {
+    if let identifier {
+      content
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(identifier)
+    } else {
+      content
+    }
+  }
+}
