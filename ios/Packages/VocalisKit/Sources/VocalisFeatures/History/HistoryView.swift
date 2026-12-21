@@ -121,14 +121,16 @@ public struct HistoryView: View {
       }
     }
     .safeAreaInset(edge: .bottom) {
-      if viewModel.savedPhrase != nil {
-        savedFeedback
-      }
-      if viewModel.ttsError != nil {
-        speakErrorBanner
-      }
-      if let error = viewModel.error {
-        errorBanner(error)
+      VStack(spacing: 0) {
+        if viewModel.savedPhrase != nil {
+          savedFeedback
+        }
+        if viewModel.ttsError != nil {
+          speakErrorBanner
+        }
+        if let error = viewModel.error {
+          errorBanner(error)
+        }
       }
     }
     .confirmationDialog(
