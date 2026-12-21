@@ -253,5 +253,11 @@
     "attempts": 1,
     "note": "L0-L5 green with Xcode 27.3; device lanes H1/H4/H5 pending",
     "status": "Done-Pending-Human"
+  },
+  "V4-T01": {
+    "agent": "A0",
+    "attempts": 1,
+    "note": "R approved 91e0a57; 196 contract tests",
+    "status": "Done"
   }
 }
