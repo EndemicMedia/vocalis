@@ -218,7 +218,7 @@ struct SwiftDataPhraseRepositoryTests {
   @Test func damagedRowSurfacesAsCorruptedStore() async throws {
     let container = try PersistenceStoreFactory.makeInMemoryContainer()
     let context = ModelContext(container)
-    let record = VocalisSchemaV1.PhraseRecord(item: LocalDataFixtures.starterPhrases[0])
+    let record = VocalisSchemaV2.PhraseRecord(item: LocalDataFixtures.starterPhrases[0])
     record.languageRaw = "not a language"
     context.insert(record)
     try context.save()

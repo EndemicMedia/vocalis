@@ -3,27 +3,29 @@ import SwiftData
 
 /// Forward-only migration plan for the Vocalis store (V2-T03, NFR-046).
 ///
-/// Registered schemas, oldest first: v1 only. There is no v0 schema and no
-/// unversioned store: a fresh install (or a store file with nothing in it)
-/// is created directly at v1 by SwiftData, then stamped with
-/// `DataSchemaVersion.initial` by `PersistenceStoreFactory`. That empty to
-/// v1 step is the initial migration; no stage runs for it.
+/// Registered schemas, oldest first: v1, then v2 (V4-T09). A fresh install
+/// (or a store file with nothing in it) is created directly at the newest
+/// schema by SwiftData, then stamped with the current
+/// `DataSchemaVersion` by `PersistenceStoreFactory`.
 ///
-/// When a v2 schema lands, append its `VersionedSchema` after v1 and add one
+/// v1 to v2 is a lightweight migration: history rows gain optional V4
+/// columns and a defaulted user-authored flag, and two new tables are added.
+/// The factory advances the version stamp after the plan ran.
+///
+/// When a v3 schema lands, append its `VersionedSchema` after v2 and add one
 /// stage per step (`MigrationStage.lightweight` or `.custom`), oldest step
-/// first. Never edit `VocalisSchemaV1`, never add a backward stage, and
-/// stamp the new `DataSchemaVersion` only after the stage succeeds, so a
-/// failure mid-migration leaves the previous stamp (and data) intact and
-/// surfaces `RepositoryError/migrationFailed` instead of silent data loss.
+/// first. Never edit a shipped schema, never add a backward stage, and stamp
+/// the new `DataSchemaVersion` only after the stage succeeds, so a failure
+/// mid-migration leaves the previous stamp (and data) intact and surfaces
+/// `RepositoryError/migrationFailed` instead of silent data loss.
 public enum VocalisMigrationPlan: SchemaMigrationPlan {
   /// Schemas this plan knows, oldest first.
   public static var schemas: [any VersionedSchema.Type] {
-    [VocalisSchemaV1.self]
+    [VocalisSchemaV1.self, VocalisSchemaV2.self]
   }
 
-  /// Migration stages between consecutive schemas. Empty while v1 is the
-  /// only schema: creating a fresh store at v1 needs no stage.
+  /// Migration stages between consecutive schemas, oldest step first.
   public static var stages: [MigrationStage] {
-    []
+    [.lightweight(fromVersion: VocalisSchemaV1.self, toVersion: VocalisSchemaV2.self)]
   }
 }

@@ -286,7 +286,7 @@ struct SwiftDataHistoryRepositoryTests {
   @Test func damagedRowSurfacesAsCorruptedStore() async throws {
     let container = try PersistenceStoreFactory.makeInMemoryContainer()
     let context = ModelContext(container)
-    let record = VocalisSchemaV1.HistoryRecord(
+    let record = VocalisSchemaV2.HistoryRecord(
       entry: HistoryEntry(
         id: UUID(),
         text: "Damaged",

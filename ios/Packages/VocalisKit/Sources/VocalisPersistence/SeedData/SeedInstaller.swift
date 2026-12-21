@@ -71,7 +71,7 @@ public struct SeedInstaller: Sendable {
     context.autosaveEnabled = false
     let existingIDs: Set<UUID>
     do {
-      let records = try context.fetch(FetchDescriptor<VocalisSchemaV1.PhraseRecord>())
+      let records = try context.fetch(FetchDescriptor<VocalisSchemaV2.PhraseRecord>())
       existingIDs = Set(records.map(\.id))
     } catch {
       throw .storageFailure
@@ -97,7 +97,7 @@ public struct SeedInstaller: Sendable {
     for (index, seed) in pending {
       let date = catalog.createdAt(at: index)
       context.insert(
-        VocalisSchemaV1.PhraseRecord(
+        VocalisSchemaV2.PhraseRecord(
           item: PhraseItem(
             id: seed.id,
             text: seed.text,
