@@ -1,8 +1,8 @@
 import Foundation
 import VocalisContracts
 
-/// Stable accessibility identifiers of the history screen and its settings
-/// (V2-T09).
+/// Stable accessibility identifiers of the history screen, its row actions
+/// and its settings (V2-T09, row actions since V3-T09).
 ///
 /// UI tests (E2E-02b) find history controls through these values, so they
 /// never change after the V2 freeze of this screen. Row identifiers carry
@@ -60,6 +60,18 @@ public enum HistoryAccessibilityID {
   /// Confirm action of the single-entry delete dialog.
   public static let deleteConfirm = "history-delete-confirm"
 
+  /// Feedback shown after an utterance was saved as a phrase (V3-T09).
+  public static let savedFeedback = "history-saved-feedback"
+
+  /// Dismiss action of the saved feedback.
+  public static let dismissFeedback = "history-feedback-dismiss"
+
+  /// Inline error shown when a history entry could not be spoken (V3-T09).
+  public static let speakErrorState = "history-speak-error"
+
+  /// Dismiss action of the speak error.
+  public static let dismissSpeakError = "history-speak-error-dismiss"
+
   /// Container of the history row with `id`.
   public static func row(id: UUID) -> String {
     "history-row-\(id.uuidString)"
@@ -70,6 +82,21 @@ public enum HistoryAccessibilityID {
     "history-row-\(id.uuidString)-delete"
   }
 
+  /// Speak action of the history row with `id`.
+  public static func speak(id: UUID) -> String {
+    "history-row-\(id.uuidString)-speak"
+  }
+
+  /// Save-as-phrase action of the history row with `id`.
+  public static func savePhrase(id: UUID) -> String {
+    "history-row-\(id.uuidString)-save-phrase"
+  }
+
+  /// Speaking status of the history row with `id`.
+  public static func speaking(id: UUID) -> String {
+    "history-row-\(id.uuidString)-speaking"
+  }
+
   /// Container of the history row with `entry`.
   public static func row(entry: HistoryEntry) -> String {
     row(id: entry.id)
@@ -78,5 +105,20 @@ public enum HistoryAccessibilityID {
   /// Delete action of the history row with `entry`.
   public static func delete(entry: HistoryEntry) -> String {
     delete(id: entry.id)
+  }
+
+  /// Speak action of the history row with `entry`.
+  public static func speak(entry: HistoryEntry) -> String {
+    speak(id: entry.id)
+  }
+
+  /// Save-as-phrase action of the history row with `entry`.
+  public static func savePhrase(entry: HistoryEntry) -> String {
+    savePhrase(id: entry.id)
+  }
+
+  /// Speaking status of the history row with `entry`.
+  public static func speaking(entry: HistoryEntry) -> String {
+    speaking(id: entry.id)
   }
 }

@@ -1,8 +1,8 @@
 import Foundation
 import VocalisContracts
 
-/// Localized strings of the history screen and the history settings
-/// (V2-T09).
+/// Localized strings of the history screen, its row actions and the history
+/// settings (V2-T09, row actions since V3-T09).
 ///
 /// Wraps ``ShellStrings`` so the history UI reads the same string table as
 /// the shell. Keys follow `history.<area>.<name>[.<part>]` or
@@ -83,6 +83,31 @@ public struct HistoryStrings: Sendable {
 
   /// Hint of the delete action.
   public var deleteHint: String { string(HistoryStringKey.rowDeleteHint) }
+
+  /// Speak-again action of a history row (V3-T09).
+  public var speakAction: String { string(HistoryStringKey.rowSpeak) }
+
+  /// Hint of the speak-again action.
+  public var speakHint: String { string(HistoryStringKey.rowSpeakHint) }
+
+  /// Visible status while an entry is spoken.
+  public var speakingLabel: String { string(HistoryStringKey.rowSpeaking) }
+
+  /// Save-as-phrase action of a history row.
+  public var savePhraseAction: String { string(HistoryStringKey.rowSavePhrase) }
+
+  /// Hint of the save-as-phrase action.
+  public var savePhraseHint: String { string(HistoryStringKey.rowSavePhraseHint) }
+
+  /// Feedback shown after an entry was saved as a phrase.
+  public var savedFeedback: String { string(HistoryStringKey.savedFeedback) }
+
+  /// Dismiss action of a feedback or error banner.
+  public var dismissAction: String { string(HistoryStringKey.dismissAction) }
+
+  /// Content-free text for a speech failure. No utterance text is included
+  /// (NFR-023).
+  public var speakErrorText: String { string(HistoryStringKey.speakError) }
 
   /// Display name of an utterance source.
   public func sourceLabel(for source: UtteranceSource) -> String {
@@ -226,6 +251,22 @@ public enum HistoryStringKey {
   public static let rowDelete = "history.row.delete"
   /// Delete action hint.
   public static let rowDeleteHint = "history.row.delete.hint"
+  /// Speak-again action of a row.
+  public static let rowSpeak = "history.row.speak"
+  /// Speak-again action hint.
+  public static let rowSpeakHint = "history.row.speak.hint"
+  /// Visible status while an entry is spoken.
+  public static let rowSpeaking = "history.row.speaking"
+  /// Save-as-phrase action of a row.
+  public static let rowSavePhrase = "history.row.savePhrase"
+  /// Save-as-phrase action hint.
+  public static let rowSavePhraseHint = "history.row.savePhrase.hint"
+  /// Feedback after saving an entry as a phrase.
+  public static let savedFeedback = "history.saved.feedback"
+  /// Dismiss action of a feedback or error banner.
+  public static let dismissAction = "history.feedback.dismiss"
+  /// Content-free speech failure text.
+  public static let speakError = "history.row.speak.error"
   /// Source name of a typed utterance.
   public static let sourceText = "history.source.text"
   /// Source name of a speech utterance.
@@ -293,8 +334,10 @@ public enum HistoryStringKey {
     [
       searchLabel, searchHint, searchClear, listLabel, loadingLabel, emptyTitle, emptyBody,
       noResultsTitle, noResultsBody, disabledTitle, disabledBody, disabledBanner, rowDelete,
-      rowDeleteHint, sourceText, sourceSpeech, sourcePhraseBank, sourceImported,
-      deleteConfirmTitle, deleteConfirmBody, deleteConfirmAction, clearAction, clearHint,
+      rowDeleteHint, rowSpeak, rowSpeakHint, rowSpeaking, rowSavePhrase, rowSavePhraseHint,
+      savedFeedback, dismissAction, speakError, sourceText, sourceSpeech, sourcePhraseBank,
+      sourceImported, deleteConfirmTitle, deleteConfirmBody, deleteConfirmAction, clearAction,
+      clearHint,
       clearConfirmTitle, clearConfirmBody, clearConfirmAction, cancelAction,
       settingsSectionTitle, settingsToggleLabel, settingsToggleHint, settingsExplanation,
       settingsDisabledExplanation, settingsDeleteExistingAction, settingsDeleteExistingHint,

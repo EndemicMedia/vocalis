@@ -61,6 +61,19 @@ struct HistoryStringsTests {
   }
 
   @Test(arguments: locales)
+  func rowActionAndFeedbackTextIsLocalized(locale: String) {
+    let strings = HistoryStrings(localeIdentifier: locale)
+    for text in [
+      strings.speakAction, strings.speakHint, strings.speakingLabel,
+      strings.savePhraseAction, strings.savePhraseHint, strings.savedFeedback,
+      strings.dismissAction, strings.speakErrorText,
+    ] {
+      #expect(!text.isEmpty)
+      #expect(!text.hasPrefix("history."))
+    }
+  }
+
+  @Test(arguments: locales)
   func everyRepositoryErrorHasContentFreeText(locale: String) {
     let strings = HistoryStrings(localeIdentifier: locale)
     let version = DataSchemaVersion.initial
@@ -99,6 +112,10 @@ struct HistoryAccessibilityIDTests {
     #expect(HistoryAccessibilityID.clearAction == "history-clear")
     #expect(HistoryAccessibilityID.clearConfirm == "history-clear-confirm")
     #expect(HistoryAccessibilityID.deleteConfirm == "history-delete-confirm")
+    #expect(HistoryAccessibilityID.savedFeedback == "history-saved-feedback")
+    #expect(HistoryAccessibilityID.dismissFeedback == "history-feedback-dismiss")
+    #expect(HistoryAccessibilityID.speakErrorState == "history-speak-error")
+    #expect(HistoryAccessibilityID.dismissSpeakError == "history-speak-error-dismiss")
     #expect(HistoryAccessibilityID.settingsToggle == "settings-history-toggle")
     #expect(HistoryAccessibilityID.settingsSection == "settings-history-section")
   }
@@ -119,6 +136,22 @@ struct HistoryAccessibilityIDTests {
       HistoryAccessibilityID.delete(id: id)
         == "history-row-48000000-0000-0000-0000-000000000001-delete")
     #expect(HistoryAccessibilityID.delete(entry: entry) == HistoryAccessibilityID.delete(id: id))
+    #expect(
+      HistoryAccessibilityID.speak(id: id)
+        == "history-row-48000000-0000-0000-0000-000000000001-speak")
+    #expect(HistoryAccessibilityID.speak(entry: entry) == HistoryAccessibilityID.speak(id: id))
+    #expect(
+      HistoryAccessibilityID.savePhrase(id: id)
+        == "history-row-48000000-0000-0000-0000-000000000001-save-phrase")
+    #expect(
+      HistoryAccessibilityID.savePhrase(entry: entry)
+        == HistoryAccessibilityID.savePhrase(id: id))
+    #expect(
+      HistoryAccessibilityID.speaking(id: id)
+        == "history-row-48000000-0000-0000-0000-000000000001-speaking")
+    #expect(
+      HistoryAccessibilityID.speaking(entry: entry)
+        == HistoryAccessibilityID.speaking(id: id))
   }
 
   @Test func identifiersDoNotCollideWithPhrasesOrShell() {
@@ -146,7 +179,11 @@ struct HistoryAccessibilityIDTests {
       HistoryAccessibilityID.settingsExplanation,
       HistoryAccessibilityID.settingsDeleteExisting,
       HistoryAccessibilityID.settingsDeleteExistingConfirm,
+      HistoryAccessibilityID.savedFeedback, HistoryAccessibilityID.dismissFeedback,
+      HistoryAccessibilityID.speakErrorState, HistoryAccessibilityID.dismissSpeakError,
       HistoryAccessibilityID.row(id: id), HistoryAccessibilityID.delete(id: id),
+      HistoryAccessibilityID.speak(id: id), HistoryAccessibilityID.savePhrase(id: id),
+      HistoryAccessibilityID.speaking(id: id),
     ]
     #expect(Set(history).count == history.count)
     #expect(Set(history).isDisjoint(with: phrases))
