@@ -86,6 +86,27 @@ struct SwiftDataSettingsRepositoryTests {
     #expect(try storedHistoryCount(in: container) == 0)
   }
 
+  @Test func historyFlagPersistsAcrossFileStoreRelaunch() async throws {
+    let directory = try makeStoreDirectory()
+    defer { removeStoreDirectory(directory) }
+    let url = storeURL(in: directory)
+
+    let container = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let probe = TestStoreProbe()
+    let repository = makeRepository(container: container, probe: probe)
+    let disabled = try await repository.setHistoryEnabled(false)
+    #expect(probe.saveCount == 1)
+
+    let reopenedContainer = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let reopened = makeRepository(container: reopenedContainer)
+    let persisted = try await reopened.settings()
+    #expect(persisted == disabled)
+    #expect(!persisted.isHistoryEnabled)
+
+    let repeated = try await reopened.setHistoryEnabled(false)
+    #expect(repeated == disabled)
+  }
+
   @Test func damagedSettingsRowSurfacesAsCorruptedStore() async throws {
     let container = try PersistenceStoreFactory.makeInMemoryContainer()
     let context = ModelContext(container)
