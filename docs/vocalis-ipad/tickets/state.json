@@ -142,6 +142,12 @@
     "note": "R approved d7b3b73; 59 persistence tests",
     "status": "Done"
   },
+  "V2-T07": {
+    "agent": "A3",
+    "attempts": 1,
+    "note": "R approved 802551d; file protection + audits",
+    "status": "Done"
+  },
   "V2-T08": {
     "agent": "A1",
     "attempts": 1,
