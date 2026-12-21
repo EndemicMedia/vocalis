@@ -189,3 +189,30 @@
 "phraseSpeak.fallback.body" = "O texto continua na tela. Tente novamente ou verifique se há uma voz instalada nos Ajustes.";
 "phraseSpeak.fallback.retry" = "Tentar novamente";
 "phraseSpeak.fallback.retry.hint" = "Fala a frase novamente.";
+
+/* Ajustes de fala (V3-T06) */
+"settings.tts.section.title" = "Fala";
+"settings.tts.voice.label" = "Voz";
+"settings.tts.voice.hint" = "Escolhe a voz offline do sistema usada para falar.";
+"settings.tts.voice.automatic" = "Automática (melhor voz instalada)";
+"settings.tts.voice.none" = "Nenhuma voz offline do sistema está instalada. A fala fica indisponível até instalar uma voz neste iPad.";
+"settings.tts.voice.displayName" = "%@ (%@)";
+"settings.tts.voice.quality.standard" = "Padrão";
+"settings.tts.voice.quality.enhanced" = "Aprimorada";
+"settings.tts.voice.quality.premium" = "Premium";
+"settings.tts.rate.label" = "Velocidade da fala";
+"settings.tts.rate.hint" = "Muda a velocidade da fala. Vale para a próxima reprodução.";
+"settings.tts.rate.value" = "%d%%";
+"settings.tts.pitch.label" = "Tom";
+"settings.tts.pitch.hint" = "Muda o quão aguda ou grave a voz soa. Vale para a próxima reprodução.";
+"settings.tts.pitch.value" = "%.2f×";
+"settings.tts.ptbr.unavailable" = "Nenhuma voz offline de português do Brasil está instalada. %@ é usada no lugar.";
+"settings.tts.ptbr.none" = "Nenhuma voz offline de português do Brasil está instalada e nenhuma outra voz está disponível. Instale uma voz nos Ajustes do iPad para ouvir a fala.";
+"settings.tts.preview.action" = "Testar voz";
+"settings.tts.preview.hint" = "Fala uma amostra curta com a voz, a velocidade e o tom atuais.";
+"settings.tts.preview.stop" = "Parar teste";
+"settings.tts.preview.stop.hint" = "Para a amostra de voz.";
+"settings.tts.preview.sample.en" = "This is how the voice sounds.";
+"settings.tts.preview.sample.pt-BR" = "É assim que a voz soa.";
+"settings.tts.loading" = "Carregando vozes…";
+"settings.tts.error.settings" = "Não foi possível ler suas configurações salvas. Usando os padrões por enquanto.";
