@@ -136,6 +136,12 @@
     "note": "R reviewed; A0 accepted ownership and seed-format deviations; 15 seed tests",
     "status": "Done"
   },
+  "V2-T06": {
+    "agent": "A3",
+    "attempts": 1,
+    "note": "R approved d7b3b73; 59 persistence tests",
+    "status": "Done"
+  },
   "V2-T08": {
     "agent": "A1",
     "attempts": 1,
