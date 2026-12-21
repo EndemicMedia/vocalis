@@ -239,5 +239,16 @@ struct V3UITestConfigurationTests {
     ] {
       #expect(source.contains("\"\(identifier)\""), "missing output identifier \(identifier)")
     }
+
+    // E2E-03 family pins (V3-T12): the phrase row prefix, the deterministic
+    // history entry ID prefix and the V3 history row action suffixes.
+    #expect(source.contains("phrases-row-"), "missing phrase row identifier prefix")
+    let historyPrefix = String(LocalDataFixtures.historyID(1).uuidString.prefix(24))
+    #expect(
+      source.contains("\"\(historyPrefix)\""),
+      "history entry ID prefix drifted from LocalDataFixtures.historyID")
+    for action in ["speak", "save-phrase", "delete"] {
+      #expect(source.contains("\"\(action)\""), "missing history row action \(action)")
+    }
   }
 }

@@ -86,6 +86,26 @@ enum OutputCardUIText {
   static let retryAction = "Try again"
 }
 
+/// Phrase bank identifiers E2E-03 drives, pinned from
+/// `PhrasesAccessibilityID` (V2-T08) because `VocalisUITests` links no
+/// package product.
+enum PhrasesUIIdentifier {
+  static let add = "phrases-add"
+  static let form = "phrases-form"
+  static let formText = "phrases-form-text"
+  static let formSave = "phrases-form-save"
+  static let list = "phrases-list"
+  static let empty = "phrases-empty"
+}
+
+/// History row action suffixes of the V3 history UI (V3-T09), combined with
+/// an entry ID through ``V3UITestSupport/historyRowAction(_:entryID:)``.
+enum HistoryRowActionUI {
+  static let speak = "speak"
+  static let savePhrase = "save-phrase"
+  static let delete = "delete"
+}
+
 /// Launch configuration, element helpers and accessibility smoke assertions
 /// for the V3 output, TTS controls and history actions (V3-T11).
 ///
@@ -201,17 +221,26 @@ enum V3UITestSupport {
     }
   }
 
-  /// Asserts the status element shows `text` (the visible status is the
-  /// VoiceOver label, never a color-only change).
+  /// Asserts the status element eventually shows `text` (the visible status is
+  /// the VoiceOver label, never a color-only change).
   static func assertStatus(
     _ text: String,
     in app: XCUIApplication,
+    timeout: TimeInterval = timeout,
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
     let status = LocalDataUITest.element(
-      OutputCardUIIdentifier.status, in: app, file: file, line: line)
-    XCTAssertEqual(status.label, text, "Unexpected output status", file: file, line: line)
+      OutputCardUIIdentifier.status, in: app, timeout: timeout, file: file, line: line)
+    let expectation = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "label == %@", text), object: status)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [expectation], timeout: timeout),
+      .completed,
+      "Unexpected output status: expected '\(text)', got '\(status.label)'",
+      file: file,
+      line: line
+    )
   }
 
   /// Asserts the speaking state with its visible text.
@@ -263,9 +292,14 @@ enum V3UITestSupport {
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
-    XCTAssertTrue(
-      app.staticTexts[text].waitForExistence(timeout: timeout),
-      "Expected spoken text to stay visible on the card",
+    let spoken = LocalDataUITest.element(
+      OutputCardUIIdentifier.text, in: app, file: file, line: line)
+    let expectation = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "label == %@", text), object: spoken)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [expectation], timeout: timeout),
+      .completed,
+      "Expected output text '\(text)', got '\(spoken.label)'",
       file: file,
       line: line
     )
@@ -299,12 +333,64 @@ enum V3UITestSupport {
     )
   }
 
+  // MARK: Phrase bank
+
+  /// Identifier of the phrase row with `id`.
+  static func phraseRow(_ id: String) -> String {
+    "phrases-row-\(id)"
+  }
+
+  /// Adds a phrase through the phrase form and returns once it is listed.
+  static func addPhrase(
+    _ text: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    LocalDataUITest.tap(PhrasesUIIdentifier.add, in: app, file: file, line: line)
+    LocalDataUITest.element(PhrasesUIIdentifier.form, in: app, file: file, line: line)
+    LocalDataUITest.type(
+      text, into: PhrasesUIIdentifier.formText, in: app, file: file, line: line)
+    LocalDataUITest.tap(PhrasesUIIdentifier.formSave, in: app, file: file, line: line)
+    LocalDataUITest.element(PhrasesUIIdentifier.list, in: app, file: file, line: line)
+  }
+
   // MARK: History actions
+
+  /// Identifier of the `index`-th history entry a fake history repository
+  /// records in a run (`LocalDataFixtures/historyID(_:)`, namespace `H`).
+  static func historyEntryID(_ index: UInt64) -> String {
+    let digits = String(index)
+    return "48000000-0000-0000-0000-"
+      + String(repeating: "0", count: max(0, 12 - digits.count)) + digits
+  }
+
+  /// Container of the history row with `entryID`.
+  static func historyRow(_ entryID: String) -> String {
+    "history-row-\(entryID)"
+  }
 
   /// Identifier of a V3 history row action. `action` is the A1 suffix, for
   /// example `speak`, `save-phrase` or `delete`.
   static func historyRowAction(_ action: String, entryID: String) -> String {
     "history-row-\(entryID)-\(action)"
+  }
+
+  /// Asserts `text` is visible inside the container `identifier`.
+  static func assertText(
+    _ text: String,
+    inside identifier: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let container = LocalDataUITest.element(identifier, in: app, file: file, line: line)
+    XCTAssertTrue(
+      container.staticTexts[text].waitForExistence(timeout: timeout),
+      "Expected text '\(text)' inside '\(identifier)'",
+      file: file,
+      line: line
+    )
   }
 
   /// Asserts a history row action is a real, labeled touch target.
