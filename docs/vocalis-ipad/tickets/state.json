@@ -259,5 +259,29 @@
     "attempts": 1,
     "note": "R approved 91e0a57; 196 contract tests",
     "status": "Done"
+  },
+  "V4-T02": {
+    "agent": "A2",
+    "attempts": 1,
+    "note": "R reviewed; findings fixed",
+    "status": "Done"
+  },
+  "V4-T07": {
+    "agent": "A4",
+    "attempts": 1,
+    "note": "R reviewed; findings fixed",
+    "status": "Done"
+  },
+  "V4-T08": {
+    "agent": "A1",
+    "attempts": 1,
+    "note": "R reviewed; findings fixed",
+    "status": "Done"
+  },
+  "V4-T09": {
+    "agent": "A3",
+    "attempts": 1,
+    "note": "R reviewed; findings fixed",
+    "status": "Done"
   }
 }
