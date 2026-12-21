@@ -48,6 +48,10 @@ public protocol HistoryRepository: AppService {
 
   /// Records an utterance when history is on; stores nothing when it is off.
   ///
+  /// The repository assigns a new ID. ``HistoryEntry/createdAt`` is
+  /// ``HistoryDraft/spokenAt`` when the draft gives it, otherwise the append
+  /// time; the entry is ordered by ``HistoryEntry/createdAt`` as usual.
+  ///
   /// - Returns: ``HistoryAppendResult/recorded(_:)`` with the stored entry,
   ///   or ``HistoryAppendResult/historyDisabled``.
   /// - Throws: validation errors of ``HistoryDraft/validate()`` (checked
