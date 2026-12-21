@@ -30,9 +30,10 @@ public enum AppRunMode: String, Sendable, CaseIterable {
 /// through concrete types, and never downcast them.
 ///
 /// Each contract freeze ticket (V2 to V8) adds its service protocols to
-/// `Services/`. The same freeze ticket or that version's wiring ticket (V2-T02
-/// for the V2 repositories) adds one protocol-typed property per protocol here
-/// and lists it in ``services``, so the run-mode audit covers it.
+/// `Services/` and one protocol-typed property per protocol here (V2-T02
+/// wired the three V2 repositories). Passing a repository to the initializer
+/// also appends it to ``services``, so the run-mode audit always covers it;
+/// do not pass the same instance in both places.
 ///
 /// Shell UI state (``ShellViewModel``, ``StatusPresenter``) is not stored
 /// here. It is the same in both run modes, so UI tests exercise the real
@@ -41,19 +42,56 @@ public struct AppEnvironment: Sendable {
   /// Run mode chosen at launch.
   public let runMode: AppRunMode
 
-  /// Every service wired into this environment, in wiring order.
+  /// Every service wired into this environment, in wiring order: the
+  /// services passed explicitly first, then any wired repositories in
+  /// property order (phrase, history, settings).
   ///
   /// The composition root and tests audit this list against ``runMode``; see
   /// ``disallowedServices``.
   public let services: [any AppService]
 
-  /// Creates an environment for `runMode` that wires `services`.
+  /// Phrase bank storage (V2-T01 contract, wired in V2-T02), or `nil` when
+  /// this environment wires no phrase repository (the ``test`` fallback,
+  /// previews, and package-test helpers that wire no repositories).
+  public let phraseRepository: (any PhraseRepository)?
+
+  /// Utterance history storage (V2-T01 contract, wired in V2-T02), or `nil`
+  /// when unwired. Views must handle `nil` as "no history wired", never
+  /// force-unwrap.
+  public let historyRepository: (any HistoryRepository)?
+
+  /// Settings and profile-basics storage (V2-T01 contract, wired in V2-T02),
+  /// or `nil` when unwired. In a wired environment this is the same store
+  /// the ``historyRepository`` reads its history switch from.
+  public let settingsRepository: (any SettingsRepository)?
+
+  /// Creates an environment for `runMode` that wires `services` plus any
+  /// repositories passed here.
   ///
   /// The initializer does not reject services; call
   /// ``wiresOnlyAllowedServices`` to audit the result.
-  public init(runMode: AppRunMode, services: [any AppService] = []) {
+  public init(
+    runMode: AppRunMode,
+    services: [any AppService] = [],
+    phraseRepository: (any PhraseRepository)? = nil,
+    historyRepository: (any HistoryRepository)? = nil,
+    settingsRepository: (any SettingsRepository)? = nil
+  ) {
     self.runMode = runMode
-    self.services = services
+    var wired = services
+    if let phraseRepository {
+      wired.append(phraseRepository)
+    }
+    if let historyRepository {
+      wired.append(historyRepository)
+    }
+    if let settingsRepository {
+      wired.append(settingsRepository)
+    }
+    self.services = wired
+    self.phraseRepository = phraseRepository
+    self.historyRepository = historyRepository
+    self.settingsRepository = settingsRepository
   }
 
   /// `true` when every service is a fake and the app must not touch real
@@ -80,7 +118,8 @@ extension AppEnvironment {
   ///
   /// The safe default for previews and for any view tree that was not given an
   /// environment explicitly: forgetting to inject one never reaches a real
-  /// service. It wires no services, so it also serves as the fail-closed
-  /// fallback when a composed environment fails its audit.
+  /// service. It wires no services and no repositories, so it also serves
+  /// as the fail-closed fallback when a composed environment fails its
+  /// audit.
   public static let test = AppEnvironment(runMode: .test)
 }

@@ -1,5 +1,6 @@
 import SwiftUI
 import VocalisContracts
+import VocalisTestSupport
 import XCTest
 
 @testable import Vocalis
@@ -58,10 +59,31 @@ final class AppCompositionTests: XCTestCase {
     let environment = AppComposition.makeEnvironment(options: LaunchOptions(runMode: .live))
     XCTAssertFalse(environment.services.isEmpty)
     XCTAssertTrue(environment.wiresOnlyAllowedServices)
+    XCTAssertEqual(
+      environment.services.map(typeName(of:)),
+      [
+        "Vocalis.PlaceholderAppService",
+        "Vocalis.PlaceholderPhraseRepository",
+        "Vocalis.PlaceholderHistoryRepository",
+        "Vocalis.PlaceholderSettingsRepository",
+      ])
+    XCTAssertTrue(environment.phraseRepository is PlaceholderPhraseRepository)
+    XCTAssertTrue(environment.historyRepository is PlaceholderHistoryRepository)
+    XCTAssertTrue(environment.settingsRepository is PlaceholderSettingsRepository)
     for service in environment.services {
-      XCTAssertTrue(service is PlaceholderAppService, typeName(of: service))
       XCTAssertEqual(service.origin, .fake, typeName(of: service))
     }
+  }
+
+  func testLivePlaceholdersFailClosedUntilV2T04() async throws {
+    let environment = LiveComposition.makeEnvironment()
+    let phraseRepository = try XCTUnwrap(environment.phraseRepository)
+    let historyRepository = try XCTUnwrap(environment.historyRepository)
+    let settingsRepository = try XCTUnwrap(environment.settingsRepository)
+
+    await assertStorageFailure { _ = try await phraseRepository.allPhrases() }
+    await assertStorageFailure { _ = try await historyRepository.allHistoryEntries() }
+    await assertStorageFailure { _ = try await settingsRepository.settings() }
   }
 
   func testTestModeFlagsWireOnlyFakesFromTestSupport() {
@@ -93,8 +115,28 @@ final class AppCompositionTests: XCTestCase {
     XCTAssertTrue(environment.wiresOnlyAllowedServices)
     XCTAssertEqual(
       environment.services.map(typeName(of:)),
-      ["VocalisTestSupport.FakeAppService"]
-    )
+      [
+        "VocalisTestSupport.FakeAppService",
+        "VocalisTestSupport.FakePhraseRepository",
+        "VocalisTestSupport.FakeHistoryRepository",
+        "VocalisTestSupport.FakeSettingsRepository",
+      ])
+    XCTAssertTrue(environment.phraseRepository is VocalisTestSupport.FakePhraseRepository)
+    XCTAssertTrue(environment.historyRepository is VocalisTestSupport.FakeHistoryRepository)
+    XCTAssertTrue(environment.settingsRepository is VocalisTestSupport.FakeSettingsRepository)
+  }
+
+  func testTestCompositionSharesSettingsWithHistoryFake() async throws {
+    let environment = TestComposition.makeEnvironment()
+    let historyRepository = try XCTUnwrap(environment.historyRepository)
+    let settingsRepository = try XCTUnwrap(environment.settingsRepository)
+
+    _ = try await settingsRepository.setHistoryEnabled(false)
+    let result = try await historyRepository.appendHistoryEntry(
+      HistoryDraft(text: "Hello there", language: .english, source: .text))
+    XCTAssertEqual(result, .historyDisabled)
+    let entries = try await historyRepository.allHistoryEntries()
+    XCTAssertEqual(entries, [])
   }
 
   func testLiveCompositionWiresNoTestSupportType() {
@@ -126,6 +168,18 @@ final class AppCompositionTests: XCTestCase {
     XCTAssertTrue(audited.wiresOnlyAllowedServices)
   }
 
+  func testAuditFailsClosedOnLiveRepositoryInTestMode() {
+    let unsafe = AppEnvironment(runMode: .test, phraseRepository: LivePhraseRepositoryStub())
+    XCTAssertFalse(unsafe.wiresOnlyAllowedServices)
+
+    let audited = AppComposition.audited(unsafe)
+    XCTAssertTrue(audited.isTestMode)
+    XCTAssertTrue(audited.services.isEmpty)
+    XCTAssertNil(audited.phraseRepository)
+    XCTAssertNil(audited.historyRepository)
+    XCTAssertNil(audited.settingsRepository)
+  }
+
   func testAuditKeepsLiveServiceInLiveMode() {
     let audited = AppComposition.audited(
       AppEnvironment(runMode: .live, services: [RealServiceStub()])
@@ -150,9 +204,63 @@ final class AppCompositionTests: XCTestCase {
   private func typeName(of service: any AppService) -> String {
     String(reflecting: type(of: service))
   }
+
+  private func assertStorageFailure(
+    _ operation: () async throws -> Void,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) async {
+    do {
+      try await operation()
+      XCTFail("expected RepositoryError.storageFailure", file: file, line: line)
+    } catch let error as RepositoryError {
+      XCTAssertEqual(error, .storageFailure, file: file, line: line)
+    } catch {
+      XCTFail("unexpected error \(error)", file: file, line: line)
+    }
+  }
 }
 
 /// Stands in for a real service; only the audit tests use it.
 private struct RealServiceStub: AppService {
   var origin: ServiceOrigin { .live }
+}
+
+/// Stands in for a real phrase store; only the audit tests use it.
+private struct LivePhraseRepositoryStub: PhraseRepository {
+  var origin: ServiceOrigin { .live }
+
+  func phrases(matching filter: PhraseFilter) async throws(RepositoryError) -> [PhraseItem] {
+    throw .storageFailure
+  }
+
+  func addPhrase(
+    _ content: PhraseContent,
+    source: PhraseSource,
+    isFavorite: Bool
+  ) async throws(RepositoryError) -> PhraseItem {
+    throw .storageFailure
+  }
+
+  func updatePhrase(id: UUID, with content: PhraseContent) async throws(RepositoryError)
+    -> PhraseItem
+  {
+    throw .storageFailure
+  }
+
+  func setFavorite(_ isFavorite: Bool, forPhraseID id: UUID) async throws(RepositoryError)
+    -> PhraseItem
+  {
+    throw .storageFailure
+  }
+
+  func deletePhrase(id: UUID) async throws(RepositoryError) -> PhraseDeletion {
+    throw .storageFailure
+  }
+
+  func undoPhraseDeletion(_ deletion: PhraseDeletion) async throws(RepositoryError)
+    -> PhraseItem
+  {
+    throw .storageFailure
+  }
 }
