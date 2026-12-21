@@ -124,11 +124,22 @@
     "note": "R reviewed; L3 54 passed; error mapping documented",
     "status": "Done"
   },
+  "V2-T04": {
+    "agent": "A3",
+    "attempts": 1,
+    "note": "R reviewed; A0 accepted wiring exception; L3 57 passed",
+    "status": "Done"
+  },
   "V2-T08": {
     "agent": "A1",
     "attempts": 1,
     "note": "R approved e97b989; L0/L1 green",
     "status": "Done"
+  },
+  "V2-T09": {
+    "agent": "A1",
+    "attempts": 1,
+    "status": "In Progress"
   },
   "V2-T10": {
     "agent": "A4",
