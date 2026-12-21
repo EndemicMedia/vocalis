@@ -21,8 +21,9 @@ public actor FakeSettingsRepository: SettingsRepository {
   public private(set) var writeCount = 0
 
   /// Creates the fake holding `settings`.
-  public init(settings: AppSettings = LocalDataFixtures.defaultSettings) {
-    self.current = settings
+  public init(settings: AppSettings = UITestLocalDataConfiguration.current.settingsSeed) {
+    self.current = UITestLocalDataConfiguration.current.load(
+      AppSettings.self, fileName: UITestLocalDataConfiguration.settingsFileName, seed: settings)
   }
 
   /// Queues `error` for the next `operation` call. See
@@ -60,6 +61,7 @@ public actor FakeSettingsRepository: SettingsRepository {
     }
     current = AppSettings(isHistoryEnabled: isEnabled, profile: current.profile)
     writeCount += 1
+    persist()
     return current
   }
 
@@ -74,6 +76,13 @@ public actor FakeSettingsRepository: SettingsRepository {
     }
     current = AppSettings(isHistoryEnabled: current.isHistoryEnabled, profile: profile)
     writeCount += 1
+    persist()
     return current
+  }
+
+  /// Writes the current settings to the UI-test store, when one is configured.
+  private func persist() {
+    UITestLocalDataConfiguration.current.save(
+      current, fileName: UITestLocalDataConfiguration.settingsFileName)
   }
 }

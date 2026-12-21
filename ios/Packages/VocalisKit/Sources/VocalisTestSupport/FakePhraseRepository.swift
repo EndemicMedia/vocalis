@@ -32,11 +32,13 @@ public actor FakePhraseRepository: PhraseRepository {
   /// Creates the fake holding `phrases`. Later items replace earlier items
   /// with the same ID.
   public init(
-    phrases: [PhraseItem] = [],
+    phrases: [PhraseItem] = UITestLocalDataConfiguration.current.phraseSeed,
     startDate: Date = LocalDataFixtures.referenceDate,
     timeStep: TimeInterval = 1
   ) {
-    self.storage = Dictionary(phrases.map { ($0.id, $0) }) { _, last in last }
+    let stored = UITestLocalDataConfiguration.current.load(
+      [PhraseItem].self, fileName: UITestLocalDataConfiguration.phrasesFileName, seed: phrases)
+    self.storage = Dictionary(stored.map { ($0.id, $0) }) { _, last in last }
     self.now = startDate
     self.timeStep = timeStep
   }
@@ -102,6 +104,7 @@ public actor FakePhraseRepository: PhraseRepository {
     )
     storage[phrase.id] = phrase
     writeCount += 1
+    persist()
     return phrase
   }
 
@@ -127,6 +130,7 @@ public actor FakePhraseRepository: PhraseRepository {
     )
     storage[id] = updated
     writeCount += 1
+    persist()
     return updated
   }
 
@@ -151,6 +155,7 @@ public actor FakePhraseRepository: PhraseRepository {
     )
     storage[id] = updated
     writeCount += 1
+    persist()
     return updated
   }
 
@@ -166,6 +171,7 @@ public actor FakePhraseRepository: PhraseRepository {
     storage[id] = nil
     pendingDeletions[deletion.id] = deletion
     writeCount += 1
+    persist()
     return deletion
   }
 
@@ -180,7 +186,14 @@ public actor FakePhraseRepository: PhraseRepository {
     pendingDeletions[deletion.id] = nil
     storage[deletion.phrase.id] = deletion.phrase
     writeCount += 1
+    persist()
     return deletion.phrase
+  }
+
+  /// Writes the current bank to the UI-test store, when one is configured.
+  private func persist() {
+    UITestLocalDataConfiguration.current.save(
+      storedPhrases(), fileName: UITestLocalDataConfiguration.phrasesFileName)
   }
 
   private func stored(_ id: UUID) throws(RepositoryError) -> PhraseItem {

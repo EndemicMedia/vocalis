@@ -112,7 +112,14 @@ public struct HistoryView: View {
       titleVisibility: .visible
     ) {
       Button(strings.deleteConfirmAction, role: .destructive) {
-        Task { _ = await viewModel.confirmPendingDeletion() }
+        // Capture before the Task runs: dismissing the dialog clears the
+        // pending entry through the isPresented binding, and the task would
+        // otherwise find nothing to delete.
+        let entry = viewModel.entryPendingDeletion
+        Task {
+          guard let entry else { return }
+          _ = await viewModel.deleteEntry(id: entry.id)
+        }
       }
       .accessibilityIdentifier(HistoryAccessibilityID.deleteConfirm)
       Button(strings.cancelAction, role: .cancel) {
