@@ -169,6 +169,7 @@
   "V2-T11": {
     "agent": "A4",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "A0 accepted confirm-dialog exception; V2 runner 15 passed; L3 59",
+    "status": "Done"
   }
 }
