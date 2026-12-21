@@ -229,7 +229,9 @@ enum LocalDataUITest {
     line: UInt = #line
   ) {
     XCTAssertTrue(
-      app.staticTexts[text].waitForExistence(timeout: timeout),
+      app.descendants(matching: .any).matching(
+        NSPredicate(format: "label == %@", text)
+      ).firstMatch.waitForExistence(timeout: timeout),
       "Expected text '\(text)' to exist",
       file: file,
       line: line
