@@ -98,8 +98,18 @@ public actor FakeTTSService: TTSService {
   /// - Parameters:
   ///   - speechDuration: Playback length for unscripted calls;
   ///     ``Duration/zero`` completes inside the call.
-  public init(speechDuration: Duration = .zero) {
+  public init(
+    speechDuration: Duration = .zero,
+    speakFailure: TTSError? = nil,
+    replayFailure: TTSError? = nil
+  ) {
     self.speechDuration = speechDuration
+    if let speakFailure {
+      speakResponses.append(.failure(speakFailure))
+    }
+    if let replayFailure {
+      replayResponses.append(.failure(replayFailure))
+    }
   }
 
   /// Sets how long the next and later unscripted playbacks wait.

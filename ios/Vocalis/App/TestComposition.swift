@@ -17,8 +17,9 @@ enum TestComposition {
     let settingsRepository = FakeSettingsRepository()
     let historyRepository = FakeHistoryRepository(settings: settingsRepository)
     let phraseRepository = FakePhraseRepository()
-    let ttsService = FakeTTSService()
-    let ttsVoiceCatalog = FakeTTSVoiceCatalog()
+    let ttsConfiguration = UITestTTSConfiguration.current
+    let ttsService = ttsConfiguration.makeTTSService()
+    let ttsVoiceCatalog = ttsConfiguration.makeVoiceCatalog()
     return AppEnvironment(
       runMode: .test,
       services: [FakeAppService()],
