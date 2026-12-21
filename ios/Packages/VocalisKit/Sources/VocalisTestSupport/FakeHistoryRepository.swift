@@ -13,7 +13,13 @@ import VocalisContracts
 /// serializes calls only as far as actor isolation does; tests drive it
 /// sequentially.
 ///
-/// Scriptable delays and error injection are A4 additions (V2-T10).
+/// Scriptable delays and error injection follow ``ScriptedCallBehavior``.
+/// A scripted error on ``FakeRepositoryOperation/historyAppend`` fires
+/// before validation, before the history-enabled check, and before any
+/// mutation, so ``disabledAppendCount`` does not move for a failed call.
+/// Scripting ``FakeRepositoryOperation/settingsRead`` on the injected
+/// settings fake also fails appends, because the append reads the switch
+/// from that fake on every call.
 public actor FakeHistoryRepository: HistoryRepository {
   /// Always ``ServiceOrigin/fake``.
   public nonisolated var origin: ServiceOrigin { .fake }
@@ -26,6 +32,7 @@ public actor FakeHistoryRepository: HistoryRepository {
   private var now: Date
   private let timeStep: TimeInterval
   private var entryCounter: UInt64 = 0
+  private let behavior = ScriptedCallBehavior()
 
   /// Number of appends refused because history was off. Nothing else about
   /// them is kept: not their text, not their count per text.
@@ -63,16 +70,40 @@ public actor FakeHistoryRepository: HistoryRepository {
     storedEntries().map(\.text)
   }
 
-  public func historyEntries(matching filter: HistoryFilter) throws(RepositoryError)
+  /// Queues `error` for the next `operation` call. See
+  /// ``ScriptedCallBehavior``.
+  public func injectError(_ error: RepositoryError, for operation: FakeRepositoryOperation) async {
+    await behavior.injectError(error, for: operation)
+  }
+
+  /// Suspends every `operation` call for `duration`. See
+  /// ``ScriptedCallBehavior``.
+  public func setDelay(_ duration: Duration, for operation: FakeRepositoryOperation) async {
+    await behavior.setDelay(duration, for: operation)
+  }
+
+  /// Number of `operation` calls seen so far.
+  public func callCount(for operation: FakeRepositoryOperation) async -> Int {
+    await behavior.callCount(for: operation)
+  }
+
+  /// Drops every queued error and delay; call counts are kept.
+  public func clearScriptedCalls() async {
+    await behavior.clearScriptedCalls()
+  }
+
+  public func historyEntries(matching filter: HistoryFilter) async throws(RepositoryError)
     -> [HistoryEntry]
   {
-    storedEntries().filter(filter.includes)
+    try await behavior.prepare(.historyList)
+    return storedEntries().filter(filter.includes)
   }
 
   @discardableResult
   public func appendHistoryEntry(_ draft: HistoryDraft) async throws(RepositoryError)
     -> HistoryAppendResult
   {
+    try await behavior.prepare(.historyAppend)
     try draft.validate()
     guard try await settingsRepository.isHistoryEnabled() else {
       disabledAppendCount += 1
@@ -93,14 +124,16 @@ public actor FakeHistoryRepository: HistoryRepository {
     return .recorded(entry)
   }
 
-  public func deleteHistoryEntry(id: UUID) throws(RepositoryError) {
+  public func deleteHistoryEntry(id: UUID) async throws(RepositoryError) {
+    try await behavior.prepare(.historyDelete)
     guard let index = storage.firstIndex(where: { $0.id == id }) else {
       throw .notFound(id: id)
     }
     storage.remove(at: index)
   }
 
-  public func clearHistory() throws(RepositoryError) {
+  public func clearHistory() async throws(RepositoryError) {
+    try await behavior.prepare(.historyClear)
     storage.removeAll()
   }
 }

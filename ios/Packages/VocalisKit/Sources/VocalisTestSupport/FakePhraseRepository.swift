@@ -9,7 +9,10 @@ import VocalisContracts
 /// every write that stamps a time. Filtering, ordering and validation use the
 /// shared contract helpers, so results match the frozen rules exactly.
 ///
-/// Scriptable delays and error injection are A4 additions (V2-T10).
+/// Scriptable delays and error injection follow ``ScriptedCallBehavior``:
+/// call ``injectError(_:for:)`` / ``setDelay(_:for:)`` before the operation
+/// under test; a scripted error fires before validation and mutation, so a
+/// failed call always leaves the store unchanged.
 public actor FakePhraseRepository: PhraseRepository {
   /// Always ``ServiceOrigin/fake``.
   public nonisolated var origin: ServiceOrigin { .fake }
@@ -20,6 +23,7 @@ public actor FakePhraseRepository: PhraseRepository {
   private let timeStep: TimeInterval
   private var phraseCounter: UInt64 = 0
   private var deletionCounter: UInt64 = 0
+  private let behavior = ScriptedCallBehavior()
 
   /// Number of calls that changed stored data. No-ops and failed calls do
   /// not count.
@@ -47,8 +51,33 @@ public actor FakePhraseRepository: PhraseRepository {
     pendingDeletions.count
   }
 
-  public func phrases(matching filter: PhraseFilter) throws(RepositoryError) -> [PhraseItem] {
-    storedPhrases().filter(filter.includes)
+  /// Queues `error` for the next `operation` call. See
+  /// ``ScriptedCallBehavior``.
+  public func injectError(_ error: RepositoryError, for operation: FakeRepositoryOperation) async {
+    await behavior.injectError(error, for: operation)
+  }
+
+  /// Suspends every `operation` call for `duration`. See
+  /// ``ScriptedCallBehavior``.
+  public func setDelay(_ duration: Duration, for operation: FakeRepositoryOperation) async {
+    await behavior.setDelay(duration, for: operation)
+  }
+
+  /// Number of `operation` calls seen so far.
+  public func callCount(for operation: FakeRepositoryOperation) async -> Int {
+    await behavior.callCount(for: operation)
+  }
+
+  /// Drops every queued error and delay; call counts are kept.
+  public func clearScriptedCalls() async {
+    await behavior.clearScriptedCalls()
+  }
+
+  public func phrases(matching filter: PhraseFilter) async throws(RepositoryError)
+    -> [PhraseItem]
+  {
+    try await behavior.prepare(.phraseList)
+    return storedPhrases().filter(filter.includes)
   }
 
   @discardableResult
@@ -56,7 +85,8 @@ public actor FakePhraseRepository: PhraseRepository {
     _ content: PhraseContent,
     source: PhraseSource,
     isFavorite: Bool
-  ) throws(RepositoryError) -> PhraseItem {
+  ) async throws(RepositoryError) -> PhraseItem {
+    try await behavior.prepare(.phraseAdd)
     try content.validate()
     phraseCounter += 1
     let date = tick()
@@ -76,9 +106,10 @@ public actor FakePhraseRepository: PhraseRepository {
   }
 
   @discardableResult
-  public func updatePhrase(id: UUID, with content: PhraseContent) throws(RepositoryError)
+  public func updatePhrase(id: UUID, with content: PhraseContent) async throws(RepositoryError)
     -> PhraseItem
   {
+    try await behavior.prepare(.phraseUpdate)
     try content.validate()
     let current = try stored(id)
     guard current.content != content else {
@@ -100,9 +131,10 @@ public actor FakePhraseRepository: PhraseRepository {
   }
 
   @discardableResult
-  public func setFavorite(_ isFavorite: Bool, forPhraseID id: UUID) throws(RepositoryError)
+  public func setFavorite(_ isFavorite: Bool, forPhraseID id: UUID) async throws(RepositoryError)
     -> PhraseItem
   {
+    try await behavior.prepare(.phraseSetFavorite)
     let current = try stored(id)
     guard current.isFavorite != isFavorite else {
       return current
@@ -123,7 +155,8 @@ public actor FakePhraseRepository: PhraseRepository {
   }
 
   @discardableResult
-  public func deletePhrase(id: UUID) throws(RepositoryError) -> PhraseDeletion {
+  public func deletePhrase(id: UUID) async throws(RepositoryError) -> PhraseDeletion {
+    try await behavior.prepare(.phraseDelete)
     let current = try stored(id)
     deletionCounter += 1
     let deletion = PhraseDeletion(
@@ -137,9 +170,10 @@ public actor FakePhraseRepository: PhraseRepository {
   }
 
   @discardableResult
-  public func undoPhraseDeletion(_ deletion: PhraseDeletion) throws(RepositoryError)
+  public func undoPhraseDeletion(_ deletion: PhraseDeletion) async throws(RepositoryError)
     -> PhraseItem
   {
+    try await behavior.prepare(.phraseUndo)
     guard pendingDeletions[deletion.id] == deletion, storage[deletion.phrase.id] == nil else {
       throw .undoUnavailable
     }
