@@ -162,8 +162,8 @@
   },
   "V2-T10": {
     "agent": "A4",
-    "attempts": 1,
-    "note": "Reset after failed dispatch; no work landed",
-    "status": "Todo"
+    "attempts": 2,
+    "note": "R approved bc46c2e; L1 474 tests, L3 59 passed",
+    "status": "Done"
   }
 }
