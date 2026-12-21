@@ -117,6 +117,145 @@ struct SwiftDataHistoryRepositoryTests {
     #expect(repository.origin == .live)
   }
 
+  @Test func fileStoreKeepsHistoryAcrossRelaunchAndDeletesDurably() async throws {
+    let directory = try makeStoreDirectory()
+    defer { removeStoreDirectory(directory) }
+    let url = storeURL(in: directory)
+
+    let firstContainer = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let firstRepository = makeRepository(container: firstContainer)
+    let firstResult = try await firstRepository.appendHistoryEntry(
+      HistoryDraft(text: "First entry", language: .english, source: .text))
+    let first = try #require(firstResult.entry)
+    let secondResult = try await firstRepository.appendHistoryEntry(
+      HistoryDraft(text: "Segunda entrada", language: .brazilianPortuguese, source: .speech))
+    let second = try #require(secondResult.entry)
+    try await firstRepository.deleteHistoryEntry(id: first.id)
+
+    let secondContainer = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let secondRepository = makeRepository(container: secondContainer)
+    #expect(try await secondRepository.allHistoryEntries() == [second])
+
+    try await secondRepository.deleteHistoryEntry(id: second.id)
+    let thirdContainer = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let thirdRepository = makeRepository(container: thirdContainer)
+    #expect(try await thirdRepository.allHistoryEntries().isEmpty)
+  }
+
+  @Test func fileStoreDisabledHistoryStoresNoTextAnywhereAndReenablesClean() async throws {
+    let directory = try makeStoreDirectory()
+    defer { removeStoreDirectory(directory) }
+    let url = storeURL(in: directory)
+    let keptText = "Kept entry"
+    let refusedText = "Never stored secret"
+    let anotherRefusedText = "Another secret"
+
+    let firstContainer = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let probe = TestStoreProbe()
+    let repository = makeRepository(container: firstContainer, probe: probe)
+    let keptResult = try await repository.appendHistoryEntry(
+      HistoryDraft(text: keptText, language: .english, source: .text))
+    let kept = try #require(keptResult.entry)
+    _ = try await repository.setHistoryEnabled(false)
+    let savesBeforeDisabledAppends = probe.saveCount
+
+    let refused = try await repository.appendHistoryEntry(
+      HistoryDraft(text: refusedText, language: .english, source: .speech))
+    #expect(refused == .historyDisabled)
+    let anotherRefused = try await repository.appendHistoryEntry(
+      HistoryDraft(text: anotherRefusedText, language: .english, source: .text))
+    #expect(anotherRefused == .historyDisabled)
+    #expect(probe.saveCount == savesBeforeDisabledAppends)
+
+    #expect(try storedHistoryTexts(in: firstContainer) == [keptText])
+    #expect(try storedSettings(in: firstContainer)?.isHistoryEnabled == false)
+    let bytesWhileDisabled = try storeDirectoryBytes(at: directory)
+    // Positive control: the scan sees text that was stored.
+    #expect(containsUTF8(keptText, in: bytesWhileDisabled))
+    #expect(!containsUTF8(refusedText, in: bytesWhileDisabled))
+    #expect(!containsUTF8(anotherRefusedText, in: bytesWhileDisabled))
+
+    let secondContainer = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let secondRepository = makeRepository(container: secondContainer)
+    let settingsAfterRelaunch = try await secondRepository.settings()
+    #expect(!settingsAfterRelaunch.isHistoryEnabled)
+    #expect(try await secondRepository.allHistoryEntries() == [kept])
+
+    // Deleting and clearing keep working while history is off.
+    try await secondRepository.deleteHistoryEntry(id: kept.id)
+    let thirdContainer = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let thirdRepository = makeRepository(container: thirdContainer)
+    #expect(try await thirdRepository.allHistoryEntries().isEmpty)
+
+    _ = try await thirdRepository.setHistoryEnabled(true)
+    let freshResult = try await thirdRepository.appendHistoryEntry(
+      HistoryDraft(text: "Fresh start", language: .english, source: .text))
+    #expect(freshResult.entry != nil)
+    #expect(try await thirdRepository.allHistoryEntries().map(\.text) == ["Fresh start"])
+  }
+
+  @Test func reenablingHistoryShowsNoPhantomEntriesFromDisabledPeriod() async throws {
+    let container = try PersistenceStoreFactory.makeInMemoryContainer()
+    let repository = makeRepository(container: container)
+    let keptResult = try await repository.appendHistoryEntry(
+      HistoryDraft(text: "Kept entry", language: .english, source: .text))
+    let kept = try #require(keptResult.entry)
+
+    _ = try await repository.setHistoryEnabled(false)
+    for text in ["Phantom one", "Phantom two"] {
+      let refused = try await repository.appendHistoryEntry(
+        HistoryDraft(text: text, language: .english, source: .text))
+      #expect(refused == .historyDisabled)
+    }
+
+    _ = try await repository.setHistoryEnabled(true)
+    #expect(try await repository.allHistoryEntries() == [kept])
+
+    _ = try await repository.appendHistoryEntry(
+      HistoryDraft(text: "Fresh start", language: .english, source: .text))
+    #expect(try await repository.allHistoryEntries().map(\.text) == ["Fresh start", "Kept entry"])
+    #expect(try storedHistoryCount(in: container) == 2)
+  }
+
+  @Test func fileStoreRetentionLimitTrimsDurably() async throws {
+    let directory = try makeStoreDirectory()
+    defer { removeStoreDirectory(directory) }
+    let url = storeURL(in: directory)
+
+    let container = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let probe = TestStoreProbe()
+    let repository = makeRepository(container: container, retentionLimit: 2, probe: probe)
+    for text in ["One", "Two", "Three"] {
+      _ = try await repository.appendHistoryEntry(
+        HistoryDraft(text: text, language: .english, source: .text))
+    }
+    #expect(try storedHistoryTexts(in: container) == ["Three", "Two"])
+
+    let reopenedContainer = try PersistenceStoreFactory.makeContainer(storeURL: url)
+    let reopened = makeRepository(container: reopenedContainer, retentionLimit: 2, probe: probe)
+    #expect(try await reopened.allHistoryEntries().map(\.text) == ["Three", "Two"])
+    _ = try await reopened.appendHistoryEntry(
+      HistoryDraft(text: "Four", language: .english, source: .text))
+    #expect(try await reopened.allHistoryEntries().map(\.text) == ["Four", "Three"])
+  }
+
+  @Test func saveAsPhraseWorksForExistingEntryWhileHistoryIsDisabled() async throws {
+    let container = try PersistenceStoreFactory.makeInMemoryContainer()
+    let repository = makeRepository(container: container)
+    let result = try await repository.appendHistoryEntry(
+      HistoryDraft(text: "Save me", language: .brazilianPortuguese, source: .speech))
+    let entry = try #require(result.entry)
+    _ = try await repository.setHistoryEnabled(false)
+
+    let phrase = try await repository.savePhrase(from: entry, isFavorite: true)
+    #expect(phrase.text == entry.text)
+    #expect(phrase.language == entry.language)
+    #expect(phrase.source == .savedFromUtterance)
+    #expect(phrase.isFavorite)
+    #expect(try await repository.allPhrases() == [phrase])
+    #expect(try await repository.allHistoryEntries() == [entry])
+  }
+
   @Test func damagedRowSurfacesAsCorruptedStore() async throws {
     let container = try PersistenceStoreFactory.makeInMemoryContainer()
     let context = ModelContext(container)

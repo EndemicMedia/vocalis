@@ -134,3 +134,51 @@ func storedSettings(in container: ModelContainer) throws -> AppSettings? {
   let records = try context.fetch(FetchDescriptor<VocalisSchemaV1.SettingsRecord>())
   return records.first?.appSettings
 }
+
+// MARK: - File stores
+
+/// Creates an empty temporary directory for one file-store test. The caller
+/// removes it with ``removeStoreDirectory(_:)``.
+func makeStoreDirectory() throws -> URL {
+  let directory = FileManager.default.temporaryDirectory
+    .appending(path: "vocalis-test-\(UUID().uuidString)", directoryHint: .isDirectory)
+  try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+  return directory
+}
+
+/// Removes a directory made by ``makeStoreDirectory()`` and everything in it.
+func removeStoreDirectory(_ directory: URL) {
+  try? FileManager.default.removeItem(at: directory)
+}
+
+/// Store file URL inside a directory made by ``makeStoreDirectory()``.
+func storeURL(in directory: URL) -> URL {
+  directory.appending(path: "Vocalis.store", directoryHint: .notDirectory)
+}
+
+/// Every byte of every regular file under `directory`, including the store's
+/// `-wal` and `-shm` sidecars. The disabled-mode no-text test inspects this.
+func storeDirectoryBytes(at directory: URL) throws -> Data {
+  guard
+    let enumerator = FileManager.default.enumerator(
+      at: directory,
+      includingPropertiesForKeys: [.isRegularFileKey]
+    )
+  else {
+    return Data()
+  }
+  var bytes = Data()
+  for case let fileURL as URL in enumerator {
+    let isRegularFile = try fileURL.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile
+    guard isRegularFile == true else {
+      continue
+    }
+    bytes.append(try Data(contentsOf: fileURL))
+  }
+  return bytes
+}
+
+/// Whether `text` occurs as UTF-8 bytes in `data`.
+func containsUTF8(_ text: String, in data: Data) -> Bool {
+  data.range(of: Data(text.utf8)) != nil
+}
