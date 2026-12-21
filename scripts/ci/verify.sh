@@ -10,7 +10,7 @@
 # E2E-01 + accessibility smoke) and must stay green unchanged through V2;
 # the V2 runner for E2E-02/E2E-02b lands with V2-T11 (A4-owned scripts/e2e/)
 # and plugs into level_l4/level_l5 then, without retiring the V1 IDs.
-# V2 branch integration order (merge into integration/v2 in this sequence):
+# V2 branch integration order (merge into main in this sequence):
 #   V2-T01 contracts freeze -> V2-T02 wiring/CI -> V2-T03 schema ->
 #   V2-T04 repositories -> V2-T05 seed -> V2-T06 history ->
 #   V2-T07 data protection -> V2-T08/V2-T09 UI -> V2-T10/V2-T11 tests ->
@@ -41,13 +41,7 @@ level_l0() {
   xcrun swift build --package-path ios/Packages/VocalisKit
   bash scripts/ci/check-deps.sh
   if [ -z "${BASE_BRANCH:-}" ]; then
-    BRANCH="$(git branch --show-current 2>/dev/null || true)"
-    if [[ "$BRANCH" =~ ^swarm/(V[0-9]+)- ]]; then
-      VERSION="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
-      BASE_BRANCH="integration/$VERSION"
-    else
-      BASE_BRANCH="integration/v0"
-    fi
+    BASE_BRANCH="main"
     if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
       BASE_BRANCH="origin/$BASE_BRANCH"
     fi

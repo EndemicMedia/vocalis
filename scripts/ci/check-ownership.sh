@@ -14,23 +14,10 @@ BRANCH_ARG="${1:-}"
 TARGET_BRANCH=""
 if [[ "$BRANCH_ARG" =~ ^swarm/ ]]; then
   TARGET_BRANCH="$BRANCH_ARG"
-  if [[ "$BRANCH_ARG" =~ ^swarm/(V[0-9]+)- ]]; then
-    VERSION="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
-    BASE="integration/$VERSION"
-  else
-    BASE="integration/v0"
-  fi
-else
-  BASE="${BRANCH_ARG:-}"
-  if [ -z "$BASE" ]; then
-    CURRENT="$(git branch --show-current 2>/dev/null || true)"
-    if [[ "$CURRENT" =~ ^swarm/(V[0-9]+)- ]]; then
-      VERSION="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
-      BASE="integration/$VERSION"
-    else
-      BASE="integration/v0"
-    fi
-  fi
+fi
+BASE="${BRANCH_ARG:-}"
+if [[ "$BASE" =~ ^swarm/ ]] || [ -z "$BASE" ]; then
+  BASE="main"
 fi
 
 if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then

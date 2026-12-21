@@ -86,8 +86,8 @@ public struct PhrasesView: View {
             Image(systemName: "plus")
               .accessibilityHidden(true)
           }
-          .vocalisTouchTarget(primary: true)
         }
+        .vocalisTouchTarget(primary: true)
         .accessibilityLabel(Text(verbatim: strings.addTitle))
         .accessibilityHint(Text(verbatim: strings.addHint))
         .accessibilityIdentifier(PhrasesAccessibilityID.add)
