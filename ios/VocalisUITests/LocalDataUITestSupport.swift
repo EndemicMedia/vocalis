@@ -118,8 +118,12 @@ enum LocalDataUITest {
   ) -> XCUIElement {
     let query = app.descendants(matching: .any).matching(identifier: identifier)
     let element = query.element(boundBy: 0)
+    let exists = element.waitForExistence(timeout: timeout)
+    if !exists {
+      print("TREE-DUMP after missing '\(identifier)':\n\(app.debugDescription)")
+    }
     XCTAssertTrue(
-      element.waitForExistence(timeout: timeout),
+      exists,
       "Expected element '\(identifier)' to exist",
       file: file,
       line: line

@@ -33,7 +33,7 @@ final class E2E03SpeakHistoryTests: XCTestCase {
   /// speaking.
   @MainActor
   private func speakPhrase(in app: XCUIApplication) {
-    LocalDataUITest.tap(V3UITestSupport.phraseRow(LocalDataUITest.firstPhraseID), in: app)
+    LocalDataUITest.tap(V3UITestSupport.phraseSpeak(LocalDataUITest.firstPhraseID), in: app)
     V3UITestSupport.outputCard(in: app)
     V3UITestSupport.assertSpeaking(in: app)
     V3UITestSupport.assertSpokenText(phraseText, in: app)
@@ -62,13 +62,12 @@ final class E2E03SpeakHistoryTests: XCTestCase {
     LocalDataUITest.tap(OutputCardUIIdentifier.stop, in: app)
     V3UITestSupport.assertPaused(in: app)
 
+    // Close the speak sheet before navigating.
+    V3UITestSupport.dismissSpeakSheet(in: app)
+
     // Exactly one history entry: the speak, not the replay, is recorded.
     LocalDataUITest.open(.history, in: app)
-    let firstEntry = V3UITestSupport.historyRow(V3UITestSupport.historyEntryID(1))
-    LocalDataUITest.element(firstEntry, in: app)
-    V3UITestSupport.assertText(phraseText, inside: firstEntry, in: app)
-    LocalDataUITest.assertAbsent(
-      V3UITestSupport.historyRow(V3UITestSupport.historyEntryID(2)), in: app)
+    V3UITestSupport.assertExactlyOneHistoryRow(containing: phraseText, in: app)
   }
 
   /// Offline/airplane-mode variant of E2E-03: the same speak flow works with

@@ -96,6 +96,8 @@ enum PhrasesUIIdentifier {
   static let formSave = "phrases-form-save"
   static let list = "phrases-list"
   static let empty = "phrases-empty"
+  static let speakSheet = "phrases-speak-sheet"
+  static let speakDone = "phrases-speak-done"
 }
 
 /// History row action suffixes of the V3 history UI (V3-T09), combined with
@@ -207,8 +209,15 @@ enum V3UITestSupport {
   // MARK: Output card
 
   /// The unique output card.
+  ///
+  /// The speech sheet is the exposed container on iOS 27.3: SwiftUI flattens
+  /// the card's own `output-card` container identifier into its parent, so the
+  /// sheet identifier (`phrases-speak-sheet`) is the stable hook. The card's
+  /// `output-status`, `output-text`, `output-stop` and `output-replay` children
+  /// remain assertable.
   static func outputCard(in app: XCUIApplication) -> XCUIElement {
-    LocalDataUITest.element(OutputCardUIIdentifier.card, in: app, timeout: launchTimeout)
+    LocalDataUITest.element(
+      PhrasesUIIdentifier.speakSheet, in: app, timeout: launchTimeout)
   }
 
   /// Asserts the card is mounted and its status, text, stop and replay
@@ -338,6 +347,65 @@ enum V3UITestSupport {
   /// Identifier of the phrase row with `id`.
   static func phraseRow(_ id: String) -> String {
     "phrases-row-\(id)"
+  }
+
+  /// Asserts exactly one history row exists and contains `text`.
+  ///
+  /// Rows are created with fresh store-assigned IDs, so match the row
+  /// identifier shape, not a fixed UUID.
+  static func assertExactlyOneHistoryRow(
+    containing text: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let rows = app.descendants(matching: .any).matching(
+      NSPredicate(format: "identifier MATCHES %@", "history-row-[0-9A-Fa-f-]{36}")
+    )
+    XCTAssertEqual(rows.count, 1, "expected exactly one history row", file: file, line: line)
+    let row = rows.firstMatch
+    XCTAssertTrue(
+      row.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.exists,
+      "expected '\(text)' inside the history row",
+      file: file,
+      line: line
+    )
+  }
+
+  /// Closes the speak sheet. The toolbar Done button is exposed twice (a
+  /// wrapper and the button), so tap the first button match instead of the
+  /// unique-element helper.
+  static func dismissSpeakSheet(
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let done = app.buttons[PhrasesUIIdentifier.speakDone].firstMatch
+    XCTAssertTrue(done.waitForExistence(timeout: timeout), "Done not found", file: file, line: line)
+    done.tap()
+  }
+
+  /// Asserts a phrase with `text` exists anywhere in the phrases list.
+  static func assertPhraseText(
+    _ text: String,
+    in app: XCUIApplication,
+    timeout: TimeInterval = timeout,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let predicate = NSPredicate(format: "label == %@", text)
+    let element = app.staticTexts.matching(predicate).firstMatch
+    XCTAssertTrue(
+      element.waitForExistence(timeout: timeout),
+      "expected phrase text '\(text)' in the phrases list",
+      file: file,
+      line: line
+    )
+  }
+
+  /// Speak trigger of a phrase row (the row summary button).
+  static func phraseSpeak(_ id: String) -> String {
+    "phrases-row-\(id)-speak"
   }
 
   /// Adds a phrase through the phrase form and returns once it is listed.

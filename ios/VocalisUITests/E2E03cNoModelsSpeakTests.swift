@@ -40,7 +40,7 @@ final class E2E03cNoModelsSpeakTests: XCTestCase {
     )
 
     // Direct phrase speak works without any AI model.
-    LocalDataUITest.tap(V3UITestSupport.phraseRow(LocalDataUITest.firstPhraseID), in: app)
+    LocalDataUITest.tap(V3UITestSupport.phraseSpeak(LocalDataUITest.firstPhraseID), in: app)
     V3UITestSupport.outputCard(in: app)
     V3UITestSupport.assertSpeaking(in: app)
     V3UITestSupport.assertSpokenText(phraseText, in: app)

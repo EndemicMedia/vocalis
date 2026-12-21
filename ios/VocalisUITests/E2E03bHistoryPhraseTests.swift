@@ -56,11 +56,10 @@ final class E2E03bHistoryPhraseTests: XCTestCase {
       V3UITestSupport.historyRowAction(HistoryRowActionUI.savePhrase, entryID: newestEntryID),
       in: app)
 
-    // The saved utterance appears verbatim in the phrase bank.
+    // The saved utterance appears verbatim in the phrase bank. The store
+    // assigns a fresh ID, so match by text, not by row identifier.
     LocalDataUITest.open(.phrases, in: app)
-    let savedPhrase = V3UITestSupport.phraseRow(LocalDataUITest.firstPhraseID)
-    LocalDataUITest.element(savedPhrase, in: app)
-    V3UITestSupport.assertText(newestText, inside: savedPhrase, in: app)
+    V3UITestSupport.assertPhraseText(newestText, in: app)
 
     // Delete one entry, then clear the rest.
     LocalDataUITest.open(.history, in: app)
@@ -77,8 +76,7 @@ final class E2E03bHistoryPhraseTests: XCTestCase {
     // Relaunch: the saved phrase persisted, history stayed empty.
     V3UITestSupport.relaunch(app, store: store)
     LocalDataUITest.open(.phrases, in: app)
-    LocalDataUITest.element(savedPhrase, in: app)
-    V3UITestSupport.assertText(newestText, inside: savedPhrase, in: app)
+    V3UITestSupport.assertPhraseText(newestText, in: app)
 
     LocalDataUITest.open(.history, in: app)
     LocalDataUITest.element("history-empty", in: app)
