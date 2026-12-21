@@ -31,7 +31,7 @@ extension SwiftDataRepository {
         text: draft.text,
         language: draft.language,
         source: draft.source,
-        createdAt: now()
+        createdAt: draft.spokenAt ?? now()
       )
       context.insert(VocalisSchemaV1.HistoryRecord(entry: entry))
       try trimHistory(in: context)
