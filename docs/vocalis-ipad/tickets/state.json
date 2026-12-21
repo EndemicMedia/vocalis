@@ -139,7 +139,8 @@
   "V2-T09": {
     "agent": "A1",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R approved 3a692d0; minor notes recorded",
+    "status": "Done"
   },
   "V2-T10": {
     "agent": "A4",
