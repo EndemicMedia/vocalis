@@ -128,15 +128,12 @@ public struct UITestTTSConfiguration: Sendable {
 
   /// Creates the fake speech service for this launch, with the configured
   /// duration and any queued one-shot failures.
-  public func makeTTSService() async -> FakeTTSService {
-    let service = FakeTTSService(speechDuration: speechDuration)
-    if let speakFailure {
-      await service.enqueueSpeakFailure(speakFailure)
-    }
-    if let replayFailure {
-      await service.enqueueReplayFailure(replayFailure)
-    }
-    return service
+  public func makeTTSService() -> FakeTTSService {
+    FakeTTSService(
+      speechDuration: speechDuration,
+      speakFailure: speakFailure,
+      replayFailure: replayFailure
+    )
   }
 
   private static func error(for rawValue: String?) -> TTSError? {
