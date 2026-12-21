@@ -27,6 +27,30 @@ struct HistoryViewModelTests {
     )
   }
 
+  /// View model with the V3 row-action services, over in-memory fakes.
+  private func makeActionViewModel(
+    entries: [HistoryEntry] = [],
+    isHistoryEnabled: Bool = true
+  ) -> (HistoryViewModel, FakeHistoryRepository, FakePhraseRepository, FakeTTSService) {
+    let profile = LocalDataFixtures.defaultSettings.profile
+    let settings = FakeSettingsRepository(
+      settings: AppSettings(isHistoryEnabled: isHistoryEnabled, profile: profile))
+    let history = FakeHistoryRepository(settings: settings, entries: entries)
+    let phrases = FakePhraseRepository(phrases: [])
+    let tts = FakeTTSService()
+    return (
+      HistoryViewModel(
+        historyRepository: history,
+        settingsRepository: settings,
+        ttsService: tts,
+        phraseRepository: phrases
+      ),
+      history,
+      phrases,
+      tts
+    )
+  }
+
   // MARK: List
 
   @Test func loadListsEntriesNewestFirst() async {
@@ -172,6 +196,180 @@ struct HistoryViewModelTests {
     #expect(await history.storedEntries().count == 1)
   }
 
+  @Test func clearAllFailureReportsErrorAndKeepsEntries() async {
+    let entry = HistoryEntryFixtures.entry(1, "one")
+    let (viewModel, history, _) = makeViewModel(entries: [entry])
+    await viewModel.load()
+    await history.injectError(.storageFailure, for: .historyClear)
+    viewModel.requestClearAll()
+    #expect(!(await viewModel.clearAll()))
+    #expect(viewModel.error == .storageFailure)
+    #expect(viewModel.entries == [entry])
+    #expect(await history.storedEntries() == [entry])
+  }
+
+  // MARK: Save as phrase
+
+  @Test func saveAsPhraseAddsEntryToBankAndKeepsHistory() async {
+    let entry = HistoryEntryFixtures.entry(
+      1, "Água, por favor.", language: .brazilianPortuguese, source: .phraseBank)
+    let (viewModel, history, phrases, _) = makeActionViewModel(entries: [entry])
+    await viewModel.load()
+
+    let saved = await viewModel.saveAsPhrase(entry)
+
+    #expect(saved != nil)
+    #expect(viewModel.savedPhrase == saved)
+    #expect(viewModel.savedEntryID == entry.id)
+    #expect(viewModel.error == nil)
+    let bank = await phrases.storedPhrases()
+    #expect(bank.count == 1)
+    #expect(bank.first?.text == entry.text)
+    #expect(bank.first?.language == entry.language)
+    #expect(bank.first?.source == .savedFromUtterance)
+    #expect(await history.storedEntries() == [entry])
+  }
+
+  @Test func saveAsPhraseFailureReportsErrorAndShowsNoFeedback() async {
+    let entry = HistoryEntryFixtures.entry(1, "Hello!")
+    let (viewModel, _, phrases, _) = makeActionViewModel(entries: [entry])
+    await viewModel.load()
+    await phrases.injectError(.storageFailure, for: .phraseAdd)
+
+    let saved = await viewModel.saveAsPhrase(entry)
+
+    #expect(saved == nil)
+    #expect(viewModel.error == .storageFailure)
+    #expect(viewModel.savedPhrase == nil)
+    #expect(viewModel.savedEntryID == nil)
+  }
+
+  @Test func saveAsPhraseWithoutPhraseRepositoryDoesNothing() async {
+    let entry = HistoryEntryFixtures.entry(1, "Hello!")
+    let (viewModel, _, _) = makeViewModel(entries: [entry])
+    await viewModel.load()
+
+    let saved = await viewModel.saveAsPhrase(entry)
+
+    #expect(saved == nil)
+    #expect(viewModel.savedPhrase == nil)
+    #expect(viewModel.error == nil)
+  }
+
+  @Test func savedFeedbackIsDismissedAndClearedWithTheEntry() async {
+    let entry = HistoryEntryFixtures.entry(1, "Hello!")
+    let (viewModel, _, _, _) = makeActionViewModel(entries: [entry])
+    await viewModel.load()
+    #expect(await viewModel.saveAsPhrase(entry) != nil)
+
+    viewModel.dismissSavedFeedback()
+    #expect(viewModel.savedPhrase == nil)
+
+    #expect(await viewModel.saveAsPhrase(entry) != nil)
+    viewModel.requestDelete(entry)
+    #expect(await viewModel.confirmPendingDeletion())
+    #expect(viewModel.savedPhrase == nil)
+  }
+
+  // MARK: Speak again
+
+  @Test func speakRowUsesEntryTextAndLanguage() async {
+    let entry = HistoryEntryFixtures.entry(
+      1, "Olá!", language: .brazilianPortuguese, source: .phraseBank)
+    let (viewModel, _, _, tts) = makeActionViewModel(entries: [entry])
+    await viewModel.load()
+
+    let spoke = await viewModel.speak(entry)
+
+    #expect(spoke)
+    #expect(viewModel.speakingEntryID == nil)
+    #expect(viewModel.ttsError == nil)
+    #expect(
+      await tts.events
+        == [.speak(TTSUtterance(text: entry.text, language: entry.language))])
+  }
+
+  @Test func speakFailureReportsTTSErrorAndClearsSpeaking() async {
+    let entry = HistoryEntryFixtures.entry(1, "Hello!")
+    let (viewModel, _, _, tts) = makeActionViewModel(entries: [entry])
+    await viewModel.load()
+    await tts.enqueueSpeakFailure(.voiceUnavailable)
+
+    let spoke = await viewModel.speak(entry)
+
+    #expect(!spoke)
+    #expect(viewModel.speakingEntryID == nil)
+    #expect(viewModel.ttsError == .voiceUnavailable)
+    viewModel.clearTTSError()
+    #expect(viewModel.ttsError == nil)
+  }
+
+  @Test func speakInvalidEntryTextFailsWithoutCallingService() async {
+    let entry = HistoryEntryFixtures.entry(1, "   ")
+    let (viewModel, _, _, tts) = makeActionViewModel(entries: [entry])
+    await viewModel.load()
+
+    let spoke = await viewModel.speak(entry)
+
+    #expect(!spoke)
+    #expect(viewModel.ttsError == .emptyText)
+    #expect(await tts.events.isEmpty)
+  }
+
+  @Test func speakWithoutServiceDoesNothing() async {
+    let entry = HistoryEntryFixtures.entry(1, "Hello!")
+    let (viewModel, _, _) = makeViewModel(entries: [entry])
+    await viewModel.load()
+
+    #expect(!(await viewModel.speak(entry)))
+    #expect(viewModel.speakingEntryID == nil)
+    #expect(viewModel.ttsError == nil)
+  }
+
+  @Test func stopSpeakingCancelsPlaybackAndClearsState() async {
+    let entry = HistoryEntryFixtures.entry(1, "Hello!")
+    let (viewModel, _, _, tts) = makeActionViewModel(entries: [entry])
+    await viewModel.load()
+    await tts.enqueueSpeakResponse(.delayed(.seconds(60)))
+
+    let playback = Task { await viewModel.speak(entry) }
+    await tts.waitUntilSpeaking()
+    #expect(viewModel.speakingEntryID == entry.id)
+
+    await viewModel.stopSpeaking()
+    #expect(viewModel.speakingEntryID == nil)
+    #expect(await playback.value)
+    #expect(viewModel.speakingEntryID == nil)
+  }
+
+  @Test func deletingSpeakingEntryStopsPlayback() async {
+    let entry = HistoryEntryFixtures.entry(1, "Hello!")
+    let (viewModel, _, _, tts) = makeActionViewModel(entries: [entry])
+    await viewModel.load()
+    await tts.enqueueSpeakResponse(.delayed(.seconds(60)))
+
+    let playback = Task { await viewModel.speak(entry) }
+    await tts.waitUntilSpeaking()
+    #expect(await viewModel.deleteEntry(id: entry.id))
+    #expect(viewModel.speakingEntryID == nil)
+    #expect(await playback.value)
+  }
+
+  @Test func disabledHistoryStillSpeaksAndSavesEntries() async {
+    let entry = HistoryEntryFixtures.entry(1, "Recorded before the switch")
+    let (viewModel, _, phrases, tts) = makeActionViewModel(
+      entries: [entry], isHistoryEnabled: false)
+    await viewModel.load()
+    #expect(viewModel.showsDisabledBanner)
+    #expect(viewModel.canSpeak)
+    #expect(viewModel.canSavePhrase)
+
+    #expect(await viewModel.speak(entry))
+    #expect(await viewModel.saveAsPhrase(entry) != nil)
+    #expect(await tts.events.count == 1)
+    #expect(await phrases.storedPhrases().count == 1)
+  }
+
   // MARK: Load failures and races
 
   @Test func failedLoadDoesNotMarkLoadedOrShowEmptyState() async {
@@ -227,9 +425,17 @@ struct HistoryViewModelTests {
     #expect(!content.timestampText.isEmpty)
     #expect(content.metadataText.contains(content.sourceLabel))
     #expect(content.metadataText.contains(content.timestampText))
+    #expect(content.speakLabel == strings.speakAction)
+    #expect(content.speakHint == strings.speakHint)
+    #expect(content.speakingLabel == strings.speakingLabel)
+    #expect(content.savePhraseLabel == strings.savePhraseAction)
+    #expect(content.savePhraseHint == strings.savePhraseHint)
     #expect(content.deleteLabel == strings.deleteAction)
     #expect(content.deleteHint == strings.deleteHint)
     #expect(content.rowIdentifier == HistoryAccessibilityID.row(entry: entry))
+    #expect(content.speakIdentifier == HistoryAccessibilityID.speak(entry: entry))
+    #expect(content.savePhraseIdentifier == HistoryAccessibilityID.savePhrase(entry: entry))
+    #expect(content.speakingIdentifier == HistoryAccessibilityID.speaking(entry: entry))
     #expect(content.deleteIdentifier == HistoryAccessibilityID.delete(entry: entry))
   }
 
@@ -248,6 +454,12 @@ struct HistoryViewModelTests {
     let settings = FakeSettingsRepository()
     let history = FakeHistoryRepository(settings: settings)
     _ = HistoryView(historyRepository: history, settingsRepository: settings)
+    _ = HistoryView(
+      historyRepository: history,
+      settingsRepository: settings,
+      ttsService: FakeTTSService(),
+      phraseRepository: FakePhraseRepository()
+    )
     _ = HistoryView(
       viewModel: HistoryViewModel(
         historyRepository: history, settingsRepository: settings),

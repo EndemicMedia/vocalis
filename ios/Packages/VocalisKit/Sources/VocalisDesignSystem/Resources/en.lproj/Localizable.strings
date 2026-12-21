@@ -119,6 +119,14 @@
 "history.disabled.banner" = "History is off. Nothing new is stored. The entries below were saved before you turned it off.";
 "history.row.delete" = "Delete";
 "history.row.delete.hint" = "Deletes this entry from your history.";
+"history.row.speak" = "Speak";
+"history.row.speak.hint" = "Speaks this entry again.";
+"history.row.speaking" = "Speaking…";
+"history.row.savePhrase" = "Save as phrase";
+"history.row.savePhrase.hint" = "Adds this entry to your phrase bank.";
+"history.saved.feedback" = "Saved to your phrase bank.";
+"history.feedback.dismiss" = "Dismiss";
+"history.row.speak.error" = "Could not speak this entry. Please try again.";
 "history.source.text" = "Typed";
 "history.source.speech" = "Speech";
 "history.source.phraseBank" = "Phrase";
