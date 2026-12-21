@@ -251,6 +251,7 @@
   "V3-T14": {
     "agent": "A0",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "L0-L5 green with Xcode 27.3; device lanes H1/H4/H5 pending",
+    "status": "Done-Pending-Human"
   }
 }
