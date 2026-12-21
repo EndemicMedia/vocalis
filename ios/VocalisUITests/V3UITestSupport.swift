@@ -86,6 +86,28 @@ enum OutputCardUIText {
   static let retryAction = "Try again"
 }
 
+/// Phrase bank identifiers E2E-03 drives, pinned from
+/// `PhrasesAccessibilityID` (V2-T08) because `VocalisUITests` links no
+/// package product.
+enum PhrasesUIIdentifier {
+  static let add = "phrases-add"
+  static let form = "phrases-form"
+  static let formText = "phrases-form-text"
+  static let formSave = "phrases-form-save"
+  static let list = "phrases-list"
+  static let empty = "phrases-empty"
+  static let speakSheet = "phrases-speak-sheet"
+  static let speakDone = "phrases-speak-done"
+}
+
+/// History row action suffixes of the V3 history UI (V3-T09), combined with
+/// an entry ID through ``V3UITestSupport/historyRowAction(_:entryID:)``.
+enum HistoryRowActionUI {
+  static let speak = "speak"
+  static let savePhrase = "save-phrase"
+  static let delete = "delete"
+}
+
 /// Launch configuration, element helpers and accessibility smoke assertions
 /// for the V3 output, TTS controls and history actions (V3-T11).
 ///
@@ -187,8 +209,15 @@ enum V3UITestSupport {
   // MARK: Output card
 
   /// The unique output card.
+  ///
+  /// The speech sheet is the exposed container on iOS 27.3: SwiftUI flattens
+  /// the card's own `output-card` container identifier into its parent, so the
+  /// sheet identifier (`phrases-speak-sheet`) is the stable hook. The card's
+  /// `output-status`, `output-text`, `output-stop` and `output-replay` children
+  /// remain assertable.
   static func outputCard(in app: XCUIApplication) -> XCUIElement {
-    LocalDataUITest.element(OutputCardUIIdentifier.card, in: app, timeout: launchTimeout)
+    LocalDataUITest.element(
+      PhrasesUIIdentifier.speakSheet, in: app, timeout: launchTimeout)
   }
 
   /// Asserts the card is mounted and its status, text, stop and replay
@@ -201,17 +230,26 @@ enum V3UITestSupport {
     }
   }
 
-  /// Asserts the status element shows `text` (the visible status is the
-  /// VoiceOver label, never a color-only change).
+  /// Asserts the status element eventually shows `text` (the visible status is
+  /// the VoiceOver label, never a color-only change).
   static func assertStatus(
     _ text: String,
     in app: XCUIApplication,
+    timeout: TimeInterval = timeout,
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
     let status = LocalDataUITest.element(
-      OutputCardUIIdentifier.status, in: app, file: file, line: line)
-    XCTAssertEqual(status.label, text, "Unexpected output status", file: file, line: line)
+      OutputCardUIIdentifier.status, in: app, timeout: timeout, file: file, line: line)
+    let expectation = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "label == %@", text), object: status)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [expectation], timeout: timeout),
+      .completed,
+      "Unexpected output status: expected '\(text)', got '\(status.label)'",
+      file: file,
+      line: line
+    )
   }
 
   /// Asserts the speaking state with its visible text.
@@ -263,9 +301,14 @@ enum V3UITestSupport {
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
-    XCTAssertTrue(
-      app.staticTexts[text].waitForExistence(timeout: timeout),
-      "Expected spoken text to stay visible on the card",
+    let spoken = LocalDataUITest.element(
+      OutputCardUIIdentifier.text, in: app, file: file, line: line)
+    let expectation = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "label == %@", text), object: spoken)
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [expectation], timeout: timeout),
+      .completed,
+      "Expected output text '\(text)', got '\(spoken.label)'",
       file: file,
       line: line
     )
@@ -299,12 +342,127 @@ enum V3UITestSupport {
     )
   }
 
+  // MARK: Phrase bank
+
+  /// Identifier of the phrase row with `id`.
+  static func phraseRow(_ id: String) -> String {
+    "phrases-row-\(id)"
+  }
+
+  /// Asserts exactly one history row exists and contains `text`.
+  ///
+  /// Rows are created with fresh store-assigned IDs, so match the row
+  /// identifier shape, not a fixed UUID.
+  static func assertExactlyOneHistoryRow(
+    containing text: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let rows = app.descendants(matching: .any).matching(
+      NSPredicate(format: "identifier MATCHES %@", "history-row-[0-9A-Fa-f-]{36}")
+    )
+    XCTAssertEqual(rows.count, 1, "expected exactly one history row", file: file, line: line)
+    let row = rows.firstMatch
+    XCTAssertTrue(
+      row.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.exists,
+      "expected '\(text)' inside the history row",
+      file: file,
+      line: line
+    )
+  }
+
+  /// Closes the speak sheet. The toolbar Done button is exposed twice (a
+  /// wrapper and the button), so tap the first button match instead of the
+  /// unique-element helper.
+  static func dismissSpeakSheet(
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let done = app.buttons[PhrasesUIIdentifier.speakDone].firstMatch
+    XCTAssertTrue(done.waitForExistence(timeout: timeout), "Done not found", file: file, line: line)
+    done.tap()
+  }
+
+  /// Asserts a phrase with `text` exists anywhere in the phrases list.
+  static func assertPhraseText(
+    _ text: String,
+    in app: XCUIApplication,
+    timeout: TimeInterval = timeout,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let predicate = NSPredicate(format: "label == %@", text)
+    let element = app.descendants(matching: .any).matching(predicate).firstMatch
+    let exists = element.waitForExistence(timeout: timeout)
+    if !exists {
+      print("TREE-DUMP after missing phrase text '\(text)':\n\(app.debugDescription)")
+    }
+    XCTAssertTrue(
+      exists,
+      "expected phrase text '\(text)' in the phrases list",
+      file: file,
+      line: line
+    )
+  }
+
+  /// Speak trigger of a phrase row (the row summary button).
+  static func phraseSpeak(_ id: String) -> String {
+    "phrases-row-\(id)-speak"
+  }
+
+  /// Adds a phrase through the phrase form and returns once it is listed.
+  static func addPhrase(
+    _ text: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    LocalDataUITest.tap(PhrasesUIIdentifier.add, in: app, file: file, line: line)
+    LocalDataUITest.element(PhrasesUIIdentifier.form, in: app, file: file, line: line)
+    LocalDataUITest.type(
+      text, into: PhrasesUIIdentifier.formText, in: app, file: file, line: line)
+    LocalDataUITest.tap(PhrasesUIIdentifier.formSave, in: app, file: file, line: line)
+    LocalDataUITest.element(PhrasesUIIdentifier.list, in: app, file: file, line: line)
+  }
+
   // MARK: History actions
+
+  /// Identifier of the `index`-th history entry a fake history repository
+  /// records in a run (`LocalDataFixtures/historyID(_:)`, namespace `H`).
+  static func historyEntryID(_ index: UInt64) -> String {
+    let digits = String(index)
+    return "48000000-0000-0000-0000-"
+      + String(repeating: "0", count: max(0, 12 - digits.count)) + digits
+  }
+
+  /// Container of the history row with `entryID`.
+  static func historyRow(_ entryID: String) -> String {
+    "history-row-\(entryID)"
+  }
 
   /// Identifier of a V3 history row action. `action` is the A1 suffix, for
   /// example `speak`, `save-phrase` or `delete`.
   static func historyRowAction(_ action: String, entryID: String) -> String {
     "history-row-\(entryID)-\(action)"
+  }
+
+  /// Asserts `text` is visible inside the container `identifier`.
+  static func assertText(
+    _ text: String,
+    inside identifier: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let container = LocalDataUITest.element(identifier, in: app, file: file, line: line)
+    XCTAssertTrue(
+      container.staticTexts[text].waitForExistence(timeout: timeout),
+      "Expected text '\(text)' inside '\(identifier)'",
+      file: file,
+      line: line
+    )
   }
 
   /// Asserts a history row action is a real, labeled touch target.

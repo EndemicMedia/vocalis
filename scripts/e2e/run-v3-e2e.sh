@@ -5,19 +5,22 @@
 # zero failures and zero skipped tests.
 #
 # Usage:
-#   scripts/e2e/run-v3-e2e.sh [--v3-only | --build-only] [--no-build]
+#   scripts/e2e/run-v3-e2e.sh [--v3-only | --build-only | --preflight] [--no-build]
 #
 # Options:
 #   --v3-only   Run the E2E03* UI suites and enforce the V3 gate (default)
 #   --build-only
 #               Only generate the project and build-for-testing; compiles the
 #               V3 UI test support without running UI tests
+#   --preflight Only check the app wiring: exits 0 when the V3 gate can run,
+#               exits 3 with the blocker report when it cannot. Builds nothing.
 #   --no-build  Skip xcodegen and build-for-testing (reuses build/dd)
 #
 # The V3 gate runs only after the output card is mounted and the TTS fakes are
-# wired into the app's test composition. Until then --v3-only exits 3 with a
-# blocker report naming the missing pieces (see the V3-T11 handoff for the A0
-# wiring request); it never skips silently or reports a false pass.
+# wired into the app's test composition. Until then --v3-only and --preflight
+# exit 3 with a blocker report naming the missing pieces (see the V3-T11 and
+# V3-T12 handoffs for the A0 wiring request); the runner never skips silently
+# or reports a false pass.
 #
 # Audits (always run after the tests):
 #   - Static no-network scan of app + package sources, Info.plist and
@@ -58,9 +61,17 @@ for arg in "$@"; do
       MODE="build-only"
       MODE_SET=1
       ;;
+    --preflight)
+      if [ "$MODE_SET" -eq 1 ] && [ "$MODE" != "preflight" ]; then
+        echo "Conflicting mode options: cannot combine --preflight with --$MODE" >&2
+        exit 2
+      fi
+      MODE="preflight"
+      MODE_SET=1
+      ;;
     --no-build) NO_BUILD=1 ;;
     -h|--help)
-      sed -n '2,40p' "${BASH_SOURCE[0]}"
+      sed -n '2,43p' "${BASH_SOURCE[0]}"
       exit 0
       ;;
     *)
@@ -171,6 +182,96 @@ rm -rf -- "$RESULT_BUNDLE"
 : > "$AUDIT_REPORT_PATH"
 write_failure_report "Run in progress (did not complete)" "1"
 
+# MARK: preflight
+
+CURRENT_STEP="V3 preflight"
+E2E03_CLASSES=""
+BLOCKERS=()
+
+collect_v3_blockers() {
+  BLOCKERS=()
+  local output_card_mounts
+  output_card_mounts="$(
+    grep -R -l -E 'OutputCardView([^A-Za-z]|$)' \
+      ios/Packages/VocalisKit/Sources ios/Vocalis 2>/dev/null \
+      | grep -v '/Output/OutputCardView\.swift' || true
+  )"
+  if [ -z "$output_card_mounts" ]; then
+    BLOCKERS+=(
+      "output card (V3-T04) is not mounted: no app or feature source references OutputCardView outside its own definition"
+    )
+  fi
+
+  if ! grep -R -q "UITestTTSConfiguration" ios/Vocalis/App 2>/dev/null; then
+    BLOCKERS+=(
+      "TTS fakes are not wired into the app test composition (expected UITestTTSConfiguration in ios/Vocalis/App)"
+    )
+  fi
+
+  if ! grep -R -q "save-phrase" \
+    ios/Packages/VocalisKit/Sources/VocalisFeatures \
+    ios/Packages/VocalisKit/Sources/VocalisDesignSystem 2>/dev/null; then
+    BLOCKERS+=(
+      "history save-as-phrase action (V3-T09) is not implemented (expected history-row-<id>-save-phrase)"
+    )
+  fi
+
+  E2E03_CLASSES="$(
+    grep -R -h -E "^final class E2E03" ios/VocalisUITests 2>/dev/null \
+      | sed -E 's/^final class ([A-Za-z0-9_]+).*/\1/' | sort -u || true
+  )"
+  for suite in E2E03SpeakHistoryTests E2E03bHistoryPhraseTests E2E03cNoModelsSpeakTests; do
+    if ! printf '%s\n' "$E2E03_CLASSES" | grep -qx "$suite"; then
+      BLOCKERS+=("E2E UI test class $suite is missing")
+    fi
+  done
+}
+
+write_blocked_report() {
+  {
+    echo "=== Vocalis V3 UI & Offline Report (mode=$MODE) ==="
+    echo "Summary: xcresult=NotRun passed=0 failed=0 skipped=0 runtimeWarnings=0 runnerExit=3"
+    echo "Gate: BLOCKED (no V3 UI tests run; nothing skipped)"
+    echo "Blockers:"
+    for blocker in "${BLOCKERS[@]}"; do
+      echo "  - $blocker"
+    done
+    echo "A0 wiring request (V3-T11/V3-T12 handoffs):"
+    echo "  1. Merge V3-T04 (output card), V3-T05 (phrase tap pipeline) and V3-T09 (history actions)."
+    echo "  2. Mount OutputCardView on the Communicate screen over the frozen TTSService."
+    echo "  3. In TestComposition, build FakeTTSVoiceCatalog/FakeTTSService from UITestTTSConfiguration."
+    echo "  4. Keep the phrase row tap as the speak trigger and expose history-row-<id>-save-phrase."
+    echo "  5. Notify A4 so the E2E-03/03b/03c UI tests can gate."
+    echo "Artifacts: log=$LOG_PATH report=$REPORT_PATH"
+  } > "$REPORT_PATH"
+  REPORT_FINALIZED=1
+  echo "V3 UI gate blocked: nothing ran, nothing skipped. See $REPORT_PATH" >&2
+}
+
+collect_v3_blockers
+
+if [ "$MODE" = "preflight" ]; then
+  if [ "${#BLOCKERS[@]}" -ne 0 ]; then
+    write_blocked_report
+    exit 3
+  fi
+  {
+    echo "=== Vocalis V3 preflight report ==="
+    echo "Gate: READY (output card mounted, TTS fakes wired, history actions present, E2E-03 suites present)"
+    echo "Suites: $E2E03_CLASSES"
+  } > "$REPORT_PATH"
+  REPORT_FINALIZED=1
+  echo "V3 preflight ready. Report: $REPORT_PATH"
+  exit 0
+fi
+
+if [ "$MODE" = "v3-only" ] && [ "${#BLOCKERS[@]}" -ne 0 ]; then
+  write_blocked_report
+  exit 3
+fi
+
+# MARK: build
+
 CURRENT_STEP="simulator setup (scripts/ci/sim-setup.sh)"
 UDID="$(bash scripts/ci/sim-setup.sh)"
 echo "V3 runner (mode=$MODE) simulator UDID: $UDID"
@@ -205,58 +306,6 @@ EOF
   REPORT_FINALIZED=1
   echo "V3 build-only passed: UI test target built. Report: $REPORT_PATH"
   exit 0
-fi
-
-# MARK: preflight
-
-CURRENT_STEP="V3 preflight"
-BLOCKERS=()
-
-OUTPUT_CARD_HITS="$(
-  grep -R -l -E "output-card|OutputCardAccessibilityID" \
-    ios/Packages/VocalisKit/Sources/VocalisFeatures ios/Vocalis 2>/dev/null || true
-)"
-if [ -z "$OUTPUT_CARD_HITS" ]; then
-  BLOCKERS+=(
-    "output card (V3-T04/V3-T05) is not mounted in the app sources; no 'output-card' identifier found"
-  )
-fi
-
-if ! grep -R -q "UITestTTSConfiguration" ios/Vocalis/App 2>/dev/null; then
-  BLOCKERS+=(
-    "TTS fakes are not wired into the app test composition (expected UITestTTSConfiguration in ios/Vocalis/App)"
-  )
-fi
-
-E2E03_CLASSES="$(
-  grep -R -h -E "^final class E2E03" ios/VocalisUITests 2>/dev/null \
-    | sed -E 's/^final class ([A-Za-z0-9_]+).*/\1/' | sort -u || true
-)"
-if [ -z "$E2E03_CLASSES" ]; then
-  BLOCKERS+=(
-    "no E2E03* UI test class exists yet; E2E-03 tests land once the output card and TTS fakes are wired"
-  )
-fi
-
-if [ "${#BLOCKERS[@]}" -ne 0 ]; then
-  {
-    echo "=== Vocalis V3 UI & Offline Report (mode=$MODE) ==="
-    echo "Summary: xcresult=NotRun passed=0 failed=0 skipped=0 runtimeWarnings=0 runnerExit=3"
-    echo "Gate: BLOCKED (no V3 UI tests run; nothing skipped)"
-    echo "Blockers:"
-    for blocker in "${BLOCKERS[@]}"; do
-      echo "  - $blocker"
-    done
-    echo "A0 wiring request (V3-T11 handoff):"
-    echo "  1. Merge V3-T04 (output card) and V3-T05 (phrase tap pipeline)."
-    echo "  2. Mount OutputCardView on the Communicate screen over the frozen TTSService."
-    echo "  3. In TestComposition, build FakeTTSVoiceCatalog/FakeTTSService from UITestTTSConfiguration."
-    echo "  4. Notify A4 so E2E-03 UI tests can land and this runner can gate."
-    echo "Artifacts: log=$LOG_PATH report=$REPORT_PATH"
-  } > "$REPORT_PATH"
-  REPORT_FINALIZED=1
-  echo "V3 UI gate blocked: nothing ran, nothing skipped. See $REPORT_PATH" >&2
-  exit 3
 fi
 
 # MARK: test run
