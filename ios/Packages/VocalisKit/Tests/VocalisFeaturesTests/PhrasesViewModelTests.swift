@@ -371,6 +371,8 @@ struct PhrasesViewModelTests {
     #expect(content.favoriteIdentifier == PhrasesAccessibilityID.favorite(phrase: phrase))
     #expect(content.editIdentifier == PhrasesAccessibilityID.edit(phrase: phrase))
     #expect(content.deleteIdentifier == PhrasesAccessibilityID.delete(phrase: phrase))
+    #expect(content.speakIdentifier == PhrasesAccessibilityID.speak(phrase: phrase))
+    #expect(content.speakHint == PhraseSpeakStrings(localeIdentifier: "en").speakHint)
     #expect(content.editLabel == strings.editAction)
     #expect(content.deleteLabel == strings.deleteAction)
   }
@@ -386,15 +388,25 @@ struct PhrasesViewModelTests {
 
   @Test func phraseViewsBuild() {
     let repository = FakePhraseRepository(phrases: LocalDataFixtures.starterPhrases)
+    let tts = FakeTTSService()
+    let voiceCatalog = FakeTTSVoiceCatalog(voices: TTSFixtures.allVoices)
     _ = PhrasesView(repository: repository)
     _ = PhrasesView(
       viewModel: PhrasesViewModel(repository: repository),
       strings: PhrasesStrings(localeIdentifier: "pt-BR"),
       screenIdentifier: ShellAccessibilityID.screen(.phrases)
     )
+    _ = PhrasesView(repository: repository, ttsService: tts, voiceCatalog: voiceCatalog)
     _ = PhraseRowView(
       phrase: LocalDataFixtures.starterPhrases[0],
       onToggleFavorite: {}, onEdit: {}, onDelete: {})
+    _ = PhraseRowView(
+      phrase: LocalDataFixtures.starterPhrases[0],
+      onToggleFavorite: {}, onEdit: {}, onDelete: {}, onSpeak: {})
+    _ = PhraseSpeakCardView(
+      viewModel: PhraseSpeakViewModel(ttsService: tts, voiceCatalog: voiceCatalog),
+      strings: PhraseSpeakStrings(localeIdentifier: "pt-BR")
+    )
     _ = PhraseFormView(
       title: "Add phrase",
       initialDraft: PhraseFormDraft(language: .english),

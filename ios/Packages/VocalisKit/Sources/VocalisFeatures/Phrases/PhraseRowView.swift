@@ -2,14 +2,16 @@ import SwiftUI
 import VocalisContracts
 import VocalisDesignSystem
 
-/// One phrase in the list: verbatim text, tags, and favorite, edit and
-/// delete actions (V2-T08).
+/// One phrase in the list: verbatim text, tags, and speak, favorite, edit
+/// and delete actions (V2-T08, speak since V3-T05).
 ///
 /// Actions are plain buttons with icon and visible text labels, at least
 /// 44 pt tall, in logical order after the text: VoiceOver reads the phrase
-/// first, then reaches favorite, edit and delete. The favorite state is
-/// never shown by color or fill alone: the label changes between the
-/// localized add and remove texts and the selected trait is set.
+/// first, then reaches speak, favorite, edit and delete. The phrase summary
+/// itself is the speak button when the host wires the speak pipeline, so a
+/// tap on the text speaks immediately. The favorite state is never shown by
+/// color or fill alone: the label changes between the localized add and
+/// remove texts and the selected trait is set.
 public struct PhraseRowView: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -17,6 +19,7 @@ public struct PhraseRowView: View {
   private let onToggleFavorite: () -> Void
   private let onEdit: () -> Void
   private let onDelete: () -> Void
+  private let onSpeak: (() -> Void)?
 
   /// Creates the row.
   ///
@@ -26,17 +29,21 @@ public struct PhraseRowView: View {
   ///   - onToggleFavorite: Called when the favorite action is activated.
   ///   - onEdit: Called when the edit action is activated.
   ///   - onDelete: Called when the delete action is activated.
+  ///   - onSpeak: Called when the phrase summary is tapped, or `nil` to keep
+  ///     the summary as plain text (V3-T05).
   public init(
     phrase: PhraseItem,
     strings: PhrasesStrings = PhrasesStrings(),
     onToggleFavorite: @escaping () -> Void,
     onEdit: @escaping () -> Void,
-    onDelete: @escaping () -> Void
+    onDelete: @escaping () -> Void,
+    onSpeak: (() -> Void)? = nil
   ) {
     self.content = PhraseRowContent(phrase: phrase, strings: strings)
     self.onToggleFavorite = onToggleFavorite
     self.onEdit = onEdit
     self.onDelete = onDelete
+    self.onSpeak = onSpeak
   }
 
   /// Creates the row from prebuilt content.
@@ -44,27 +51,19 @@ public struct PhraseRowView: View {
     content: PhraseRowContent,
     onToggleFavorite: @escaping () -> Void,
     onEdit: @escaping () -> Void,
-    onDelete: @escaping () -> Void
+    onDelete: @escaping () -> Void,
+    onSpeak: (() -> Void)? = nil
   ) {
     self.content = content
     self.onToggleFavorite = onToggleFavorite
     self.onEdit = onEdit
     self.onDelete = onDelete
+    self.onSpeak = onSpeak
   }
 
   public var body: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-      Text(verbatim: content.text)
-        .vocalisFont(.communication)
-        .vocalisForeground(.textPrimary)
-        .fixedSize(horizontal: false, vertical: true)
-
-      if !content.tagsText.isEmpty {
-        Text(verbatim: content.tagsText)
-          .vocalisFont(.callout)
-          .vocalisForeground(.textSecondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
+      phraseSummary
 
       // At accessibility text sizes the three labeled actions stack
       // vertically at full width instead of squeezing into one row.
@@ -85,6 +84,43 @@ public struct PhraseRowView: View {
     .vocalisPadding(VocalisSpacing.s)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(content.rowIdentifier)
+  }
+
+  // MARK: Summary
+
+  /// Text and tags of the phrase. Becomes the speak button when the host
+  /// wires the speak pipeline, so the primary content is the primary action.
+  @ViewBuilder
+  private var phraseSummary: some View {
+    if let onSpeak {
+      Button(action: onSpeak) {
+        summaryText
+      }
+      .buttonStyle(.plain)
+      .vocalisTouchTarget()
+      .accessibilityHint(Text(verbatim: content.speakHint))
+      .accessibilityIdentifier(content.speakIdentifier)
+    } else {
+      summaryText
+    }
+  }
+
+  private var summaryText: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      Text(verbatim: content.text)
+        .vocalisFont(.communication)
+        .vocalisForeground(.textPrimary)
+        .fixedSize(horizontal: false, vertical: true)
+
+      if !content.tagsText.isEmpty {
+        Text(verbatim: content.tagsText)
+          .vocalisFont(.callout)
+          .vocalisForeground(.textSecondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .contentShape(Rectangle())
   }
 
   private var favoriteButton: some View {

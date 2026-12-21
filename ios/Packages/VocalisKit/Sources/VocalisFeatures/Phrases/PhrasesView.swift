@@ -3,29 +3,41 @@ import VocalisContracts
 import VocalisDesignSystem
 
 /// Phrases screen: searchable list with a favorites section, add, edit,
-/// favorite, delete with confirmation, and session-scoped undo (V2-T08).
+/// favorite, delete with confirmation, and session-scoped undo (V2-T08),
+/// plus tap-to-speak through the V3 speak pipeline (V3-T05).
 ///
 /// Holds a ``PhrasesViewModel`` that depends only on the frozen
-/// ``PhraseRepository`` protocol; no concrete persistence type is visible
-/// here. The shell owns the navigation stack and the `screen-phrases`
-/// identifier, so this view sets only the navigation title and creates no
-/// stack of its own. Until the composition root wires this screen in
-/// place of ``PhrasesPlaceholderView``, callers build it with a repository:
+/// ``PhraseRepository`` protocol and an optional ``PhraseSpeakViewModel``
+/// that depends only on ``TTSService`` and ``TTSVoiceCatalog``; no concrete
+/// persistence, speech or model type is visible here. The shell owns the
+/// navigation stack and the `screen-phrases` identifier, so this view sets
+/// only the navigation title and creates no stack of its own. Until the
+/// composition root wires this screen in place of ``PhrasesPlaceholderView``,
+/// callers build it with a repository, or with a repository and the speak
+/// services:
 ///
 ///     PhrasesView(repository: repository)
+///     PhrasesView(repository: repository, ttsService: tts, voiceCatalog: voices)
 ///
-/// Empty and no-search-results states are distinct. Delete asks for
-/// confirmation, then shows the undo bar until it is used or dismissed.
-/// Every action is at least 44 pt (primary actions 56 pt), text follows
-/// Dynamic Type through the design tokens, and every control carries a
-/// stable identifier from ``PhrasesAccessibilityID`` for E2E-02.
+/// Without a speak view model the rows stay as in V2 (plain text); with one,
+/// tapping a phrase speaks it immediately and presents the output card with
+/// stop, replay/retry, voice-availability notice and error fallback. Empty
+/// and no-search-results states are distinct. Delete asks for confirmation,
+/// then shows the undo bar until it is used or dismissed. Every action is at
+/// least 44 pt (primary actions 56 pt), text follows Dynamic Type through the
+/// design tokens, and every control carries a stable identifier from
+/// ``PhrasesAccessibilityID`` for E2E-02 and E2E-03.
 public struct PhrasesView: View {
   @State private var viewModel: PhrasesViewModel
   @State private var isShowingAddForm = false
+  @State private var isShowingSpeakCard = false
   @State private var phraseBeingEdited: PhraseItem?
 
   private let strings: PhrasesStrings
   private let screenIdentifier: String?
+  private let speakViewModel: PhraseSpeakViewModel?
+  private let speakStrings: PhraseSpeakStrings
+  private let outputStrings: OutputCardStrings
 
   /// Creates the screen around `viewModel`.
   ///
@@ -34,14 +46,24 @@ public struct PhrasesView: View {
   ///   - strings: String source. Defaults to the system language.
   ///   - screenIdentifier: Identifier for the whole screen, or `nil` when
   ///     the host already sets `screen-phrases`.
+  ///   - speakViewModel: Speak pipeline presented from a row tap, or `nil`
+  ///     to keep rows as plain text.
+  ///   - speakStrings: Phrase-speak string source.
+  ///   - outputStrings: Output card string source.
   public init(
     viewModel: PhrasesViewModel,
     strings: PhrasesStrings = PhrasesStrings(),
-    screenIdentifier: String? = nil
+    screenIdentifier: String? = nil,
+    speakViewModel: PhraseSpeakViewModel? = nil,
+    speakStrings: PhraseSpeakStrings = PhraseSpeakStrings(),
+    outputStrings: OutputCardStrings = OutputCardStrings()
   ) {
     _viewModel = State(initialValue: viewModel)
     self.strings = strings
     self.screenIdentifier = screenIdentifier
+    self.speakViewModel = speakViewModel
+    self.speakStrings = speakStrings
+    self.outputStrings = outputStrings
   }
 
   /// Creates the screen with a view model over `repository`.
@@ -55,6 +77,33 @@ public struct PhrasesView: View {
       viewModel: PhrasesViewModel(repository: repository, defaultLanguage: defaultLanguage),
       strings: strings,
       screenIdentifier: screenIdentifier
+    )
+  }
+
+  /// Creates the screen with a repository and the speak pipeline over
+  /// `ttsService` and `voiceCatalog`.
+  public init(
+    repository: any PhraseRepository,
+    ttsService: any TTSService,
+    voiceCatalog: any TTSVoiceCatalog,
+    defaultLanguage: LanguageTag = .english,
+    preferredVoiceIdentifier: String? = nil,
+    strings: PhrasesStrings = PhrasesStrings(),
+    speakStrings: PhraseSpeakStrings = PhraseSpeakStrings(),
+    outputStrings: OutputCardStrings = OutputCardStrings(),
+    screenIdentifier: String? = nil
+  ) {
+    self.init(
+      viewModel: PhrasesViewModel(repository: repository, defaultLanguage: defaultLanguage),
+      strings: strings,
+      screenIdentifier: screenIdentifier,
+      speakViewModel: PhraseSpeakViewModel(
+        ttsService: ttsService,
+        voiceCatalog: voiceCatalog,
+        preferredVoiceIdentifier: preferredVoiceIdentifier
+      ),
+      speakStrings: speakStrings,
+      outputStrings: outputStrings
     )
   }
 
@@ -161,6 +210,16 @@ public struct PhrasesView: View {
     .onChange(of: viewModel.pendingUndo?.id, initial: true) { _, deletionID in
       guard deletionID != nil else { return }
       AccessibilityNotification.Announcement(strings.undoMessage).post()
+    }
+    .sheet(isPresented: $isShowingSpeakCard, onDismiss: stopSpeechAfterCardDismiss) {
+      if let speakViewModel {
+        PhraseSpeakCardView(
+          viewModel: speakViewModel,
+          strings: speakStrings,
+          outputStrings: outputStrings
+        )
+        .presentationDragIndicator(.visible)
+      }
     }
   }
 
@@ -305,7 +364,13 @@ public struct PhrasesView: View {
       strings: strings,
       onToggleFavorite: { Task { _ = await viewModel.toggleFavorite(phrase) } },
       onEdit: { presentEditForm(phrase) },
-      onDelete: { viewModel.requestDelete(phrase) }
+      onDelete: { viewModel.requestDelete(phrase) },
+      onSpeak: speakViewModel.map { model in
+        {
+          isShowingSpeakCard = true
+          Task { await model.speak(phrase) }
+        }
+      }
     )
     .listRowBackground(VocalisColor.surface.color)
   }
@@ -381,6 +446,15 @@ public struct PhrasesView: View {
         }
       }
     )
+  }
+
+  /// Stops speech when the card is dismissed by swipe, so audio never
+  /// continues without visible controls. The Done action already stops.
+  private func stopSpeechAfterCardDismiss() {
+    guard let speakViewModel, speakViewModel.isSpeaking else {
+      return
+    }
+    Task { await speakViewModel.stop() }
   }
 }
 

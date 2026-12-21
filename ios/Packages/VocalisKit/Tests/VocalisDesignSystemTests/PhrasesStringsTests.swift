@@ -113,6 +113,11 @@ struct PhrasesAccessibilityIDTests {
     #expect(PhrasesAccessibilityID.formErrorState == "phrases-form-error")
     #expect(PhrasesAccessibilityID.deleteConfirm == "phrases-delete-confirm")
     #expect(PhrasesAccessibilityID.formErrorState != PhrasesAccessibilityID.errorState)
+    #expect(PhrasesAccessibilityID.speakSheet == "phrases-speak-sheet")
+    #expect(PhrasesAccessibilityID.speakDone == "phrases-speak-done")
+    #expect(PhrasesAccessibilityID.speakVoiceNotice == "phrases-speak-voice-notice")
+    #expect(PhrasesAccessibilityID.speakFallback == "phrases-speak-fallback")
+    #expect(PhrasesAccessibilityID.speakRetry == "phrases-speak-retry")
   }
 
   @Test func rowIdentifiersCarryThePhraseID() {
@@ -128,6 +133,9 @@ struct PhrasesAccessibilityIDTests {
     #expect(
       PhrasesAccessibilityID.delete(id: id)
         == "phrases-row-50000000-0000-0000-0000-000000000001-delete")
+    #expect(
+      PhrasesAccessibilityID.speak(id: id)
+        == "phrases-row-50000000-0000-0000-0000-000000000001-speak")
   }
 
   @Test func identifiersDoNotCollideWithShellIdentifiers() {
@@ -149,6 +157,9 @@ struct PhrasesAccessibilityIDTests {
       PhrasesAccessibilityID.formLanguage, PhrasesAccessibilityID.formTags,
       PhrasesAccessibilityID.formFavorite, PhrasesAccessibilityID.formSave,
       PhrasesAccessibilityID.formCancel, PhrasesAccessibilityID.searchClear,
+      PhrasesAccessibilityID.speakSheet, PhrasesAccessibilityID.speakDone,
+      PhrasesAccessibilityID.speakVoiceNotice, PhrasesAccessibilityID.speakFallback,
+      PhrasesAccessibilityID.speakRetry,
     ]
     #expect(Set(phrases).count == phrases.count)
     #expect(Set(shell).isDisjoint(with: phrases))

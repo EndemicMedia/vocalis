@@ -223,6 +223,7 @@ public enum ShellStringKey {
       comingSoon, navigationLabel, dismissAction, dismissHint, retryAction, retryHint, unavailable,
     ])
     keys.append(contentsOf: PhrasesStringKey.all)
+    keys.append(contentsOf: PhraseSpeakStringKey.all)
     keys.append(contentsOf: HistoryStringKey.all)
     keys.append(contentsOf: OutputCardStringKey.all)
     return keys
