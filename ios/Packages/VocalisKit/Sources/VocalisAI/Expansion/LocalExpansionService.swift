@@ -66,7 +66,8 @@ public actor LocalExpansionService: ExpansionService {
     /// Sampling settings and timeout passed to the LLM adapter.
     public var generationConfig: LLMGenerationConfig
 
-    /// Prompt mode, which also selects the guardrail mode.
+    /// Prompt mode, which also selects the guardrail mode. A request with
+    /// ``ExpansionRequest/isUrgent`` is urgent regardless.
     public var mode: ExpansionPromptMode
 
     /// Guardrail limits and the retention threshold.
@@ -364,13 +365,28 @@ extension LocalExpansionService {
       return .failure(error)
     }
 
+    let mode: ExpansionPromptMode = request.isUrgent ? .urgent : configuration.mode
     var guardrailConfiguration = configuration.guardrailConfiguration
-    guardrailConfiguration.mode = configuration.mode == .urgent ? .urgent : .standard
+    guardrailConfiguration.mode = mode == .urgent ? .urgent : .standard
     let policy = RuleBasedGuardrailPolicy(configuration: guardrailConfiguration)
 
+    let wantsQuickWit = ExpansionPromptBuilder.asksForQuickWit(request, mode: mode)
+    let witIndex =
+      wantsQuickWit && parsed.candidates.count > 1
+      ? parsed.candidates.lastIndex { CandidateStyling.isPlayful($0.tone) }
+      : nil
+    let stripsEmoji = mode == .urgent || request.styleProfile?.content.emojiAllowed == false
+
     var survivors: [Candidate] = []
-    for payload in parsed.candidates {
-      let candidate = Candidate(text: payload.text, modelMetadata: modelMetadata)
+    var quickWit: Candidate?
+    for (index, payload) in parsed.candidates.enumerated() {
+      let text =
+        stripsEmoji
+        ? CandidateStyling.removingEmoji(from: payload.text, keepingThoseIn: request.fragment)
+        : payload.text
+      var candidate = Candidate(text: text, modelMetadata: modelMetadata)
+      candidate.toneHint = CandidateStyling.toneHint(
+        label: payload.tone, mode: mode, style: request.styleProfile)
       let report = policy.report(for: candidate, input: request.fragment)
       guard !report.verdict.isRejected else {
         continue
@@ -381,15 +397,43 @@ extension LocalExpansionService {
       guard report.meetsRetentionThreshold else {
         continue
       }
-      survivors.append(candidate.checked(report.verdict))
+      if index == witIndex {
+        candidate.isQuickWit = true
+        candidate.toneHint = .playful
+        quickWit = candidate.checked(report.verdict)
+      } else {
+        survivors.append(candidate.checked(report.verdict))
+      }
     }
+    // A Quick Wit candidate alone never stands in for the core ones.
     guard !survivors.isEmpty else {
       return .failure(.guardrailRejected)
     }
 
-    let ranked = ranker.rank(survivors, maximum: request.maxCandidates)
+    // The urgent limit is only a guardrail warning; prefer candidates within
+    // it, but never leave an urgent request with nothing.
+    if mode == .urgent {
+      let short = survivors.filter { $0.text.count <= guardrailConfiguration.maximumCharacters }
+      if !short.isEmpty {
+        survivors = short
+      }
+    }
+
+    var ranked = ranker.rank(
+      survivors, maximum: request.maxCandidates - (quickWit == nil ? 0 : 1))
     guard !ranked.isEmpty else {
       return .failure(.noCandidates)
+    }
+    if let quickWit {
+      let tokens = ExpansionTextNormalizer.tokens(in: quickWit.text)
+      let isDuplicate = ranked.contains {
+        ExpansionTextNormalizer.similarity(
+          between: tokens, and: ExpansionTextNormalizer.tokens(in: $0.text))
+          >= ranker.similarityThreshold
+      }
+      if !isDuplicate {
+        ranked.append(quickWit.ranked(ranked.count + 1, score: nil))
+      }
     }
     return .success(
       ExpansionResult(

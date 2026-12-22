@@ -50,6 +50,8 @@ public struct ExpansionPromptBuilder: Sendable {
 
   /// Assembles a prompt for `request` in `mode`.
   ///
+  /// ``ExpansionRequest/isUrgent`` always selects urgent mode (FR-037).
+  ///
   /// - Throws: ``ExpansionError/invalidConfiguration`` when the budget is
   ///   invalid or cannot hold the system part and the fragment;
   ///   ``ExpansionError/emptyInput`` or
@@ -61,6 +63,7 @@ public struct ExpansionPromptBuilder: Sendable {
     try request.validate()
     try budget.validate()
 
+    let mode: ExpansionPromptMode = request.isUrgent ? .urgent : mode
     let template = ExpansionPromptLanguage(language: request.language)
     let system = Self.systemPrompt(for: request, template: template, mode: mode)
     let fragment = Self.fragmentSection(fragment: request.fragment, template: template)
@@ -76,6 +79,7 @@ public struct ExpansionPromptBuilder: Sendable {
     let sections = Self.contextSections(
       for: request,
       template: template,
+      mode: mode,
       budget: budget,
       truncations: &truncations
     )
@@ -132,13 +136,36 @@ extension ExpansionPromptBuilder {
   private static func contextSections(
     for request: ExpansionRequest,
     template: ExpansionPromptLanguage,
+    mode: ExpansionPromptMode,
     budget: ExpansionPromptBudget,
     truncations: inout Set<ExpansionPromptTruncation>
   ) -> [ContextSection] {
     let isPortuguese = template == .brazilianPortuguese
     var sections: [ContextSection] = []
 
-    if let style = request.style {
+    // Urgent output is plain and direct: no style applies.
+    if mode == .urgent {
+    } else if let profile = request.styleProfile {
+      sections.append(
+        ContextSection(
+          kind: .styleSummary,
+          title: StylePrompt.title(template),
+          lines: StylePrompt.lines(for: profile, template: template).map { "- " + $0 }
+            + (profile.content.customInstructions.map(singleLine).flatMap { instructions in
+              instructions.isEmpty
+                ? nil
+                : [
+                  "- "
+                    + bounded(
+                      instructions,
+                      maximum: budget.maximumStyleCharacters,
+                      kind: .styleSummary,
+                      truncations: &truncations
+                    )
+                ]
+            } ?? [])
+        ))
+    } else if let style = request.style {
       let combined = [style.name, style.summary]
         .map(singleLine)
         .filter { !$0.isEmpty }
@@ -286,10 +313,16 @@ extension ExpansionPromptBuilder {
     for request: ExpansionRequest,
     mode: ExpansionPromptMode
   ) -> String {
-    let modeRule =
+    var modeRule =
       mode == .urgent
-      ? "Urgent mode: one short, direct sentence per candidate; no decoration or humor."
+      ? "Urgent mode: one short, direct sentence per candidate; no decoration, emoji or humor. "
+        + "Never give a diagnosis or emergency instructions."
       : "Standard mode: each candidate is a natural, complete sentence."
+    if asksForQuickWit(request, mode: mode) {
+      modeRule +=
+        "\n- Quick Wit: only the last candidate is a playful take with tone \"playful\". "
+        + "It keeps the same meaning and adds no facts. The other candidates are not playful."
+    }
     let example = ExpansionOutputContract.exampleJSON(maxCandidates: request.maxCandidates)
     return """
       You are an AAC communication assistant. Expand a short fragment into complete, \
@@ -321,10 +354,16 @@ extension ExpansionPromptBuilder {
     for request: ExpansionRequest,
     mode: ExpansionPromptMode
   ) -> String {
-    let modeRule =
+    var modeRule =
       mode == .urgent
-      ? "Modo urgente: uma frase curta e direta por candidato; sem decoração ou humor."
+      ? "Modo urgente: uma frase curta e direta por candidato; sem decoração, emoji ou humor. "
+        + "Nunca dê diagnóstico nem instruções de emergência."
       : "Modo padrão: cada candidato é uma frase natural e completa."
+    if asksForQuickWit(request, mode: mode) {
+      modeRule +=
+        "\n- Quick Wit: só o último candidato é uma versão divertida, com tone \"playful\". "
+        + "Ele mantém o mesmo sentido e não acrescenta fatos. Os outros não são divertidos."
+    }
     let example = ExpansionOutputContract.exampleJSON(maxCandidates: request.maxCandidates)
     return """
       Você é um assistente de comunicação de um aplicativo de comunicação alternativa \
@@ -352,6 +391,12 @@ extension ExpansionPromptBuilder {
       - "caveat" opcional: uma frase curta, só quando o fragmento for ambíguo.
       - Use texto simples dentro das strings e escape aspas e quebras de linha.
       """
+  }
+
+  /// Whether one of the candidate slots is a Quick Wit one (FR-044). Never in
+  /// urgent mode, and never at the expense of the only candidate.
+  static func asksForQuickWit(_ request: ExpansionRequest, mode: ExpansionPromptMode) -> Bool {
+    request.isQuickWitEnabled && mode != .urgent && request.maxCandidates > 1
   }
 
   /// Fragment section: a label, a newline, then the fragment byte for byte.
