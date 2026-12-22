@@ -275,7 +275,8 @@
   "V4-T04": {
     "agent": "A2",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "A2 implementation; L0/L1 green; R review pending (deferred to gate batch)",
+    "status": "Done"
   },
   "V4-T07": {
     "agent": "A4",
