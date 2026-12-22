@@ -1,5 +1,15 @@
 import Foundation
 
+/// Tone or mood hint of a candidate (FR-043). The UI shows it as text plus
+/// icon, never color alone.
+public enum ToneHint: String, Sendable, Hashable, Codable, CaseIterable {
+  case neutral
+  case warm
+  case playful
+  case serious
+  case urgent
+}
+
 /// One generated expansion candidate (FR-031, FR-035; frozen in V4-T01).
 ///
 /// A candidate is what the LLM expansion loop produces, what the UI shows and
@@ -43,6 +53,12 @@ public struct Candidate: Identifiable, Hashable, Sendable, Codable {
   /// after an edit.
   public var guardrailStatus: GuardrailVerdict?
 
+  /// Tone hint for display, or `nil`.
+  public var toneHint: ToneHint?
+
+  /// `true` for the extra Quick Wit candidate (FR-044); `nil` otherwise.
+  public var isQuickWit: Bool?
+
   /// Creates a candidate. The default is a model-authored candidate with no
   /// metadata, rank or score.
   public init(
@@ -53,7 +69,9 @@ public struct Candidate: Identifiable, Hashable, Sendable, Codable {
     isUserAuthored: Bool = false,
     rank: Int? = nil,
     score: Double? = nil,
-    guardrailStatus: GuardrailVerdict? = nil
+    guardrailStatus: GuardrailVerdict? = nil,
+    toneHint: ToneHint? = nil,
+    isQuickWit: Bool? = nil
   ) {
     self.id = id
     self.text = text
@@ -63,6 +81,8 @@ public struct Candidate: Identifiable, Hashable, Sendable, Codable {
     self.rank = rank
     self.score = score
     self.guardrailStatus = guardrailStatus
+    self.toneHint = toneHint
+    self.isQuickWit = isQuickWit
   }
 
   /// `true` when the text is the model's wording, not the user's.
@@ -80,6 +100,8 @@ public struct Candidate: Identifiable, Hashable, Sendable, Codable {
     copy.isEdited = true
     copy.isUserAuthored = true
     copy.guardrailStatus = nil
+    copy.toneHint = nil
+    copy.isQuickWit = nil
     return copy
   }
 

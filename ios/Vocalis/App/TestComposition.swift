@@ -27,6 +27,15 @@ enum TestComposition {
       historyRecording: historyRecording,
       phraseRepository: phraseRepository
     )
+    let contextPresets = FakeContextPresetRepository()
+    let vocabulary = FakeVocabularyRepository()
+    let feedback = FakePersonalizationFeedbackStore()
+    let profileRepository = FakeProfileRepository(
+      contextPresets: contextPresets,
+      vocabulary: vocabulary,
+      feedback: feedback,
+      settings: settingsRepository
+    )
     return AppEnvironment(
       runMode: .test,
       services: [FakeAppService()],
@@ -37,7 +46,14 @@ enum TestComposition {
       ttsVoiceCatalog: ttsVoiceCatalog,
       historyRecording: historyRecording,
       expansionService: expansionService,
-      candidateSaving: candidateSaving
+      candidateSaving: candidateSaving,
+      profileRepository: profileRepository,
+      contextPresetRepository: contextPresets,
+      vocabularyRepository: vocabulary,
+      feedbackStore: feedback,
+      urgentPhraseProvider: FakeUrgentPhraseProvider(),
+      // Completed, so existing UI flows never start in onboarding.
+      onboardingStateStore: FakeOnboardingStateStore(state: FakeOnboardingStateStore.completed)
     )
   }
 }

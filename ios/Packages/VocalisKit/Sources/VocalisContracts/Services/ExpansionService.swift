@@ -15,6 +15,9 @@
 /// - **Bounded output.** At most ``ExpansionRequest/maxCandidates`` candidates
 ///   are returned, each validated by ``Candidate/validate()``, ranked by
 ///   ``Candidate/rank`` and never carrying a blocking guardrail violation.
+///   With ``ExpansionRequest/isQuickWitEnabled``, one more candidate marked
+///   ``Candidate/isQuickWit`` may follow them; it never takes the place of one
+///   of them (FR-044).
 /// - **Partial results are explicit.** When the model output is partly
 ///   malformed, valid candidates are returned with
 ///   ``ExpansionResult/isPartial`` `true`; nothing garbage is returned.
@@ -65,19 +68,36 @@ public struct ExpansionRequest: Hashable, Sendable {
   /// ``maximumCandidates``.
   public var maxCandidates: Int
 
+  /// Full style read from ``ProfileRepository`` for this generation (V5), or
+  /// `nil`. When set, it replaces ``style``.
+  public var styleProfile: StyleProfile?
+
+  /// Urgent mode: short, direct output without decoration. Never used for
+  /// diagnosis or emergency instructions.
+  public var isUrgent: Bool
+
+  /// Ask for one extra playful candidate that keeps the core intent (FR-044).
+  public var isQuickWitEnabled: Bool
+
   /// Creates a request.
   public init(
     fragment: String,
     language: LanguageTag,
     style: ExpansionStyle? = nil,
     context: ExpansionContext? = nil,
-    maxCandidates: Int = ExpansionRequest.maximumCandidates
+    maxCandidates: Int = ExpansionRequest.maximumCandidates,
+    styleProfile: StyleProfile? = nil,
+    isUrgent: Bool = false,
+    isQuickWitEnabled: Bool = false
   ) {
     self.fragment = fragment
     self.language = language
     self.style = style
     self.context = context
     self.maxCandidates = maxCandidates
+    self.styleProfile = styleProfile
+    self.isUrgent = isUrgent
+    self.isQuickWitEnabled = isQuickWitEnabled
   }
 
   /// Checks the fragment and candidate count without trimming the fragment.
@@ -157,7 +177,8 @@ public struct ExpansionContext: Hashable, Sendable, Codable {
 
 /// What one expansion produced.
 public struct ExpansionResult: Hashable, Sendable {
-  /// Ranked candidates, at most the request's maximum.
+  /// Ranked candidates, at most the request's maximum, plus the Quick Wit
+  /// candidate when one was asked for.
   public var candidates: [Candidate]
 
   /// Local model that produced them, or `nil`.
