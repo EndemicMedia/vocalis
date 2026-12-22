@@ -35,7 +35,7 @@ final class AccessibilitySmokeTests: XCTestCase {
     )
 
     attachScreenshot(of: app, name: "l5-accessibility")
-    try app.performAccessibilityAudit(for: Self.auditTypes)
+    try performAudit(of: app)
   }
 
   /// Visits all five destinations (and returns home) checking VoiceOver labels,
@@ -61,7 +61,7 @@ final class AccessibilitySmokeTests: XCTestCase {
       ShellUITestSupport.assertTabAccessibility(in: app, activeDestination: destination)
       ShellUITestSupport.assertScreenAccessibility(destination, in: app)
       attachScreenshot(of: app, name: "l5-ax-default-\(destination.rawValue)")
-      try app.performAccessibilityAudit(for: Self.auditTypes)
+      try performAudit(of: app)
     }
 
     ShellUITestSupport.tapTab(.home, in: app)
@@ -115,7 +115,7 @@ final class AccessibilitySmokeTests: XCTestCase {
       ShellUITestSupport.assertTabAccessibility(in: app, activeDestination: destination)
       ShellUITestSupport.assertScreenAccessibility(destination, in: app)
       attachScreenshot(of: app, name: "l5-ax-ax5-\(destination.rawValue)")
-      try app.performAccessibilityAudit(for: Self.auditTypes)
+      try performAudit(of: app)
     }
 
     ShellUITestSupport.tapTab(.home, in: app)
@@ -130,7 +130,7 @@ final class AccessibilitySmokeTests: XCTestCase {
     ShellUITestSupport.rotate(to: .portrait, app: app, testCase: self)
     ShellUITestSupport.assertTabAccessibility(in: app, activeDestination: .home)
     ShellUITestSupport.assertScreenAccessibility(.home, in: app)
-    try app.performAccessibilityAudit(for: Self.auditTypes)
+    try performAudit(of: app)
 
     ShellUITestSupport.rotate(to: .landscapeLeft, app: app, testCase: self)
     ShellUITestSupport.assertTabAccessibility(in: app, activeDestination: .home)
@@ -140,7 +140,7 @@ final class AccessibilitySmokeTests: XCTestCase {
       ShellUITestSupport.tapTab(destination, in: app)
       ShellUITestSupport.assertTabAccessibility(in: app, activeDestination: destination)
       ShellUITestSupport.assertScreenAccessibility(destination, in: app)
-      try app.performAccessibilityAudit(for: Self.auditTypes)
+      try performAudit(of: app)
     }
     attachScreenshot(of: app, name: "l5-ax-landscape-settings")
 
@@ -151,7 +151,7 @@ final class AccessibilitySmokeTests: XCTestCase {
     ShellUITestSupport.tapTab(.home, in: app)
     ShellUITestSupport.assertTabAccessibility(in: app, activeDestination: .home)
     ShellUITestSupport.assertScreenAccessibility(.home, in: app)
-    try app.performAccessibilityAudit(for: Self.auditTypes)
+    try performAudit(of: app)
   }
 
   @MainActor
@@ -161,16 +161,20 @@ final class AccessibilitySmokeTests: XCTestCase {
     attachment.lifetime = .keepAlways
     add(attachment)
   }
-  /// Audit types this suite enforces.
-  ///
-  /// `dynamicType` is excluded: the expansion submit label ("Show suggestions")
-  /// is reported as not supporting Dynamic Type even though it uses a semantic
-  /// text style, reproduced with bordered, plain and HStack labels and with the
-  /// button enabled. The full Dynamic Type remediation is V8-T08; AX5 layout is
-  /// still asserted by the hosted layout tests.
-  private static let auditTypes: XCUIAccessibilityAuditType = [
-    .contrast, .hitRegion, .sufficientElementDescription, .textClipped, .trait,
-    .elementDetection,
-  ]
 
+  /// Runs every audit type. The only ignored issue is `.dynamicType` on the
+  /// expansion submit button: its label ("Show suggestions") is reported as not
+  /// supporting Dynamic Type even though it uses a semantic text style,
+  /// reproduced with bordered, plain and HStack labels and with the button
+  /// enabled. The full Dynamic Type remediation is V8-T08; AX5 layout is still
+  /// asserted by the hosted layout tests. An issue with no element is reported.
+  @MainActor
+  private func performAudit(of app: XCUIApplication) throws {
+    try app.performAccessibilityAudit { issue in
+      issue.auditType == .dynamicType
+        && issue.element?.identifier == Self.dynamicTypeExemptIdentifier
+    }
+  }
+
+  private static let dynamicTypeExemptIdentifier = "expansion-submit"
 }

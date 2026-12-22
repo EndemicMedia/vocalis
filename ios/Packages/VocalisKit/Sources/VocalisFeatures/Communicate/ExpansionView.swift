@@ -117,12 +117,11 @@ public struct ExpansionView: View {
     }
   }
 
-  // MARK: Header and input
+  // MARK: Content and input
 
   /// Everything on the screen; it scrolls only when it does not fit.
   private var content: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.l) {
-      header
       inputSection
       fragmentSection
       requestStateSection
@@ -134,14 +133,6 @@ public struct ExpansionView: View {
     .vocalisPadding(VocalisSpacing.l)
     .frame(maxWidth: VocalisContentWidth.readable, alignment: .leading)
     .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  private var header: some View {
-    Text(verbatim: strings.title)
-      .vocalisFont(.title)
-      .vocalisForeground(.textPrimary)
-      .fixedSize(horizontal: false, vertical: true)
-      .accessibilityAddTraits(.isHeader)
   }
 
   private var inputSection: some View {
