@@ -1218,7 +1218,8 @@
         if (!element) return;
 
         // Check cache first
-        if (cachedDataUrl) {
+        // Ignore cached non-image data (e.g. an API error body saved earlier)
+        if (cachedDataUrl && cachedDataUrl.startsWith('data:image/')) {
           element.src = cachedDataUrl;
           cacheHits++;
           return;
@@ -1232,7 +1233,10 @@
           `?width=${width}&height=${height}&nologo=true&model=flux&key=pk_9sbL41ofRXSoaOC2`;
 
         fetch(url, { referrer: 'https://endemicmedia.github.io/' })
-          .then(response => response.blob())
+          .then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.blob();
+          })
           .then(blob => {
             // Convert blob to data URL for caching
             const reader = new FileReader();
