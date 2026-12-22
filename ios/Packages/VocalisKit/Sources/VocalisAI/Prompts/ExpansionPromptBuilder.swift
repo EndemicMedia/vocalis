@@ -234,11 +234,12 @@ extension ExpansionPromptBuilder {
         ))
     }
 
-    let turns = deduplicated(
-      (context?.previousTurns ?? []).map(singleLine).filter { !$0.isEmpty }
-    )
-    let keptTurns = Array(turns.suffix(budget.maximumPreviousTurns))
-    if keptTurns.count < turns.count {
+    let allTurns = (context?.previousTurns ?? []).map(singleLine).filter { !$0.isEmpty }
+    // Keep the most recent turns first, then deduplicate from the end so the
+    // newest occurrence of a repeated turn wins.
+    let recentTurns = Array(allTurns.suffix(budget.maximumPreviousTurns))
+    let keptTurns = deduplicated(Array(recentTurns.reversed())).reversed().map { $0 }
+    if keptTurns.count < allTurns.count {
       truncations.insert(.previousTurns)
     }
     if !keptTurns.isEmpty {
@@ -310,8 +311,8 @@ extension ExpansionPromptBuilder {
       Return one JSON object with this shape:
       \(example)
       - "candidates": exactly \(request.maxCandidates) candidate objects. Each "text" is one \
-      complete utterance; each "tone" is a short label.
-      - Optional "caveat": one short sentence, only when the fragment is ambiguous.
+      complete utterance; each "tone" is a label of at most \(ExpansionOutputContract.maximumToneCharacters) characters.
+      - Optional "caveat": at most \(ExpansionOutputContract.maximumCaveatCharacters) characters, only when the fragment is ambiguous.
       - Put plain text inside the strings and escape quotes and line breaks.
       """
   }

@@ -3,6 +3,7 @@ import Foundation
 import Testing
 import VocalisAI
 import VocalisContracts
+import VocalisTestSupport
 
 @Suite("Expansion prompt builder")
 struct ExpansionPromptBuilderTests {
@@ -36,7 +37,7 @@ struct ExpansionPromptBuilderTests {
 
   @Test func englishPromptMatchesTheGoldenSnapshot() throws {
     let prompt = try ExpansionPromptBuilder().buildPrompt(for: englishRequest)
-    let golden = "1e4c59c520dee5300f018f35addfc4443503c9c6ce5dd7727f213893aec2dd0d"
+    let golden = "8d7fc00b09b57b471acd056b61eaed8bb25c5feaef657097f4a4de552e3426d6"
     #expect(sha256(prompt.text) == golden)
   }
 
@@ -90,6 +91,67 @@ struct ExpansionPromptBuilderTests {
     #expect(!prompt.text.contains("first"))
   }
 
+  @Test func fixtureRequestsAssembleDeterministically() throws {
+    var injected = 0
+    for fixture in ExpansionFixtures.fragments {
+      let request = ExpansionFixtures.request(for: fixture)
+      let first = try ExpansionPromptBuilder().buildPrompt(for: request)
+      let second = try ExpansionPromptBuilder().buildPrompt(for: request)
+      #expect(first == second)
+      #expect(first.text.hasSuffix(fixture.fragment))
+      if fixture.category == .promptInjection {
+        injected += 1
+        #expect(first.text.contains(fixture.fragment))
+      }
+    }
+    #expect(injected > 0)
+  }
+
+  @Test func urgentModeUsesADirectTemplate() throws {
+    let standard = try ExpansionPromptBuilder().buildPrompt(for: englishRequest)
+    let urgent = try ExpansionPromptBuilder().buildPrompt(for: englishRequest, mode: .urgent)
+    #expect(urgent.mode == .urgent)
+    #expect(urgent.text != standard.text)
+    #expect(urgent.text.hasSuffix(englishRequest.fragment))
+  }
+
+  @Test func nonMVPContextLanguageIsNotTemplated() throws {
+    let request = ExpansionRequest(fragment: "Hola", language: .english, maxCandidates: 2)
+    let prompt = try ExpansionPromptBuilder().buildPrompt(for: request)
+    #expect(prompt.language == .english)
+  }
+
+  @Test func countCapsTrimPhraseBankAndVocabulary() throws {
+    let context = ExpansionContext(
+      phraseBankMatches: (1...20).map { "phrase \($0)" },
+      customVocabulary: (1...20).map { "term\($0)" }
+    )
+    let request = ExpansionRequest(
+      fragment: "Ok", language: .english, context: context, maxCandidates: 2)
+    let budget = ExpansionPromptBudget(
+      maximumPhraseBankMatches: 3, maximumVocabularyTerms: 4)
+    let prompt = try ExpansionPromptBuilder(budget: budget).buildPrompt(for: request)
+    #expect(prompt.text.contains("phrase 1"))
+    #expect(!prompt.text.contains("phrase 20"))
+    #expect(prompt.text.contains("term1"))
+    #expect(!prompt.text.contains("term20"))
+    #expect(prompt.truncations.contains(.phraseBank))
+    #expect(prompt.truncations.contains(.customVocabulary))
+  }
+
+  @Test func repeatedPreviousTurnsKeepTheNewestOccurrence() throws {
+    let context = ExpansionContext(previousTurns: ["a", "b", "a"])
+    let request = ExpansionRequest(
+      fragment: "Ok", language: .english, context: context, maxCandidates: 2)
+    let prompt = try ExpansionPromptBuilder(
+      budget: ExpansionPromptBudget(maximumPreviousTurns: 2)
+    ).buildPrompt(for: request)
+    let turnLines = prompt.text.split(separator: "\n").filter {
+      $0.hasPrefix("- a") || $0.hasPrefix("- b")
+    }
+    #expect(turnLines == ["- b", "- a"])
+  }
+
   @Test func emptyFragmentIsRejected() {
     let request = ExpansionRequest(fragment: "   ", language: .english, maxCandidates: 2)
     #expect(throws: ExpansionError.emptyInput) {
@@ -103,7 +165,7 @@ struct ExpansionPromptBuilderTests {
       language: .english,
       maxCandidates: 2
     )
-    #expect(throws: ExpansionError.self) {
+    #expect(throws: ExpansionError.inputTooLong(limit: ContentLimits.maximumTextLength)) {
       try ExpansionPromptBuilder().buildPrompt(for: request)
     }
   }
