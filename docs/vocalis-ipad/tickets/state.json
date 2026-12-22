@@ -323,5 +323,10 @@
   "V4-T12": {
     "note": "E2E suite written; runs blocked until expansion screen wired (now mounted)",
     "status": "Done"
+  },
+  "V4-T13": {
+    "agent": "A0",
+    "attempts": 1,
+    "status": "In Progress"
   }
 }

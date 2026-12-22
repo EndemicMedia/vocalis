@@ -31,6 +31,17 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
     "placeholder-\(rawValue)-body"
   }
 
+  /// Expected navigation-bar title. The Communicate destination hosts the
+  /// expansion screen, whose title differs from its tab label.
+  var expectedNavigationTitle: String {
+    switch self {
+    case .communicate:
+      return "Expand your text"
+    default:
+      return expectedTitle
+    }
+  }
+
   /// Expected English tab/screen title from `VocalisDesignSystem` `Localizable.strings`.
   var expectedTitle: String {
     switch self {
@@ -52,13 +63,15 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
   /// Phrases and history were mounted by the V2 integration commit; their
   /// screens no longer show the placeholder body or the coming-soon copy.
   var hostsMountedLocalDataScreen: Bool {
-    self == .phrases || self == .history
+    self == .communicate || self == .phrases || self == .history
   }
 
   /// Identifier of the stable content state a mounted screen shows on a
   /// fresh test-mode launch (empty in-memory store, history enabled).
   var mountedContentIdentifier: String {
     switch self {
+    case .communicate:
+      return "expansion-input"
     case .phrases:
       return "phrases-empty"
     case .history:
@@ -563,10 +576,10 @@ enum ShellUITestSupport {
     }
 
     let appFrame = app.frame
-    let navBar = app.navigationBars[destination.expectedTitle]
+    let navBar = app.navigationBars[destination.expectedNavigationTitle]
     XCTAssertTrue(
       ensureExists(navBar, timeout: timeout),
-      "Expected navigation bar with title '\(destination.expectedTitle)' for '\(destination.rawValue)'",
+      "Expected navigation bar with title '\(destination.expectedNavigationTitle)' for '\(destination.rawValue)'",
       file: file,
       line: line
     )

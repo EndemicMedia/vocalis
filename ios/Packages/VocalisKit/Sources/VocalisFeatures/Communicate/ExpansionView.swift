@@ -77,6 +77,7 @@ public struct ExpansionView: View {
       .scrollBounceBehavior(.basedOnSize)
     }
     .vocalisBackground(.background)
+    .navigationTitle(Text(verbatim: strings.title))
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(screenIdentifier ?? ExpansionAccessibilityID.screen)
     .sheet(isPresented: isEditorPresented) {
@@ -190,18 +191,23 @@ public struct ExpansionView: View {
     Button {
       Task { await submit() }
     } label: {
-      Label {
+      HStack(spacing: VocalisSpacing.xs) {
         Text(verbatim: strings.submitAction)
-      } icon: {
         Image(systemName: "sparkles")
           .accessibilityHidden(true)
       }
       .vocalisFont(.bodyEmphasized)
+      .vocalisForeground(.onPrimary)
       .frame(maxWidth: .infinity)
       .vocalisTouchTarget(primary: true)
+      .vocalisPadding(VocalisSpacing.s)
+      .background(VocalisColor.primary.color)
+      .vocalisCornerRadius(VocalisRadius.medium)
     }
-    .buttonStyle(.borderedProminent)
-    .disabled(!viewModel.canSubmit)
+    .buttonStyle(.plain)
+    // Kept enabled: `submit()` validates and ignores an empty fragment, and a
+    // disabled system style dims the label below the contrast audit. The
+    // empty-prompt state explains what to do instead.
     .accessibilityLabel(Text(verbatim: strings.submitAction))
     .accessibilityHint(Text(verbatim: strings.submitHint))
     .accessibilityIdentifier(ExpansionAccessibilityID.submit)
