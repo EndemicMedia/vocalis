@@ -127,6 +127,12 @@ final class AppCompositionTests: XCTestCase {
         "VocalisTestSupport.FakeTTSService",
         "VocalisTestSupport.FakeTTSVoiceCatalog",
         "VocalisTestSupport.FakeHistoryRecording",
+        "VocalisTestSupport.FakeProfileRepository",
+        "VocalisTestSupport.FakeContextPresetRepository",
+        "VocalisTestSupport.FakeVocabularyRepository",
+        "VocalisTestSupport.FakePersonalizationFeedbackStore",
+        "VocalisTestSupport.FakeUrgentPhraseProvider",
+        "VocalisTestSupport.FakeOnboardingStateStore",
       ])
     XCTAssertTrue(environment.phraseRepository is VocalisTestSupport.FakePhraseRepository)
     XCTAssertTrue(environment.historyRepository is VocalisTestSupport.FakeHistoryRepository)

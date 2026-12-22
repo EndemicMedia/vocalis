@@ -45,7 +45,8 @@ public struct AppEnvironment: Sendable {
   /// Every service wired into this environment, in wiring order: the
   /// services passed explicitly first, then any wired services in property
   /// order (phrase, history, settings, TTS, voice catalog, history recording,
-  /// LLM, expansion, guardrail, candidate saving).
+  /// LLM, expansion, guardrail, candidate saving, profile, context preset,
+  /// vocabulary, feedback, urgent phrase, onboarding).
   ///
   /// The composition root and tests audit this list against ``runMode``; see
   /// ``disallowedServices``.
@@ -92,6 +93,24 @@ public struct AppEnvironment: Sendable {
   /// contract), or `nil`.
   public let candidateSaving: (any CandidateSaving)?
 
+  /// Styles, preferences and personalization reset (V5-T01 contract), or `nil`.
+  public let profileRepository: (any ProfileRepository)?
+
+  /// Context presets (V5-T01 contract), or `nil`.
+  public let contextPresetRepository: (any ContextPresetRepository)?
+
+  /// Custom vocabulary (V5-T01 contract), or `nil`.
+  public let vocabularyRepository: (any VocabularyRepository)?
+
+  /// Explicit feedback and learned preferences (V5-T01 contract), or `nil`.
+  public let feedbackStore: (any PersonalizationFeedbackStore)?
+
+  /// Curated urgent phrases (V5-T01 contract), or `nil`.
+  public let urgentPhraseProvider: (any UrgentPhraseProvider)?
+
+  /// Onboarding progress (V5-T01 contract), or `nil`.
+  public let onboardingStateStore: (any OnboardingStateStore)?
+
   /// Creates an environment for `runMode` that wires `services` plus any
   /// repositories passed here.
   ///
@@ -109,7 +128,13 @@ public struct AppEnvironment: Sendable {
     llmService: (any LLMService)? = nil,
     expansionService: (any ExpansionService)? = nil,
     guardrailPolicy: (any GuardrailPolicy)? = nil,
-    candidateSaving: (any CandidateSaving)? = nil
+    candidateSaving: (any CandidateSaving)? = nil,
+    profileRepository: (any ProfileRepository)? = nil,
+    contextPresetRepository: (any ContextPresetRepository)? = nil,
+    vocabularyRepository: (any VocabularyRepository)? = nil,
+    feedbackStore: (any PersonalizationFeedbackStore)? = nil,
+    urgentPhraseProvider: (any UrgentPhraseProvider)? = nil,
+    onboardingStateStore: (any OnboardingStateStore)? = nil
   ) {
     self.runMode = runMode
     var wired = services
@@ -143,6 +168,24 @@ public struct AppEnvironment: Sendable {
     if let candidateSaving {
       wired.append(candidateSaving)
     }
+    if let profileRepository {
+      wired.append(profileRepository)
+    }
+    if let contextPresetRepository {
+      wired.append(contextPresetRepository)
+    }
+    if let vocabularyRepository {
+      wired.append(vocabularyRepository)
+    }
+    if let feedbackStore {
+      wired.append(feedbackStore)
+    }
+    if let urgentPhraseProvider {
+      wired.append(urgentPhraseProvider)
+    }
+    if let onboardingStateStore {
+      wired.append(onboardingStateStore)
+    }
     self.services = wired
     self.phraseRepository = phraseRepository
     self.historyRepository = historyRepository
@@ -154,6 +197,12 @@ public struct AppEnvironment: Sendable {
     self.expansionService = expansionService
     self.guardrailPolicy = guardrailPolicy
     self.candidateSaving = candidateSaving
+    self.profileRepository = profileRepository
+    self.contextPresetRepository = contextPresetRepository
+    self.vocabularyRepository = vocabularyRepository
+    self.feedbackStore = feedbackStore
+    self.urgentPhraseProvider = urgentPhraseProvider
+    self.onboardingStateStore = onboardingStateStore
   }
 
   /// `true` when every service is a fake and the app must not touch real

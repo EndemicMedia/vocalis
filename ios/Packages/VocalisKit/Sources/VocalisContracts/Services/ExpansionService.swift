@@ -65,19 +65,36 @@ public struct ExpansionRequest: Hashable, Sendable {
   /// ``maximumCandidates``.
   public var maxCandidates: Int
 
+  /// Full style read from ``ProfileRepository`` for this generation (V5), or
+  /// `nil`.
+  public var styleProfile: StyleProfile?
+
+  /// Urgent mode: short, direct output without decoration. Never used for
+  /// diagnosis or emergency instructions.
+  public var isUrgent: Bool
+
+  /// Ask for one extra playful candidate that keeps the core intent (FR-044).
+  public var isQuickWitEnabled: Bool
+
   /// Creates a request.
   public init(
     fragment: String,
     language: LanguageTag,
     style: ExpansionStyle? = nil,
     context: ExpansionContext? = nil,
-    maxCandidates: Int = ExpansionRequest.maximumCandidates
+    maxCandidates: Int = ExpansionRequest.maximumCandidates,
+    styleProfile: StyleProfile? = nil,
+    isUrgent: Bool = false,
+    isQuickWitEnabled: Bool = false
   ) {
     self.fragment = fragment
     self.language = language
     self.style = style
     self.context = context
     self.maxCandidates = maxCandidates
+    self.styleProfile = styleProfile
+    self.isUrgent = isUrgent
+    self.isQuickWitEnabled = isQuickWitEnabled
   }
 
   /// Checks the fragment and candidate count without trimming the fragment.
