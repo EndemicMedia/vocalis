@@ -94,8 +94,29 @@ enum GuardrailText {
   /// policy has no dictionary or locale model, so unusual sentence-initial
   /// common words can be mistaken for names.
   static func nameCandidates(in text: String) -> Set<String> {
+    capitalizedCandidates(in: text, includeSentenceInitial: true)
+  }
+
+  /// Capitalized non-function words for retention scoring.
+  ///
+  /// Sentence-initial capitals are excluded: "Water is important" starts with
+  /// a common noun, and counting it as a name would hide its loss.
+  static func contentNameCandidates(in text: String) -> Set<String> {
+    capitalizedCandidates(in: text, includeSentenceInitial: false)
+  }
+
+  /// Capitalized words that look like proper nouns, lowercased.
+  private static func capitalizedCandidates(
+    in text: String,
+    includeSentenceInitial: Bool
+  ) -> Set<String> {
     var names: Set<String> = []
+    var sentenceStart = true
     for token in rawTokens(in: text) {
+      defer { sentenceStart = token.last.map { ".!?:;\n".contains($0) } ?? false }
+      if sentenceStart && !includeSentenceInitial {
+        continue
+      }
       guard let first = token.first, first.isUppercase else {
         continue
       }
@@ -117,7 +138,7 @@ enum GuardrailText {
   /// Content words of `text`: words that are not function words, negation
   /// markers, numbers or name candidates.
   static func contentWords(in text: String) -> Set<String> {
-    let names = nameCandidates(in: text)
+    let names = contentNameCandidates(in: text)
     return Set(
       tokens(in: text).filter { isContentToken($0, names: names) }
     )

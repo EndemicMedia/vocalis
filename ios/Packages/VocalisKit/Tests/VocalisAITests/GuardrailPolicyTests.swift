@@ -12,6 +12,19 @@ struct GuardrailPolicyTests {
       policy.validate(text: "Preciso de água, por favor.", input: "Preciso de água").isAccepted)
   }
 
+  @Test func portuguesePrepositionNoIsNotNegation() {
+    let verdict = policy.validate(
+      text: "Preciso comprar pão.", input: "Preciso comprar pão no mercado")
+    #expect(!verdict.rules.contains(.negationLost))
+  }
+
+  @Test func sentenceInitialCommonNounCountsAsContent() {
+    let report = policy.report(
+      for: Candidate(text: "It is important."), input: "Water is important")
+    #expect(report.metrics.contentWordRetention < 1.0)
+    #expect(!report.meetsRetentionThreshold)
+  }
+
   @Test func rejectsEmptyAndWhitespaceOnlyText() {
     #expect(policy.validate(text: "", input: "I need water").rules == [.empty])
     #expect(policy.validate(text: " \n\t ", input: "I need water").rules == [.empty])

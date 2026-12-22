@@ -49,9 +49,13 @@ enum GuardrailLexicon {
   ]
 
   /// Words and clitics that mark negation in English and pt-BR.
+  ///
+  /// Bare "no" is deliberately absent: in pt-BR it is the preposition
+  /// ("no mercado"), and in English "no <noun>" keeps the noun as a content
+  /// word, so dropping it does not hide a lost negation.
   static let negationMarkers: Set<String> = [
     "nada", "nem", "nenhum", "nenhuma", "ninguém", "nunca", "não", "sem",
-    "tampouco", "barely", "cannot", "hardly", "neither", "never", "no", "nobody",
+    "tampouco", "barely", "cannot", "hardly", "neither", "never", "nobody",
     "none", "nor", "not", "nothing", "nowhere", "scarcely", "without",
   ]
 
