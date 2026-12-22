@@ -45,7 +45,7 @@ public struct AppEnvironment: Sendable {
   /// Every service wired into this environment, in wiring order: the
   /// services passed explicitly first, then any wired services in property
   /// order (phrase, history, settings, TTS, voice catalog, history recording,
-  /// LLM, expansion, guardrail, candidate saving).
+  /// LLM, expansion, guardrail, candidate saving, model manager).
   ///
   /// The composition root and tests audit this list against ``runMode``; see
   /// ``disallowedServices``.
@@ -92,6 +92,10 @@ public struct AppEnvironment: Sendable {
   /// contract), or `nil`.
   public let candidateSaving: (any CandidateSaving)?
 
+  /// Local model management and offline readiness (V7-T01 contract), or
+  /// `nil`.
+  public let modelManager: (any ModelManager)?
+
   /// Creates an environment for `runMode` that wires `services` plus any
   /// repositories passed here.
   ///
@@ -109,7 +113,8 @@ public struct AppEnvironment: Sendable {
     llmService: (any LLMService)? = nil,
     expansionService: (any ExpansionService)? = nil,
     guardrailPolicy: (any GuardrailPolicy)? = nil,
-    candidateSaving: (any CandidateSaving)? = nil
+    candidateSaving: (any CandidateSaving)? = nil,
+    modelManager: (any ModelManager)? = nil
   ) {
     self.runMode = runMode
     var wired = services
@@ -143,6 +148,9 @@ public struct AppEnvironment: Sendable {
     if let candidateSaving {
       wired.append(candidateSaving)
     }
+    if let modelManager {
+      wired.append(modelManager)
+    }
     self.services = wired
     self.phraseRepository = phraseRepository
     self.historyRepository = historyRepository
@@ -154,6 +162,7 @@ public struct AppEnvironment: Sendable {
     self.expansionService = expansionService
     self.guardrailPolicy = guardrailPolicy
     self.candidateSaving = candidateSaving
+    self.modelManager = modelManager
   }
 
   /// `true` when every service is a fake and the app must not touch real

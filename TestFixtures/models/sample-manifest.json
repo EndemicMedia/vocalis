@@ -1,0 +1,35 @@
+[
+  {
+    "id": "sample-llm",
+    "displayName": "Sample LLM",
+    "role": "llm",
+    "version": "1.0.0",
+    "runtime": "fake",
+    "format": "bin",
+    "quantization": "4-bit",
+    "languages": [
+      "en",
+      "pt-BR"
+    ],
+    "sizeBytes": 30,
+    "estimatedMemoryBytes": 1048576,
+    "minOS": "18.0",
+    "minRAMClass": 8,
+    "checksum": "016cdaebb90d5952cf00851e0e088602c91c71a878ebd3c34150c019901e4ddf",
+    "sourceURL": "https://example.invalid/sample-artifact.bin",
+    "license": "test-only"
+  },
+  {
+    "id": "sample-pending",
+    "displayName": "Sample pending checksum",
+    "role": "stt",
+    "version": "0.1.0",
+    "runtime": "fake",
+    "format": "bin",
+    "languages": [
+      "en"
+    ],
+    "sizeBytes": 1,
+    "license": "test-only"
+  }
+]
