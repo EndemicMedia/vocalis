@@ -1,68 +1,78 @@
-# Handoff — state at 2026-12-22
+# Handoff: state at 2026-12-22
 
-## Goal
+Goal: `v1.0.0-mvp` (V0 to V8) of the on-device iPad AAC app. Start with `README.md`,
+`11-version-map.md`, `12-swarm-operating-protocol.md`, `13-repo-and-toolchain.md`,
+`14-human-gates.md`. Ticket status: `tickets/state.json`.
 
-Vocalis: native iPad AAC app (SwiftUI, all inference on device, no backend) that turns
-speech/text fragments into fluent utterances for people with speech disabilities.
-Objective: deliver the MVP, `v1.0.0-mvp` (V0 to V8), working the ticket board with all
-automated gates green. All work stays on `main`.
+## Branch
 
-Read first: `README.md`, `11-version-map.md`, `12-swarm-operating-protocol.md`,
-`13-repo-and-toolchain.md`, `14-human-gates.md`, `tickets/README.md`.
-Status lives in `tickets/state.json` (`python3 scripts/swarm/tickets.py report|ready|set|validate`).
+Work is on `main-3ms7dd`, ahead of `main` (`a5dbc1a`). The commits after `a5dbc1a` are
+local and not pushed. Tags stop at `v0.3.0-speak`. **V4-T13 is In Progress; Lane B1 is
+NOT MET.** The user approved working ahead of the open V4 gate: no ticket is marked Done
+for that work.
 
-## Where we are
+## On the branch since `a5dbc1a`
 
-- V0 to V3 done and tagged (up to `v0.3.0-speak`). One human item per version pending.
-- V4: T01 to T12 complete. **V4-T13 (gate) is In Progress and cannot close yet.**
-  `v0.4.0-text-expand` is NOT tagged.
-- V5 to V8 not started.
+- V4: narrower Dynamic Type audit exclusion (`expansion-submit` only), one screen title,
+  fewer name-guardrail false positives, golden corpus at 100 en + 100 pt-BR.
+- Web: `index.html` no longer uses or caches image API error responses.
+- CI: `scripts/ci/linux-test.sh`; `verify.sh` and `.github/workflows/ios.yml` widened.
+- V5: contracts and fakes (T01), style, urgent and Quick Wit expansion (T03), seed content
+  not yet installed (T04, T08), fixtures and fakes half of T10.
+- V6-T01 speech contracts (provisional). V7-T01 `ModelManager` contract and fake (not frozen).
+- V8-T14 release doc drafts in `release/`.
 
-## Last session
+## Verified and unverified
 
-- V4 E2E run on `main`: 14 passed, 1 failed
-  (`E2E04dInputValidationTests/testEmptyAndWhitespaceInputAreNoOps`, "Submit must be disabled").
-- Cause: `d15b7f6` removed `.disabled(!viewModel.canSubmit)` to pass the contrast audit.
-- Fixed: `.disabled` restored, disabled state uses `secondary`/`onSecondary` colors through
-  `UndimmedButtonStyle`; E2E-04d now appends text (replacing lost keyboard focus).
+- Linux, `bash scripts/ci/linux-test.sh`: 580 tests, 32 issues (29 `factAdded`, 3
+  `AtomicDataStore`). **The branch is red; expect `verify.sh L1` to fail.**
+- **Never compiled or run since `a5dbc1a`:** app target, SwiftUI, SwiftData, XCUITest,
+  hosted tests, `verify.sh` L3 to L5, E2E and golden-eval scripts, the CI workflow.
+- `npm test` (from an agent report, sandbox without CDN access): 13 passed, 4 skipped,
+  1 failed (console errors from blocked hosts). An earlier Mac run saw HTTP 401.
 
-## Fix verification
+## Open defects and decisions
 
-- E2E-04d and `AccessibilitySmokeTests`: 8 of 8 pass.
-- `scripts/ci/verify.sh L0 L1`: pass. L3, L4, L5 and the full V4 E2E suite not rerun.
-- `npm test` (static web page): 13 pass, 4 skipped, 1 fail
-  (`tests/landing.spec.js` console errors: HTTP 401 responses; web files unchanged).
+App and pipeline:
+1. The app never uses the real expansion pipeline: `LiveComposition` wires
+   `PlaceholderExpansionService`, and nothing constructs `LocalExpansionService`.
+2. `DestinationRootView` builds `ExpansionView` without a language (English always).
+3. No real model runtime, no `RealModel` suite; `scripts/models/fetch.sh` is a stub.
+   A green L2 proves nothing (it skips). Ask the user before downloading weights.
+4. No app code sets `styleProfile`, `isUrgent` or `isQuickWitEnabled`; V5 slots and the
+   model manager are nil in `LiveComposition`.
+5. History does not show the input fragment or model metadata.
 
-## Next tasks (in order)
+Guardrails and ranking:
+6. 29 `factAdded` test failures and 98 false-positive hits on golden candidates (likely
+   heuristic errors; not independently reviewed). Fix without letting adversarial cases
+   through, or revert `f3b13a9`.
+7. Retention 77.4% against 90%. The metric definition needs an owner decision. Candidates
+   below the threshold are dropped with no retry (e.g. "water pls").
+8. Parser caps candidates before guardrails and ranking, so a valid later one can be lost.
+9. Parser reads only the first quoted `"candidates"` key; ranker treats "Is it cold?" and
+   "It is cold." as duplicates and orders by dissimilarity; the normalizer splits
+   zero-width-joiner emoji.
+10. A sentence-initial name spelled like a common opener can pass the lost-name check.
 
-1. [x] Submit button: E2E-04d and `AccessibilitySmokeTests` pass.
-2. [ ] Narrow the audit exclusion in `ios/VocalisUITests/AccessibilitySmokeTests.swift`:
-   `d15b7f6` drops `.dynamicType` for every screen; ignore it only for `expansion-submit`.
-3. [ ] `d15b7f6` added `.navigationTitle` while the header still shows the same title
-   (read twice by VoiceOver; from code review, not checked on screen). Keep one.
-4. [ ] Full gate: `bash scripts/ci/verify.sh L0 L1 L3 L4 L5`, `bash scripts/e2e/run-v4-e2e.sh`,
-   `bash scripts/e2e/run-v4-golden-eval.sh`. Record exit codes in `evidence/V4-T13.md`.
-5. [ ] Lane B1 real-model gate: add the MLX Swift package and a `RealModel` test suite,
-   implement `scripts/models/fetch.sh` (a stub today), then `scripts/ci/verify.sh L2` and
-   `scripts/e2e/device-gate-v4.sh` (exits 3 BLOCKED today). A green L2 currently proves
-   nothing: it skips when there are no RealModel tests. Ask the user before downloading weights.
-6. [ ] Golden eval: content-word retention 82.8% (needs at least 90%), 3 guardrail false
-   positives, corpus is 12 en + 12 pt-BR (spec: at least 100 per language before V4 closes).
-7. [ ] V4-T04 R review is still "deferred to gate batch"; V4-T13 needs R APPROVE.
-8. [ ] Then set V4-T13 `Done-Pending-Human`, update `evidence/human-queue.md`, tag
-   `v0.4.0-text-expand`, start V5 (`tickets/V5-personalization-ptbr.md`).
-   V5 also needs the `AppSettings` TTS fields left over from V3-T06.
+Web and process:
+11. A `pk_` pollinations.ai API key is hard-coded in `index.html` (meta tags, JSON-LD,
+    script) in a public repo. Owner: confirm it is meant to be public, or revoke and
+    replace it. It is not copied here.
+12. `state.json` marks V4-T04 Done with R review pending; an agent review since returned
+    APPROVE with follow-ups (8, 9).
+13. Contract freeze (A0): overlapping model descriptor types, standalone
+    `SpeechSessionState`, extra `ModelManager` operations, `LearnedPreferencesView` name.
 
-9. [ ] Web: fix the 401 console errors that fail `npm test`.
+## Next
 
-## Human gates (pending)
+1. On a Mac: `bash scripts/ci/verify.sh L0 L1 L3 L4 L5`, `scripts/e2e/run-v4-e2e.sh`,
+   `scripts/e2e/run-v4-golden-eval.sh`; record exit codes in `evidence/V4-T13.md`. Check
+   the navigation title at the largest text size.
+2. Fix defects 1, 2 and 6; decide 7.
+3. Lane B1: add MLX and a `RealModel` suite, implement `fetch.sh`, pass `verify.sh L2` and
+   `scripts/e2e/device-gate-v4.sh`.
+4. Only then close V4-T13 and tag.
 
-`evidence/human-queue.md`: H1 signing and physical iPad, H2 model and license approval,
-H3 pt-BR review, H4 device runs, H5 manual VoiceOver/Switch Control, H6 to H8 release items.
-
-## Notes
-
-- GitHub Actions has not validated this work; local `verify.sh` is the CI of record.
-- Task worktrees and `swarm/*` branches are local only and already merged into `main` by
-  the version gates; they are not needed to continue.
-- Toolchain: Xcode 27, `export PATH="/opt/homebrew/bin:$PATH"`. Keep logs under `build/`.
+Human gates H1 to H8 are pending: `evidence/human-queue.md`. Toolchain on the Mac: Xcode 27,
+`export PATH="/opt/homebrew/bin:$PATH"`.
