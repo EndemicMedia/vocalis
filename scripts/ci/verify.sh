@@ -49,8 +49,22 @@ level_l0() {
   bash scripts/ci/check-ownership.sh "$BASE_BRANCH"
 }
 
+# SwiftData resolves entities by name process-wide. The one test that writes
+# rows with the VocalisSchemaV1 classes aborts (NSUnknownKeyException, signal 6)
+# when V2 containers are live in the same process, so it runs in its own process.
+LEGACY_STORE_TEST="v1StoreMigratesToV2KeepingEveryRowAndDefaultingV4Fields"
+
 level_l1() {
-  xcrun swift test --package-path ios/Packages/VocalisKit --skip RealModel
+  xcrun swift test --package-path ios/Packages/VocalisKit \
+    --skip RealModel --skip "$LEGACY_STORE_TEST"
+  mkdir -p build
+  xcrun swift test --package-path ios/Packages/VocalisKit \
+    --filter "$LEGACY_STORE_TEST" 2>&1 | tee build/l1-legacy-store.log
+  # A filter that matches nothing exits 0, so require the pass line.
+  if ! grep -q "Test $LEGACY_STORE_TEST() passed" build/l1-legacy-store.log; then
+    echo "L1: isolated legacy store migration test did not run" >&2
+    return 1
+  fi
 }
 
 level_l2() {

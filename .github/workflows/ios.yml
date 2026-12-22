@@ -2,14 +2,14 @@ name: iOS
 
 on:
   push:
-    branches: [main, 'integration/**', 'swarm/**']
+    branches: [main, main-3ms7dd, 'integration/**', 'swarm/**']
   pull_request:
 
 jobs:
   ios:
-    name: iOS L0-L4
+    name: iOS L0-L5 and V4 gates
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 150
 
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +33,7 @@ jobs:
       - name: Install tools
         run: brew bundle --file ios/Brewfile --no-upgrade
       - name: Check toolchain
+        id: toolchain
         run: bash ios/scripts/check-toolchain.sh
       - name: L0 (ticket branch)
         if: startsWith(github.head_ref || github.ref_name, 'swarm/')
@@ -41,15 +42,49 @@ jobs:
         if: ${{ !startsWith(github.head_ref || github.ref_name, 'swarm/') }}
         run: SKIP_OWNERSHIP=1 bash scripts/ci/verify.sh L0
       - name: L1
-        run: bash scripts/ci/verify.sh L1
+        shell: bash
+        run: |
+          mkdir -p build
+          bash scripts/ci/verify.sh L1 2>&1 | tee build/l1.log
+      # The simulator levels run even when an earlier level failed, so one run
+      # reports every failure. The job still fails if any step failed.
       - name: L3
-        run: bash scripts/ci/verify.sh L3
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p build
+          bash scripts/ci/verify.sh L3 2>&1 | tee build/l3.log
       - name: L4
-        run: bash scripts/ci/verify.sh L4
-      - name: Upload xcresult
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p build
+          bash scripts/ci/verify.sh L4 2>&1 | tee build/l4.log
+      - name: L5
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: bash scripts/ci/verify.sh L5
+      - name: V4 E2E (fakes)
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: bash scripts/e2e/run-v4-e2e.sh --v4-only
+      - name: V4 golden eval (fake LLM)
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: bash scripts/e2e/run-v4-golden-eval.sh
+      - name: Collect crash reports
+        if: failure()
+        run: |
+          mkdir -p build/crash-reports
+          find "$HOME/Library/Logs/DiagnosticReports" -type f \
+            \( -name 'Vocalis*' -o -name 'xctest*' -o -name 'swiftpm-testing*' \) \
+            -exec cp {} build/crash-reports/ \; 2>/dev/null || true
+      - name: Upload logs, reports and xcresult
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-xcresult
-          path: build/*.xcresult
-          if-no-files-found: ignore
+          name: ios-diagnostics
+          path: |
+            build/*.xcresult
+            build/*.log
+            build/*.txt
+            build/*.md
+            build/crash-reports
+          if-no-files-found: warn
