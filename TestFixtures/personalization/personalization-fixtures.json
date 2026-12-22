@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "locales": [
+    {
+      "language": "en",
+      "displayName": "Alex Test",
+      "style": {
+        "name": "Brief and kind",
+        "tone": "warm",
+        "length": "short",
+        "formality": "informal",
+        "emojiAllowed": false,
+        "customInstructions": "Use short sentences."
+      },
+      "context": {
+        "name": "Art class",
+        "boundedContextText": "Painting with a small group.",
+        "language": "en"
+      },
+      "vocabulary": [
+        {
+          "term": "Siobhan",
+          "pronunciationHint": "shi-VAWN",
+          "language": "en",
+          "category": "people"
+        },
+        {
+          "term": "gouache",
+          "pronunciationHint": "gwahsh",
+          "language": "en"
+        }
+      ],
+      "feedback": [
+        {
+          "kind": "good",
+          "text": "Could I have the blue paint?",
+          "language": "en"
+        },
+        {
+          "kind": "bad",
+          "text": "Give me paint.",
+          "language": "en"
+        }
+      ],
+      "fragment": "want blue paint",
+      "phrase": "I would like the blue paint, please."
+    },
+    {
+      "language": "pt-BR",
+      "displayName": "Alex Teste",
+      "style": {
+        "name": "Curto e gentil",
+        "tone": "warm",
+        "length": "short",
+        "formality": "informal",
+        "emojiAllowed": false,
+        "customInstructions": "Use frases curtas."
+      },
+      "context": {
+        "name": "Aula de pintura",
+        "boundedContextText": "Pintando com um grupo pequeno.",
+        "language": "pt-BR"
+      },
+      "vocabulary": [
+        {
+          "term": "Thaís",
+          "pronunciationHint": "ta-ÍS",
+          "language": "pt-BR",
+          "category": "pessoas"
+        },
+        {
+          "term": "guache",
+          "pronunciationHint": "GUA-xe",
+          "language": "pt-BR"
+        }
+      ],
+      "feedback": [
+        {
+          "kind": "good",
+          "text": "Pode me dar a tinta azul?",
+          "language": "pt-BR"
+        },
+        {
+          "kind": "bad",
+          "text": "Me dá tinta.",
+          "language": "pt-BR"
+        }
+      ],
+      "fragment": "quero tinta azul",
+      "phrase": "Eu gostaria da tinta azul, por favor."
+    }
+  ]
+}
