@@ -43,8 +43,18 @@ public actor FakeExpansionService: ExpansionService {
   private var hangContinuation: AsyncStream<Void>.Continuation?
 
   /// Creates the fake.
-  public init(modelMetadata: LLMModelMetadata? = nil) {
+  ///
+  /// - Parameters:
+  ///   - modelMetadata: Metadata attached to successful results.
+  ///   - responses: Scripted outcomes queued in order, as if each had been
+  ///     passed to ``enqueue(_:)``. UI-test wiring uses this to seed the whole
+  ///     launch script at once.
+  public init(
+    modelMetadata: LLMModelMetadata? = nil,
+    responses: [FakeExpansionResponse] = []
+  ) {
     self.modelMetadata = modelMetadata
+    self.responses = responses
   }
 
   /// Sets the metadata attached to later successful results.
