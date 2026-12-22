@@ -20,7 +20,7 @@ for (const vp of viewports) {
     await page.goto(fileUrl);
     await expect(page).toHaveTitle(/Vocalis/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('button', { name: /join the waitlist/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Follow progress on GitHub' })).toBeVisible();
   });
 }
 
@@ -39,75 +39,61 @@ test('has no console errors or failed requests and loads quickly', async ({ page
     return loadEventEnd - navigationStart;
   });
   expect(loadTime).toBeLessThan(5000);
-  const filteredErrors = errors.filter(error => !error.includes('ERR_CERT_AUTHORITY_INVALID'));
-  expect(filteredErrors).toEqual([]);
-  const filteredFailed = failed.filter(url => !url.includes('gen.pollinations.ai'));
-  expect(filteredFailed).toEqual([]);
+  expect(errors).toEqual([]);
+  expect(failed).toEqual([]);
 });
 
-test('loads Tailwind CDN script and stylesheet', async ({ page }) => {
+test('requests nothing outside the site itself', async ({ page }) => {
+  const external = [];
+  page.on('request', request => {
+    if (!/^(file|data):/.test(request.url())) external.push(request.url());
+  });
   await page.goto(fileUrl);
-  await page.waitForSelector('link[rel="stylesheet"][href*="tailwindcss"]', { state: 'attached' });
-  await page.waitForFunction(() => {
-    const body = document.body;
-    const button = document.querySelector('button[type="submit"]');
-    if (!body || !button) return false;
-    const bodyBg = getComputedStyle(body).backgroundColor;
-    const buttonDisplay = getComputedStyle(button).display;
-    return bodyBg !== 'rgba(0, 0, 0, 0)' && buttonDisplay !== 'none';
-  });
-  const info = await page.evaluate(() => {
-    const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(link => link.href);
-    const bodyBg = getComputedStyle(document.body).backgroundColor;
-    const button = document.querySelector('button[type="submit"]');
-    const buttonDisplay = button ? getComputedStyle(button).display : '';
-    const bodyDataset = document.body.dataset.tailwind ?? '';
-    return { links, bodyBg, buttonDisplay, bodyDataset };
-  });
-
-  expect(info.links.some(href => href.includes('tailwindcss'))).toBe(true);
-  expect(info.bodyBg).not.toBe('rgba(0, 0, 0, 0)');
-  expect(['flex', 'inline-flex']).toContain(info.buttonDisplay);
-  expect(['', 'inline-fallback']).toContain(info.bodyDataset);
+  await page.waitForLoadState('networkidle');
+  for (const code of ['pt-BR', 'es', 'de', 'it']) {
+    await page.locator('#language-select').selectOption(code);
+  }
+  await page.locator('#theme-toggle').click();
+  expect(external).toEqual([]);
 });
 
-test('tailwind utilities apply styles to the hero area', async ({ page }) => {
+test('layout styles apply to the hero area', async ({ page }) => {
   await page.goto(fileUrl);
-  await page.waitForLoadState('domcontentloaded');
+  await page.waitForLoadState('load');
   const metrics = await page.evaluate(() => {
-    const main = document.querySelector('main');
-    const header = document.querySelector('header');
-    const button = document.querySelector('button[type="submit"]');
-    const heroImage = document.getElementById('hero-image');
-    if (!main || !header || !button || !heroImage) {
-      throw new Error('Missing hero elements');
-    }
-    const mainRect = main.getBoundingClientRect();
-    const headerStyle = getComputedStyle(header);
-    const buttonStyle = getComputedStyle(button);
-    const heroStyle = getComputedStyle(heroImage);
+    const header = getComputedStyle(document.querySelector('header'));
+    const cta = getComputedStyle(document.querySelector('header .button'));
+    const hero = document.getElementById('hero-image');
     return {
-      mainWidth: mainRect.width,
-      headerDisplay: headerStyle.display,
-      buttonBackground: buttonStyle.backgroundColor,
-      buttonRadius: parseFloat(buttonStyle.borderRadius),
-      heroRadius: parseFloat(heroStyle.borderRadius),
-      gap: headerStyle.rowGap || headerStyle.gap
+      headerDisplay: header.display,
+      ctaBackground: cta.backgroundColor,
+      heroLoaded: hero.complete && hero.naturalWidth > 0
     };
   });
-  expect(metrics.mainWidth).toBeGreaterThan(600);
   expect(metrics.headerDisplay).toBe('grid');
-  expect(metrics.buttonBackground).not.toBe('rgba(0, 0, 0, 0)');
-  expect(metrics.buttonBackground).not.toBe('rgb(255, 255, 255)');
-  expect(metrics.buttonRadius).toBeGreaterThan(10);
-  expect(metrics.heroRadius).toBeGreaterThan(10);
-  expect(parseFloat(metrics.gap)).toBeGreaterThan(0);
+  expect(metrics.ctaBackground).not.toBe('rgba(0, 0, 0, 0)');
+  expect(metrics.heroLoaded).toBe(true);
 });
 
-test('is accessible', async ({ page }) => {
+for (const colorScheme of ['light', 'dark']) {
+  test(`is accessible in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(fileUrl);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+}
+
+test('every locale defines every key used by the page', async ({ page }) => {
   await page.goto(fileUrl);
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  const missing = await page.evaluate(() => {
+    const { supportedLanguages, translations } = window.vocalisTranslations;
+    const keys = [...document.querySelectorAll('[data-i18n]')].map(el => el.dataset.i18n);
+    keys.push('themeToggleLight', 'themeToggleDark');
+    return supportedLanguages.flatMap(code =>
+      keys.filter(key => !translations[code][key]).map(key => `${code}:${key}`));
+  });
+  expect(missing).toEqual([]);
 });
 
 test('respects system dark mode and toggles theme', async ({ page }) => {
@@ -140,27 +126,17 @@ test('respects system dark mode and toggles theme', async ({ page }) => {
   await expect(body).toHaveAttribute('data-theme', 'light');
 });
 
-test('highlights product trust sections', async ({ page }) => {
+test('states status, limits and contact honestly', async ({ page }) => {
   await page.goto(fileUrl);
-  await expect(page.getByRole('heading', { name: 'How Vocalis works' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Support wrapped around the user' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Built for life-critical communication' })).toBeVisible();
-});
-
-test('waitlist form submits and resets', async ({ page }) => {
-  await page.goto(fileUrl);
-  const input = page.getByLabel('Email address');
-  await input.fill('user@example.com');
-  await page.getByRole('button', { name: /join the waitlist/i }).click();
-  const alert = page.getByRole('status');
-  await expect(alert).toBeVisible();
-  await expect(input).toHaveValue('');
-  await expect(alert).toContainText("We'll be in touch");
-  await page.waitForTimeout(3200);
-  await expect(alert).not.toBeVisible();
-  await input.fill('user2@example.com');
-  await page.getByRole('button', { name: /join the waitlist/i }).click();
-  await expect(page.getByRole('status')).toBeVisible();
+  await expect(page.getByText('Not yet available')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Not working yet' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Not a medical device' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Privacy' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open an issue on GitHub' }))
+    .toHaveAttribute('href', 'https://github.com/EndemicMedia/vocalis/issues');
+  await expect(page.locator('link[rel="canonical"]'))
+    .toHaveAttribute('href', 'https://endemicmedia.github.io/vocalis/');
+  await expect(page.locator('form, input')).toHaveCount(0);
 });
 
 test('images have alt text', async ({ page }) => {
