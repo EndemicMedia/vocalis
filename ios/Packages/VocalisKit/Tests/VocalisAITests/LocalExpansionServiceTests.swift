@@ -80,6 +80,101 @@ private func candidateJSON(_ texts: [String]) -> String {
   return "{\"candidates\":[\(entries.joined(separator: ","))]}"
 }
 
+/// LLM whose model metadata waits for a gate and whose streams stay open.
+///
+/// A new stream supersedes the active one, like `LocalLLMService`, so a test
+/// can prove that a stale call never gets to start one. Everything is
+/// signalled explicitly: no sleeps, no wall clock.
+private actor GatedMetadataLLM: LLMService {
+  /// Always ``ServiceOrigin/fake``.
+  nonisolated var origin: ServiceOrigin {
+    .fake
+  }
+
+  /// Metadata reported once the gate is open.
+  let metadata: LLMModelMetadata
+
+  private var isMetadataGateOpen = false
+  private var metadataWaiters: [CheckedContinuation<Void, Never>] = []
+  private var streamContinuations: [AsyncStream<LLMStreamEvent>.Continuation] = []
+
+  /// Number of ``modelMetadata`` reads, in order.
+  private(set) var metadataCallCount = 0
+
+  /// Number of streams created.
+  private(set) var streamCount = 0
+
+  /// Creates the fake reporting `metadata`.
+  init(metadata: LLMModelMetadata) {
+    self.metadata = metadata
+  }
+
+  var modelMetadata: LLMModelMetadata? {
+    get async {
+      metadataCallCount += 1
+      if !isMetadataGateOpen {
+        await withCheckedContinuation { metadataWaiters.append($0) }
+      }
+      return metadata
+    }
+  }
+
+  /// Releases every metadata read waiting on the gate.
+  func openMetadataGate() {
+    isMetadataGateOpen = true
+    let waiters = metadataWaiters
+    metadataWaiters.removeAll()
+    for waiter in waiters {
+      waiter.resume()
+    }
+  }
+
+  func load(_ model: LLMModelDescriptor) async throws(LLMError) {}
+
+  func unload() async {
+    finishStreams(with: .failed(.cancelled))
+  }
+
+  func stream(prompt: String, config: LLMGenerationConfig) async -> AsyncStream<LLMStreamEvent> {
+    streamCount += 1
+    finishStreams(with: .failed(.cancelled))
+    let (stream, continuation) = AsyncStream<LLMStreamEvent>.makeStream()
+    streamContinuations.append(continuation)
+    return stream
+  }
+
+  func cancel() async {
+    finishStreams(with: .failed(.cancelled))
+  }
+
+  /// Completes every active stream with `text` and a normal terminal event.
+  func completeStreams(with text: String) {
+    let active = streamContinuations
+    streamContinuations.removeAll()
+    for continuation in active {
+      continuation.yield(.token(LLMToken(text: text, index: 0)))
+      continuation.yield(
+        .completed(
+          LLMCompletionMetadata(
+            modelMetadata: metadata,
+            tokenCount: 1,
+            finishReason: .stop
+          )))
+      continuation.finish()
+    }
+  }
+
+  /// Ends every active stream with `event`.
+  private func finishStreams(with event: LLMStreamEvent) {
+    let active = streamContinuations
+    streamContinuations.removeAll()
+    for continuation in active {
+      continuation.yield(event)
+      continuation.finish()
+    }
+  }
+}
+
 @Suite("LocalExpansionService orchestration")
 struct LocalExpansionServiceTests {
   private let metadata = ExpansionFixtures.modelMetadata
@@ -204,6 +299,45 @@ struct LocalExpansionServiceTests {
     case .timedOut:
       Issue.record("the newest call must finish")
     }
+  }
+
+  @Test func staleCallNeverStartsAStreamAfterSupersession() async {
+    let llm = GatedMetadataLLM(metadata: metadata)
+    let service = LocalExpansionService(llm: llm)
+    let first = Task {
+      try await service.expand(waterRequest())
+    }
+    #expect(await waitUntil { await llm.metadataCallCount == 1 })
+
+    let second = Task {
+      try await service.expand(waterRequest())
+    }
+    // Under the race, the second call created its stream while the first was
+    // still resolving metadata. With serialization it cannot.
+    _ = await waitUntil { await llm.streamCount == 1 }
+    await llm.openMetadataGate()
+    // Under the race, the stale call creates a second stream and supersedes
+    // the newest one; with the fix it never gets there.
+    _ = await waitUntil { await llm.streamCount >= 2 }
+    await llm.completeStreams(with: candidateJSON(["I need water, please."]))
+
+    switch await awaitOutcome(of: first) {
+    case .failure(let error):
+      #expect(error == .cancelled)
+    case .result:
+      Issue.record("a superseded call must not deliver a result")
+    case .timedOut:
+      Issue.record("a superseded call must finish")
+    }
+    switch await awaitOutcome(of: second) {
+    case .result(let result):
+      #expect(result.candidates.map(\.text) == ["I need water, please."])
+    case .failure(let error):
+      Issue.record("the newest call failed: \(error)")
+    case .timedOut:
+      Issue.record("the newest call must finish")
+    }
+    #expect(await llm.streamCount == 1)
   }
 
   @Test func cancellingTheCallerTaskStopsTheStream() async {

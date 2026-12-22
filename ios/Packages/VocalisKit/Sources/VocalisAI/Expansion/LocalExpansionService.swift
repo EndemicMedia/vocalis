@@ -113,8 +113,23 @@ public actor LocalExpansionService: ExpansionService {
   /// Orchestration tuning.
   public let configuration: Configuration
 
+  /// One started pipeline, kept so a newer call can cancel and await it.
+  private struct ActiveCall {
+    /// Generation the pipeline belongs to.
+    var generation: Int
+
+    /// The running pipeline, resolved with its typed outcome.
+    var task: Task<Result<ExpansionResult, ExpansionError>, Never>
+  }
+
   /// Generation number of the newest call, or `nil` when none is in flight.
   private var activeGeneration: Int?
+
+  /// Pipeline of the most recently started call, if it has not returned yet.
+  ///
+  /// A newer call cancels and awaits it before touching the LLM, so no stale
+  /// `LLMService/stream(prompt:config:)` can run after the newest one.
+  private var activeCall: ActiveCall?
 
   /// Last generation number handed out.
   private var nextGeneration = 0
@@ -154,25 +169,35 @@ public actor LocalExpansionService: ExpansionService {
 
     nextGeneration &+= 1
     let generation = nextGeneration
-    let supersedesCall = activeGeneration != nil
     activeGeneration = generation
     defer {
       if activeGeneration == generation {
         activeGeneration = nil
       }
+      if activeCall?.generation == generation {
+        activeCall = nil
+      }
     }
-    if supersedesCall {
-      // Stop the previous stream before this call starts its own. A later
-      // call may run during this suspension; the check below makes sure only
-      // the newest generation continues.
+
+    // Serialize with an older in-flight call. Cancelling it makes it stop at
+    // its next generation check; awaiting it guarantees it can no longer call
+    // `llm.stream` and supersede this call's stream. Another call may run
+    // during the wait; the guard below makes sure only the newest continues.
+    if let previous = activeCall, previous.generation != generation {
+      previous.task.cancel()
       await llm.cancel()
+      _ = await previous.task.value
     }
-    guard isCurrent(generation) else {
+    guard isCurrent(generation), !Task.isCancelled else {
       throw .cancelled
     }
 
+    let task = Task {
+      await self.runPipeline(request: request, prompt: prompt, generation: generation)
+    }
+    activeCall = ActiveCall(generation: generation, task: task)
     let outcome = await withTaskCancellationHandler {
-      await runPipeline(request: request, prompt: prompt, generation: generation)
+      await task.value
     } onCancel: {
       Task { await self.cancel(generation: generation) }
     }
@@ -190,20 +215,25 @@ public actor LocalExpansionService: ExpansionService {
     }
   }
 
+  /// Cancels the in-flight call and stops the LLM.
+  ///
+  /// Does not wait for the pipeline: the next ``expand(_:)`` awaits it before
+  /// starting a stream. Calling it with nothing running is allowed.
   public func cancel() async {
-    guard let generation = activeGeneration else {
+    guard activeGeneration != nil else {
       return
     }
-    await cancel(generation: generation)
+    activeGeneration = nil
+    activeCall?.task.cancel()
+    await llm.cancel()
   }
 
-  /// Cancels `generation` when it is still the newest call and stops the LLM.
+  /// Cancels `generation` when it is still the newest call.
   private func cancel(generation: Int) async {
     guard activeGeneration == generation else {
       return
     }
-    activeGeneration = nil
-    await llm.cancel()
+    await cancel()
   }
 
   /// Whether `generation` is still the newest call.
@@ -272,8 +302,20 @@ extension LocalExpansionService {
     generation: Int
   ) async -> Result<GeneratedOutput, ExpansionError> {
     let loadedMetadata = await llm.modelMetadata
+    // The call may have been superseded while metadata was resolving; never
+    // start a stream for a lost generation, or it would supersede the newer
+    // call's stream inside the adapter.
+    guard isCurrent(generation) else {
+      return .failure(.cancelled)
+    }
     var rawOutput = ""
     let stream = await llm.stream(prompt: prompt.text, config: configuration.generationConfig)
+    // Same window again: stream creation suspends, so re-check before
+    // consuming. Dropping the stream is safe because adapters only cancel a
+    // generation that is still their own.
+    guard isCurrent(generation) else {
+      return .failure(.cancelled)
+    }
     for await event in stream {
       if !isCurrent(generation) {
         return .failure(.cancelled)
