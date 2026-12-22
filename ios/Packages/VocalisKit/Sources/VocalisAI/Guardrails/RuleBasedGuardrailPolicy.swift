@@ -72,7 +72,7 @@ public struct RuleBasedGuardrailPolicy: GuardrailPolicy {
     let candidateTokens = GuardrailText.tokens(in: text)
     let inputNumbers = GuardrailText.numbers(in: input)
     let candidateNumbers = GuardrailText.numbers(inTokens: candidateTokens)
-    let lostNames = GuardrailText.nameCandidates(in: input)
+    let lostNames = GuardrailText.requiredNames(in: input)
       .subtracting(Set(candidateTokens))
 
     let isTooLong = text.count > configuration.maximumCharacters

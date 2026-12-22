@@ -894,9 +894,9 @@ extension GoldenEvalHarness {
     lines.append("")
     lines.append(
       "`RuleBasedGuardrailPolicy` reported an error rule on a candidate the corpus "
-        + "treats as accepted. The name heuristic reads a capitalized sentence-initial "
-        + "word as a proper noun because it has no dictionary or locale model "
-        + "(V4-T05 open risk)."
+        + "treats as accepted. The name heuristic has no dictionary or locale model: "
+        + "a sentence-initial word missing from its opener list is still read as a "
+        + "proper noun (V4-T05 open risk)."
     )
     lines.append("")
     lines.append("| Fragment | Candidate | Rules |")

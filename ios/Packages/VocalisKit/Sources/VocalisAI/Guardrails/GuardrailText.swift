@@ -97,6 +97,34 @@ enum GuardrailText {
     capitalizedCandidates(in: text, includeSentenceInitial: true)
   }
 
+  /// Names a candidate must keep, lowercased.
+  ///
+  /// Like ``nameCandidates(in:)``, except that a listed common opener
+  /// (``GuardrailLexicon/sentenceOpeners``) is not a name when it starts a
+  /// sentence. Any other sentence-initial capital is still required, so
+  /// dropping "Ana needs water"'s subject is reported.
+  static func requiredNames(in text: String) -> Set<String> {
+    var names: Set<String> = []
+    var followsAbbreviation = false
+    for sentence in text.split(whereSeparator: { ".!?\n".contains($0) }) {
+      var words = rawTokens(in: String(sentence))[...]
+      // "Dr. Close" and "J. Book" are names, not a new sentence.
+      let continuesName = followsAbbreviation
+      followsAbbreviation =
+        words.last.map { word in
+          word.count == 1 || GuardrailLexicon.titleAbbreviations.contains(word.lowercased())
+        } ?? false
+      if !continuesName, let first = words.first,
+        GuardrailLexicon.sentenceOpeners.contains(first.lowercased())
+      {
+        words = words.dropFirst()
+      }
+      // Scan the rest joined, so a repeated mid-sentence use stays a name.
+      names.formUnion(nameCandidates(in: words.joined(separator: " ")))
+    }
+    return names
+  }
+
   /// Capitalized non-function words for retention scoring.
   ///
   /// Sentence-initial capitals are excluded: "Water is important" starts with

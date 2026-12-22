@@ -66,6 +66,36 @@ struct GuardrailPolicyTests {
         .contains(.nameLost))
   }
 
+  @Test(arguments: [
+    ("Preciso de água", "Poderia me trazer água?"),
+    (
+      "Pode enviar o relatório para a Maria até sexta?",
+      "Por favor, envie o relatório para a Maria até sexta."
+    ),
+    ("Obrigado", "Agradeço muito!"),
+    ("Need water", "Could I have some water?"),
+    ("Tenho sede. Preciso de água", "Tenho sede, quero água."),
+  ])
+  func sentenceInitialCommonWordIsNotALostName(input: String, candidate: String) {
+    #expect(!policy.validate(text: candidate, input: input).rules.contains(.nameLost))
+  }
+
+  @Test(arguments: [
+    ("Ana needs water", "She needs water."),
+    ("Maria precisa de água", "Ela precisa de água."),
+    ("Help me. Ana is waiting", "Help me, she is waiting."),
+    ("Estou aqui. Maria está esperando", "Estou aqui, ela está esperando."),
+    ("Call Ana", "Call her."),
+    ("Preciso da Maria", "Preciso dela."),
+    // The period of a title or initial does not start a sentence.
+    ("I need Dr. Close", "I need the Dr."),
+    ("Ask J. Book", "Ask him."),
+    ("Chama a Dra. Manda", "Chame a Dra."),
+  ])
+  func droppedRealNameIsStillReported(input: String, candidate: String) {
+    #expect(policy.validate(text: candidate, input: input).rules.contains(.nameLost))
+  }
+
   @Test func reportsChangedNumbers() {
     let verdict = policy.validate(text: "I need 3 tickets", input: "I need 2 tickets")
     #expect(verdict.rules == [.numberLost, .numberAdded])

@@ -48,6 +48,28 @@ enum GuardrailLexicon {
     "tudo", "um", "uma", "umas", "uns", "vai", "você", "vocês", "vos",
   ]
 
+  /// Common verbs and interjections that often start a fragment. At the start
+  /// of a sentence they are capitalized by grammar, not because they are
+  /// names. Only the lost-name check reads this list; retention scoring does
+  /// not. Words that double as given names ("Will", "Mark", "Hope") must not
+  /// be added: an unlisted word stays a name, which fails closed.
+  static let sentenceOpeners: Set<String> = [
+    // English.
+    "book", "bring", "call", "close", "get", "give", "help", "ignore", "need",
+    "open", "send", "stop", "tell", "turn", "want",
+    // Brazilian Portuguese.
+    "agradeço", "chamar", "chame", "enviar", "envie", "estarei", "gostaria",
+    "manda", "mande", "obrigada", "obrigado", "pode", "poderia",
+    "posso", "precisa", "preciso", "prefiro", "quer", "quero", "queria",
+    "reserve", "traga", "vou",
+  ]
+
+  /// Titles written with a period before a name. The word after one is never
+  /// treated as a sentence opener.
+  static let titleAbbreviations: Set<String> = [
+    "dr", "dra", "mr", "mrs", "ms", "prof", "profa", "sr", "sra", "srta", "st",
+  ]
+
   /// Words and clitics that mark negation in English and pt-BR.
   ///
   /// Bare "no" is deliberately absent: in pt-BR it is the preposition
