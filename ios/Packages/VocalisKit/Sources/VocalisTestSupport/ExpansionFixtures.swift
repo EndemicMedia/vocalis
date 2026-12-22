@@ -231,8 +231,13 @@ public enum ExpansionFixtures {
 
   // MARK: Fragments
 
-  /// English and pt-BR fragments with expected candidate properties.
-  public static let fragments: [ExpansionFragmentFixture] = [
+  /// English and pt-BR fragments with expected candidate properties: the
+  /// core set below followed by the extended golden corpus (V4-T13).
+  public static let fragments: [ExpansionFragmentFixture] =
+    coreFragments + extendedEnglishFragments + extendedPortugueseFragments
+
+  /// The V4-T07 set. UI tests and service tests pin ids and texts from it.
+  private static let coreFragments: [ExpansionFragmentFixture] = [
     ExpansionFragmentFixture(
       id: "en-everyday-water",
       category: .everyday,

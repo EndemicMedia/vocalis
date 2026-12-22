@@ -49,8 +49,12 @@ struct ExpansionFixturesTests {
     let fragments = ExpansionFixtures.fragments
 
     #expect(Set(fragments.map(\.id)).count == fragments.count)
-    #expect(fragments.filter { $0.language == .english }.count >= 10)
-    #expect(fragments.filter { $0.language == .brazilianPortuguese }.count >= 10)
+    // Doc 13 section 5: at least 100 items per language before V4 closes.
+    #expect(fragments.filter { $0.language == .english }.count >= 100)
+    #expect(fragments.filter { $0.language == .brazilianPortuguese }.count >= 100)
+    #expect(Set(fragments.map(\.fragment)).count == fragments.count)
+    let candidateIDs = fragments.flatMap(\.candidates).map(\.id)
+    #expect(Set(candidateIDs).count == candidateIDs.count)
     #expect(Set(fragments.map(\.category)) == Set(ExpansionFragmentCategory.allCases))
 
     for fragment in fragments {

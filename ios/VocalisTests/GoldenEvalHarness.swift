@@ -971,10 +971,10 @@ extension GoldenEvalHarness {
         + "numbers belong to the V4-T11 Lane B report."
     )
     lines.append(
-      "- The corpus is a starter set: \(result.englishFragmentCount) en and "
-        + "\(result.portugueseFragmentCount) pt-BR fragments. Doc 13 section 5 requires at "
-        + "least 100 items per language before V4 closes; the harness already runs every "
-        + "fixture, so extending the corpus needs no harness change (V4-T13)."
+      "- The corpus has \(result.englishFragmentCount) en and "
+        + "\(result.portugueseFragmentCount) pt-BR fragments (doc 13 section 5 requires at "
+        + "least 100 per language). Items added for V4-T13 are agent-drafted; the pt-BR "
+        + "ones await human review (H3)."
     )
     lines.append(
       "- The retention oracle fails on the current corpus; the shortfalls above are the "

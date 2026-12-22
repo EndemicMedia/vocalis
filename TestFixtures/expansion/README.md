@@ -16,6 +16,25 @@ data (NFR-023).
 
 ## Fragment fixtures
 
+The corpus has 100 English and 100 pt-BR fragments, the minimum per language
+in `docs/vocalis-ipad/13-repo-and-toolchain.md` section 5. The first 12 per
+language are the V4-T07 core set in `ExpansionFixtures.swift`; UI and service
+tests pin ids and texts from it. The other 88 per language are the extended
+golden corpus (V4-T13) in `ExpansionFixtures+GoldenEnglish.swift` and
+`ExpansionFixtures+GoldenPortuguese.swift`, built by
+`ExpansionFixtures+Golden.swift`. All of them are mirrored in the JSON file.
+
+**Review status:** the extended items were drafted by an agent. The pt-BR items
+**await human review (H3)** and should not be treated as validated Brazilian
+Portuguese. Check in particular naturalness, and the masculine forms used for
+first-person adjectives (for example "seguro", "alérgico", "grato"). The
+extended English items have not had human review either.
+
+Expected candidates are written to preserve meaning, names, numbers and
+negation, not to satisfy the retention metric or the guardrail heuristics.
+Where the two disagree, the disagreement is recorded in the golden eval
+baseline (`GoldenEvalHarnessTests`).
+
 Every entry has an id, category, language (`en` or `pt-BR`), the input
 fragment, an optional style summary, the requested candidate count, a scripted
 LLM scenario id and expected candidate properties:
