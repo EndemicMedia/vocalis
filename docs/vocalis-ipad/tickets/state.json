@@ -313,5 +313,15 @@
     "attempts": 1,
     "note": "R approved 7c82b54; retention 82.8% tracked as baseline finding",
     "status": "Done"
+  },
+  "V4-T11": {
+    "agent": "A4",
+    "attempts": 1,
+    "note": "Gate script and self-tests green; real-model run blocked on MLX runtime (H2) and iPad run (H4)",
+    "status": "Done-Pending-Human"
+  },
+  "V4-T12": {
+    "note": "E2E suite written; runs blocked until expansion screen wired (now mounted)",
+    "status": "Done"
   }
 }
