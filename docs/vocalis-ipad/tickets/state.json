@@ -278,6 +278,12 @@
     "note": "A2 implementation; L0/L1 green; R review pending (deferred to gate batch)",
     "status": "Done"
   },
+  "V4-T05": {
+    "agent": "A2",
+    "attempts": 1,
+    "note": "R findings addressed b59eb7c",
+    "status": "Done"
+  },
   "V4-T07": {
     "agent": "A4",
     "attempts": 1,
