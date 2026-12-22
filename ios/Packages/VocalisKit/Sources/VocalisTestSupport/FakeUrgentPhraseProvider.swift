@@ -6,8 +6,9 @@ import VocalisContracts
 public struct FakeUrgentPhraseProvider: UrgentPhraseProvider {
   public var origin: ServiceOrigin { .fake }
 
-  public static let phrases: [UrgentPhrase] = make(
-    ["I need help.", "Please wait.", "Please stop."], language: .english, group: 1)
+  public static let phrases: [UrgentPhrase] =
+    make(
+      ["I need help.", "Please wait.", "Please stop."], language: .english, group: 1)
     + make(
       ["Preciso de ajuda.", "Espere, por favor.", "Pare, por favor."],
       language: .brazilianPortuguese, group: 2)

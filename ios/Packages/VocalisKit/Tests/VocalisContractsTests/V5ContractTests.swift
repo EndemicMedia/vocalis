@@ -75,6 +75,36 @@ struct V5ContractTests {
     #expect(try await vocabulary.vocabulary(language: nil).isEmpty)
   }
 
+  @Test func editsReachStoredPresetsVocabularyAndPreferences() async throws {
+    let contexts: any ContextPresetRepository = FakeContextPresetRepository()
+    let builtIn = ContextPreset.builtIns[0]
+    try await contexts.updateContextPreset(
+      id: builtIn.id, with: ContextPresetContent(name: "x", boundedContextText: "y"))
+    #expect(try await contexts.contextPresets().first?.content.boundedContextText == "y")
+    try await contexts.deleteContextPreset(id: builtIn.id)
+    #expect(try await contexts.contextPresets().first == builtIn)
+
+    let vocabulary: any VocabularyRepository = FakeVocabularyRepository()
+    let item = try await vocabulary.addVocabulary(
+      VocabularyContent(term: "a", language: .english))
+    try await vocabulary.updateVocabulary(
+      id: item.id, with: VocabularyContent(term: "b", language: .english))
+    #expect(try await vocabulary.vocabulary(language: nil).map(\.content.term) == ["b"])
+
+    let profile: any ProfileRepository = FakeProfileRepository()
+    let preferences = CommunicationPreferences(isQuickWitEnabled: true, showsToneHints: false)
+    try await profile.setCommunicationPreferences(preferences)
+    try await profile.resetPersonalization([.styles])
+    #expect(try await profile.communicationPreferences() == preferences)
+    try await profile.resetPersonalization([.profile])
+    #expect(try await profile.communicationPreferences() == CommunicationPreferences())
+
+    let onboarding: any OnboardingStateStore = FakeOnboardingStateStore()
+    let accessibility = AccessibilityPreferences(usesLargeTargets: true)
+    try await onboarding.setAccessibilityPreferences(accessibility)
+    #expect(try await onboarding.onboardingState().accessibility == accessibility)
+  }
+
   @Test func learnedPreferencesAreEditableAndDeletable() async throws {
     let store: any PersonalizationFeedbackStore = FakePersonalizationFeedbackStore()
     let first = try await store.record(
@@ -140,7 +170,8 @@ struct V5ContractTests {
     let candidate = Candidate(text: "a", toneHint: .playful, isQuickWit: true)
     #expect(candidate.edited(to: "b").toneHint == nil)
     #expect(candidate.edited(to: "b").isQuickWit == nil)
-    let legacy = #"{"id":"00000000-0000-4000-8000-000000000001","text":"a","#
+    let legacy =
+      #"{"id":"00000000-0000-4000-8000-000000000001","text":"a","#
       + #""isEdited":false,"isUserAuthored":false}"#
     let decoded = try JSONDecoder().decode(Candidate.self, from: Data(legacy.utf8))
     #expect(decoded.toneHint == nil)
