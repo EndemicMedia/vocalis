@@ -25,7 +25,8 @@ final class E2E04dInputValidationTests: XCTestCase {
     V4UITestSupport.assertSubmitDisabled(in: app)
     V4UITestSupport.assertEmptyPrompt(in: app)
 
-    V4UITestSupport.replaceFragment(with: V4UITestExpansion.happyInput, in: app)
+    // Appends to the blanks: submit trims them.
+    V4UITestSupport.typeFragment(V4UITestExpansion.happyInput, in: app)
     V4UITestSupport.submit(in: app)
     V4UITestSupport.assertCandidates(
       ids: V4UITestExpansion.happyCandidateIDs,

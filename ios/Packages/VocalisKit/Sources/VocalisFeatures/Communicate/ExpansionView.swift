@@ -197,17 +197,15 @@ public struct ExpansionView: View {
           .accessibilityHidden(true)
       }
       .vocalisFont(.bodyEmphasized)
-      .vocalisForeground(.onPrimary)
+      .vocalisForeground(viewModel.canSubmit ? .onPrimary : .onSecondary)
       .frame(maxWidth: .infinity)
       .vocalisTouchTarget(primary: true)
       .vocalisPadding(VocalisSpacing.s)
-      .background(VocalisColor.primary.color)
+      .background((viewModel.canSubmit ? VocalisColor.primary : .secondary).color)
       .vocalisCornerRadius(VocalisRadius.medium)
     }
-    .buttonStyle(.plain)
-    // Kept enabled: `submit()` validates and ignores an empty fragment, and a
-    // disabled system style dims the label below the contrast audit. The
-    // empty-prompt state explains what to do instead.
+    .buttonStyle(UndimmedButtonStyle())
+    .disabled(!viewModel.canSubmit)
     .accessibilityLabel(Text(verbatim: strings.submitAction))
     .accessibilityHint(Text(verbatim: strings.submitHint))
     .accessibilityIdentifier(ExpansionAccessibilityID.submit)
@@ -676,5 +674,13 @@ public struct ExpansionView: View {
     case .idle, .expanding:
       return nil
     }
+  }
+}
+
+/// Draws the label as is: system styles dim disabled labels below the contrast
+/// audit, so the disabled state uses its own audited color pair instead.
+private struct UndimmedButtonStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.opacity(configuration.isPressed ? 0.8 : 1)
   }
 }
