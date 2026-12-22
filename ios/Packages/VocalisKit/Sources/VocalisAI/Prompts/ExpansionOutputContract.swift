@@ -9,8 +9,9 @@ import VocalisContracts
 /// ```
 ///
 /// - `candidates` is required and holds one to
-///   ``ExpansionRequest/maximumCandidates`` entries. Each entry has a
-///   non-empty `text` and a short `tone` label.
+///   ``ExpansionRequest/maximumCandidates`` entries, plus one when Quick Wit
+///   is asked for (FR-044). Each entry has a non-empty `text` and a short
+///   `tone` label.
 /// - `caveat` is optional and only present when the fragment is ambiguous.
 ///
 /// The parser (V4-T04) validates raw model output against this contract with
@@ -42,7 +43,7 @@ public enum ExpansionOutputContract {
   public static func exampleJSON(maxCandidates: Int) -> String {
     let count = min(
       max(maxCandidates, ExpansionRequest.minimumCandidates),
-      ExpansionRequest.maximumCandidates
+      ExpansionRequest.maximumCandidates + 1
     )
     let entries = (1...count).map { index in
       "{\"\(textKey)\":\"candidate \(index)\",\"\(toneKey)\":\"tone \(index)\"}"

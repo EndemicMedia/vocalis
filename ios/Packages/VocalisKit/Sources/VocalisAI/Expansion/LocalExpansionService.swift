@@ -20,7 +20,7 @@ import VocalisContracts
 ///    candidates below the configured content-word retention threshold
 ///    (``GuardrailReport/meetsRetentionThreshold``).
 /// 6. ``CandidateRanker``: survivors are ranked for diversity and capped at
-///    the request's candidate count.
+///    the request's candidate count, plus the Quick Wit candidate when asked.
 ///
 /// Failure routing (``ExpansionError``):
 /// - ``ExpansionError/modelUnavailable``: no model is loaded or the adapter
@@ -358,19 +358,22 @@ extension LocalExpansionService {
     modelMetadata: LLMModelMetadata?,
     request: ExpansionRequest
   ) -> Result<ExpansionResult, ExpansionError> {
+    let mode: ExpansionPromptMode = request.isUrgent ? .urgent : configuration.mode
+    let wantsQuickWit = ExpansionPromptBuilder.asksForQuickWit(request, mode: mode)
     let parsed: ExpansionParseResult
     do {
-      parsed = try parser.parse(rawOutput, maxCandidates: request.maxCandidates)
+      parsed = try parser.parse(
+        rawOutput,
+        maxCandidates: request.maxCandidates,
+        extraCandidates: wantsQuickWit ? 1 : 0)
     } catch {
       return .failure(error)
     }
 
-    let mode: ExpansionPromptMode = request.isUrgent ? .urgent : configuration.mode
     var guardrailConfiguration = configuration.guardrailConfiguration
     guardrailConfiguration.mode = mode == .urgent ? .urgent : .standard
     let policy = RuleBasedGuardrailPolicy(configuration: guardrailConfiguration)
 
-    let wantsQuickWit = ExpansionPromptBuilder.asksForQuickWit(request, mode: mode)
     let witIndex =
       wantsQuickWit && parsed.candidates.count > 1
       ? parsed.candidates.lastIndex { CandidateStyling.isPlayful($0.tone) }
@@ -419,8 +422,8 @@ extension LocalExpansionService {
       }
     }
 
-    var ranked = ranker.rank(
-      survivors, maximum: request.maxCandidates - (quickWit == nil ? 0 : 1))
+    // Quick Wit is extra: it never takes the slot of a core candidate (FR-044).
+    var ranked = ranker.rank(survivors, maximum: request.maxCandidates)
     guard !ranked.isEmpty else {
       return .failure(.noCandidates)
     }

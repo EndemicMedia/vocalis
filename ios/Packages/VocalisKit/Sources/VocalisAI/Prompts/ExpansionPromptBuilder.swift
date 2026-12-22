@@ -323,7 +323,8 @@ extension ExpansionPromptBuilder {
         "\n- Quick Wit: only the last candidate is a playful take with tone \"playful\". "
         + "It keeps the same meaning and adds no facts. The other candidates are not playful."
     }
-    let example = ExpansionOutputContract.exampleJSON(maxCandidates: request.maxCandidates)
+    let slots = request.maxCandidates + (asksForQuickWit(request, mode: mode) ? 1 : 0)
+    let example = ExpansionOutputContract.exampleJSON(maxCandidates: slots)
     return """
       You are an AAC communication assistant. Expand a short fragment into complete, \
       natural utterances the user can speak.
@@ -343,7 +344,7 @@ extension ExpansionPromptBuilder {
       OUTPUT
       Return one JSON object with this shape:
       \(example)
-      - "candidates": exactly \(request.maxCandidates) candidate objects. Each "text" is one \
+      - "candidates": exactly \(slots) candidate objects. Each "text" is one \
       complete utterance; each "tone" is a label of at most \(ExpansionOutputContract.maximumToneCharacters) characters.
       - Optional "caveat": at most \(ExpansionOutputContract.maximumCaveatCharacters) characters, only when the fragment is ambiguous.
       - Put plain text inside the strings and escape quotes and line breaks.
@@ -364,7 +365,8 @@ extension ExpansionPromptBuilder {
         "\n- Quick Wit: só o último candidato é uma versão divertida, com tone \"playful\". "
         + "Ele mantém o mesmo sentido e não acrescenta fatos. Os outros não são divertidos."
     }
-    let example = ExpansionOutputContract.exampleJSON(maxCandidates: request.maxCandidates)
+    let slots = request.maxCandidates + (asksForQuickWit(request, mode: mode) ? 1 : 0)
+    let example = ExpansionOutputContract.exampleJSON(maxCandidates: slots)
     return """
       Você é um assistente de comunicação de um aplicativo de comunicação alternativa \
       (CAA). Expanda um fragmento curto em frases completas e naturais que o usuário possa \
@@ -386,15 +388,16 @@ extension ExpansionPromptBuilder {
       SAÍDA
       Responda com um único objeto JSON neste formato:
       \(example)
-      - "candidates": exatamente \(request.maxCandidates) objetos de candidato. Cada "text" é \
+      - "candidates": exatamente \(slots) objetos de candidato. Cada "text" é \
       uma frase completa; cada "tone" é um rótulo curto.
       - "caveat" opcional: uma frase curta, só quando o fragmento for ambíguo.
       - Use texto simples dentro das strings e escape aspas e quebras de linha.
       """
   }
 
-  /// Whether one of the candidate slots is a Quick Wit one (FR-044). Never in
-  /// urgent mode, and never at the expense of the only candidate.
+  /// Whether to ask for one extra Quick Wit candidate on top of
+  /// ``ExpansionRequest/maxCandidates`` (FR-044). Never in urgent mode, and not
+  /// for a single-candidate request.
   static func asksForQuickWit(_ request: ExpansionRequest, mode: ExpansionPromptMode) -> Bool {
     request.isQuickWitEnabled && mode != .urgent && request.maxCandidates > 1
   }

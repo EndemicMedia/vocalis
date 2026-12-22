@@ -110,7 +110,8 @@ struct StyleAndUrgentExpansionTests {
   }
 
   @Test func urgentPrefersShortCandidatesAndMarksThem() async throws {
-    let long = "I need water and I would be so very grateful if you could bring some over here to me."
+    let long =
+      "I need water and I would be so very grateful if you could bring some over here to me."
     #expect(long.count > GuardrailConfiguration.defaultUrgentMaximumCharacters)
     let result = try await expand(
       request(urgent: true), returning: [(long, "warm"), ("I need water now.", "warm")])
@@ -119,7 +120,8 @@ struct StyleAndUrgentExpansionTests {
   }
 
   @Test func urgentKeepsALongCandidateWhenNothingShorterExists() async throws {
-    let long = "I need water and I would be so very grateful if you could bring some over here to me."
+    let long =
+      "I need water and I would be so very grateful if you could bring some over here to me."
     let result = try await expand(request(urgent: true), returning: [(long, "warm")])
     #expect(result.candidates.map(\.text) == [long])
   }
@@ -154,6 +156,28 @@ struct StyleAndUrgentExpansionTests {
     #expect(result.candidates.map(\.rank) == [1, 2, 3])
     #expect(result.candidates.map(\.isQuickWit) == [nil, nil, true])
     #expect(result.candidates.last?.toneHint == .playful)
+  }
+
+  @Test func quickWitDoesNotTakeACoreSlot() async throws {
+    let result = try await expand(
+      request(quickWit: true),
+      returning: [
+        ("I need water, please.", "warm"),
+        ("Could I get water? I need it.", "neutral"),
+        ("Water is what I need.", "neutral"),
+        ("I need water, my throat says so.", "playful"),
+      ])
+    #expect(result.candidates.map(\.isQuickWit) == [nil, nil, nil, true])
+    #expect(result.candidates.map(\.rank) == [1, 2, 3, 4])
+  }
+
+  @Test(arguments: [LanguageTag.english, .brazilianPortuguese])
+  func quickWitAsksForOneMoreCandidate(language: LanguageTag) throws {
+    let plain = try builder.buildPrompt(for: request(language: language))
+    let wit = try builder.buildPrompt(for: request(language: language, quickWit: true))
+    #expect(!plain.system.contains("candidate 4"))
+    #expect(wit.system.contains("candidate 4"))
+    #expect(wit.system.contains(language == .english ? "exactly 4" : "exatamente 4"))
   }
 
   @Test func playfulLabelsAreNotQuickWitWhenTheToggleIsOff() async throws {

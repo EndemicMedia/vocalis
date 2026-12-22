@@ -121,6 +121,16 @@ public struct ExpansionCandidateParser: Sendable {
     _ rawOutput: String,
     maxCandidates: Int = ExpansionRequest.maximumCandidates
   ) throws(ExpansionError) -> ExpansionParseResult {
+    try parse(rawOutput, maxCandidates: maxCandidates, extraCandidates: 0)
+  }
+
+  /// Like ``parse(_:maxCandidates:)``, keeping up to `extraCandidates` more
+  /// entries: the room for the Quick Wit candidate (FR-044).
+  func parse(
+    _ rawOutput: String,
+    maxCandidates: Int,
+    extraCandidates: Int
+  ) throws(ExpansionError) -> ExpansionParseResult {
     guard
       (ExpansionRequest.minimumCandidates...ExpansionRequest.maximumCandidates)
         .contains(maxCandidates)
@@ -140,7 +150,7 @@ public struct ExpansionCandidateParser: Sendable {
       return try result(
         from: payload.candidates,
         caveat: payload.caveat,
-        maxCandidates: maxCandidates,
+        maxCandidates: maxCandidates + extraCandidates,
         isPartial: false
       )
     }
@@ -148,7 +158,7 @@ public struct ExpansionCandidateParser: Sendable {
     return try result(
       from: Self.salvageCandidates(from: trimmed),
       caveat: Self.salvageCaveat(from: trimmed),
-      maxCandidates: maxCandidates,
+      maxCandidates: maxCandidates + extraCandidates,
       isPartial: true
     )
   }
