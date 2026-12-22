@@ -23,6 +23,8 @@ public struct DestinationRootView<Accessory: View>: View {
   private let ttsService: (any TTSService)?
   private let ttsVoiceCatalog: (any TTSVoiceCatalog)?
   private let historyRecording: (any HistoryRecording)?
+  private let expansionService: (any ExpansionService)?
+  private let candidateSaving: (any CandidateSaving)?
 
   /// Creates the root view of `destination`.
   ///
@@ -42,6 +44,8 @@ public struct DestinationRootView<Accessory: View>: View {
     ttsService: (any TTSService)? = nil,
     ttsVoiceCatalog: (any TTSVoiceCatalog)? = nil,
     historyRecording: (any HistoryRecording)? = nil,
+    expansionService: (any ExpansionService)? = nil,
+    candidateSaving: (any CandidateSaving)? = nil,
     @ViewBuilder accessory: () -> Accessory
   ) {
     self.destination = destination
@@ -53,14 +57,25 @@ public struct DestinationRootView<Accessory: View>: View {
     self.ttsService = ttsService
     self.ttsVoiceCatalog = ttsVoiceCatalog
     self.historyRecording = historyRecording
+    self.expansionService = expansionService
+    self.candidateSaving = candidateSaving
     self.accessory = accessory()
   }
 
   public var body: some View {
     switch destination {
     case .communicate:
-      CommunicatePlaceholderView(
-        strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
+      if let expansionService, let candidateSaving, let ttsService {
+        ExpansionView(
+          expansionService: expansionService,
+          candidateSaving: candidateSaving,
+          ttsService: ttsService,
+          screenIdentifier: screenIdentifier
+        )
+      } else {
+        CommunicatePlaceholderView(
+          strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
+      }
     case .phrases:
       if let phraseRepository, let ttsService, let ttsVoiceCatalog {
         PhrasesView(

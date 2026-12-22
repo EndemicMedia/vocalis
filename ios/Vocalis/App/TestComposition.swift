@@ -21,6 +21,12 @@ enum TestComposition {
     let ttsService = ttsConfiguration.makeTTSService()
     let ttsVoiceCatalog = ttsConfiguration.makeVoiceCatalog()
     let historyRecording = FakeHistoryRecording(repository: historyRepository)
+    let expansionConfiguration = UITestExpansionConfiguration.current
+    let expansionService = expansionConfiguration.makeExpansionService()
+    let candidateSaving = FakeCandidateSaving(
+      historyRecording: historyRecording,
+      phraseRepository: phraseRepository
+    )
     return AppEnvironment(
       runMode: .test,
       services: [FakeAppService()],
@@ -29,7 +35,9 @@ enum TestComposition {
       settingsRepository: settingsRepository,
       ttsService: ttsService,
       ttsVoiceCatalog: ttsVoiceCatalog,
-      historyRecording: historyRecording
+      historyRecording: historyRecording,
+      expansionService: expansionService,
+      candidateSaving: candidateSaving
     )
   }
 }

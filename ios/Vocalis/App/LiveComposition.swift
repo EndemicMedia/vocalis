@@ -30,7 +30,9 @@ enum LiveComposition {
         settingsRepository: PlaceholderSettingsRepository(),
         ttsService: ttsService,
         ttsVoiceCatalog: ttsVoiceCatalog,
-        historyRecording: HistoryRecorder(repository: PlaceholderHistoryRepository())
+        historyRecording: HistoryRecorder(repository: PlaceholderHistoryRepository()),
+        expansionService: PlaceholderExpansionService(),
+        candidateSaving: PlaceholderCandidateSaving()
       )
     }
     return AppEnvironment(
@@ -41,7 +43,9 @@ enum LiveComposition {
       settingsRepository: repository,
       ttsService: ttsService,
       ttsVoiceCatalog: ttsVoiceCatalog,
-      historyRecording: HistoryRecorder(repository: repository)
+      historyRecording: HistoryRecorder(repository: repository),
+      expansionService: PlaceholderExpansionService(),
+      candidateSaving: PlaceholderCandidateSaving()
     )
   }
 }
@@ -201,6 +205,35 @@ struct PlaceholderSettingsRepository: SettingsRepository {
   }
 
   func setProfileBasics(_ profile: ProfileBasics) async throws(RepositoryError) -> AppSettings {
+    throw .storageFailure
+  }
+}
+
+/// Expansion placeholder until a local model runtime is wired: every call
+/// reports the model as unavailable instead of pretending to expand.
+struct PlaceholderExpansionService: ExpansionService {
+  var origin: ServiceOrigin { .fake }
+
+  func expand(_ request: ExpansionRequest) async throws(ExpansionError) -> ExpansionResult {
+    throw .modelUnavailable
+  }
+
+  func cancel() async {}
+}
+
+/// Candidate-saving placeholder: fails closed when no store is available.
+struct PlaceholderCandidateSaving: CandidateSaving {
+  var origin: ServiceOrigin { .fake }
+
+  func recordInHistory(_ selection: CandidateSelection) async throws(RepositoryError)
+    -> HistoryAppendResult
+  {
+    throw .storageFailure
+  }
+
+  func saveAsPhrase(_ selection: CandidateSelection, isFavorite: Bool) async throws(RepositoryError)
+    -> PhraseItem
+  {
     throw .storageFailure
   }
 }
