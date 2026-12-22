@@ -287,7 +287,8 @@
   "V4-T06": {
     "agent": "A2",
     "attempts": 1,
-    "status": "In Progress"
+    "note": "R findings fixed 393933a",
+    "status": "Done"
   },
   "V4-T07": {
     "agent": "A4",
