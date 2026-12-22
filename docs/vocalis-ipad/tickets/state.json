@@ -284,6 +284,11 @@
     "note": "R findings addressed b59eb7c",
     "status": "Done"
   },
+  "V4-T06": {
+    "agent": "A2",
+    "attempts": 1,
+    "status": "In Progress"
+  },
   "V4-T07": {
     "agent": "A4",
     "attempts": 1,
@@ -300,6 +305,12 @@
     "agent": "A3",
     "attempts": 1,
     "note": "R reviewed; findings fixed",
+    "status": "Done"
+  },
+  "V4-T10": {
+    "agent": "A4",
+    "attempts": 1,
+    "note": "R approved 7c82b54; retention 82.8% tracked as baseline finding",
     "status": "Done"
   }
 }
