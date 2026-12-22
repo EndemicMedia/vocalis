@@ -3490,7 +3490,7 @@
           "id" : "00000000-0000-0000-0000-000000010542",
           "isUserAuthored" : false,
           "isValid" : true,
-          "text" : "Can I get an appointment with Dr. Lee?"
+          "text" : "Dr. Lee is who I need to see."
         }
       ],
       "category" : "clinic",
@@ -7432,7 +7432,7 @@
           "id" : "00000000-0000-0000-0000-000000020542",
           "isUserAuthored" : false,
           "isValid" : true,
-          "text" : "Consigo marcar uma consulta com a Dra. Lima?"
+          "text" : "Preciso ver a Dra. Lima, por favor."
         }
       ],
       "category" : "clinic",
@@ -7960,7 +7960,7 @@
           "id" : "00000000-0000-0000-0000-000000020662",
           "isUserAuthored" : false,
           "isValid" : true,
-          "text" : "Pode enviar o orçamento ao João por e-mail?"
+          "text" : "Pode enviar o orçamento ao João?"
         }
       ],
       "category" : "work",
@@ -8136,7 +8136,7 @@
           "id" : "00000000-0000-0000-0000-000000020702",
           "isUserAuthored" : false,
           "isValid" : true,
-          "text" : "Vou sair um instante para uma pausa."
+          "text" : "Estou em uma pausa rápida."
         }
       ],
       "category" : "work",

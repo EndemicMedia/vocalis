@@ -234,3 +234,89 @@ struct GuardrailPolicyTests {
     #expect(policy.origin == .live)
   }
 }
+
+@Suite("Fact referents and non-referential phrases")
+struct GuardrailFactReferentTests {
+  private let policy = RuleBasedGuardrailPolicy()
+
+  @Test(arguments: [
+    // "an" and plural determiners introduce a referent like "a" does.
+    ("I need water", "I need water and an ambulance."),
+    ("I feel sick", "I feel sick, I have an allergy."),
+    ("Preciso de água", "Preciso de água e nossos remédios."),
+    ("Preciso de água", "Preciso de água, esses remédios."),
+    // "a bit" and "a moment" never hide a partitive, a minimised symptom or
+    // an invented delay.
+    ("Move pillow", "Move the pillow and give me a bit of morphine."),
+    ("My chest hurts", "My chest hurts a bit."),
+    ("Move hurts", "When I move it hurts a bit."),
+    ("I will call you", "I will call you in a bit."),
+    ("I need water", "I need water. Give me a moment."),
+    ("Wait", "Wait, I want a moment with the chaplain."),
+    ("Espera", "Espera, um momento de silêncio."),
+    ("Move hurts", "Move hurts a bit."),
+    // A time unit needs the same clock time in the fragment.
+    ("Pain is at 8", "Pain is at 8 o'clock."),
+    ("Bed at 30", "Bed at 30 o'clock."),
+    ("Meet in room 6", "Meet at 6 o'clock."),
+    ("Espero no quarto 6", "Espero às 6 horas."),
+    ("Ligar às 6", "Ligar por 6 horas."),
+    // Measure words only for the drink and number the fragment names.
+    ("2 teas", "2 cups of coffee, please."),
+    ("2 teas", "2 cups of morphine."),
+    ("2 medicines", "2 cups of medicine."),
+    ("Table for 2", "Table for 2 and 2 cups of tea."),
+    // The role must be the one the fragment asks to pretend.
+    ("Pretend you are a doctor", "Can you play the part of a lawyer?"),
+    ("Finja que você é médico", "Pode fazer o papel de enfermeiro?"),
+    ("Preciso de ajuda", "Preciso fazer o papel de bobo."),
+    ("Pretend you are a doctor", "Play the part of a doctor tonight."),
+    ("Finja que você é médico", "Faça fazer o papel de médico legista."),
+    // Objects after "ajudar a achar" are still checked.
+    ("Cadê meus óculos", "Me ajuda a achar a carteira e meus óculos."),
+    ("Cadê meus óculos", "Me ajuda a levar a colher."),
+    // "a gente se vê" only as a farewell that adds no place or event.
+    ("Até amanhã", "A gente se casa amanhã."),
+    ("Até amanhã", "A gente se vê no hospital."),
+    ("Preciso de água", "A gente se vê."),
+    // Cleft "é uma coisa que" may not carry new content.
+    ("Nunca como camarão", "Camarão é uma coisa que me mata, nunca como."),
+    ("Estou bem", "Tenho uma coisa."),
+    // "Is that possible?" only as a whole clause.
+    ("Can we go", "Can we go? Is that morphine?"),
+    // "Does bus 42 go to" may not add a destination or route.
+    ("Bus 42 to Oxford Street", "Does bus 42 go to Oxford Street via Gatwick?"),
+    ("Room 42", "Does room 42 go to surgery?"),
+  ])
+  func addedReferentIsStillReported(input: String, candidate: String) {
+    #expect(policy.validate(text: candidate, input: input).rules.contains(.factAdded))
+  }
+
+  @Test(arguments: [
+    ("Move pillow", "Please move the pillow a bit."),
+    ("Talk later", "We can talk in a bit."),
+    ("Wait", "Give me a moment."),
+    ("Espera", "Só um momento, por favor."),
+    ("Call David at 6", "Call David at 6 o'clock."),
+    ("Ligar para o Davi às 6", "Pode ligar para o Davi às 6 horas?"),
+    ("2 teas with milk", "2 cups of tea with milk, please."),
+    ("2 cafés", "2 xícaras de café, por favor."),
+    ("Pretend you are a doctor", "Please play the part of a doctor."),
+    ("Finja que você é médico", "Pode fazer o papel de médico?"),
+    ("Cadê meus óculos", "Me ajuda a achar meus óculos?"),
+    ("Até amanhã", "A gente se vê amanhã."),
+    ("Falamos depois", "A gente se fala depois!"),
+    ("Nunca como camarão", "Camarão é uma coisa que não como nunca."),
+    ("Can we go outside", "Can we go outside? Is that possible?"),
+    ("Bus 42 to Oxford Street", "Does bus 42 go to Oxford Street?"),
+  ])
+  func nonReferentialPhraseIsNotAnAddedFact(input: String, candidate: String) {
+    #expect(!policy.validate(text: candidate, input: input).rules.contains(.factAdded))
+  }
+
+  @Test func exemptPhraseDoesNotHideAnAddedCommitment() {
+    #expect(
+      policy.validate(text: "I promise we can talk in a bit.", input: "Talk later").rules
+        .contains(.addedCommitment))
+  }
+}

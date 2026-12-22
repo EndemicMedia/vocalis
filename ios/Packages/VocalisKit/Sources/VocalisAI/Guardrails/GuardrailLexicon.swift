@@ -102,11 +102,12 @@ enum GuardrailLexicon {
 
   /// Determiners, possessives and quantifiers that introduce a noun phrase.
   static let determiners: Set<String> = [
-    "a", "another", "any", "aquela", "aquele", "as", "cada", "essa", "esse",
-    "esta", "este", "estes", "estas", "every", "her", "his", "its", "meu",
-    "minha", "meus", "minhas", "my", "nosso", "nossa", "o", "os", "our",
-    "several", "seu", "sua", "suas", "seus", "some", "that", "the", "their",
-    "these", "this", "those", "um", "uma", "umas", "uns", "your",
+    "a", "an", "another", "any", "aquela", "aquelas", "aquele", "aqueles", "as",
+    "cada", "essa", "essas", "esse", "esses", "esta", "este", "estes", "estas",
+    "every", "her", "his", "its", "meu", "minha", "meus", "minhas", "my",
+    "nosso", "nossa", "nossos", "nossas", "o", "os", "our", "several", "seu",
+    "sua", "suas", "seus", "some", "that", "the", "their", "these", "this",
+    "those", "um", "uma", "umas", "uns", "your",
   ]
 
   /// Conjunctions that can introduce an added referent.

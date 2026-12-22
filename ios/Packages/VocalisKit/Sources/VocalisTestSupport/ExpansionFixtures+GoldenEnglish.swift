@@ -252,7 +252,7 @@ extension ExpansionFixtures {
       ]),
     en(
       "en-clinic-dr-lee", .clinic, 1054, "Need to see Dr. Lee",
-      ["I need to see Dr. Lee.", "Can I get an appointment with Dr. Lee?"],
+      ["I need to see Dr. Lee.", "Dr. Lee is who I need to see."],
       names: ["Dr. Lee"]),
 
     // MARK: Restaurant

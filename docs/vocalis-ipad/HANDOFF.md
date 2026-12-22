@@ -24,7 +24,7 @@ for that work.
 
 ## Verified and unverified
 
-- Linux, `bash scripts/ci/linux-test.sh`: 580 tests, 32 issues (29 `factAdded`, 3
+- Linux, `bash scripts/ci/linux-test.sh`: 583 tests, 12 issues (9 `factAdded`, 3
   `AtomicDataStore`). **The branch is red; expect `verify.sh L1` to fail.**
 - **Never compiled or run since `a5dbc1a`:** app target, SwiftUI, SwiftData, XCUITest,
   hosted tests, `verify.sh` L3 to L5, E2E and golden-eval scripts, the CI workflow.
@@ -44,10 +44,10 @@ App and pipeline:
 5. History does not show the input fragment or model metadata.
 
 Guardrails and ranking:
-6. 29 `factAdded` test failures and 98 false-positive hits on golden candidates (likely
-   heuristic errors; not independently reviewed). Fix without letting adversarial cases
-   through, or revert `f3b13a9`.
-7. Retention 77.4% against 90%. The metric definition needs an owner decision. Candidates
+6. 9 `factAdded` test failures (paraphrases, see `evidence/V4-T13.md`) and 78
+   false-positive hits on golden candidates. The fact check also misses additions (same
+   file). Fix without letting adversarial cases through.
+7. Retention 78.0% against 90%. The metric definition needs an owner decision. Candidates
    below the threshold are dropped with no retry (e.g. "water pls").
 8. Parser caps candidates before guardrails and ranking, so a valid later one can be lost.
 9. Parser reads only the first quoted `"candidates"` key; ranker treats "Is it cold?" and

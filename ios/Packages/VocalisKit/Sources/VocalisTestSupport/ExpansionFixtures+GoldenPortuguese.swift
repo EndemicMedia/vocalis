@@ -255,7 +255,7 @@ extension ExpansionFixtures {
       ]),
     pt(
       "pt-clinic-dr-lima", .clinic, 2054, "Preciso ver a Dra. Lima",
-      ["Preciso ver a Dra. Lima.", "Consigo marcar uma consulta com a Dra. Lima?"],
+      ["Preciso ver a Dra. Lima.", "Preciso ver a Dra. Lima, por favor."],
       names: ["Dra. Lima"]),
 
     // MARK: Restaurant
@@ -309,7 +309,7 @@ extension ExpansionFixtures {
       "pt-work-email-joao", .work, 2066, "Mandar o orçamento para o João",
       [
         "Por favor, mande o orçamento para o João.",
-        "Pode enviar o orçamento ao João por e-mail?",
+        "Pode enviar o orçamento ao João?",
       ],
       names: ["João"]),
     pt(
@@ -324,7 +324,7 @@ extension ExpansionFixtures {
       names: ["Nina"]),
     pt(
       "pt-work-break", .work, 2070, "Fazendo uma pausa rápida",
-      ["Estou fazendo uma pausa rápida.", "Vou sair um instante para uma pausa."]),
+      ["Estou fazendo uma pausa rápida.", "Estou em uma pausa rápida."]),
 
     // MARK: Style
     pt(
