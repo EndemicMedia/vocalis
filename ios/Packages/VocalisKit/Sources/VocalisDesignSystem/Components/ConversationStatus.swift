@@ -12,6 +12,10 @@ public struct ConversationStatus: View {
 
   @Environment(\.vocalisAccessibility) private var accessibility
 
+  /// Fixed columns side by side, so a longer word moves nothing.
+  @ScaledMetric(relativeTo: .title3) private var hearingWidth: CGFloat = 240
+  @ScaledMetric(relativeTo: .title2) private var readingWidth: CGFloat = 144
+
   /// - Parameters:
   ///   - showsReadings: false in Show less.
   ///   - level: sound level from 0 to 1, drawn while listening.
@@ -55,7 +59,8 @@ public struct ConversationStatus: View {
       shape
         .strokeBorder(
           (accessibility.increaseContrast ? VocalisColor.border : .statusFrame).color,
-          lineWidth: VocalisBorderWidth.strong)
+          lineWidth: VocalisBorderWidth.strong
+        )
         .allowsHitTesting(false)
     }
     .accessibilityElement(children: .contain)
@@ -73,11 +78,16 @@ public struct ConversationStatus: View {
         : AnyLayout(VStackLayout(alignment: .leading, spacing: VocalisSpacing.s))
       layout {
         hearingItem
+          .frame(width: horizontal ? hearingWidth : nil, alignment: .leading)
         if readingsVisible {
           if readings.isEmpty {
             text(strings.string(CanvasStringKey.notEnoughWords), .callout, .textPrimary)
+              .frame(width: horizontal ? readingWidth * 2 : nil, alignment: .leading)
           } else {
-            ForEach(readings) { readingItem($0) }
+            ForEach(readings) { reading in
+              readingItem(reading)
+                .frame(width: horizontal ? readingWidth : nil, alignment: .leading)
+            }
           }
         }
       }
@@ -85,7 +95,8 @@ public struct ConversationStatus: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       strings.statusSummary(
-        hearing: hearing, readings: readingsVisible ? readings : nil))
+        hearing: hearing, readings: readingsVisible ? readings : nil)
+    )
     .accessibilityAddTraits(.isStaticText)
     .accessibilityIdentifier(CanvasAccessibilityID.status)
   }

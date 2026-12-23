@@ -149,7 +149,8 @@ public struct SentenceCard: View {
         label(strings.string(CanvasStringKey.more), "ellipsis")
           .vocalisFont(.bodyEmphasized)
           .frame(
-            minWidth: VocalisTouchTarget.minimum, minHeight: VocalisTouchTarget.primary)
+            minWidth: VocalisTouchTarget.minimum, minHeight: VocalisTouchTarget.primary
+          )
           .contentShape(Rectangle())
       }
       .accessibilityInputLabels([

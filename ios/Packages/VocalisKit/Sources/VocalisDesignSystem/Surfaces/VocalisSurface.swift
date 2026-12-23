@@ -145,7 +145,8 @@ private struct VocalisSurfaceModifier<S: InsettableShape>: ViewModifier {
           shape
             .strokeBorder(
               Color.white.opacity(colorScheme == .dark ? 0.16 : 0.9),
-              lineWidth: VocalisBorderWidth.standard)
+              lineWidth: VocalisBorderWidth.standard
+            )
             .allowsHitTesting(false)
         }
     }

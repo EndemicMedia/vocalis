@@ -25,7 +25,7 @@ public struct VocalisButton<Label: View>: View {
   private let kind: Kind
   private let size: Size
   private let isStopActive: Bool
-  private let action: () -> Void
+  private let action: @MainActor () -> Void
   private let label: Label
 
   /// - Parameter isStopActive: for ``Kind/stop``, whether speech is running.
@@ -34,7 +34,7 @@ public struct VocalisButton<Label: View>: View {
     _ kind: Kind,
     size: Size = .regular,
     isStopActive: Bool = true,
-    action: @escaping () -> Void,
+    action: @escaping @MainActor () -> Void,
     @ViewBuilder label: () -> Label
   ) {
     self.kind = kind
