@@ -15,7 +15,7 @@ struct ConversationContractTests {
 
   private var utc: Calendar {
     var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+    calendar.timeZone = TimeZone.gmt
     return calendar
   }
 

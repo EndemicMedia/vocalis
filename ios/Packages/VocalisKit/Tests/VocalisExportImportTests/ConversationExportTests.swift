@@ -10,7 +10,7 @@ import VocalisTestSupport
 
 @Suite("Conversation export")
 struct ConversationExportTests {
-  private let utc = TimeZone(secondsFromGMT: 0)!
+  private let utc = TimeZone.gmt
   private let start = Date(timeIntervalSince1970: 1_798_034_400)  // 2026-12-23 14:00 UTC
 
   private func entry(
