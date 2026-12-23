@@ -1054,3 +1054,11 @@ The sections above are written to match these.
   negation or new item differs, or the judge fails or times out, speak the user's own recognised words.
   This supersedes "never speak an unchecked rewrite" for wording-only doubt; define "wording only"
   in the R1-9 decision table and test it before it ships.
+- History (decision 8): keep both what the user said and what was spoken, replayable. For other
+  people's speech the owner wants it kept, or summarised if privacy is a concern. Since it is one:
+  by default the partner transcript is used live, summarised on device, then deleted, and only the
+  summary is stored with the conversation. No audio is kept. Summaries are still personal data about
+  others: visible indicator, easy deletion, legal review before release. Keeping full partner
+  transcripts would need a separate owner decision after that review.
+- Known gap: the live app saves only phrase-bank speech; `PlaceholderCandidateSaving` in
+  `ios/Vocalis/App/LiveComposition.swift` makes saving typed or suggested sentences fail.
