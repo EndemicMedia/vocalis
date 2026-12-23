@@ -49,7 +49,7 @@ enum ExpansionUIIdentifier {
   static func candidateAuthorship(_ id: String) -> String { candidate(id) + "-authorship" }
 
   /// Suffixes every candidate card exposes next to its container.
-  static let candidateActionSuffixes = ["-speak", "-text", "-edit", "-save", "-authorship"]
+  static let candidateActionSuffixes = ["-speak", "-text", "-edit", "-save", "-authorship", "-copy"]
 
   /// Predicate matching a candidate card container only (not its children).
   ///

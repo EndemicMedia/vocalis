@@ -76,8 +76,16 @@ public struct ExpansionView: View {
       }
       .scrollBounceBehavior(.basedOnSize)
     }
+    // Outside the scrolling content, so Stop is always reachable while
+    // something is spoken.
+    .safeAreaInset(edge: .bottom, spacing: 0) { speechBar }
     .vocalisBackground(.background)
     .navigationTitle(Text(verbatim: strings.title))
+    // Leaving the screen stops speech, so audio never continues without
+    // visible controls.
+    .onDisappear {
+      Task { await viewModel.leaveScreen() }
+    }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(screenIdentifier ?? ExpansionAccessibilityID.screen)
     .sheet(isPresented: isEditorPresented) {
@@ -126,7 +134,6 @@ public struct ExpansionView: View {
       fragmentSection
       requestStateSection
       candidatesSection
-      speechSection
       feedbackSection
       fallbackSection
     }
@@ -169,6 +176,9 @@ public struct ExpansionView: View {
 
   @ViewBuilder private var primaryActions: some View {
     submitButton
+    if viewModel.canSpeakTypedText {
+      speakTypedButton
+    }
     if viewModel.canCancel {
       cancelButton
     } else if viewModel.showsRetryAction {
@@ -200,6 +210,29 @@ public struct ExpansionView: View {
     .accessibilityLabel(Text(verbatim: strings.submitAction))
     .accessibilityHint(Text(verbatim: strings.submitHint))
     .accessibilityIdentifier(ExpansionAccessibilityID.submit)
+  }
+
+  /// Speaks the typed words as they are, without any model and without a
+  /// failed request first.
+  private var speakTypedButton: some View {
+    Button {
+      isInputFocused = false
+      Task { await viewModel.speakTypedText() }
+    } label: {
+      Label {
+        Text(verbatim: strings.fallbackSpeakAction)
+      } icon: {
+        Image(systemName: "speaker.wave.2")
+          .accessibilityHidden(true)
+      }
+      .vocalisFont(.bodyEmphasized)
+      .frame(maxWidth: .infinity)
+      .vocalisTouchTarget(primary: true)
+    }
+    .buttonStyle(.bordered)
+    .accessibilityLabel(Text(verbatim: strings.fallbackSpeakAction))
+    .accessibilityHint(Text(verbatim: strings.fallbackSpeakHint))
+    .accessibilityIdentifier(ExpansionAccessibilityID.fallbackSpeak)
   }
 
   private var cancelButton: some View {
@@ -404,7 +437,7 @@ public struct ExpansionView: View {
             .vocalisFont(.callout)
             .vocalisForeground(.textSecondary)
         }
-        if viewModel.candidates.count == 1 {
+        if viewModel.candidates.count == 1 && viewModel.submittedFragment != nil {
           Text(verbatim: strings.singleCandidateNotice)
             .vocalisFont(.callout)
             .vocalisForeground(.textSecondary)
@@ -431,7 +464,7 @@ public struct ExpansionView: View {
 
   // MARK: Speech
 
-  @ViewBuilder private var speechSection: some View {
+  @ViewBuilder private var speechBar: some View {
     if viewModel.speakingCandidateID != nil {
       VStack(alignment: .leading, spacing: VocalisSpacing.s) {
         if let failure = viewModel.speakingState.failure {
@@ -465,6 +498,9 @@ public struct ExpansionView: View {
           }
         }
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .vocalisPadding(VocalisSpacing.m)
+      .vocalisBackground(.surface)
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier(ExpansionAccessibilityID.speakingStatus)
     }
@@ -589,38 +625,19 @@ public struct ExpansionView: View {
   // MARK: Fallback
 
   @ViewBuilder private var fallbackSection: some View {
-    if viewModel.showsManualFallback {
+    if viewModel.isModelUnavailable && !viewModel.trimmedInput.isEmpty {
       VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-        if viewModel.isModelUnavailable {
-          Text(verbatim: strings.fallbackTitle)
-            .vocalisFont(.headline)
-            .vocalisForeground(.textPrimary)
-          Text(verbatim: strings.fallbackBody)
-            .vocalisFont(.body)
-            .vocalisForeground(.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-          Text(verbatim: strings.fallbackPhraseBank)
-            .vocalisFont(.callout)
-            .vocalisForeground(.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        Button {
-          Task { await viewModel.speakTypedText() }
-        } label: {
-          Label {
-            Text(verbatim: strings.fallbackSpeakAction)
-          } icon: {
-            Image(systemName: "speaker.wave.2")
-              .accessibilityHidden(true)
-          }
-          .vocalisFont(.bodyEmphasized)
-          .frame(maxWidth: .infinity)
-          .vocalisTouchTarget(primary: true)
-        }
-        .buttonStyle(.bordered)
-        .accessibilityLabel(Text(verbatim: strings.fallbackSpeakAction))
-        .accessibilityHint(Text(verbatim: strings.fallbackSpeakHint))
-        .accessibilityIdentifier(ExpansionAccessibilityID.fallbackSpeak)
+        Text(verbatim: strings.fallbackTitle)
+          .vocalisFont(.headline)
+          .vocalisForeground(.textPrimary)
+        Text(verbatim: strings.fallbackBody)
+          .vocalisFont(.body)
+          .vocalisForeground(.textSecondary)
+          .fixedSize(horizontal: false, vertical: true)
+        Text(verbatim: strings.fallbackPhraseBank)
+          .vocalisFont(.callout)
+          .vocalisForeground(.textSecondary)
+          .fixedSize(horizontal: false, vertical: true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .vocalisPadding(VocalisSpacing.m)

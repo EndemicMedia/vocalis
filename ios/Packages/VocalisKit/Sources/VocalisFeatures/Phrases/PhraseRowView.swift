@@ -68,22 +68,37 @@ public struct PhraseRowView: View {
       // At accessibility text sizes the three labeled actions stack
       // vertically at full width instead of squeezing into one row.
       if dynamicTypeSize.isAccessibilitySize {
-        VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-          favoriteButton
-          editButton
-          deleteButton
-        }
+        stackedActions
       } else {
-        HStack(spacing: VocalisSpacing.s) {
-          favoriteButton
-          editButton
-          deleteButton
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: VocalisSpacing.s) {
+            copyButton
+            favoriteButton
+            editButton
+            deleteButton
+          }
+          stackedActions
         }
       }
     }
     .vocalisPadding(VocalisSpacing.s)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(content.rowIdentifier)
+  }
+
+  private var stackedActions: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      copyButton
+      favoriteButton
+      editButton
+      deleteButton
+    }
+  }
+
+  private var copyButton: some View {
+    CopySentenceButton(text: content.text, identifier: content.rowIdentifier + "-copy")
+      .buttonStyle(.plain)
+      .vocalisForeground(.textPrimary)
   }
 
   // MARK: Summary

@@ -74,15 +74,25 @@ struct CandidateCardView: View {
     ViewThatFits(in: .horizontal) {
       HStack(spacing: VocalisSpacing.s) {
         speakButton
+        copyButton
         editButton
         saveButton
       }
       VStack(alignment: .leading, spacing: VocalisSpacing.s) {
         speakButton
+        copyButton
         editButton
         saveButton
       }
     }
+  }
+
+  private var copyButton: some View {
+    CopySentenceButton(
+      text: candidate.text,
+      identifier: ExpansionAccessibilityID.candidate(id: candidate.id) + "-copy"
+    )
+    .buttonStyle(.bordered)
   }
 
   private var speakButton: some View {

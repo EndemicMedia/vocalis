@@ -183,11 +183,20 @@ public struct OutputCardView: View {
       HStack(spacing: VocalisSpacing.m) {
         stopButton
         replayButton
+        copyButton
       }
       VStack(spacing: VocalisSpacing.s) {
         stopButton
         replayButton
+        copyButton
       }
+    }
+  }
+
+  @ViewBuilder private var copyButton: some View {
+    if let text = viewModel.displayedText {
+      CopySentenceButton(text: text, identifier: "output-copy", isPrimarySize: true)
+        .buttonStyle(.bordered)
     }
   }
 
