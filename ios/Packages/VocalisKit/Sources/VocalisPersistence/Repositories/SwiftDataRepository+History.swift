@@ -96,7 +96,8 @@ extension SwiftDataRepository {
     guard !emptied.isEmpty else {
       return
     }
-    for conversation in try conversationRecords(in: context) where emptied.contains(conversation.id) {
+    for conversation in try conversationRecords(in: context) where emptied.contains(conversation.id)
+    {
       context.delete(conversation)
     }
   }
