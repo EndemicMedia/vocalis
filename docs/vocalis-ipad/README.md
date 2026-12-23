@@ -29,6 +29,7 @@ Target: iPad M1/M2, native SwiftUI app, no backend server, all inference local
 | [18-conversation-assistant.md](18-conversation-assistant.md) | The conversation assistant as the first-release product: features, safety, steps |
 | [19-ui-redesign-notes.md](19-ui-redesign-notes.md) | UI review findings and the four-place navigation |
 | [20-ui-specification.md](20-ui-specification.md) | UI specification: one canvas, every screen and state, motion, accessibility, components, steps, test migration; mockups in `mockups/v2/` |
+| [21-user-stories-and-flows.md](21-user-stories-and-flows.md) | Usability pass on the v2 screens: hypothetical personas, user stories, flows with diagrams, what confuses, what is missing, what to cut |
 | [tickets/README.md](tickets/README.md) | Ticket board: 115 tickets V0–V8, owners, dependencies, E2E mapping |
 | [tickets/POST-MVP-backlog.md](tickets/POST-MVP-backlog.md) | Post-V8 P1/P2 requirements and pilot gates not yet ticketed |
 
