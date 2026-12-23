@@ -15,6 +15,16 @@
   <meta property="og:url" content="https://endemicmedia.github.io/vocalis/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Vocalis" />
+  <!--
+    Share image: off until the real photo exists, because link previews cannot show an SVG.
+    Save it as assets/photos/og-share.jpg (1200 x 630), put the five tags below after this
+    comment, and delete the twitter:card "summary" line. See docs/landing-photo-briefs.md.
+    <meta property="og:image" content="https://endemicmedia.github.io/vocalis/assets/photos/og-share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The hands of two people at a wooden table, with an iPad on a stand and two cups between them." />
+    <meta name="twitter:card" content="summary_large_image" />
+  -->
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Vocalis – a communication aid for iPad, in development" />
   <meta name="twitter:description" content="An iPad communication aid in development. Not yet available." />
@@ -244,6 +254,12 @@
     .hero-figure { width: 100%; max-width: 34rem; margin: 0 auto; }
     figcaption { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.5; color: var(--muted); }
 
+    /* Photos. The files, sizes and crops are listed in docs/landing-photo-briefs.md. */
+    .photo { width: 100%; height: auto; object-fit: cover; object-position: 50% 50%; background: var(--sunk); }
+    .hero-image { aspect-ratio: 4 / 3; border: 1px solid transparent; border-radius: 1.5rem; }
+    html.dark .hero-image { border-color: var(--line-strong); }
+    .hero-figure figcaption, .who-photo figcaption { font-size: 0.8125rem; line-height: 1.4; }
+
     /* Section heads */
     .head { max-width: 46rem; }
     .head .chip { margin-bottom: 1rem; }
@@ -371,6 +387,21 @@
 
     /* Who, roadmap */
     .head + .cards { margin-top: 2.5rem; }
+    .who-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; overflow: hidden; }
+    .who-text { padding: 1.5rem; }
+    .who-photo { position: relative; border-bottom: 1px solid var(--line-strong); }
+    .who-photo .photo { aspect-ratio: 3 / 2; }
+    .who-photo figcaption {
+      position: absolute;
+      left: 0.75rem;
+      bottom: 0.75rem;
+      margin: 0;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.375rem;
+      background: var(--surface);
+      color: var(--ink);
+    }
     .road { position: relative; overflow: hidden; padding-top: calc(1.5rem + 4px); }
     .road::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent); }
     .road.later::before { background: var(--line-strong); }
@@ -418,12 +449,21 @@
       .features { column-gap: 3rem; }
       .privacy-art { display: block; }
     }
+    @media (min-width: 600px) and (max-width: 959px) {
+      /* Square photo beside the text. */
+      .who-card { grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; align-items: start; padding: 1.5rem; }
+      .who-text { padding: 0; }
+      .who-photo { border-bottom: 0; }
+      .who-photo .photo { aspect-ratio: 1 / 1; border-radius: 0.75rem; }
+      .who-photo figcaption { left: 0.5rem; bottom: 0.5rem; }
+    }
     @media (min-width: 700px) and (max-width: 959px) {
       .today-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
       .today-figure { margin-top: 0; }
     }
     @media (min-width: 960px) {
       .hero { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3.5rem; }
+      .hero-image { aspect-ratio: 4 / 5; }
       .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: center; }
       .split.top { align-items: start; }
       .principles, .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -449,11 +489,11 @@
       }
     }
     @media (forced-colors: active) {
-      .card, .chip, .button, .note, .icon-tile, .support-panel, .art, .cand-speak { border: 1px solid CanvasText; }
+      .card, .chip, .button, .note, .icon-tile, .support-panel, .art, .hero-image, .cand-speak { border: 1px solid CanvasText; }
     }
     @media print {
       :root, html.dark { --bg: #fff; --surface: #fff; --sunk: #fff; --ink: #000; --muted: #222; --link: #000; }
-      .controls, .skip-link, .hero-figure, .today-figure, .privacy-art, .top-link, .button[href^="#"] { display: none; }
+      .controls, .skip-link, .hero-figure, .today-figure, .who-photo, .privacy-art, .top-link, .button[href^="#"] { display: none; }
       .band { padding-top: 1.5rem; padding-bottom: 1.5rem; }
       .button { display: block; min-height: 0; padding: 0; border: 0; background: none; color: #000; text-align: left; text-decoration: underline; }
       a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; }
@@ -532,17 +572,18 @@
         </div>
       </div>
       <figure class="hero-figure">
+        <!-- Placeholder. When the photo exists, change .svg to .jpg in the src line. -->
         <img
           id="hero-image"
-          class="art hero-image"
-          src="./assets/hero.svg"
-          width="600"
-          height="420"
-          alt="Illustration of an iPad showing a short typed line, three suggested sentences below it, and a speaker symbol next to the chosen one."
-          data-i18n="heroImageAlt"
+          class="photo hero-image"
+          src="./assets/photos/hero-conversation.svg"
+          width="1600"
+          height="1200"
+          alt="A woman sits at a kitchen table with an iPad on a stand in front of her and looks up at the person sitting across from her."
+          data-i18n="heroPhotoAlt"
           data-i18n-attr="alt"
         />
-        <figcaption data-i18n="heroCaption">Illustration of the planned design, not a screenshot.</figcaption>
+        <figcaption data-i18n="heroPhotoCaption">Illustrative image. It does not show Vocalis in use.</figcaption>
       </figure>
     </header>
 
@@ -752,27 +793,67 @@
         <div class="head">
           <h2 data-i18n="whoHeading">Who Vocalis is for</h2>
         </div>
+        <!-- Placeholders. When a photo exists, change .svg to .jpg in its src line. -->
         <div class="cards three">
-          <article class="card">
-            <div class="icon-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11h-9l-5 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/></svg>
+          <article class="card who-card">
+            <figure class="who-photo">
+              <img
+                class="photo"
+                src="./assets/photos/who-communicating.svg"
+                width="1200"
+                height="800"
+                loading="lazy"
+                decoding="async"
+                alt="A man who uses a wheelchair sits at a café table and types on an iPad."
+                data-i18n="whoUserPhotoAlt"
+                data-i18n-attr="alt"
+              />
+              <figcaption data-i18n="photoCaption">Illustrative image</figcaption>
+            </figure>
+            <div class="who-text">
+              <h3 data-i18n="whoUserTitle">If speaking is difficult for you</h3>
+              <p data-i18n="whoUserText">Vocalis is meant for people who use an iPad to communicate and want to be quicker without sounding scripted. It is a kind of AAC, short for augmentative and alternative communication.</p>
             </div>
-            <h3 data-i18n="whoUserTitle">If speaking is difficult for you</h3>
-            <p data-i18n="whoUserText">Vocalis is meant for people who use an iPad to communicate and want to be quicker without sounding scripted. It is a kind of AAC, short for augmentative and alternative communication.</p>
           </article>
-          <article class="card">
-            <div class="icon-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.25"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M17 14.5a4.5 4.5 0 0 1 4 4.5"/></svg>
+          <article class="card who-card">
+            <figure class="who-photo">
+              <img
+                class="photo"
+                src="./assets/photos/who-supporting.svg"
+                width="1200"
+                height="800"
+                loading="lazy"
+                decoding="async"
+                alt="An older man with an iPad on his lap and a younger woman sit side by side on a sofa. She is looking at him and listening."
+                data-i18n="whoSupporterPhotoAlt"
+                data-i18n-attr="alt"
+              />
+              <figcaption data-i18n="photoCaption">Illustrative image</figcaption>
+            </figure>
+            <div class="who-text">
+              <h3 data-i18n="whoSupporterTitle">If you support someone</h3>
+              <p data-i18n="whoSupporterText">Vocalis cannot be installed yet. When it can, the person using it should decide what it says and what it keeps. It is not being built to monitor anyone.</p>
             </div>
-            <h3 data-i18n="whoSupporterTitle">If you support someone</h3>
-            <p data-i18n="whoSupporterText">Vocalis cannot be installed yet. When it can, the person using it should decide what it says and what it keeps. It is not being built to monitor anyone.</p>
           </article>
-          <article class="card">
-            <div class="icon-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h3"/></svg>
+          <article class="card who-card">
+            <figure class="who-photo">
+              <img
+                class="photo"
+                src="./assets/photos/who-professional.svg"
+                width="1200"
+                height="800"
+                loading="lazy"
+                decoding="async"
+                alt="Two women sit at a table with an iPad lying between them. One is typing while the other waits."
+                data-i18n="whoTherapistPhotoAlt"
+                data-i18n-attr="alt"
+              />
+              <figcaption data-i18n="photoCaption">Illustrative image</figcaption>
+            </figure>
+            <div class="who-text">
+              <h3 data-i18n="whoTherapistTitle">If you are a speech therapist or teacher</h3>
+              <p data-i18n="whoTherapistText">There is no clinical evidence for Vocalis yet, and we make no clinical claims. A pilot with people who use communication aids and with speech therapists is planned before any public launch. Your questions are welcome on GitHub.</p>
             </div>
-            <h3 data-i18n="whoTherapistTitle">If you are a speech therapist or teacher</h3>
-            <p data-i18n="whoTherapistText">There is no clinical evidence for Vocalis yet, and we make no clinical claims. A pilot with people who use communication aids and with speech therapists is planned before any public launch. Your questions are welcome on GitHub.</p>
           </article>
         </div>
       </div>

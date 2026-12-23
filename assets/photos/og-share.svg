@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Placeholder for og-share.jpg, 1200 by 630 pixels">
+  <rect width="1200" height="630" fill="#DDD5C5"/>
+  <path d="M0 0L1200 630M1200 0L0 630" stroke="#C6BCA8" stroke-width="3"/>
+  <rect x="288" y="3" width="624" height="624" fill="#E6DFD1" stroke="#4338CA" stroke-width="4" stroke-dasharray="18 12"/>
+  <rect x="328" y="43" width="544" height="544" fill="#EEE8DC" stroke="#6B4300" stroke-width="4" stroke-dasharray="18 12"/>
+  <text x="307" y="44" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="24" font-weight="700" fill="#3730A3">Square crop</text>
+  <text x="347" y="84" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="24" font-weight="700" fill="#6B4300">Safe area: subject</text>
+  <text x="600" y="285" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle" font-size="52" font-weight="700" fill="#171A2B">og-share.jpg</text>
+  <text x="600" y="341" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle" font-size="34" fill="#171A2B">1200 × 630 px · 1.91:1</text>
+  <text x="600" y="389" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle" font-size="24" fill="#4A4F63">Placeholder · brief in docs/landing-photo-briefs.md</text>
+</svg>

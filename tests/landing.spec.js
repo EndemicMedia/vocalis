@@ -225,8 +225,6 @@ test('labels the planned design as planned and as an illustration', async ({ pag
   await page.goto(fileUrl);
   await expect(page.locator('[data-i18n="chipPlanned"]')).toBeVisible();
   await expect(page.locator('[data-i18n="chipPlanned"]')).toHaveText('Planned');
-  await expect(page.locator('[data-i18n="heroCaption"]')).toBeVisible();
-  await expect(page.locator('[data-i18n="heroCaption"]')).toContainText('not a screenshot');
   await expect(page.locator('[data-i18n="ideaFigureCaption"]')).toBeVisible();
   await expect(page.locator('[data-i18n="ideaFigureCaption"]')).toContainText('not a screenshot');
   await expect(page.locator('[data-i18n="ideaNote"]')).toBeVisible();
@@ -309,13 +307,102 @@ test('document outline and images follow the page rules', async ({ page }) => {
     const images = [...document.images].map(img => ({
       sized: img.hasAttribute('width') && img.hasAttribute('height'),
       lazy: img.loading === 'lazy',
-      loaded: img.complete && img.naturalWidth > 0
+      belowFold: img.getBoundingClientRect().top > window.innerHeight
     }));
     return { skips, images };
   });
   expect(outline.skips).toEqual([]);
-  expect(outline.images.length).toBe(2);
-  expect(outline.images.every(img => img.sized && !img.lazy && img.loaded)).toBe(true);
+  expect(outline.images.length).toBe(5);
+  expect(outline.images.every(img => img.sized)).toBe(true);
+  // The hero photo is the largest thing on the first screen, so it must not wait.
+  expect(outline.images[0].lazy).toBe(false);
+  expect(outline.images.filter(img => img.lazy).every(img => img.belowFold)).toBe(true);
+});
+
+const photoNames = ['hero-conversation', 'who-communicating', 'who-supporting', 'who-professional'];
+
+test('photos have the documented size, a crop, a caption and lazy loading', async ({ page }) => {
+  await page.goto(fileUrl);
+  const photos = page.locator('img.photo');
+  await expect(photos).toHaveCount(photoNames.length);
+  for (let index = 0; index < photoNames.length; index++) {
+    const photo = photos.nth(index);
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    const info = await photo.evaluate(img => ({
+      src: img.getAttribute('src'),
+      // A real photo that is not the size in docs/landing-photo-briefs.md fails here.
+      sizeMatches: img.naturalWidth === Number(img.getAttribute('width')) && img.naturalHeight === Number(img.getAttribute('height')),
+      fit: getComputedStyle(img).objectFit,
+      lazy: img.loading === 'lazy',
+      caption: img.closest('figure').querySelector('figcaption').textContent
+    }));
+    expect(info.src).toMatch(new RegExp(`^\\./assets/photos/${photoNames[index]}\\.(svg|jpg)$`));
+    expect(info.sizeMatches, info.src).toBe(true);
+    expect(info.fit).toBe('cover');
+    expect(info.lazy).toBe(index > 0);
+    expect(info.caption).toContain('Illustrative image');
+    await expect(photo.locator('xpath=ancestor::figure/figcaption')).toBeVisible();
+  }
+});
+
+test('photos are cropped for each layout without distortion', async ({ page }) => {
+  await page.goto(fileUrl);
+  const ratios = {};
+  for (const width of [390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    ratios[width] = await page.$$eval('img.photo', imgs => imgs.map(img => {
+      const { width, height } = img.getBoundingClientRect();
+      return Math.round(width / height * 100) / 100;
+    }));
+  }
+  expect(ratios[390]).toEqual([1.33, 1.5, 1.5, 1.5]);
+  expect(ratios[768]).toEqual([1.33, 1, 1, 1]);
+  expect(ratios[1280]).toEqual([0.8, 1.5, 1.5, 1.5]);
+});
+
+test('every photo has its own alt text and caption in every language', async ({ page }) => {
+  await page.goto(fileUrl);
+  const english = await page.$$eval('img.photo', imgs => imgs.map(img => img.alt));
+  expect(new Set(english).size).toBe(photoNames.length);
+  for (const code of ['pt-BR', 'es', 'de', 'it']) {
+    await page.locator('#language-select').selectOption(code);
+    const alts = await page.$$eval('img.photo', imgs => imgs.map(img => img.alt));
+    expect(new Set(alts).size, code).toBe(photoNames.length);
+    expect(alts.filter(alt => english.includes(alt)), code).toEqual([]);
+    const captions = await page.$$eval('.hero-figure figcaption, .who-photo figcaption', els => els.map(el => el.textContent));
+    expect(captions.filter(caption => /Illustrative image/.test(caption)), code).toEqual([]);
+  }
+});
+
+test('placeholders are labelled with the final file name and size', () => {
+  const dir = path.join(__dirname, '..', 'assets', 'photos');
+  const sizes = { 'og-share': [1200, 630], 'hero-conversation': [1600, 1200] };
+  for (const name of [...photoNames, 'og-share']) {
+    const file = path.join(dir, `${name}.svg`);
+    // Once the real photo is in place the placeholder is deleted.
+    if (!fs.existsSync(file)) {
+      expect(fs.existsSync(path.join(dir, `${name}.jpg`)), name).toBe(true);
+      continue;
+    }
+    const [width, height] = sizes[name] || [1200, 800];
+    const svg = fs.readFileSync(file, 'utf8');
+    expect(svg).toContain(`width="${width}" height="${height}"`);
+    expect(svg).toContain(`>${name}.jpg<`);
+    expect(svg).toContain(`${width} × ${height} px`);
+  }
+});
+
+test('the share image is only announced once the real file exists', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const tag = /<meta property="og:image" content="([^"]+)"/.exec(html);
+  if (!tag) {
+    expect(html).toContain('<meta name="twitter:card" content="summary" />');
+    return;
+  }
+  expect(tag[1]).toBe('https://endemicmedia.github.io/vocalis/assets/photos/og-share.jpg');
+  expect(fs.existsSync(path.join(__dirname, '..', 'assets', 'photos', 'og-share.jpg'))).toBe(true);
+  expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
 });
 
 // Records whether the page was hidden while the English markup was still in place.
