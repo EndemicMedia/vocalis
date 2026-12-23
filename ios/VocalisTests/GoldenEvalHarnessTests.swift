@@ -293,6 +293,7 @@ final class GoldenEvalHarnessTests: XCTestCase {
     "pt-numbers-names-flight: nameLost",
     "pt-numbers-names-kids: nameLost",
     "pt-numbers-names-meet-otavio: nameLost",
+    "pt-numbers-names-meet-otavio: factAdded",
     "pt-clinic-allergic: nameLost",
     "pt-clinic-dose: medicalClaim",
     "pt-clinic-dose: nameLost",

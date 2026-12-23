@@ -263,52 +263,44 @@ enum GuardrailText {
   ///
   /// This is the conservative fact-addition check: a stray new verb or
   /// adjective is not a fact, while "a dog and two cats" adds "cats". The few
-  /// phrases accepted by ``isNonReferential(at:in:input:)`` name nothing.
+  /// whole candidates accepted by ``isIdiomRendering(_:of:)`` add nothing.
   static func hasAddedFactReferent(candidate: String, input: String) -> Bool {
-    let input = tokens(in: input)
-    let inputTokens = Set(input)
-    let clauses = clauses(in: candidate)
-    let candidateTokens = clauses.flatMap { $0 }
+    guard !isIdiomRendering(clauses(in: candidate), of: clauses(in: input)) else {
+      return false
+    }
+    let inputTokens = Set(tokens(in: input))
+    let candidateTokens = tokens(in: candidate)
     let candidateNames = nameCandidates(in: candidate)
-    var index = -1
-    for clause in clauses {
-      for (position, token) in clause.enumerated() {
-        index += 1
-        guard isContentToken(token, names: candidateNames) else {
-          continue
-        }
-        guard !inputTokens.contains(token) else {
-          continue
-        }
-        guard index > 0 else {
-          continue
-        }
-        let previous = candidateTokens[index - 1]
-        let isIntroducer =
-          GuardrailLexicon.determiners.contains(previous)
-          || GuardrailLexicon.conjunctions.contains(previous)
-          || isNumberToken(previous)
-        guard isIntroducer else {
-          continue
-        }
-        let next = index + 1 < candidateTokens.count ? candidateTokens[index + 1] : nil
-        if let next, isContentToken(next, names: candidateNames) {
-          continue
-        }
-        if isNonReferential(at: position, in: clause, input: input) {
-          continue
-        }
-        return true
+    for (index, token) in candidateTokens.enumerated() {
+      guard isContentToken(token, names: candidateNames) else {
+        continue
       }
+      guard !inputTokens.contains(token) else {
+        continue
+      }
+      guard index > 0 else {
+        continue
+      }
+      let previous = candidateTokens[index - 1]
+      let isIntroducer =
+        GuardrailLexicon.determiners.contains(previous)
+        || GuardrailLexicon.conjunctions.contains(previous)
+        || isNumberToken(previous)
+      guard isIntroducer else {
+        continue
+      }
+      let next = index + 1 < candidateTokens.count ? candidateTokens[index + 1] : nil
+      if let next, isContentToken(next, names: candidateNames) {
+        continue
+      }
+      return true
     }
     return false
   }
 
   /// Lowercase words of `text`, grouped by punctuation-delimited clause.
-  ///
-  /// Joined, the groups equal ``tokens(in:)``.
   static func clauses(in text: String) -> [[String]] {
-    text.split(whereSeparator: { ".,!?;:".contains($0) })
+    text.split(whereSeparator: { ".,!?;:…—–".contains($0) })
       .map { tokens(in: String($0)) }
       .filter { !$0.isEmpty }
   }
