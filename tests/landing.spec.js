@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import fs from 'fs';
 import path from 'path';
 import { AxeBuilder } from '@axe-core/playwright';
 
@@ -165,3 +166,154 @@ test('hero layout scales across breakpoints', async ({ page }) => {
   expect(sizes.every(size => size.height > 200)).toBe(true);
 });
 
+
+const locales = ['en', 'pt-BR', 'es', 'de', 'it'];
+
+for (const code of locales) {
+  test(`has no horizontal overflow at 320px in ${code}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(fileUrl);
+    await page.locator('#language-select').selectOption(code);
+    await expect(page.locator('html')).toHaveAttribute('lang', code);
+    const overflow = await page.evaluate(() => {
+      const viewport = document.documentElement.clientWidth;
+      const wide = [...document.querySelectorAll('body *')]
+        .filter(el => el.getBoundingClientRect().right > viewport + 0.5)
+        .map(el => el.className || el.tagName);
+      // Text that spills out of its own box, such as a long word in a narrow card.
+      const spilling = [...document.querySelectorAll('main *, footer *, .topbar *')]
+        .filter(el => !el.closest('.sr-only, select, svg') && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
+        .map(el => `${el.tagName.toLowerCase()}[${el.dataset.i18n || el.className}]`);
+      return { scrollWidth: document.documentElement.scrollWidth, viewport, wide, spilling };
+    });
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.viewport);
+    expect(overflow.wide).toEqual([]);
+    expect(overflow.spilling).toEqual([]);
+  });
+}
+
+for (const colorScheme of ['light', 'dark']) {
+  test(`is accessible in German in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(fileUrl);
+    await page.locator('#language-select').selectOption('de');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+}
+
+test('is accessible on a phone-sized screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(fileUrl);
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test('skip link is the first focusable element and moves focus to main', async ({ page }) => {
+  await page.goto(fileUrl);
+  await page.keyboard.press('Tab');
+  const skipLink = page.locator('a.skip-link');
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeInViewport();
+  await expect(skipLink).toHaveAttribute('href', '#page');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main#page')).toBeFocused();
+});
+
+test('labels the planned design as planned and as an illustration', async ({ page }) => {
+  await page.goto(fileUrl);
+  await expect(page.locator('[data-i18n="chipPlanned"]')).toBeVisible();
+  await expect(page.locator('[data-i18n="chipPlanned"]')).toHaveText('Planned');
+  await expect(page.locator('[data-i18n="heroCaption"]')).toBeVisible();
+  await expect(page.locator('[data-i18n="heroCaption"]')).toContainText('not a screenshot');
+  await expect(page.locator('[data-i18n="ideaFigureCaption"]')).toBeVisible();
+  await expect(page.locator('[data-i18n="ideaFigureCaption"]')).toContainText('not a screenshot');
+  await expect(page.locator('[data-i18n="ideaNote"]')).toBeVisible();
+  // The planned-design figure is a picture, not a control.
+  await expect(page.locator('figure button, figure a, figure [role="button"]')).toHaveCount(0);
+});
+
+test('hero image only animates when motion is allowed', async ({ browser }) => {
+  for (const [reducedMotion, expected] of [['reduce', 'none'], ['no-preference', 'rise']]) {
+    const context = await browser.newContext({ reducedMotion });
+    const page = await context.newPage();
+    await page.goto(fileUrl);
+    const animation = await page.evaluate(() => ({
+      name: getComputedStyle(document.getElementById('hero-image')).animationName,
+      scroll: getComputedStyle(document.documentElement).scrollBehavior
+    }));
+    expect(animation.name).toBe(expected);
+    expect(animation.scroll).toBe(reducedMotion === 'reduce' ? 'auto' : 'smooth');
+    await context.close();
+  }
+});
+
+for (const [code, width] of [['en', 1280], ['de', 320]]) {
+  test(`controls are at least 44px high (${code}, ${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto(fileUrl);
+    await page.locator('#language-select').selectOption(code);
+    const small = await page.$$eval('button, select, a.button, a.top-link', els => els
+      .map(el => ({ name: el.id || el.textContent.trim(), height: el.getBoundingClientRect().height }))
+      .filter(item => item.height < 44));
+    expect(small).toEqual([]);
+  });
+}
+
+test('page files make none of the claims we cannot support', () => {
+  const banned = ['HIPAA', 'advisory board', 'FDA', 'certified', 'clinically proven', 'trusted by', 'testimonial'];
+  for (const file of ['index.html', 'translations.js']) {
+    const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8').toLowerCase();
+    const found = banned.filter(term => text.includes(term.toLowerCase()));
+    expect(found, file).toEqual([]);
+  }
+});
+
+test('no locale says the app is available', async ({ page }) => {
+  await page.goto(fileUrl);
+  const hits = await page.evaluate(() => {
+    const { translations } = window.vocalisTranslations;
+    const pattern = /is available|está disponible|disponível|verfügbar|disponibile/i;
+    return Object.entries(translations).flatMap(([code, dictionary]) =>
+      Object.entries(dictionary)
+        .filter(([key, value]) => pattern.test(value) && !['statusNote', 'faqLanguageA'].includes(key))
+        .map(([key]) => `${code}:${key}`));
+  });
+  expect(hits).toEqual([]);
+});
+
+test('every locale has the same keys and plain-text values', async ({ page }) => {
+  await page.goto(fileUrl);
+  const problems = await page.evaluate(() => {
+    const { defaultLanguage, supportedLanguages, translations } = window.vocalisTranslations;
+    const expected = Object.keys(translations[defaultLanguage]).sort().join();
+    return supportedLanguages.flatMap(code => {
+      const dictionary = translations[code];
+      const issues = Object.keys(dictionary).sort().join() === expected ? [] : [`${code}: key set differs`];
+      // Strings are inserted with innerHTML, so they must not contain markup.
+      return issues.concat(Object.entries(dictionary)
+        .filter(([, value]) => /[<>&]/.test(value))
+        .map(([key]) => `${code}:${key} contains markup`));
+    });
+  });
+  expect(problems).toEqual([]);
+});
+
+test('document outline and images follow the page rules', async ({ page }) => {
+  await page.goto(fileUrl);
+  await expect(page.locator('h1')).toHaveCount(1);
+  const outline = await page.evaluate(() => {
+    const levels = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map(h => Number(h.tagName[1]));
+    const skips = levels.filter((level, index) => index > 0 && level > levels[index - 1] + 1);
+    const images = [...document.images].map(img => ({
+      sized: img.hasAttribute('width') && img.hasAttribute('height'),
+      lazy: img.loading === 'lazy',
+      loaded: img.complete && img.naturalWidth > 0
+    }));
+    return { skips, images };
+  });
+  expect(outline.skips).toEqual([]);
+  expect(outline.images.length).toBe(2);
+  expect(outline.images.every(img => img.sized && !img.lazy && img.loaded)).toBe(true);
+});
