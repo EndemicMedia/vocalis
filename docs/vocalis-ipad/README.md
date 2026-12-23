@@ -25,6 +25,10 @@ Target: iPad M1/M2, native SwiftUI app, no backend server, all inference local
 | [13-repo-and-toolchain.md](13-repo-and-toolchain.md) | XcodeGen plus SwiftPM decision, `ios/` layout, headless test pyramid, quality oracles |
 | [14-human-gates.md](14-human-gates.md) | Items that need a person or device, and swarm fallbacks |
 | [16-production-plan.md](16-production-plan.md) | Plan from the current build to production, with the owner's answers |
+| [17-roadmap-to-original-vision.md](17-roadmap-to-original-vision.md) | The listening loop, its safety rules, conversation mood, owner decisions |
+| [18-conversation-assistant.md](18-conversation-assistant.md) | The conversation assistant as the first-release product: features, safety, steps |
+| [19-ui-redesign-notes.md](19-ui-redesign-notes.md) | UI review findings and the four-place navigation |
+| [20-ui-specification.md](20-ui-specification.md) | UI specification: one canvas, every screen and state, motion, accessibility, components, steps, test migration; mockups in `mockups/v2/` |
 | [tickets/README.md](tickets/README.md) | Ticket board: 115 tickets V0–V8, owners, dependencies, E2E mapping |
 | [tickets/POST-MVP-backlog.md](tickets/POST-MVP-backlog.md) | Post-V8 P1/P2 requirements and pilot gates not yet ticketed |
 
