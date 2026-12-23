@@ -1,17 +1,21 @@
 import SwiftUI
 import UIKit
 import VocalisContracts
+import VocalisDesignSystem
 import VocalisFeatures
+import VocalisTestSupport
 import XCTest
 
 @testable import Vocalis
 
-/// Hosted tests that render `VocalisShellView` in a window at iPad full-screen,
-/// Stage Manager and Split View sizes (V1-T03, NFR-041).
+/// Hosted tests that render `VocalisCanvas` in a window at iPad full-screen,
+/// Stage Manager and Split View sizes (NFR-041, `20-ui-specification.md`,
+/// section 5).
 ///
-/// Each test checks the container the layout policy picks, that the selected
-/// destination follows the shell model, and that nothing overlaps or leaves
-/// the window. Screenshots are attached for visual review.
+/// Full-screen iPad simulator XCUITest runs are always `.regular` width, so
+/// the compact look is exercised here. Each test checks where the switcher
+/// left room for the place, that the selected place follows the shell model,
+/// and that nothing leaves the window. Screenshots are attached.
 @MainActor
 final class ShellLayoutTests: XCTestCase {
   private struct WindowSize {
@@ -20,7 +24,7 @@ final class ShellLayoutTests: XCTestCase {
     let sizeClass: UIUserInterfaceSizeClass
   }
 
-  /// iPad Pro 11-inch full screen and Stage Manager windows; regular width.
+  /// iPad Pro 11-inch full screen and Stage Manager windows: the rail.
   private let regularSizes = [
     WindowSize(name: "portrait", size: CGSize(width: 834, height: 1210), sizeClass: .regular),
     WindowSize(name: "landscape", size: CGSize(width: 1210, height: 834), sizeClass: .regular),
@@ -28,7 +32,7 @@ final class ShellLayoutTests: XCTestCase {
     WindowSize(name: "stage-short", size: CGSize(width: 1100, height: 520), sizeClass: .regular),
   ]
 
-  /// Narrow Stage Manager windows and Split View; compact width.
+  /// Narrow Stage Manager windows and Split View: the bottom capsule.
   private let compactSizes = [
     WindowSize(name: "stage-narrow", size: CGSize(width: 500, height: 700), sizeClass: .compact),
     WindowSize(name: "stage-min", size: CGSize(width: 375, height: 600), sizeClass: .compact),
@@ -50,26 +54,37 @@ final class ShellLayoutTests: XCTestCase {
     try await super.tearDown()
   }
 
-  func testLayoutFollowsHorizontalSizeClass() {
-    XCTAssertEqual(ShellLayout(horizontalSizeClass: .regular), .sidebar)
-    XCTAssertEqual(ShellLayout(horizontalSizeClass: .compact), .tabs)
-    XCTAssertEqual(ShellLayout(horizontalSizeClass: nil), .sidebar)
+  /// The design system, the fakes and the app agree on every identifier.
+  func testSharedIdentifiersMatchDesignSystemAndAppShell() {
+    for destination in AppDestination.allCases {
+      XCTAssertEqual(
+        ShellAccessibilityIdentifiers.tab(destination),
+        VocalisDesignSystem.ShellAccessibilityID.tab(destination))
+      XCTAssertEqual(
+        ShellAccessibilityIdentifiers.screen(destination),
+        VocalisDesignSystem.ShellAccessibilityID.screen(destination))
+      XCTAssertEqual(
+        ShellAccessibilityIdentifiers.tab(destination),
+        Vocalis.ShellAccessibilityID.tab(destination))
+      XCTAssertEqual(
+        ShellAccessibilityIdentifiers.screen(destination),
+        Vocalis.ShellAccessibilityID.screen(destination))
+    }
   }
 
-  func testRegularWindowsShowSidebarBesideEverySelectedDestination() throws {
+  func testRegularWindowsShowTheRailBesideEveryPlace() throws {
     for windowSize in regularSizes {
       let shell = AppShellModel()
       let builds = DestinationBuildLog()
       let host = try show(shell: shell, builds: builds, windowSize: windowSize)
-      XCTAssertNil(find(UITabBarController.self, in: host), windowSize.name)
-      try assertSidebarBesideDetail(in: host, windowSize: windowSize)
       XCTAssertEqual(builds.last, .home, windowSize.name)
 
       for destination in AppDestination.allCases {
         shell.select(destination)
         settle()
         XCTAssertEqual(builds.last, destination, "\(windowSize.name) \(destination)")
-        try assertSidebarBesideDetail(in: host, windowSize: windowSize)
+        try assertRail(in: host, windowSize: windowSize)
+        try assertTitle(of: destination, in: host)
       }
       attachScreenshot(of: host, name: "regular-\(windowSize.name)-settings")
 
@@ -80,78 +95,54 @@ final class ShellLayoutTests: XCTestCase {
     }
   }
 
-  func testCompactWindowsShowBottomTabBarWithEveryDestination() throws {
+  func testCompactWindowsShowTheCapsuleUnderEveryPlace() throws {
     for windowSize in compactSizes {
       let shell = AppShellModel()
-      let host = try show(shell: shell, builds: DestinationBuildLog(), windowSize: windowSize)
-      XCTAssertNil(find(UISplitViewController.self, in: host), windowSize.name)
-      let tabs = try XCTUnwrap(find(UITabBarController.self, in: host), windowSize.name)
-      XCTAssertEqual(tabs.viewControllers?.count, AppDestination.allCases.count, windowSize.name)
-      assertTabBarAtBottom(of: tabs, windowSize: windowSize)
-      XCTAssertEqual(tabs.selectedIndex, index(of: .home), windowSize.name)
+      let builds = DestinationBuildLog()
+      let host = try show(shell: shell, builds: builds, windowSize: windowSize)
 
       for destination in AppDestination.allCases {
         shell.select(destination)
         settle()
-        XCTAssertEqual(
-          tabs.selectedIndex,
-          index(of: destination),
-          "\(windowSize.name) \(destination)"
-        )
-        assertTabBarAtBottom(of: tabs, windowSize: windowSize)
+        XCTAssertEqual(builds.last, destination, "\(windowSize.name) \(destination)")
+        try assertBottomSwitcher(in: host, windowSize: windowSize)
+        try assertTitle(of: destination, in: host)
       }
       attachScreenshot(of: host, name: "compact-\(windowSize.name)-settings")
 
       shell.goHome()
       settle()
-      XCTAssertEqual(tabs.selectedIndex, index(of: .communicate), windowSize.name)
+      XCTAssertEqual(builds.last, .communicate, windowSize.name)
       closeWindow()
     }
   }
 
-  func testRotationKeepsSidebarAndSelection() throws {
+  func testRotationAndResizeKeepTheSelectedPlace() throws {
     let shell = AppShellModel()
     let builds = DestinationBuildLog()
     let portrait = regularSizes[0]
     let landscape = regularSizes[1]
-    let host = try show(shell: shell, builds: builds, windowSize: portrait)
-    shell.select(.phrases)
-    settle()
-
-    resize(host, to: landscape)
-    try assertSidebarBesideDetail(in: host, windowSize: landscape)
-    XCTAssertEqual(shell.selectedDestination, .phrases)
-    XCTAssertEqual(builds.last, .phrases)
-
-    resize(host, to: portrait)
-    try assertSidebarBesideDetail(in: host, windowSize: portrait)
-    XCTAssertEqual(shell.selectedDestination, .phrases)
-    XCTAssertEqual(builds.last, .phrases)
-  }
-
-  func testResizeAcrossSizeClassesKeepsSelection() throws {
-    let shell = AppShellModel()
-    let builds = DestinationBuildLog()
-    let wide = regularSizes[1]
     let narrow = compactSizes[0]
-    let host = try show(shell: shell, builds: builds, windowSize: wide)
+    let host = try show(shell: shell, builds: builds, windowSize: portrait)
     shell.select(.history)
     settle()
 
+    resize(host, to: landscape)
+    try assertRail(in: host, windowSize: landscape)
+    XCTAssertEqual(builds.last, .history)
+
     resize(host, to: narrow)
-    let tabs = try XCTUnwrap(find(UITabBarController.self, in: host))
-    XCTAssertNil(find(UISplitViewController.self, in: host))
-    XCTAssertEqual(tabs.selectedIndex, index(of: .history))
-    assertTabBarAtBottom(of: tabs, windowSize: narrow)
+    try assertBottomSwitcher(in: host, windowSize: narrow)
+    XCTAssertEqual(shell.selectedDestination, .history)
+    try assertTitle(of: .history, in: host)
     attachScreenshot(of: host, name: "resize-to-compact-history")
 
     shell.select(.settings)
     settle()
-    resize(host, to: wide)
-    XCTAssertNil(find(UITabBarController.self, in: host))
-    try assertSidebarBesideDetail(in: host, windowSize: wide)
+    resize(host, to: portrait)
+    try assertRail(in: host, windowSize: portrait)
     XCTAssertEqual(shell.selectedDestination, .settings)
-    XCTAssertEqual(builds.last, .settings)
+    try assertTitle(of: .settings, in: host)
     attachScreenshot(of: host, name: "resize-to-regular-settings")
   }
 
@@ -161,14 +152,14 @@ final class ShellLayoutTests: XCTestCase {
     let portrait = regularSizes[0]
     let host = try show(shell: shell, builds: builds, windowSize: portrait)
     XCTAssertEqual(builds.bannerBuilds, 0)
-    XCTAssertEqual(try containerTop(in: host), 0, accuracy: 0.5)
+    let top = try contentFrame(in: host).minY
 
     shell.statusPresenter.present(StatusMessage(severity: .error, messageKey: "status.test")) {}
     settle()
     XCTAssertGreaterThan(builds.bannerBuilds, 0)
-    // The container moves below the banner instead of sliding under it.
-    XCTAssertGreaterThanOrEqual(try containerTop(in: host), 44)
-    try assertSidebarBesideDetail(in: host, windowSize: portrait)
+    // The content moves below the banner instead of sliding under it.
+    XCTAssertGreaterThanOrEqual(try contentFrame(in: host).minY, top + 44)
+    try assertRail(in: host, windowSize: portrait)
     attachScreenshot(of: host, name: "status-banner-error")
 
     let banner = UIHostingController(rootView: ShellStatusBar(presenter: shell.statusPresenter))
@@ -178,7 +169,7 @@ final class ShellLayoutTests: XCTestCase {
     shell.statusPresenter.dismiss()
     settle()
     XCTAssertEqual(banner.sizeThatFits(in: proposal).height, 0)
-    XCTAssertEqual(try containerTop(in: host), 0, accuracy: 0.5)
+    XCTAssertEqual(try contentFrame(in: host).minY, top, accuracy: 0.5)
   }
 
   // MARK: Helpers
@@ -191,16 +182,17 @@ final class ShellLayoutTests: XCTestCase {
     let scene = try XCTUnwrap(
       UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
     )
-    let view = VocalisShellView(
+    let view = VocalisCanvas(
       shell: shell,
-      destination: { destination in
+      content: { destination in
         builds.recordDestination(destination)
         return DestinationRootView(destination: destination)
       },
       statusBanner: { presenter in
         builds.recordBanner()
         return ShellStatusBar(presenter: presenter)
-      }
+      },
+      urgentBoard: { UrgentBoard(onClose: $0) }
     )
     let host = UIHostingController(rootView: view)
     host.traitOverrides.horizontalSizeClass = windowSize.sizeClass
@@ -230,63 +222,55 @@ final class ShellLayoutTests: XCTestCase {
     window?.layoutIfNeeded()
   }
 
-  private func index(of destination: AppDestination) -> Int {
-    AppDestination.allCases.firstIndex(of: destination) ?? -1
+  /// Frame of the place on screen, in window coordinates.
+  private func contentFrame(in host: UIViewController) throws -> CGRect {
+    let navigation = try XCTUnwrap(find(UINavigationController.self, in: host))
+    return navigation.view.convert(navigation.view.bounds, to: nil)
   }
 
-  /// The sidebar and the destination sit side by side, inside the window,
-  /// with room for content.
-  private func assertSidebarBesideDetail(
+  /// The place sits beside the rail, inside the window, with room for content.
+  private func assertRail(
     in host: UIViewController,
     windowSize: WindowSize,
     line: UInt = #line
   ) throws {
-    let name = windowSize.name
-    let split = try XCTUnwrap(find(UISplitViewController.self, in: host), name, line: line)
-    XCTAssertFalse(split.isCollapsed, name, line: line)
-    XCTAssertEqual(split.displayMode, .oneBesideSecondary, name, line: line)
-    let sidebar = try XCTUnwrap(split.viewController(for: .primary)?.view, name, line: line)
-    let detail = try XCTUnwrap(split.viewController(for: .secondary)?.view, name, line: line)
-    let bounds = CGRect(origin: .zero, size: windowSize.size)
-    let sidebarFrame = sidebar.convert(sidebar.bounds, to: nil)
-    let detailFrame = detail.convert(detail.bounds, to: nil)
-    // iPadOS 18 extends the sidebar view past the leading edge, so check the
-    // part inside the window.
-    let visibleSidebar = sidebarFrame.intersection(bounds)
-    XCTAssertGreaterThanOrEqual(visibleSidebar.width, 200, "\(name) \(sidebarFrame)", line: line)
-    XCTAssertLessThanOrEqual(sidebarFrame.maxX, bounds.maxX, name, line: line)
-    XCTAssertLessThanOrEqual(detailFrame.maxX, bounds.maxX + 0.5, name, line: line)
-    // The split view children live in different coordinate spaces, so only the
-    // trailing-edge distance is meaningful: it proves the detail reaches at
-    // least 320 pt past the sidebar.
+    XCTAssertNil(find(UISplitViewController.self, in: host), windowSize.name, line: line)
+    XCTAssertNil(find(UITabBarController.self, in: host), windowSize.name, line: line)
+    let frame = try contentFrame(in: host)
     XCTAssertGreaterThanOrEqual(
-      detailFrame.maxX - sidebarFrame.maxX,
-      320,
-      "\(name): detail narrower than 320 pt beside the sidebar",
-      line: line
-    )
+      frame.minX, VocalisTouchTarget.rail, "\(windowSize.name) \(frame)", line: line)
+    XCTAssertLessThanOrEqual(frame.maxX, windowSize.size.width + 0.5, windowSize.name, line: line)
+    XCTAssertGreaterThanOrEqual(frame.width, 320, windowSize.name, line: line)
   }
 
-  /// The tab bar is visible along the bottom edge and inside the window.
-  private func assertTabBarAtBottom(
-    of tabs: UITabBarController,
+  /// The place is full width, above the bottom switcher.
+  private func assertBottomSwitcher(
+    in host: UIViewController,
     windowSize: WindowSize,
     line: UInt = #line
-  ) {
-    let name = windowSize.name
-    let bounds = CGRect(origin: .zero, size: windowSize.size)
-    let frame = tabs.tabBar.convert(tabs.tabBar.bounds, to: nil)
-    XCTAssertFalse(tabs.tabBar.isHidden, name, line: line)
-    XCTAssertFalse(tabs.isTabBarHidden, name, line: line)
-    XCTAssertTrue(bounds.contains(frame.integral), "\(name) \(frame)", line: line)
-    XCTAssertEqual(frame.maxY, bounds.maxY, accuracy: 0.5, name, line: line)
-    XCTAssertGreaterThanOrEqual(frame.height, 44, name, line: line)
+  ) throws {
+    XCTAssertNil(find(UITabBarController.self, in: host), windowSize.name, line: line)
+    let frame = try contentFrame(in: host)
+    XCTAssertEqual(frame.minX, 0, accuracy: 0.5, windowSize.name, line: line)
+    XCTAssertEqual(frame.width, windowSize.size.width, accuracy: 0.5, line: line)
+    let below = windowSize.size.height - frame.maxY
+    XCTAssertGreaterThanOrEqual(
+      below, VocalisTouchTarget.talk, "\(windowSize.name) \(frame)", line: line)
+    XCTAssertGreaterThanOrEqual(
+      frame.height, windowSize.size.height * 0.4, "\(windowSize.name) \(frame)", line: line)
   }
 
-  /// Top edge of the navigation container in window coordinates.
-  private func containerTop(in host: UIViewController) throws -> CGFloat {
-    let split = try XCTUnwrap(find(UISplitViewController.self, in: host))
-    return split.view.convert(split.view.bounds, to: nil).minY
+  private func assertTitle(
+    of destination: AppDestination,
+    in host: UIViewController,
+    line: UInt = #line
+  ) throws {
+    let navigation = try XCTUnwrap(find(UINavigationController.self, in: host))
+    XCTAssertEqual(
+      navigation.topViewController?.navigationItem.title
+        ?? navigation.navigationBar.topItem?.title,
+      ShellStrings.current.screenTitle(for: destination),
+      line: line)
   }
 
   private func find<T: UIViewController>(_ type: T.Type, in root: UIViewController) -> T? {

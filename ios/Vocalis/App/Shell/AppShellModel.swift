@@ -11,7 +11,7 @@ import VocalisContracts
 /// unchanged.
 ///
 /// `@Observable` makes SwiftUI track reads made through the existential: the
-/// tab binding in `VocalisShellView` re-renders when ``selectedDestination``
+/// switcher in `VocalisCanvas` re-renders when ``selectedDestination``
 /// changes, whoever changes it.
 @Observable
 @MainActor

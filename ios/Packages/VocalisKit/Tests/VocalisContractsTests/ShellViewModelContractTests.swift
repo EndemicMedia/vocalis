@@ -68,7 +68,7 @@ struct ShellViewModelContractTests {
     #expect(shell.selectedDestination == .communicate)
     shell.select(.settings)
     #expect(shell.selectedDestination == .settings)
-    shell.select(.personalize)
+    shell.select(.phrases)
     #expect(shell.selectedDestination == .settings)
   }
 

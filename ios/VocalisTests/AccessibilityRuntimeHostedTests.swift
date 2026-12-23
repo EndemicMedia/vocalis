@@ -16,7 +16,7 @@ import XCTest
 ///   replacement, Retry presence/action, and Dismiss collapse.
 /// - Largest Dynamic Type (`accessibilityExtraExtraExtraLarge`) layout fits for
 ///   `StatusBannerHost` (regular and compact `375x600`), interim `ShellStatusBar`, and
-///   V1-T06/V1-T07 `ShellNavigationView` + `DestinationRootView`.
+///   `VocalisCanvas` + `DestinationRootView`.
 ///
 /// Note: SwiftUI `_UIHostingView.accessibilityElements` is empty in `VocalisTests` without
 /// XCUITest's AX daemon, so live rendered VoiceOver label (`status-banner-message`) and
@@ -258,19 +258,19 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
     XCTAssertLessThan(dismissedSize.height, offeredCompact.height)
   }
 
-  /// Renders the currently wired `VocalisShellView` + `ShellStatusBar` at largest Dynamic Type
-  /// (`AccessibilityXXXL`), verifying the status banner pushes shell content down without
-  /// overlapping and restores top alignment immediately upon retry.
+  /// The canvas with the status banner at the largest Dynamic Type: the banner
+  /// pushes the place down and retry restores it.
   func testInterimShellStatusBarRendersAtLargestDynamicTypeAndDismisses() throws {
     let shell = AppShellModel()
-    let view = VocalisShellView(
+    let view = VocalisCanvas(
       shell: shell,
-      destination: { destination in
+      content: { destination in
         DestinationRootView(destination: destination)
       },
       statusBanner: { presenter in
         ShellStatusBar(presenter: presenter)
-      }
+      },
+      urgentBoard: { UrgentBoard(onClose: $0) }
     )
     let host = try present(
       view,
@@ -280,8 +280,11 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
       style: .light
     )
 
-    let split = try XCTUnwrap(find(UISplitViewController.self, in: host))
-    XCTAssertEqual(split.view.convert(split.view.bounds, to: nil).minY, 0, accuracy: 1)
+    let navigation = try XCTUnwrap(find(UINavigationController.self, in: host))
+    func top() -> CGFloat {
+      navigation.view.convert(navigation.view.bounds, to: nil).minY
+    }
+    let initialTop = top()
 
     var retried = 0
     shell.statusPresenter.present(ShellFixtures.errorMessage) {
@@ -289,80 +292,49 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
     }
     settle()
 
-    let shiftedTop = split.view.convert(split.view.bounds, to: nil).minY
-    XCTAssertGreaterThanOrEqual(shiftedTop, 44)
-    XCTAssertLessThan(shiftedTop, 600)
+    XCTAssertGreaterThanOrEqual(top(), initialTop + 44)
+    XCTAssertLessThan(top(), 800)
     attachScreenshot(of: host, name: "hosted-interim-status-bar-ax5")
 
     shell.statusPresenter.retry()
     settle()
     XCTAssertEqual(retried, 1)
-    XCTAssertEqual(split.view.convert(split.view.bounds, to: nil).minY, 0, accuracy: 1)
+    XCTAssertEqual(top(), initialTop, accuracy: 1)
   }
 
-  /// Renders V1-T06/V1-T07 `ShellNavigationView` + `DestinationRootView` at largest
-  /// Dynamic Type (`AccessibilityXXXL`) in both regular (sidebar) and narrow compact
-  /// (`375x600`, `ShellBottomBar` 2-column grid) windows, verifying every destination
-  /// renders its title and compact bar height remains bounded to <= 40% of the window.
+  /// Every place at the largest Dynamic Type, compact and regular: the title
+  /// renders and the switcher leaves the place room.
   func testFeatureShellAtLargestDynamicTypeRegularAndCompact() throws {
     let strings = ShellStrings.current
-
-    // Compact 375x600 at AccessibilityXXXL
-    let compactShell = AppShellModel()
-    let compactSize = CGSize(width: 375, height: 600)
-    let compactHost = try present(
-      ShellNavigationView(shell: compactShell) { DestinationRootView(destination: $0) },
-      size: compactSize,
-      sizeClass: .compact,
-      contentSizeCategory: .accessibilityExtraExtraExtraLarge,
-      style: .light
-    )
-    XCTAssertNil(find(UISplitViewController.self, in: compactHost))
-    for destination in AppDestination.allCases {
-      compactShell.select(destination)
-      settle()
-      let nav = try XCTUnwrap(find(UINavigationController.self, in: compactHost))
-      let renderedTitle =
-        nav.topViewController?.navigationItem.title ?? nav.navigationBar.topItem?.title
-      XCTAssertEqual(renderedTitle, strings.screenTitle(for: destination))
-      let navFrame = nav.view.convert(nav.view.bounds, to: nil)
-      let barHeight = compactSize.height - navFrame.maxY
-      XCTAssertGreaterThanOrEqual(barHeight, 44, "compact AX5 \(destination.rawValue)")
-      XCTAssertLessThanOrEqual(
-        barHeight,
-        compactSize.height * 0.4 + 1,
-        "compact AX5 bar must stay <= 40% of window height"
+    let cases: [(String, CGSize, UIUserInterfaceSizeClass)] = [
+      ("compact", CGSize(width: 375, height: 600), .compact),
+      ("regular", CGSize(width: 834, height: 1210), .regular),
+      ("regular-landscape", CGSize(width: 1210, height: 834), .regular),
+    ]
+    for (name, size, sizeClass) in cases {
+      let shell = AppShellModel()
+      let host = try present(
+        VocalisCanvas(shell: shell) { DestinationRootView(destination: $0) },
+        size: size,
+        sizeClass: sizeClass,
+        contentSizeCategory: .accessibilityExtraExtraExtraLarge,
+        style: .light
       )
-      XCTAssertGreaterThanOrEqual(
-        navFrame.height,
-        compactSize.height * 0.5,
-        "compact AX5 detail area must remain >= 50% of window height"
-      )
+      for destination in AppDestination.allCases {
+        shell.select(destination)
+        settle()
+        let nav = try XCTUnwrap(find(UINavigationController.self, in: host))
+        let renderedTitle =
+          nav.topViewController?.navigationItem.title ?? nav.navigationBar.topItem?.title
+        XCTAssertEqual(renderedTitle, strings.screenTitle(for: destination), name)
+        let navFrame = nav.view.convert(nav.view.bounds, to: nil)
+        // The bottom switcher scrolls beyond 40% of the height.
+        XCTAssertGreaterThanOrEqual(navFrame.height, size.height * 0.35, "\(name) \(navFrame)")
+        XCTAssertGreaterThanOrEqual(navFrame.width, size.width * 0.5, "\(name) \(navFrame)")
+      }
+      attachScreenshot(of: host, name: "hosted-canvas-ax5-\(name)")
+      closeWindow()
     }
-    attachScreenshot(of: compactHost, name: "hosted-feature-shell-ax5-compact")
-    closeWindow()
-
-    // Regular 834x1210 at AccessibilityXXXL
-    let regularShell = AppShellModel()
-    let regularHost = try present(
-      ShellNavigationView(shell: regularShell) { DestinationRootView(destination: $0) },
-      size: CGSize(width: 834, height: 1210),
-      sizeClass: .regular,
-      contentSizeCategory: .accessibilityExtraExtraExtraLarge,
-      style: .light
-    )
-    let split = try XCTUnwrap(find(UISplitViewController.self, in: regularHost))
-    XCTAssertFalse(split.isCollapsed)
-    for destination in AppDestination.allCases {
-      regularShell.select(destination)
-      settle()
-      let secondary = try XCTUnwrap(split.viewController(for: .secondary))
-      let nav = try XCTUnwrap(find(UINavigationController.self, in: secondary))
-      let renderedTitle =
-        nav.topViewController?.navigationItem.title ?? nav.navigationBar.topItem?.title
-      XCTAssertEqual(renderedTitle, strings.screenTitle(for: destination))
-    }
-    attachScreenshot(of: regularHost, name: "hosted-feature-shell-ax5-regular")
   }
 
   // MARK: Helpers

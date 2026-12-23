@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import VocalisContracts
+import VocalisFeatures
 
 @main
 struct VocalisApp: App {
@@ -19,6 +20,9 @@ struct VocalisApp: App {
     WindowGroup {
       ContentView()
         .environment(\.appEnvironment, environment)
+    }
+    .commands {
+      CanvasCommands()
     }
   }
 }

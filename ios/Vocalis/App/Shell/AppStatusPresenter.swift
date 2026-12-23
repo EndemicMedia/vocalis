@@ -4,7 +4,7 @@ import VocalisContracts
 /// The app's ``StatusPresenter``: one shell-level status message at a time.
 ///
 /// Feature view models and services report through `any StatusPresenter`;
-/// `VocalisShellView` shows the banner while ``currentMessage`` is set.
+/// `VocalisCanvas` shows the banner while ``currentMessage`` is set.
 /// Semantics follow the frozen contract: presenting replaces the message and
 /// its retry action, dismiss drops both, and retry hides the message before
 /// it runs the action, so the action may present a new message.

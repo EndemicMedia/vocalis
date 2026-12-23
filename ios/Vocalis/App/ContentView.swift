@@ -2,19 +2,19 @@ import SwiftUI
 import VocalisContracts
 import VocalisFeatures
 
-/// Root content of the app window: the adaptive shell.
+/// Root content of the app window: the canvas.
 ///
-/// Owns the window's shell model and composes `VocalisShellView` with the
-/// destination views and the status banner. This is the single place where
+/// Owns the window's shell model and composes `VocalisCanvas` with the
+/// destination views, the status banner and the Urgent board. This is the single place where
 /// destination views plug in.
 struct ContentView: View {
   @Environment(\.appEnvironment) private var appEnvironment
   @State private var shell = AppShellModel()
 
   var body: some View {
-    VocalisShellView(
+    VocalisCanvas(
       shell: shell,
-      destination: { destination in
+      content: { destination in
         DestinationRootView(
           destination: destination,
           screenIdentifier: ShellAccessibilityID.screen(destination),
@@ -32,6 +32,13 @@ struct ContentView: View {
       },
       statusBanner: { presenter in
         StatusBannerHost(presenter: presenter)
+      },
+      urgentBoard: { close in
+        UrgentBoard(
+          provider: appEnvironment.urgentPhraseProvider,
+          ttsService: appEnvironment.ttsService,
+          onClose: close
+        )
       }
     )
   }

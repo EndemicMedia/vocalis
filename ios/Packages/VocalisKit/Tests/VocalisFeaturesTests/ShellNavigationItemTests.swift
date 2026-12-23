@@ -13,7 +13,7 @@ struct ShellNavigationItemTests {
   @Test func itemsFollowDestinationOrder() {
     let items = ShellNavigationItem.items(for: AppDestination.allCases)
     #expect(
-      items.map(\.destination) == [.communicate, .phrases, .history, .personalize, .settings])
+      items.map(\.destination) == [.communicate, .phrases, .history, .settings])
   }
 
   @Test func itemsKeepTheOrderOfTheShellDestinations() {
@@ -33,12 +33,11 @@ struct ShellNavigationItemTests {
     let items = ShellNavigationItem.items(for: AppDestination.allCases)
     #expect(
       items.map(\.tabIdentifier) == [
-        "tab-communicate", "tab-phrases", "tab-history", "tab-personalize", "tab-settings",
+        "tab-communicate", "tab-phrases", "tab-history", "tab-settings",
       ])
     #expect(
       items.map(\.screenIdentifier) == [
-        "screen-communicate", "screen-phrases", "screen-history", "screen-personalize",
-        "screen-settings",
+        "screen-communicate", "screen-phrases", "screen-history", "screen-settings",
       ])
   }
 
@@ -77,7 +76,7 @@ struct ShellNavigationItemTests {
 
   @Test func viewBuildsFromFakeShell() {
     let shell = FakeShellViewModel()
-    let view = ShellNavigationView(shell: shell) { destination in
+    let view = VocalisCanvas(shell: shell) { destination in
       Text(verbatim: destination.rawValue)
     }
     _ = view.body

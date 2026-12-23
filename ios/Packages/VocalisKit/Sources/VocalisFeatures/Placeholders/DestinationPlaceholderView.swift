@@ -6,7 +6,7 @@ import VocalisDesignSystem
 ///
 /// Shows a decorative symbol, the description and the "coming in a future
 /// version" line, so no destination is ever blank. It never creates a
-/// `NavigationStack`: the shell owns the stack (``ShellNavigationView``) and
+/// `NavigationStack`: the shell owns the stack (``VocalisCanvas``) and
 /// this view only sets the navigation title.
 ///
 /// Layout follows the design tokens only: ``VocalisSpacing`` for gaps,
@@ -22,7 +22,7 @@ import VocalisDesignSystem
 /// That repeat is hidden from VoiceOver, which reads the navigation title.
 ///
 /// Identifiers:
-/// - `screen-<destination>`: set by ``ShellNavigationView`` on the screen
+/// - `screen-<destination>`: set by ``VocalisCanvas`` on the screen
 ///   container. Pass `screenIdentifier` only when this view is hosted without
 ///   that container; otherwise the identifier would exist twice.
 /// - `placeholder-<destination>-body`, `placeholder-coming-soon`: the two

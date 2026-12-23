@@ -2,11 +2,11 @@ import SwiftUI
 import VocalisContracts
 import VocalisDesignSystem
 
-/// Root view of a destination: the placeholder of each of the five screens.
+/// Root view of a destination: the placeholder of each place.
 ///
-/// Plug it into the `content` builder of ``ShellNavigationView``:
+/// Plug it into the `content` builder of ``VocalisCanvas``:
 ///
-///     ShellNavigationView(shell: shell) { DestinationRootView(destination: $0) }
+///     VocalisCanvas(shell: shell) { DestinationRootView(destination: $0) }
 ///
 /// Each destination gets its own view (``CommunicatePlaceholderView`` and so
 /// on), so a real screen replaces one case without touching the others. The
@@ -106,9 +106,6 @@ public struct DestinationRootView<Accessory: View>: View {
         HistoryPlaceholderView(
           strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
       }
-    case .personalize:
-      PersonalizePlaceholderView(
-        strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })
     case .settings:
       SettingsPlaceholderView(
         strings: strings, screenIdentifier: screenIdentifier, accessory: { accessory })

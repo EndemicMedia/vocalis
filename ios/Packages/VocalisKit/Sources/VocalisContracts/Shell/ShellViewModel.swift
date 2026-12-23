@@ -1,6 +1,6 @@
 /// Navigation and status state of the app shell.
 ///
-/// The shell root (`VocalisShellView`, V1-T03) drives tab and sidebar
+/// The shell root (`VocalisCanvas`, V1-T03) drives the place
 /// selection from ``selectedDestination`` and shows the status banner from
 /// ``statusPresenter``. Destination views and UI tests reach the shell only
 /// through this protocol, never through a concrete type.

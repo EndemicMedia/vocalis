@@ -33,6 +33,7 @@ enum LiveComposition {
         historyRecording: HistoryRecorder(repository: PlaceholderHistoryRepository()),
         expansionService: PlaceholderExpansionService(),
         candidateSaving: PlaceholderCandidateSaving(),
+        urgentPhraseProvider: SeedUrgentPhraseProvider(),
         conversationRepository: PlaceholderConversationRepository()
       )
     }
@@ -47,6 +48,7 @@ enum LiveComposition {
       historyRecording: HistoryRecorder(repository: repository),
       expansionService: PlaceholderExpansionService(),
       candidateSaving: repository,
+      urgentPhraseProvider: SeedUrgentPhraseProvider(),
       conversationRepository: repository
     )
   }

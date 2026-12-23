@@ -60,8 +60,8 @@ struct ShellStringsTests {
   @Test func portugueseDiffersFromEnglishForTitles() {
     let english = ShellStrings(localeIdentifier: "en")
     let portuguese = ShellStrings(localeIdentifier: "pt-BR")
-    #expect(english.tabTitle(for: .communicate) == "Communicate")
-    #expect(portuguese.tabTitle(for: .communicate) == "Comunicar")
+    #expect(english.tabTitle(for: .communicate) == "Talk")
+    #expect(portuguese.tabTitle(for: .communicate) == "Conversa")
     #expect(portuguese.tabTitle(for: .history) == "Histórico")
     #expect(portuguese.severityLabel(for: .error) == "Erro")
   }
@@ -76,7 +76,7 @@ struct ShellStringsTests {
     let unsupported = "qaa"
     #expect(!Self.shippedLocales.contains(unsupported))
     let strings = ShellStrings(localeIdentifier: unsupported)
-    #expect(strings.tabTitle(for: .communicate) == "Communicate")
+    #expect(strings.tabTitle(for: .communicate) == "Talk")
     #expect(!strings.hasTranslation(for: ShellStringKey.tabTitle(.communicate)))
   }
 
