@@ -32,7 +32,8 @@ enum LiveComposition {
         ttsVoiceCatalog: ttsVoiceCatalog,
         historyRecording: HistoryRecorder(repository: PlaceholderHistoryRepository()),
         expansionService: PlaceholderExpansionService(),
-        candidateSaving: PlaceholderCandidateSaving()
+        candidateSaving: PlaceholderCandidateSaving(),
+        conversationRepository: PlaceholderConversationRepository()
       )
     }
     return AppEnvironment(
@@ -45,7 +46,8 @@ enum LiveComposition {
       ttsVoiceCatalog: ttsVoiceCatalog,
       historyRecording: HistoryRecorder(repository: repository),
       expansionService: PlaceholderExpansionService(),
-      candidateSaving: PlaceholderCandidateSaving()
+      candidateSaving: repository,
+      conversationRepository: repository
     )
   }
 }
@@ -187,6 +189,26 @@ struct PlaceholderHistoryRepository: HistoryRepository {
   }
 
   func clearHistory() async throws(RepositoryError) {
+    throw .storageFailure
+  }
+}
+
+/// Conversation repository placeholder for a store that cannot be opened.
+/// Fail-closed like `PlaceholderPhraseRepository`; stores nothing.
+struct PlaceholderConversationRepository: ConversationRepository {
+  var origin: ServiceOrigin { .fake }
+
+  func conversations() async throws(RepositoryError) -> [Conversation] {
+    throw .storageFailure
+  }
+
+  func saveConversation(_ conversation: Conversation) async throws(RepositoryError)
+    -> ConversationSaveResult
+  {
+    throw .storageFailure
+  }
+
+  func deleteConversation(id: UUID) async throws(RepositoryError) {
     throw .storageFailure
   }
 }

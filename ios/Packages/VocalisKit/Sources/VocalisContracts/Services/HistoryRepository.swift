@@ -65,7 +65,8 @@ public protocol HistoryRepository: AppService {
   /// - Throws: ``RepositoryError/notFound(id:)``.
   func deleteHistoryEntry(id: UUID) async throws(RepositoryError)
 
-  /// Deletes every entry. Clearing empty history succeeds.
+  /// Deletes every entry, and every conversation record of a store that
+  /// also is a ``ConversationRepository``. Clearing empty history succeeds.
   func clearHistory() async throws(RepositoryError)
 }
 

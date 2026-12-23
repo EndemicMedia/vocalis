@@ -17,6 +17,18 @@ public enum UtteranceSource: String, Sendable, Hashable, Codable, CaseIterable {
   case imported
 }
 
+/// Who said a recorded sentence out loud. Raw values are persisted; never
+/// rename them.
+///
+/// There is no case for another person: their words are never history entries.
+public enum UtteranceSpeaker: String, Sendable, Hashable, Codable, CaseIterable {
+  /// The app spoke it, or showed or copied it for the user.
+  case appVoice
+
+  /// The user said it aloud with their own voice.
+  case ownVoice
+}
+
 /// What a caller records in history. The repository assigns the ID and, unless
 /// ``spokenAt`` is given, the time.
 ///
@@ -54,6 +66,16 @@ public struct HistoryDraft: Hashable, Sendable {
   /// Style preset name active at generation time, or `nil` (V4-T01).
   public var styleName: String?
 
+  /// Conversation this was said in, or `nil` for a single phrase.
+  public var conversationID: UUID?
+
+  /// Who said ``text`` out loud.
+  public var speaker: UtteranceSpeaker
+
+  /// The user's own words as the microphone heard them, or `nil` when the
+  /// sentence did not start as the user's speech. Never another person's.
+  public var heardText: String?
+
   /// Creates a draft.
   public init(
     text: String,
@@ -63,7 +85,10 @@ public struct HistoryDraft: Hashable, Sendable {
     inputText: String? = nil,
     modelMetadata: UtteranceModelMetadata = .notApplicable,
     isUserAuthored: Bool = false,
-    styleName: String? = nil
+    styleName: String? = nil,
+    conversationID: UUID? = nil,
+    speaker: UtteranceSpeaker = .appVoice,
+    heardText: String? = nil
   ) {
     self.text = text
     self.language = language
@@ -73,10 +98,13 @@ public struct HistoryDraft: Hashable, Sendable {
     self.modelMetadata = modelMetadata
     self.isUserAuthored = isUserAuthored
     self.styleName = styleName
+    self.conversationID = conversationID
+    self.speaker = speaker
+    self.heardText = heardText
   }
 
   /// Checks the shared input rule (``ContentLimits/validate(_:maximumLength:)``)
-  /// for ``text`` and, when present, ``inputText``.
+  /// for ``text`` and, when present, ``inputText`` and ``heardText``.
   ///
   /// - Throws: ``RepositoryError/emptyText`` or
   ///   ``RepositoryError/textTooLong(limit:)``.
@@ -84,6 +112,9 @@ public struct HistoryDraft: Hashable, Sendable {
     try ContentLimits.validate(text)
     if let inputText {
       try ContentLimits.validate(inputText)
+    }
+    if let heardText {
+      try ContentLimits.validate(heardText)
     }
   }
 }
@@ -126,6 +157,16 @@ public struct HistoryEntry: Identifiable, Hashable, Sendable, Codable {
   /// Style preset name active at generation time, or `nil` (V4-T01).
   public let styleName: String?
 
+  /// Conversation this was said in, or `nil` for a single phrase.
+  public let conversationID: UUID?
+
+  /// Who said ``text`` out loud.
+  public let speaker: UtteranceSpeaker
+
+  /// The user's own words as heard, or `nil`. See
+  /// ``HistoryDraft/heardText``.
+  public let heardText: String?
+
   /// Creates a snapshot. Repositories and fixtures use this.
   public init(
     id: UUID,
@@ -136,7 +177,10 @@ public struct HistoryEntry: Identifiable, Hashable, Sendable, Codable {
     inputText: String? = nil,
     modelMetadata: UtteranceModelMetadata = .notApplicable,
     isUserAuthored: Bool = false,
-    styleName: String? = nil
+    styleName: String? = nil,
+    conversationID: UUID? = nil,
+    speaker: UtteranceSpeaker = .appVoice,
+    heardText: String? = nil
   ) {
     self.id = id
     self.text = text
@@ -147,6 +191,9 @@ public struct HistoryEntry: Identifiable, Hashable, Sendable, Codable {
     self.modelMetadata = modelMetadata
     self.isUserAuthored = isUserAuthored
     self.styleName = styleName
+    self.conversationID = conversationID
+    self.speaker = speaker
+    self.heardText = heardText
   }
 
   private enum CodingKeys: String, CodingKey {
@@ -159,10 +206,13 @@ public struct HistoryEntry: Identifiable, Hashable, Sendable, Codable {
     case modelMetadata
     case isUserAuthored
     case styleName
+    case conversationID
+    case speaker
+    case heardText
   }
 
-  /// Decodes a snapshot, defaulting the V4 fields when the payload predates
-  /// them.
+  /// Decodes a snapshot, defaulting the V4 and conversation fields when the
+  /// payload predates them.
   public init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.init(
@@ -175,7 +225,11 @@ public struct HistoryEntry: Identifiable, Hashable, Sendable, Codable {
       modelMetadata: try container.decodeIfPresent(
         UtteranceModelMetadata.self, forKey: .modelMetadata) ?? .notApplicable,
       isUserAuthored: try container.decodeIfPresent(Bool.self, forKey: .isUserAuthored) ?? false,
-      styleName: try container.decodeIfPresent(String.self, forKey: .styleName)
+      styleName: try container.decodeIfPresent(String.self, forKey: .styleName),
+      conversationID: try container.decodeIfPresent(UUID.self, forKey: .conversationID),
+      speaker: try container.decodeIfPresent(UtteranceSpeaker.self, forKey: .speaker)
+        ?? .appVoice,
+      heardText: try container.decodeIfPresent(String.self, forKey: .heardText)
     )
   }
 
@@ -191,6 +245,11 @@ public struct HistoryEntry: Identifiable, Hashable, Sendable, Codable {
     try container.encode(modelMetadata, forKey: .modelMetadata)
     try container.encode(isUserAuthored, forKey: .isUserAuthored)
     try container.encodeIfPresent(styleName, forKey: .styleName)
+    try container.encodeIfPresent(conversationID, forKey: .conversationID)
+    if speaker != .appVoice {
+      try container.encode(speaker, forKey: .speaker)
+    }
+    try container.encodeIfPresent(heardText, forKey: .heardText)
   }
 
   /// Entries a repository keeps unless it documents another limit through

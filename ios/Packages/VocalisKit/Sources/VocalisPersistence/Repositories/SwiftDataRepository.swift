@@ -4,7 +4,7 @@ import VocalisContracts
 
 /// SwiftData-backed implementation of the V2 local data repositories
 /// (V2-T04) and the V4 candidate save wiring (V4-T09) over
-/// ``VocalisSchemaV2``.
+/// ``VocalisSchemaV3``.
 ///
 /// One actor conforms to ``PhraseRepository``, ``HistoryRepository``,
 /// ``SettingsRepository`` and ``CandidateSaving``, so every call on the same
@@ -26,7 +26,7 @@ import VocalisContracts
 /// single-use and die with the instance, so they never survive a relaunch
 /// (FR-068).
 public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
-  SettingsRepository, CandidateSaving
+  SettingsRepository, CandidateSaving, ConversationRepository
 {
   /// Always ``ServiceOrigin/live``: this is the real persistent store.
   public nonisolated var origin: ServiceOrigin { .live }
@@ -182,9 +182,9 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   /// Every history row.
   func historyRecords(
     in context: ModelContext
-  ) throws(RepositoryError) -> [VocalisSchemaV2.HistoryRecord] {
+  ) throws(RepositoryError) -> [VocalisSchemaV3.HistoryRecord] {
     do {
-      return try context.fetch(FetchDescriptor<VocalisSchemaV2.HistoryRecord>())
+      return try context.fetch(FetchDescriptor<VocalisSchemaV3.HistoryRecord>())
     } catch {
       throw .storageFailure
     }
@@ -194,8 +194,8 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   func historyRecord(
     id: UUID,
     in context: ModelContext
-  ) throws(RepositoryError) -> VocalisSchemaV2.HistoryRecord? {
-    var descriptor = FetchDescriptor<VocalisSchemaV2.HistoryRecord>(
+  ) throws(RepositoryError) -> VocalisSchemaV3.HistoryRecord? {
+    var descriptor = FetchDescriptor<VocalisSchemaV3.HistoryRecord>(
       predicate: #Predicate { record in record.id == id }
     )
     descriptor.fetchLimit = 1
@@ -208,7 +208,7 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
 
   /// Contract snapshot of a history row.
   func historyEntry(
-    from record: VocalisSchemaV2.HistoryRecord
+    from record: VocalisSchemaV3.HistoryRecord
   ) throws(RepositoryError) -> HistoryEntry {
     guard let entry = record.historyEntry else {
       throw .storeCorrupted

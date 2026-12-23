@@ -72,14 +72,15 @@ final class AppCompositionTests: XCTestCase {
         "VocalisTTS.SystemVoiceCatalog",
         "VocalisPersistence.HistoryRecorder",
         "Vocalis.PlaceholderExpansionService",
-        "Vocalis.PlaceholderCandidateSaving",
+        "VocalisPersistence.SwiftDataRepository",
+        "VocalisPersistence.SwiftDataRepository",
       ])
     XCTAssertTrue(environment.phraseRepository is SwiftDataRepository)
     XCTAssertTrue(environment.historyRepository is SwiftDataRepository)
     XCTAssertTrue(environment.settingsRepository is SwiftDataRepository)
     XCTAssertEqual(
       environment.services.map(\.origin),
-      [.fake, .live, .live, .live, .live, .live, .live, .fake, .fake])
+      [.fake, .live, .live, .live, .live, .live, .live, .fake, .live, .live])
   }
 
   func testLiveRepositoriesReadTheSharedStore() async throws {
@@ -91,6 +92,27 @@ final class AppCompositionTests: XCTestCase {
     _ = try await settingsRepository.settings()
     _ = try await phraseRepository.allPhrases()
     _ = try await historyRepository.allHistoryEntries()
+  }
+
+  /// The live app must save what the user says: typed and suggested
+  /// sentences go through the same store history reads from.
+  func testLiveCandidateSavingWritesToTheSharedHistory() async throws {
+    let environment = LiveComposition.makeEnvironment()
+    let candidateSaving = try XCTUnwrap(environment.candidateSaving)
+    let historyRepository = try XCTUnwrap(environment.historyRepository)
+    XCTAssertTrue(candidateSaving is SwiftDataRepository)
+
+    let result = try await candidateSaving.recordInHistory(
+      CandidateSelection(
+        candidate: Candidate(text: "Live save check", isUserAuthored: true),
+        inputText: "Live save check",
+        language: .english,
+        spokenAt: Date()
+      ))
+    let entry = try XCTUnwrap(result.entry)
+    let stored = try await historyRepository.allHistoryEntries()
+    XCTAssertTrue(stored.contains { $0.id == entry.id })
+    try await historyRepository.deleteHistoryEntry(id: entry.id)
   }
 
   func testTestModeFlagsWireOnlyFakesFromTestSupport() {
@@ -138,6 +160,7 @@ final class AppCompositionTests: XCTestCase {
         "VocalisTestSupport.FakePersonalizationFeedbackStore",
         "VocalisTestSupport.FakeUrgentPhraseProvider",
         "VocalisTestSupport.FakeOnboardingStateStore",
+        "VocalisTestSupport.FakeHistoryRepository",
       ])
     XCTAssertTrue(environment.phraseRepository is VocalisTestSupport.FakePhraseRepository)
     XCTAssertTrue(environment.historyRepository is VocalisTestSupport.FakeHistoryRepository)

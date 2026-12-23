@@ -35,9 +35,12 @@ extension SwiftDataRepository {
         inputText: draft.inputText,
         modelMetadata: draft.modelMetadata,
         isUserAuthored: draft.isUserAuthored,
-        styleName: draft.styleName
+        styleName: draft.styleName,
+        conversationID: draft.conversationID,
+        speaker: draft.speaker,
+        heardText: draft.heardText
       )
-      context.insert(VocalisSchemaV2.HistoryRecord(entry: entry))
+      context.insert(VocalisSchemaV3.HistoryRecord(entry: entry))
       try trimHistory(in: context)
       return (.recorded(entry), true)
     }
@@ -56,11 +59,15 @@ extension SwiftDataRepository {
   public func clearHistory() throws(RepositoryError) {
     try mutate { context throws(RepositoryError) in
       let records = try historyRecords(in: context)
-      guard !records.isEmpty else {
+      let conversations = try conversationRecords(in: context)
+      guard !records.isEmpty || !conversations.isEmpty else {
         return ((), false)
       }
       for record in records {
         context.delete(record)
+      }
+      for conversation in conversations {
+        context.delete(conversation)
       }
       return ((), true)
     }
@@ -73,13 +80,25 @@ extension SwiftDataRepository {
     guard records.count > historyRetentionLimit else {
       return
     }
-    var ordered: [(record: VocalisSchemaV2.HistoryRecord, entry: HistoryEntry)] = []
+    var ordered: [(record: VocalisSchemaV3.HistoryRecord, entry: HistoryEntry)] = []
     for record in records {
       ordered.append((record, try historyEntry(from: record)))
     }
     ordered.sort { HistoryEntry.precedesInList($0.entry, $1.entry) }
+    let kept = Set(ordered.prefix(historyRetentionLimit).compactMap { $0.entry.conversationID })
+    var emptied: Set<UUID> = []
     for item in ordered.dropFirst(historyRetentionLimit) {
       context.delete(item.record)
+      if let id = item.entry.conversationID, !kept.contains(id) {
+        emptied.insert(id)
+      }
+    }
+    guard !emptied.isEmpty else {
+      return
+    }
+    for conversation in try conversationRecords(in: context) where emptied.contains(conversation.id)
+    {
+      context.delete(conversation)
     }
   }
 }

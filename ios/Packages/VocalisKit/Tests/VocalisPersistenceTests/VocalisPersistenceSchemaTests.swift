@@ -5,19 +5,19 @@ import VocalisContracts
 import VocalisPersistence
 import VocalisTestSupport
 
-@Suite("VocalisPersistence v2 schema and migration")
+@Suite("VocalisPersistence schema and migration")
 @MainActor
 struct VocalisPersistenceSchemaTests {
-  @Test func freshInMemoryStoreIsStampedV2AndEmpty() throws {
+  @Test func freshInMemoryStoreIsStampedV3AndEmpty() throws {
     let container = try PersistenceStoreFactory.makeInMemoryContainer()
 
-    #expect(try PersistenceStoreFactory.storedVersion(in: container) == .initial.next)
-    #expect(PersistenceStoreFactory.currentSchemaVersion == DataSchemaVersion.initial.next)
+    #expect(try PersistenceStoreFactory.storedVersion(in: container) == .initial.next.next)
+    #expect(PersistenceStoreFactory.currentSchemaVersion == DataSchemaVersion.initial.next.next)
     let phraseCount = try container.mainContext.fetchCount(
       FetchDescriptor<VocalisSchemaV2.PhraseRecord>()
     )
     let historyCount = try container.mainContext.fetchCount(
-      FetchDescriptor<VocalisSchemaV2.HistoryRecord>()
+      FetchDescriptor<VocalisSchemaV3.HistoryRecord>()
     )
     #expect(phraseCount == 0)
     #expect(historyCount == 0)
@@ -39,15 +39,19 @@ struct VocalisPersistenceSchemaTests {
     #expect(feedbackCount == 0)
   }
 
-  @Test func migrationPlanRegistersV1ThenV2WithOneLightweightStage() {
+  @Test func migrationPlanRegistersEveryVersionWithOneStagePerStep() {
     #expect(VocalisSchemaV1.versionIdentifier == Schema.Version(1, 0, 0))
     #expect(VocalisSchemaV2.versionIdentifier == Schema.Version(2, 0, 0))
     #expect(
       VocalisMigrationPlan.schemas.map { ObjectIdentifier($0) }
-        == [ObjectIdentifier(VocalisSchemaV1.self), ObjectIdentifier(VocalisSchemaV2.self)]
+        == [
+          ObjectIdentifier(VocalisSchemaV1.self), ObjectIdentifier(VocalisSchemaV2.self),
+          ObjectIdentifier(VocalisSchemaV3.self),
+        ]
     )
-    #expect(VocalisMigrationPlan.stages.count == 1)
-    #expect(PersistenceStoreFactory.currentSchemaVersion.rawValue == 2)
+    #expect(VocalisSchemaV3.versionIdentifier == Schema.Version(3, 0, 0))
+    #expect(VocalisMigrationPlan.stages.count == 2)
+    #expect(PersistenceStoreFactory.currentSchemaVersion.rawValue == 3)
   }
 
   @Test func validateStoredVersionAcceptsKnownAndRejectsNewer() throws {
@@ -113,11 +117,11 @@ struct VocalisPersistenceSchemaTests {
       isHistoryEnabled: false,
       profile: ProfileBasics(displayName: "Alex", primaryLanguage: .brazilianPortuguese)
     )
-    context.insert(VocalisSchemaV2.HistoryRecord(entry: entry))
+    context.insert(VocalisSchemaV3.HistoryRecord(entry: entry))
     context.insert(VocalisSchemaV2.SettingsRecord(settings: settings))
     try context.save()
 
-    let historyRecords = try context.fetch(FetchDescriptor<VocalisSchemaV2.HistoryRecord>())
+    let historyRecords = try context.fetch(FetchDescriptor<VocalisSchemaV3.HistoryRecord>())
     #expect(historyRecords.map(\.historyEntry) == [entry])
 
     let settingsRecords = try context.fetch(FetchDescriptor<VocalisSchemaV2.SettingsRecord>())
@@ -135,7 +139,7 @@ struct VocalisPersistenceSchemaTests {
       source: .phraseBank,
       createdAt: LocalDataFixtures.referenceDate
     )
-    let record = VocalisSchemaV2.HistoryRecord(entry: legacy)
+    let record = VocalisSchemaV3.HistoryRecord(entry: legacy)
     // Simulate a row migrated from v1: the V4 columns are still nil/false.
     record.inputText = nil
     record.modelID = nil
@@ -149,7 +153,7 @@ struct VocalisPersistenceSchemaTests {
     context.insert(record)
     try context.save()
 
-    let fetched = try context.fetch(FetchDescriptor<VocalisSchemaV2.HistoryRecord>())
+    let fetched = try context.fetch(FetchDescriptor<VocalisSchemaV3.HistoryRecord>())
     #expect(fetched.first?.historyEntry == legacy)
   }
 
@@ -196,7 +200,7 @@ struct VocalisPersistenceSchemaTests {
     #expect(try fetchedPhrases(in: secondContainer).map(\.id) == [phraseID])
   }
 
-  @Test func v1StoreMigratesToV2KeepingEveryRowAndDefaultingV4Fields() async throws {
+  @Test func v1StoreMigratesToCurrentKeepingEveryRowAndDefaultingNewFields() async throws {
     let storeURL = makeStoreURL()
     defer { removeStore(at: storeURL) }
     let legacy = try populateLegacyV1Store(at: storeURL)
@@ -260,6 +264,43 @@ struct VocalisPersistenceSchemaTests {
       container: reopened, primaryLanguage: .english)
     #expect(
       try await reopenedRepository.allHistoryEntries() == [appendedEntry, legacy.history])
+  }
+
+  @Test func v2StoreMigratesToV3KeepingHistoryAsSinglePhrases() async throws {
+    let storeURL = makeStoreURL()
+    defer { removeStore(at: storeURL) }
+    let id = LocalDataFixtures.fixtureID(71)
+    let schema = Schema(versionedSchema: VocalisSchemaV2.self)
+    do {
+      let container = try ModelContainer(
+        for: schema,
+        configurations: [ModelConfiguration(schema: schema, url: storeURL)]
+      )
+      let context = ModelContext(container)
+      context.insert(
+        VocalisSchemaV2.HistoryRecord(
+          entry: HistoryEntry(
+            id: id, text: "Before conversations", language: .english, source: .text,
+            createdAt: LocalDataFixtures.referenceDate, inputText: "before",
+            isUserAuthored: true, styleName: "Concise")))
+      context.insert(VocalisSchemaV2.SchemaVersionRecord(version: .initial.next))
+      try context.save()
+    }
+
+    let container = try PersistenceStoreFactory.makeContainer(storeURL: storeURL)
+    let repository = SwiftDataRepository(container: container, primaryLanguage: .english)
+    #expect(
+      try PersistenceStoreFactory.storedVersion(in: container)
+        == PersistenceStoreFactory.currentSchemaVersion
+    )
+    let entries = try await repository.allHistoryEntries()
+    #expect(entries.map(\.id) == [id])
+    #expect(entries.first?.inputText == "before")
+    #expect(entries.first?.styleName == "Concise")
+    #expect(entries.first?.conversationID == nil)
+    #expect(entries.first?.speaker == .appVoice)
+    #expect(entries.first?.heardText == nil)
+    #expect(try await repository.conversations() == [])
   }
 
   @Test func newerStampIsRejectedAndStoreLeftUntouched() throws {

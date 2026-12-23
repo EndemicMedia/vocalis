@@ -67,6 +67,15 @@ public struct SpokenUtterance: Hashable, Sendable {
   /// Whether the text is the user's own wording (typed or edited).
   public var isUserAuthored: Bool
 
+  /// Conversation this was said in, or `nil`.
+  public var conversationID: UUID?
+
+  /// Who said ``selectedText`` out loud.
+  public var speaker: UtteranceSpeaker
+
+  /// The user's own words as heard, or `nil`.
+  public var heardText: String?
+
   /// Creates an utterance to record.
   public init(
     selectedText: String,
@@ -76,7 +85,10 @@ public struct SpokenUtterance: Hashable, Sendable {
     modelMetadata: UtteranceModelMetadata,
     inputText: String? = nil,
     styleName: String? = nil,
-    isUserAuthored: Bool = false
+    isUserAuthored: Bool = false,
+    conversationID: UUID? = nil,
+    speaker: UtteranceSpeaker = .appVoice,
+    heardText: String? = nil
   ) {
     self.selectedText = selectedText
     self.language = language
@@ -86,6 +98,9 @@ public struct SpokenUtterance: Hashable, Sendable {
     self.inputText = inputText
     self.styleName = styleName
     self.isUserAuthored = isUserAuthored
+    self.conversationID = conversationID
+    self.speaker = speaker
+    self.heardText = heardText
   }
 
   /// A direct phrase-bank speak: source ``UtteranceSource/phraseBank`` and
@@ -104,8 +119,8 @@ public struct SpokenUtterance: Hashable, Sendable {
     )
   }
 
-  /// Checks ``selectedText`` and, when present, ``inputText`` against the
-  /// shared text rule.
+  /// Checks ``selectedText`` and, when present, ``inputText`` and
+  /// ``heardText`` against the shared text rule.
   ///
   /// - Throws: ``RepositoryError/emptyText`` or
   ///   ``RepositoryError/textTooLong(limit:)``.
@@ -113,6 +128,9 @@ public struct SpokenUtterance: Hashable, Sendable {
     try ContentLimits.validate(selectedText)
     if let inputText {
       try ContentLimits.validate(inputText)
+    }
+    if let heardText {
+      try ContentLimits.validate(heardText)
     }
   }
 
@@ -127,7 +145,10 @@ public struct SpokenUtterance: Hashable, Sendable {
       inputText: inputText,
       modelMetadata: modelMetadata,
       isUserAuthored: isUserAuthored,
-      styleName: styleName
+      styleName: styleName,
+      conversationID: conversationID,
+      speaker: speaker,
+      heardText: heardText
     )
   }
 }

@@ -26,6 +26,15 @@ public struct CandidateSelection: Hashable, Sendable {
   /// When the user selected or spoke the candidate.
   public var spokenAt: Date
 
+  /// Conversation the sentence is said in, or `nil`.
+  public var conversationID: UUID?
+
+  /// Who says the sentence out loud.
+  public var speaker: UtteranceSpeaker
+
+  /// The user's own words as heard, or `nil`.
+  public var heardText: String?
+
   /// Creates a selection.
   public init(
     candidate: Candidate,
@@ -33,7 +42,10 @@ public struct CandidateSelection: Hashable, Sendable {
     language: LanguageTag,
     inputSource: UtteranceSource = .text,
     styleName: String? = nil,
-    spokenAt: Date
+    spokenAt: Date,
+    conversationID: UUID? = nil,
+    speaker: UtteranceSpeaker = .appVoice,
+    heardText: String? = nil
   ) {
     self.candidate = candidate
     self.inputText = inputText
@@ -41,6 +53,9 @@ public struct CandidateSelection: Hashable, Sendable {
     self.inputSource = inputSource
     self.styleName = styleName
     self.spokenAt = spokenAt
+    self.conversationID = conversationID
+    self.speaker = speaker
+    self.heardText = heardText
   }
 
   /// Checks the candidate text and the stored fragment without trimming
@@ -51,6 +66,9 @@ public struct CandidateSelection: Hashable, Sendable {
   public func validate() throws(RepositoryError) {
     try candidate.validate()
     try ContentLimits.validate(inputText)
+    if let heardText {
+      try ContentLimits.validate(heardText)
+    }
   }
 
   /// The utterance to record: selected text, source, time, model provenance
@@ -65,7 +83,10 @@ public struct CandidateSelection: Hashable, Sendable {
         ?? .notApplicable,
       inputText: inputText,
       styleName: styleName,
-      isUserAuthored: candidate.isUserAuthored
+      isUserAuthored: candidate.isUserAuthored,
+      conversationID: conversationID,
+      speaker: speaker,
+      heardText: heardText
     )
   }
 
