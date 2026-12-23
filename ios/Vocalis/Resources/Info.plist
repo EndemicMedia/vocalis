@@ -27,6 +27,10 @@
   <string>$(CURRENT_PROJECT_VERSION)</string>
   <key>LSRequiresIPhoneOS</key>
   <true/>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Vocalis uses the microphone only during a conversation or an answer you start. The sound stays on this iPad and is not kept.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>Vocalis turns speech into text on this iPad. Nothing is sent to a server.</string>
   <key>UIApplicationSceneManifest</key>
   <dict>
     <key>UIApplicationSupportsMultipleScenes</key>
