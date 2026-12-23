@@ -21,9 +21,11 @@ struct ShellStringsTests {
   }
 
   @Test func bundleDeclaresShippedLocales() {
-    let localizations = Set(Self.shippedLocales)
+    // Language tags are case-insensitive (BCP 47), and `swift build` writes
+    // `pt-br.lproj` into the resource bundle where Xcode keeps `pt-BR.lproj`.
+    let localizations = Set(Self.shippedLocales.map { $0.lowercased() })
     for locale in Self.requiredLocales {
-      #expect(localizations.contains(locale), "missing locale \(locale)")
+      #expect(localizations.contains(locale.lowercased()), "missing locale \(locale)")
     }
   }
 

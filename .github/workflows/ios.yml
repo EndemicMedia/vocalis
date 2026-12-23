@@ -3,7 +3,13 @@ name: iOS
 on:
   push:
     branches: [main, main-3ms7dd, 'integration/**', 'swarm/**']
+    paths-ignore: ['docs/**', '**/*.md']
   pull_request:
+
+# A newer run on the same branch cancels the one still running.
+concurrency:
+  group: ios-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   ios:

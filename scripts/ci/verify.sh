@@ -54,17 +54,31 @@ level_l0() {
 # when V2 containers are live in the same process, so it runs in its own process.
 LEGACY_STORE_TEST="v1StoreMigratesToV2KeepingEveryRowAndDefaultingV4Fields"
 
-level_l1() {
+# A wall-clock latency budget on the main actor. In the shared run, other suites
+# held the main actor for tens of seconds on the CI runner (17.9 s measured
+# against a 0.3 s budget), so it is measured in its own process.
+LATENCY_TEST="speakToSpeakingStateMeetsStartLatencyBudgetOnHost"
+
+run_isolated() {
+  local name="$1" log="build/l1-$1.log"
   xcrun swift test --package-path ios/Packages/VocalisKit \
-    --skip RealModel --skip "$LEGACY_STORE_TEST"
-  mkdir -p build
-  xcrun swift test --package-path ios/Packages/VocalisKit \
-    --filter "$LEGACY_STORE_TEST" 2>&1 | tee build/l1-legacy-store.log
+    --filter "$name" 2>&1 | tee "$log"
   # A filter that matches nothing exits 0, so require the pass line.
-  if ! grep -q "Test $LEGACY_STORE_TEST() passed" build/l1-legacy-store.log; then
-    echo "L1: isolated legacy store migration test did not run" >&2
+  if ! grep -q "Test $name() passed" "$log"; then
+    echo "L1: isolated test $name did not run" >&2
     return 1
   fi
+}
+
+level_l1() {
+  local status=0
+  xcrun swift test --package-path ios/Packages/VocalisKit \
+    --skip RealModel --skip "$LEGACY_STORE_TEST" --skip "$LATENCY_TEST" || status=$?
+  mkdir -p build
+  # The isolated tests run even when the shared run failed.
+  run_isolated "$LEGACY_STORE_TEST" || status=1
+  run_isolated "$LATENCY_TEST" || status=1
+  return "$status"
 }
 
 level_l2() {
