@@ -1062,3 +1062,9 @@ The sections above are written to match these.
   transcripts would need a separate owner decision after that review.
 - Known gap: the live app saves only phrase-bank speech; `PlaceholderCandidateSaving` in
   `ios/Vocalis/App/LiveComposition.swift` makes saving typed or suggested sentences fail.
+- PayPal link `paypal.me/vocalisapp` (decision 9): owner says keep it.
+- Minimum OS (decision 10): deployment target stays iPadOS 18. Features that depend on newer APIs are
+  added behind `if #available(iPadOS 26, *)` with a working path on 18; older iPads are not a reason
+  to drop features on newer ones. iPadOS 18 behaviour needs its own test route (device or installed
+  simulator runtime). Whether pre-M1 iPads can run the on-device models is unverified: they must at
+  least keep the phrase bank, typing, history and speech output.
