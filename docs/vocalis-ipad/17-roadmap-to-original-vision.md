@@ -1089,3 +1089,6 @@ This supersedes earlier scope and priority wherever they conflict. In the owner'
   Markdown (user-initiated, through the share sheet). Partner content follows decision 8 (summary only).
 - UI: the owner finds the left sidebar and its buttons poorly defined; review the app's usability and
   record redesign notes (19-ui-redesign-notes.md).
+- Answering style (doc 21 question 1): the app asks "How do you want to answer?" at first run
+  ("Vocalis speaks for me" or "I say it myself"), changeable any time, and each screen shows only
+  what that choice needs. Docs 20 and 21 and the mockups still need updating where they differ.
