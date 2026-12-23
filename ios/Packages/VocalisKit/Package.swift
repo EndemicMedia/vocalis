@@ -17,6 +17,7 @@ let libraries: [(name: String, dependencies: [String])] = [
   ("VocalisAI", ["VocalisContracts"]),
   ("VocalisSpeech", ["VocalisContracts"]),
   ("VocalisTTS", ["VocalisContracts"]),
+  ("VocalisConversation", ["VocalisContracts"]),
   ("VocalisTestSupport", ["VocalisContracts"]),
 ]
 
