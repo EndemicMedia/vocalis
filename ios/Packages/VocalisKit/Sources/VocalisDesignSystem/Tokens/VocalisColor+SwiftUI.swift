@@ -9,18 +9,27 @@ import SwiftUI
 extension VocalisColor {
   /// SwiftUI color that tracks light/dark and increased contrast.
   public var color: Color {
+    Color.vocalisAdaptive { value(for: $0) }
+  }
+}
+
+extension Color {
+  /// A color that resolves `value` again for every appearance.
+  static func vocalisAdaptive(
+    _ value: @escaping @Sendable (ColorAppearance) -> SRGBColor
+  ) -> Color {
     #if canImport(UIKit)
       Color(
         uiColor: UIColor { traits in
-          UIColor(self.value(for: ColorAppearance(traits: traits)))
+          UIColor(value(ColorAppearance(traits: traits)))
         })
     #elseif canImport(AppKit)
       Color(
         nsColor: NSColor(name: nil) { appearance in
-          NSColor(self.value(for: ColorAppearance(appearance: appearance)))
+          NSColor(value(ColorAppearance(appearance: appearance)))
         })
     #else
-      Color(value(for: ColorAppearance(scheme: .light, contrast: .standard)))
+      Color(value(ColorAppearance(scheme: .light, contrast: .standard)))
     #endif
   }
 }

@@ -39,8 +39,17 @@ public enum VocalisRadius {
   /// 20 pt. Cards and banners.
   public static let large: CGFloat = 20
 
+  /// 14 pt. The status frame.
+  public static let status: CGFloat = 14
+
+  /// 24 pt. Cards, tiles and the selected list row.
+  public static let card: CGFloat = 24
+
+  /// 32 pt. Panels and the Urgent board.
+  public static let panel: CGFloat = 32
+
   /// All steps in ascending order.
-  public static let scale: [CGFloat] = [small, medium, large]
+  public static let scale: [CGFloat] = [small, medium, status, large, card, panel]
 }
 
 /// Border widths.
@@ -59,6 +68,18 @@ public enum VocalisTouchTarget {
 
   /// 56 pt. Minimum for primary actions.
   public static let primary: CGFloat = 56
+
+  /// 72 pt. Talk and Stop.
+  public static let talk: CGFloat = 72
+
+  /// 76 pt. A place in the switcher.
+  public static let place: CGFloat = 76
+
+  /// 84 pt. Urgent beside the rail.
+  public static let urgent: CGFloat = 84
+
+  /// 92 pt. Width of the rail of the place switcher.
+  public static let rail: CGFloat = 92
 }
 
 /// Width of the navigation sidebar on regular-width screens.

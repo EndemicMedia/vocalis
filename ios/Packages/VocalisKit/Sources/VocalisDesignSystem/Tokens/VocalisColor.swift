@@ -46,6 +46,36 @@ public enum VocalisColor: String, Sendable, CaseIterable {
   /// Error text and icons. Always paired with an icon and text.
   case statusError
 
+  /// Soft accent fill: the user's own lines, tips, selected chips.
+  case accentSoft
+
+  /// Hairlines. Decoration only.
+  case separator
+
+  /// Text on a solid Stop.
+  case onUrgent
+
+  /// The status frame, the question box and the Why panel.
+  case statusFill
+
+  /// The line around the status. Decoration, never the only sign.
+  case statusFrame
+
+  /// The ground of "Your answer".
+  case zoneYou
+
+  /// The line around "Your answer".
+  case zoneYouLine
+
+  /// Atmosphere, default and Neutral. Increase Contrast has none.
+  case atmosphereNeutral
+
+  /// Atmosphere, tone Negative. Increase Contrast has none.
+  case atmosphereWarm
+
+  /// Atmosphere, tone Positive. Increase Contrast has none.
+  case atmosphereCool
+
   /// The sRGB value of this role in the given appearance.
   public func value(for appearance: ColorAppearance) -> SRGBColor {
     SRGBColor(hex: palette(for: appearance))
@@ -77,6 +107,16 @@ public enum VocalisColor: String, Sendable, CaseIterable {
     case .statusSuccess: 0x1B7A3D
     case .statusWarning: 0x8A5A00
     case .statusError: 0xB3261E
+    case .accentSoft: 0xE4EDFB
+    case .separator: 0xD9DEE6
+    case .onUrgent: 0xFFFFFF
+    case .statusFill: 0xE4E8EF
+    case .statusFrame: 0xAEB8C7
+    case .zoneYou: 0xE4EDFB
+    case .zoneYouLine: 0xA9C3EC
+    case .atmosphereNeutral: 0xDDE8FC
+    case .atmosphereWarm: 0xF6E4C8
+    case .atmosphereCool: 0xCFEFE7
     }
   }
 
@@ -96,6 +136,16 @@ public enum VocalisColor: String, Sendable, CaseIterable {
     case .statusSuccess: 0x0F5C2A
     case .statusWarning: 0x6B4300
     case .statusError: 0x8E1510
+    case .accentSoft: 0xD6E4FA
+    case .separator: 0x4A5260
+    case .onUrgent: 0xFFFFFF
+    case .statusFill: 0xFFFFFF
+    case .statusFrame: 0x4A5260
+    case .zoneYou: 0xFFFFFF
+    case .zoneYouLine: 0x0B3F94
+    case .atmosphereNeutral: 0xFFFFFF
+    case .atmosphereWarm: 0xFFFFFF
+    case .atmosphereCool: 0xFFFFFF
     }
   }
 
@@ -115,6 +165,16 @@ public enum VocalisColor: String, Sendable, CaseIterable {
     case .statusSuccess: 0x5ED18A
     case .statusWarning: 0xF0B84A
     case .statusError: 0xFF8A80
+    case .accentSoft: 0x1A2A44
+    case .separator: 0x2E3641
+    case .onUrgent: 0x1B0A08
+    case .statusFill: 0x0B0E12
+    case .statusFrame: 0x4A5565
+    case .zoneYou: 0x16243B
+    case .zoneYouLine: 0x36558A
+    case .atmosphereNeutral: 0x172848
+    case .atmosphereWarm: 0x38290F
+    case .atmosphereCool: 0x0F2E2B
     }
   }
 
@@ -134,6 +194,16 @@ public enum VocalisColor: String, Sendable, CaseIterable {
     case .statusSuccess: 0x86E8AB
     case .statusWarning: 0xFFD27A
     case .statusError: 0xFFB3AD
+    case .accentSoft: 0x14233B
+    case .separator: 0xB4BCC8
+    case .onUrgent: 0x000000
+    case .statusFill: 0x000000
+    case .statusFrame: 0xB4BCC8
+    case .zoneYou: 0x000000
+    case .zoneYouLine: 0x9CC2FF
+    case .atmosphereNeutral: 0x000000
+    case .atmosphereWarm: 0x000000
+    case .atmosphereCool: 0x000000
     }
   }
 }

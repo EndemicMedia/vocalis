@@ -71,6 +71,38 @@ public struct VocalisColorPair: Sendable, Equatable {
     }
     pairs.append(VocalisColorPair(foreground: .onPrimary, background: .primary, usage: .text))
     pairs.append(VocalisColorPair(foreground: .onSecondary, background: .secondary, usage: .text))
+    pairs.append(contentsOf: canvasPairs)
+    return pairs
+  }()
+
+  /// Pairs of the canvas design (`20-ui-specification.md`, section 3.2).
+  private static let canvasPairs: [VocalisColorPair] = {
+    var pairs: [VocalisColorPair] = []
+    func text(_ foreground: VocalisColor, on background: VocalisColor) {
+      pairs.append(VocalisColorPair(foreground: foreground, background: background, usage: .text))
+    }
+    func outline(_ foreground: VocalisColor, on background: VocalisColor) {
+      pairs.append(
+        VocalisColorPair(foreground: foreground, background: background, usage: .nonText))
+    }
+    for tint in [VocalisColor.atmosphereNeutral, .atmosphereWarm, .atmosphereCool] {
+      for foreground in [VocalisColor.textPrimary, .textSecondary, .primary, .statusError] {
+        text(foreground, on: tint)
+      }
+      outline(.border, on: tint)
+    }
+    for foreground in [VocalisColor.textPrimary, .textSecondary, .primary] {
+      text(foreground, on: .accentSoft)
+    }
+    for surface in [VocalisColor.background, .surface] {
+      text(.primary, on: surface)
+    }
+    for ground in [VocalisColor.statusFill, .zoneYou] {
+      text(.textPrimary, on: ground)
+      text(.textSecondary, on: ground)
+      outline(.border, on: ground)
+    }
+    text(.onUrgent, on: .statusError)
     return pairs
   }()
 }
