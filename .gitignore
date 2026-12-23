@@ -178,3 +178,4 @@ vocalis-models/
 !/TestFixtures/**/*.mlmodel
 !/TestFixtures/**/*.mlmodelc
 !/TestFixtures/**/*.mlpackage
+.claude/worktrees/
