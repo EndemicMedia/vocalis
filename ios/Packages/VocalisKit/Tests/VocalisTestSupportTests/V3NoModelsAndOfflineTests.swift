@@ -73,7 +73,9 @@ private func makeOfflineSession() -> URLSession {
   return URLSession(configuration: configuration)
 }
 
-@Suite("V3 offline, no-network and no-models audit (V3-T11)")
+// Serialized: the URL protocol recorder is shared, so a parallel test's
+// `reset()` could erase the positive control's request before it is counted.
+@Suite("V3 offline, no-network and no-models audit (V3-T11)", .serialized)
 struct V3NoModelsAndOfflineTests {
   /// Repository root, six directories above this test file.
   static let repositoryRoot = URL(filePath: #filePath)
