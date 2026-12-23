@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: navigation, before and after</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F5F6F8;--sf:#FFFFFF;--tx:#1B1F24;--t2:#4A5260;--pr:#1F5FBF;--op:#FFFFFF;--se:#E3E8F0;--bd:#7A8494;--wa:#8A5A00;--er:#B3261E;--ln:#CDD3DC}
+body{font:17px/1.35 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:var(--tx);background:#C9CED6}
+.mock{background:#1B1F24;color:#fff;font-size:14px;line-height:20px;padding:6px 16px;height:32px;white-space:nowrap;overflow:hidden}
+.screen{position:relative;background:var(--bg);display:flex;overflow:hidden}
+.ic{flex:none;display:block}
+button,.btn{font:inherit;font-weight:600;color:var(--tx);background:var(--se);border:1px solid var(--bd);border-radius:12px;min-height:56px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.pri{background:var(--pr);color:var(--op);border-color:var(--pr)}
+.sq{width:56px;padding:0}
+.plain{background:var(--sf)}
+.off{color:var(--t2);background:var(--bg);border-style:dashed}
+.rail{width:112px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:12px 8px;gap:8px;flex:none}
+.rail a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:80px;border-radius:12px;font-weight:500;font-size:16px;color:var(--tx);border:2px solid transparent}
+.rail a.on{background:var(--se);border-color:var(--pr);font-weight:700}
+.rail .urg{margin-top:auto;border-top:1px solid var(--ln);padding-top:12px}
+.urgb{flex-direction:column;gap:4px;width:100%;height:80px;padding:0;background:var(--sf);border:2px solid var(--er);color:var(--er)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:12px 24px;background:var(--sf);border-bottom:1px solid var(--ln)}
+.top .grow{flex:1;min-width:0}
+h1{font-size:22px;line-height:28px} h2{font-size:20px;line-height:26px} h3{font-size:17px}
+.s{font-size:15px;line-height:20px;color:var(--t2)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:20px}
+.row{display:flex;gap:12px;align-items:center}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.read{display:flex;gap:16px;align-items:center}
+.read .big{font-size:26px;line-height:32px;font-weight:700}
+.glyph{width:64px;height:64px;border-radius:16px;background:var(--se);display:grid;place-items:center;flex:none}
+.bar{display:flex;gap:6px;margin-top:8px}.bar i{height:12px;flex:1;border:2px solid var(--tx);border-radius:4px}.bar i.f{background:var(--tx)}
+.why{border-top:1px solid var(--ln);padding-top:12px}
+.opt{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.opt.best{border:3px solid var(--pr);padding:12px 14px}
+.opt .t{font-size:22px;line-height:28px}
+.tag{font-size:15px;line-height:20px;color:var(--t2);display:flex;gap:6px;align-items:center;font-weight:500}
+.tag b{color:var(--tx)}
+.dock{display:flex;gap:12px;padding:12px 24px;background:var(--sf);border-top:1px solid var(--bd)}
+.dock button{min-height:72px}.dock .talk{flex:1;font-size:22px}
+.tabs{display:flex;background:var(--sf);border-top:1px solid var(--ln);padding:4px}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:500;padding:8px 0;border-radius:12px;border:2px solid transparent}
+.tabs a.on{background:var(--se);border-color:var(--pr);font-weight:700}
+.sheet{background:var(--bg);width:1210px;height:834px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:24px}.pane ol{margin:14px 0 0 22px}.pane li{margin-bottom:8px;font-size:16px}.pane .s{height:40px;margin:4px 0 10px}
+.fr{display:flex;height:480px;border:1px solid var(--bd);border-radius:20px;overflow:hidden;background:var(--bg)}.ghost{flex:1;padding:20px;color:var(--t2)}
+.old{width:250px;background:#fff;border-right:1px solid var(--ln);flex:none}.old .tb{padding:14px 16px;color:var(--pr)}.old .ttl{font-size:34px;font-weight:700;padding:4px 16px 12px}.old .r{display:flex;gap:12px;align-items:center;height:52px;padding:0 16px;border-bottom:1px solid var(--ln)}.old .r svg{width:32px}.old .r.on{background:var(--pr);color:#fff}
+.ax{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:var(--sf);border-top:1px solid var(--bd)}.ax a{display:flex;flex-direction:column;align-items:center;font-size:36px;line-height:44px;padding:8px 0;border-radius:12px;border:2px solid transparent}.ax a.on{background:var(--se);border-color:var(--pr);font-weight:700}</style>
+</head>
+<body>
+<div class="mock">MOCKUP, not the app. Navigation, before and after. Example text is invented.</div>
+<div class="sheet"><div class="pane"><h2>Today</h2><p class="s">Redrawn from the code, not a screenshot. Icons and width are approximate.</p><div class="fr"><div class="old"><div class="tb"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></svg></div><div class="ttl">Vocalis</div><div class="r on"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg><span>Communicate</span></div><div class="r"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/><path d="M17 15v5M14.5 17.5h5"/></svg><span>Phrases</span></div><div class="r"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3.5 2"/></svg><span>History</span></div><div class="r"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg><span>Personalize</span></div><div class="r"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="3.2 2.7"/></svg><span>Settings</span></div></div><div class="ghost"><b>Expand your text</b></div></div>
+<ol><li>Rows look like text, not buttons.</li><li>Five equal items. Two open an empty screen.</li><li>The selected row is the same blue as the main action.</li><li>It fills the full height with nothing in it.</li></ol></div>
+<div class="pane"><h2>Recommended</h2><p class="s">Labelled rail, 112 pt wide. Regular width.</p><div class="fr"><nav class="rail" aria-label="Places"><a class="on" aria-current=page><svg class="ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Talk</a><a class="" ><svg class="ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/><path d="M17 15v5M14.5 17.5h5"/></svg>Phrases</a><a class="" ><svg class="ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3.5 2"/></svg>History</a><a class="" ><svg class="ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Settings</a><div class="urg"><button class="urgb"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21 20H3z"/><path d="M12 10v4.5M12 17v.5"/></svg>Urgent</button></div></nav><div class="ghost"><b>Conversation</b></div></div>
+<ol><li>Four places. Each is an 80 pt button.</li><li>Selected: outline, fill and bold text. Blue fill is kept for one main action.</li><li>Urgent is an action, so it sits apart, with its own shape.</li></ol></div>
+<div class="pane"><h2>Largest text, narrow</h2><p class="s">Same four places in a bar at the bottom.</p><div class="fr" style="flex-direction:column;height:auto"><div class="ghost" style="height:120px;flex:none"><b>Largest text sizes</b></div><div class="ax"><a class="on"><svg class="ic" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Talk</a><a class=""><svg class="ic" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/><path d="M17 15v5M14.5 17.5h5"/></svg>Phrases</a><a class=""><svg class="ic" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3.5 2"/></svg>History</a><a class=""><svg class="ic" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Settings</a></div></div>
+<div class="fr" style="flex-direction:column;height:auto;margin-top:16px"><div class="ghost" style="height:80px;flex:none"><b>Narrow window</b></div><nav class="tabs" aria-label="Places"><a class="on"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Talk</a><a class=""><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/><path d="M17 15v5M14.5 17.5h5"/></svg>Phrases</a><a class=""><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3.5 2"/></svg>History</a><a class=""><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Settings</a></nav></div>
+<ol><li>Order and names never change.</li><li>Two by two at the largest text sizes, so no name is cut off.</li></ol></div></div>
+</body>
+</html>
