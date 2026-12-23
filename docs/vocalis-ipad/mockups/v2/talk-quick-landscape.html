@@ -16,7 +16,7 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
   --gl:rgba(255,255,255,.56);--glb:rgba(255,255,255,.9);--lens:rgba(255,255,255,.86);
   --gsh:0 12px 32px rgba(24,36,64,.13),0 1px 2px rgba(24,36,64,.08);
   --csh:0 1px 2px rgba(24,36,64,.05),0 4px 14px rgba(24,36,64,.04);
-  --a1:#D6E3FC;--a2:#E6DEFA;--a3:#DDF0F4;--scrim:rgba(20,28,44,.22)}
+  --a1:#DDE8FC;--a2:#EAE4FB;--a3:#DDF0F4;--scrim:rgba(20,28,44,.40)}
 .dark{--bg:#101317;--sf:#1C2128;--tx:#F2F4F7;--t2:#B4BCC8;--pr:#6FA3F5;--op:#0B1220;--se:#2B3340;
   --bd:#7C8696;--ln:#2E3641;--as:#1A2A44;--er:#FF8A80;--ok:#5ED18A;--wa:#F0B84A;
   --gl:rgba(46,54,68,.58);--glb:rgba(255,255,255,.16);--lens:rgba(255,255,255,.13);
@@ -62,7 +62,7 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .h3{font:600 17px/22px Inter}
 .t{font:400 21px/28px Inter;letter-spacing:-.014em}
 .cap{font:400 20px/27px Inter;letter-spacing:-.012em}
-.s{font:400 15px/20px Inter;color:var(--t2)}
+.s{font:400 16px/21px Inter;color:var(--t2)}
 .xs{font:500 13px/18px Inter;color:var(--t2);letter-spacing:0}
 .word{font:700 24px/29px Inter;letter-spacing:-.022em;white-space:nowrap}
 .m{color:var(--t2)} .b7{font-weight:700} .b6{font-weight:600}
@@ -74,6 +74,8 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .b.gl{background:var(--lens);box-shadow:inset 0 0 0 1px var(--glb)}
 .b.out{background:transparent;box-shadow:inset 0 0 0 1.500px var(--bd)}
 .b.pl{background:transparent}
+.b.lk{background:transparent;color:var(--pr);padding:0 12px}
+.hc .b.lk{color:var(--pr)}
 .b.ico{width:56px;padding:0}
 .b.s44{height:44px;font-size:16px;padding:0 14px} .b.s44.ico{width:44px;padding:0}
 .b.s48{height:48px;padding:0 16px} .b.s48.ico{width:48px;padding:0}
@@ -91,16 +93,17 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .row{display:flex;align-items:center;gap:12px} .col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .gr{flex:1;min-width:0} .sp{flex:1}
 /* Place switcher. */
-.rail{position:absolute;left:16px;top:50%;transform:translateY(-58%);width:92px;border-radius:46px;
-  padding:8px;display:flex;flex-direction:column;gap:4px}
-.rail a{height:76px;border-radius:38px;display:flex;flex-direction:column;align-items:center;
+.side{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:92px;display:flex;
+  flex-direction:column;align-items:center;gap:14px}
+.rail{width:92px;border-radius:46px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.rail a{position:relative;height:76px;border-radius:38px;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:5px;font:500 14px/1 Inter;color:var(--tx);letter-spacing:0}
 .rail a.on{background:var(--lens);box-shadow:inset 0 0 0 2px var(--pr),0 2px 8px rgba(24,36,64,.10);
   font-weight:700;color:var(--pr)}
 .hc .rail a.on{box-shadow:inset 0 0 0 3px var(--pr)}
-.rail a .dot{position:absolute;width:10px;height:10px;border-radius:5px;background:var(--pr);
-  margin:-46px 0 0 34px;box-shadow:0 0 0 2px var(--sf)}
-.urg{position:absolute;left:22px;bottom:16px;width:80px;height:80px;border-radius:40px;
+.rail a .dot{position:absolute;right:14px;top:10px;width:10px;height:10px;border-radius:5px;
+  background:var(--pr);box-shadow:0 0 0 2px var(--sf)}
+.urg{width:84px;height:84px;border-radius:42px;flex:none;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   font:700 14px/1 Inter;color:var(--er);box-shadow:var(--gsh),inset 0 0 0 2px var(--er);letter-spacing:0}
 .tabs{display:flex;border-radius:36px;padding:6px;gap:2px}
@@ -109,7 +112,9 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .tabs a.on{background:var(--lens);box-shadow:inset 0 0 0 2px var(--pr);font-weight:700;color:var(--pr)}
 /* Canvas regions. */
 .ct{position:absolute;left:124px;right:16px;top:16px;bottom:16px;display:flex;flex-direction:column;gap:12px}
-.bar{height:64px;border-radius:32px;padding:4px 4px 4px 20px;display:flex;align-items:center;gap:10px;flex:none}
+.bar{min-height:64px;border-radius:32px;padding:4px 4px 4px 20px;display:flex;align-items:center;gap:10px;flex:none}
+.bar .st{min-width:0}
+.bar.spk{padding-left:4px}
 .lv{display:flex;align-items:center;gap:3px;height:28px;color:var(--pr)}
 .lv i{width:4px;border-radius:2px;background:currentColor}
 .band{display:flex;align-items:center;gap:20px;padding:2px 4px 0 6px;flex:none;min-height:60px}
@@ -117,10 +122,13 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .rd .pl{width:52px;height:52px;border-radius:18px;background:var(--lens);display:grid;place-items:center;
   flex:none;box-shadow:inset 0 0 0 1px var(--glb),0 2px 10px rgba(24,36,64,.07)}
 .hc .rd .pl{box-shadow:inset 0 0 0 2px var(--bd)}
-.cols{flex:1;min-height:0;display:grid;grid-template-columns:400px 1fr;gap:20px}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:400px 1fr;grid-template-rows:minmax(0,1fr);gap:20px}
+.cols>.col{min-height:0;overflow:hidden}
+.fadeb{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 44px);mask-image:linear-gradient(to top,transparent 0,#000 44px)}
 .stream{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;
-  padding:0 6px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%);
-  mask-image:linear-gradient(to bottom,transparent 0,#000 34%);overflow:hidden}
+  padding:0 6px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 22px);overflow:hidden}
+.hc .stream{-webkit-mask-image:none;mask-image:none}
 .me{align-self:flex-end;max-width:86%;background:var(--as);border-radius:22px 22px 6px 22px;padding:9px 16px}
 .hc .me{box-shadow:inset 0 0 0 2px var(--bd)}
 .rp{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:12px 12px 12px 20px}
@@ -128,13 +136,16 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .rp.v{grid-template-columns:1fr;gap:10px;padding:14px 14px 14px 18px}
 .tip{border-radius:28px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:14px;flex:none}
 .dockw{display:flex;justify-content:center;flex:none}
-.dock{height:88px;border-radius:44px;padding:8px;display:flex;align-items:center;gap:8px}
+.dock{min-height:88px;border-radius:44px;padding:8px;display:flex;align-items:center;gap:8px}
+.b.stk{flex-direction:column;gap:3px;font-size:13px;padding:0 10px}
+.zh{display:flex;align-items:center;gap:8px;height:32px;flex:none;padding:0 6px}
 .field{height:72px;border-radius:36px;background:var(--sf);box-shadow:inset 0 0 0 1.500px var(--bd);
   display:flex;align-items:center;padding:0 22px;font:400 21px/1 Inter;color:var(--tx);flex:1;min-width:0}
 .field .ph{color:var(--t2)} .field .car{width:2px;height:28px;background:var(--pr);margin-left:2px}
-.panel{border-radius:32px;padding:14px}
-.panel.g{background:color-mix(in srgb,var(--sf) 84%,transparent)}
-.hc .panel.g{background:var(--sf)}
+.panel{border-radius:32px;padding:14px;background:var(--sf);
+  box-shadow:0 18px 48px rgba(24,36,64,.22),0 0 0 1px var(--ln)}
+.dark .panel{box-shadow:0 18px 48px rgba(0,0,0,.6),0 0 0 1px var(--ln)}
+.hc .panel{box-shadow:0 0 0 2px var(--bd)}
 .scrim{position:absolute;inset:0;background:var(--scrim)}
 .sep{height:1px;background:var(--ln);border:0} .hc .sep{height:2px}
 .tog{width:58px;height:34px;border-radius:17px;background:var(--bd);flex:none;position:relative}
@@ -161,19 +172,19 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 <body>
 <div class="mk" style="width:1210px">MOCKUP v2, not the app. Talk, Quick mode: countdown before speaking. 1210 x 834. Example text is invented.</div>
 <div class="cv t-neg" style="width:1210px;height:834px">
-<nav class="rail g" aria-label="Places"><a class="on" aria-current="page"><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.500H11.500L7 20v-4H4z"/></svg>Talk</a><a><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.500" width="7" height="6.500" rx="2"/><rect x="13" y="4.500" width="7" height="6.500" rx="2"/><rect x="4" y="13" width="7" height="6.500" rx="2"/><rect x="13" y="13" width="7" height="6.500" rx="2"/></svg>Phrases</a><a><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></svg>History</a><a><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg>Settings</a></nav><div class="urg g"><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 21 19.500H3z"/><path d="M12 10v4.500M12 17v.4"/></svg>Urgent</div>
+<div class="side"><nav class="rail g" aria-label="Places"><a class="on" aria-current="page"><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.500H11.500L7 20v-4H4z"/></svg>Talk</a><a><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.500" width="7" height="6.500" rx="2"/><rect x="13" y="4.500" width="7" height="6.500" rx="2"/><rect x="4" y="13" width="7" height="6.500" rx="2"/><rect x="13" y="13" width="7" height="6.500" rx="2"/></svg>Phrases</a><a><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></svg>History</a><a><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg>Settings</a></nav><div class="urg g"><svg class="i " width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 21 19.500H3z"/><path d="M12 10v4.500M12 17v.4"/></svg>Urgent</div></div>
 <main class="ct">
-<header class="bar g"><span class="lv" aria-hidden="true"><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:26px"></i><i style="height:12px"></i></span><div><div class="h3">Listening</div><div class="xs">No audio is kept. A short summary is saved.</div></div><span class="sp"></span><span class="b gl"><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke-width="3"/></svg>Pause</span><span class="b gl ico" title="Quiet screen"><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 15h8"/></svg></span><span class="b gl">Quick<svg class="i " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></span><span class="b gl">End</span></header>
-<section class="band" aria-label="How it is going" style=""><div class="rd"><div class="pl"><svg class="i " width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12h8"/></svg></div><div><div class="xs">Tone</div><div class="word">Negative <span class="s" style="font-weight:500">probably</span></div></div></div><div class="rd"><div class="pl"><svg class="i " width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.500" y="4" width="15" height="16" rx="1.500"/><path d="M8 9h8M8 12.500h8M8 16h5"/></svg></div><div><div class="xs">Style</div><div class="word">Formal</div></div></div><div class="rd"><div class="pl"><svg class="i " width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14v3M12 10v7M18 5v12" stroke-width="3"/></svg></div><div><div class="xs">Sound</div><div class="word">Louder</div></div></div><div class="rd"><div class="pl"><svg class="i " width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500h16v10.500H11.500L7 20v-4H4z"/><path d="M10 9.200a2 2 0 1 1 3 1.800c-.7.4-1 .8-1 1.500M12 14v.2"/></svg></div><div><div class="xs">Waiting</div><div class="word">A question is open</div></div></div><span class="sp"></span><span class="b s44 out">Why?</span><span class="b s44 pl dim" style="padding:0 6px">Hide</span></section>
+<header class="bar g"><span class="lv" aria-hidden="true"><i style="height:10px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:26px"></i><i style="height:12px"></i></span><div class="st"><div class="h2">Listening</div><div class="s" style="color:var(--tx)">No audio is kept. A short summary is saved.</div></div><span class="sp"></span><span class="b gl"><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke-width="3"/></svg>Pause</span><span class="b gl"><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 15h8"/></svg>Quiet</span><span class="b gl">Quick<svg class="i " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></span><span class="b gl">End</span></header>
+<section class="band" aria-label="How it is going" style=""><div class="rd"><div class="pl"><svg class="i " width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12h8"/></svg></div><div><div class="s">Tone</div><div class="word">Negative <span class="s" style="font-weight:500">probably</span></div></div></div><div class="rd"><div class="pl"><svg class="i " width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.500" y="4" width="15" height="16" rx="1.500"/><path d="M8 9h8M8 12.500h8M8 16h5"/></svg></div><div><div class="s">Style</div><div class="word">Formal</div></div></div><div class="rd"><div class="pl"><svg class="i " width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14v3M12 10v7M18 5v12" stroke-width="3"/></svg></div><div><div class="s">Sound</div><div class="word">Louder</div></div></div><div class="rd"><div class="pl"><svg class="i " width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500h16v10.500H11.500L7 20v-4H4z"/><path d="M10 9.200a2 2 0 1 1 3 1.800c-.7.4-1 .8-1 1.500M12 14v.2"/></svg></div><div><div class="s">Waiting</div><div class="word">A question is open</div></div></div><span class="sp"></span><span class="b s44 out">Why?</span><span class="b s44 lk">Hide</span></section>
 <div class="cols">
-<div class="col"><section class="c" aria-label="What was asked" style="padding:14px 18px;flex:none"><div class="row s" style="gap:6px"><span style="color:var(--pr)"><svg class="i " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg></span><b style="color:var(--tx)">What was asked</b><span class="sp"></span></div><div class="t" style="margin-top:4px">“Can you come on Friday at ten instead?”</div></section><section class="stream" aria-label="What was said" style=""><div><div class="xs">They</div><div class="cap">Good morning. Thanks for coming in.</div></div><div class="me"><div class="xs">You, spoken by Vocalis</div><div class="cap">Good morning.</div></div><div><div class="xs">They</div><div class="cap">We need to move your appointment. The doctor is away on Monday.</div></div><div><div class="xs">They</div><div class="cap">Can you come on Friday at ten instead?</div></div></section></div>
+<div class="col" style="gap:8px"><div class="zh"><div class="h2">What was said</div><span class="s">· not kept</span><span class="sp"></span></div><section class="c" aria-label="What was asked" style="padding:14px 18px;flex:none"><div class="row s" style="gap:6px"><span style="color:var(--pr)"><svg class="i " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg></span><b style="color:var(--tx)">What was asked</b><span class="sp"></span></div><div class="t" style="margin-top:4px">“Can you come on Friday at ten instead?”</div></section><section class="stream" aria-label="What was said" style=""><div><div class="s">They</div><div class="cap">Good morning. Thanks for coming in.</div></div><div class="me"><div class="s">You, spoken by Vocalis</div><div class="cap">Good morning.</div></div><div><div class="s">They</div><div class="cap">We need to move your appointment. The doctor is away on Monday.</div></div><div><div class="s">They</div><div class="cap">Can you come on Friday at ten instead?</div></div></section></div>
 <div class="col" style="gap:10px;overflow:hidden"><article class="c best" style="padding:14px 14px 14px 22px;box-shadow:inset 0 0 0 2.500px var(--pr)">
 <div class="row s" style="gap:6px"><span style="color:var(--pr)"><svg class="i " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l1.800 5.200L19 11l-5.200 1.800L12 18l-1.800-5.200L5 11l5.200-1.800z"/></svg></span>
 <b style="color:var(--tx)">Suggested</b><span>· clear and calm</span><span class="sp"></span>
 <span class="bdg"><svg class="i " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>Says what you said</span></div>
 <div style="font:600 28px/35px Inter;letter-spacing:-.02em;margin:6px 0 10px">Friday does not work for me. I did say that before.</div>
 <div class="row" style="gap:16px"><svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--se)" stroke-width="8"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--pr)" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.500" stroke-dashoffset="62" transform="rotate(-90 36 36)"/><text x="36" y="46" text-anchor="middle" font-family="Inter" font-weight="700" font-size="28" fill="var(--tx)">1</text></svg><div class="gr"><div class="h2">Speaking in 1 second</div>
-<div class="s">Touch anything to stop the countdown.</div></div>
+<div class="s">Touch the screen or press any key to stop.</div></div>
 <span class="b pri s72" style="min-width:170px"><svg class="i " width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Cancel</span></div></article><article class="c rp"><div><div class="row s" style="gap:6px"><b style="color:var(--tx)">Your words</b><span>· may sound sharp</span></div><div class="t" style="margin-top:3px">No. Not Friday. I told you.</div></div><div class="row" style="gap:8px"><span class="b " style="min-width:112px"><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>Speak</span><span class="b out "><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11" rx="2.500"/><path d="M15.500 8.500V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>Copy</span><span class="b out ico " title="More"><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.400" fill="currentColor"/><circle cx="12" cy="12" r="1.400" fill="currentColor"/><circle cx="18" cy="12" r="1.400" fill="currentColor"/></svg></span></div></article><article class="c rp"><div><div class="row s" style="gap:6px"><b style="color:var(--tx)">Softer</b><span>· warm</span></div><div class="t" style="margin-top:3px">I’m sorry, Friday does not work for me, as I said.</div></div><div class="row" style="gap:8px"><span class="b " style="min-width:112px"><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>Speak</span><span class="b out "><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11" rx="2.500"/><path d="M15.500 8.500V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>Copy</span><span class="b out ico " title="More"><svg class="i " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.400" fill="currentColor"/><circle cx="12" cy="12" r="1.400" fill="currentColor"/><circle cx="18" cy="12" r="1.400" fill="currentColor"/></svg></span></div></article></div>
 </div>
 <div class="tip" style="min-height:76px"></div>

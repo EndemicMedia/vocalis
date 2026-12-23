@@ -1,6 +1,6 @@
 """The v2 mockup screens. Each entry: name -> (title, width, height, theme, body). See build.py."""
-from parts import (band, convbar, dock, ic, level, nowspeaking, rail, reading, reply, searchfield,
-                   setting, tabs, tip, title_bar, toggle)
+from parts import (NOTICE, band, convbar, dock, ic, level, nowspeaking, rail, reading, reply,
+                   searchfield, setting, tabs, tip, title_bar, toggle, urgent_only, zone_head)
 
 SCREENS = {}
 
@@ -36,35 +36,42 @@ def stream(lines, style=""):
   out = ""
   for who, text in lines:
     if who == "me":
-      out += (f'<div class="me"><div class="xs">You, spoken by Vocalis</div>'
+      out += (f'<div class="me"><div class="s">You, spoken by Vocalis</div>'
               f'<div class="cap">{text}</div></div>')
     else:
-      out += f'<div><div class="xs">{who}</div><div class="cap">{text}</div></div>'
+      out += f'<div><div class="s">{who}</div><div class="cap">{text}</div></div>'
   return f'<section class="stream" aria-label="What was said" style="{style}">{out}</section>'
 
 
 def reply_head(chips=True, title="Your reply"):
   ch = ""
   if chips:
-    ch = ('<span class="xs" style="margin-right:2px">Different words</span>'
+    ch = ('<span class="s" style="margin-right:2px">Different words</span>'
           '<span class="chip">Softer</span><span class="chip">Firmer</span>'
           '<span class="chip">Shorter</span><span class="chip">Clearer</span>')
   return (f'<div class="row" style="height:44px;flex:none;gap:8px"><div class="h2">{title}</div>'
           f'<span class="sp"></span>{ch}</div>')
 
 
-def talk_choose(speaking=None, mode_open=False):
+SAID_HEAD = zone_head("What was said", "not kept")
+
+
+def left_col(lines=LINES):
+  return f'<div class="col" style="gap:8px">{SAID_HEAD}{asked_card()}{stream(lines)}</div>'
+
+
+def talk_choose(speaking=None, mode_open=False, why="", dock_state="ready", lines=LINES):
   cards = reply(*OWN) + reply(*BEST, best=True, speaking=bool(speaking)) + reply(*SOFT)
   return f"""{rail("Talk")}
 <main class="ct">
 {convbar(mode_open=mode_open, speaking=speaking)}
-{band(READ_NEG)}
+{band(READ_NEG, why_open=bool(why))}{why}
 <div class="cols">
-<div class="col">{asked_card()}{stream(LINES)}</div>
-<div class="col" style="gap:10px">{reply_head()}{cards}</div>
+{left_col(lines)}
+<div class="col{" fadeb" if why else ""}" style="gap:10px">{reply_head()}{cards}</div>
 </div>
 {tip(*TIP)}
-{dock(speaking=speaking)}
+{dock(state=dock_state, speaking=speaking)}
 </main>"""
 
 
@@ -75,7 +82,7 @@ SCREENS["talk-choose-landscape-dark"] = (
 SCREENS["talk-choose-landscape-contrast"] = (
   "Talk, Choose mode, Increase Contrast with Reduce Transparency", 1210, 834, "hc", talk_choose())
 SCREENS["talk-speaking-landscape"] = (
-  "Talk, the app is speaking: Stop at the bottom and at the top", 1210, 834, "t-neg",
+  "Talk, the app is speaking: Stop in the dock, and a second Stop at the top; Pause keeps its place", 1210, 834, "t-neg",
   talk_choose(speaking="Friday does not work for me. I did say that before."))
 
 # ---------------------------------------------------------------- Talk, no conversation yet
@@ -154,9 +161,9 @@ def mode_row(icon, name, line, detail, on=False, badge=""):
 
 
 MODE_PANEL = f"""<div class="scrim" style="background:rgba(20,28,44,.10)"></div>
-<section class="panel g" aria-label="How I reply" style="position:absolute;right:16px;top:88px;width:470px">
+<section class="panel" aria-label="How I reply" style="position:absolute;right:16px;top:88px;width:470px">
 <div class="row" style="padding:4px 8px 8px 14px"><div class="h2 gr">How I reply</div>
-<span class="b gl s44 ico" title="Close">{ic("x", 20)}</span></div>
+<span class="b out s44">{ic("x", 20)}Close</span></div>
 {mode_row("list", "Choose", "I show replies. You pick one.", "I never speak without a tap.", on=True)}
 {mode_row("sparkle", "Quick", "I speak the suggested reply after you talk.",
           "After 1 second. If I am not sure, I show the choices.")}
@@ -166,7 +173,7 @@ MODE_PANEL = f"""<div class="scrim" style="background:rgba(20,28,44,.10)"></div>
 <span class="sp"></span><b style="color:var(--pr);white-space:nowrap">Open Settings</b></div></section>"""
 
 SCREENS["talk-mode-panel"] = (
-  "Talk, the mode chooser grows from its button; no sheet", 1210, 834, "t-neg",
+  "Talk, the mode chooser grows from its button, in the canvas. It is a solid panel", 1210, 834, "t-neg",
   talk_choose(mode_open=True) + MODE_PANEL)
 
 # ---------------------------------------------------------------- Quick and Live
@@ -186,7 +193,7 @@ QUICK_CARD = f"""<article class="c best" style="padding:14px 14px 14px 22px;box-
 <span class="bdg">{ic("check", 16)}Says what you said</span></div>
 <div style="font:600 28px/35px Inter;letter-spacing:-.02em;margin:6px 0 10px">{BEST[2]}</div>
 <div class="row" style="gap:16px">{ring()}<div class="gr"><div class="h2">Speaking in 1 second</div>
-<div class="s">Touch anything to stop the countdown.</div></div>
+<div class="s">Touch the screen or press any key to stop.</div></div>
 <span class="b pri s72" style="min-width:170px">{ic("x", 26)}Cancel</span></div></article>"""
 
 
@@ -197,7 +204,7 @@ def talk_quick():
 {convbar(mode="Quick")}
 {band(READ_NEG)}
 <div class="cols">
-<div class="col">{asked_card()}{stream(LINES)}</div>
+{left_col()}
 <div class="col" style="gap:10px;overflow:hidden">{cards}</div>
 </div>
 <div class="tip" style="min-height:76px"></div>
@@ -218,20 +225,20 @@ LIVE_CARD = f"""<article class="c" style="padding:18px 22px">
 
 
 def said_row(text, when):
-  return (f'<div class="c row" style="padding:10px 10px 10px 20px"><div class="gr"><div class="xs">{when}</div>'
+  return (f'<div class="c row" style="padding:10px 10px 10px 20px"><div class="gr"><div class="s">{when}</div>'
           f'<div class="cap">{text}</div></div><span class="b out s48">That was wrong</span></div>')
 
 
 def talk_live():
   right = (reply_head(chips=False, title="Your voice") + LIVE_CARD
-           + '<div class="xs" style="padding:6px 6px 0">Said before</div>'
+           + '<div class="s" style="padding:6px 6px 0">Said before</div>'
            + said_row("Good morning.", "2 minutes ago, spoken without a tap"))
   return f"""{rail("Talk")}
 <main class="ct">
 {convbar(state="live", mode="Live", speaking=BEST[2])}
 {band(READ_NEG)}
 <div class="cols">
-<div class="col">{asked_card()}{stream(LINES)}</div>
+{left_col()}
 <div class="col" style="gap:10px">{right}</div>
 </div>
 {tip(*TIP)}
@@ -275,7 +282,7 @@ def talk_chat():
 <div class="col" style="gap:10px">{reply_head()}{cards}</div>
 </div>
 <div class="tip" style="min-height:58px;padding:0 6px"><span class="s">“Copied” stays on this iPad. Open your chat app and paste. Nothing is sent by Vocalis.</span></div>
-{dock(field='yes saturday ok. no table, no car<span class="car"></span>', field_primary=False, field_width=440)}
+{dock(field='yes saturday ok. no table, no car<span class="car"></span>', field_primary=False, field_width=380)}
 </main>"""
 
 
@@ -287,110 +294,174 @@ SCREENS["talk-chat-landscape"] = (
 
 def talk_portrait():
   cards = reply(*OWN) + reply(*BEST, best=True) + reply(*SOFT)
-  readings = READ_NEG[:3] + [reading("Waiting", "A question is open", "bubbleq")]
+  ctl = ('<div class="col" style="gap:6px;grid-row:1 / span 2;grid-column:3;align-items:stretch">'
+         '<span class="b s44 out">Why?</span><span class="b s44 lk">Hide</span></div>')
   grid = ('<section class="band" aria-label="How it is going" style="display:grid;'
-          'grid-template-columns:1fr 1fr;gap:14px 20px;padding:4px 6px">' + "".join(readings) + '</section>')
+          'grid-template-columns:1fr 1fr auto;gap:12px 20px;padding:4px 6px">' + "".join(READ_NEG) + ctl + '</section>')
   return f"""{rail("Talk")}
 <main class="ct">
-{convbar(short=True)}
+{convbar(show_mode=False)}
 {grid}
-{asked_card(extra='<span class="b s44 out">Why?</span>')}
+{SAID_HEAD}
+{asked_card()}
 {stream(LINES[1:], style="flex:1")}
-{tip(*TIP)}
 {reply_head()}
 {cards}
+{tip(*TIP)}
 {dock(narrow=True)}
 </main>"""
 
 
-SCREENS["talk-portrait"] = ("Talk, portrait: one column, same order", 834, 1210, "t-neg", talk_portrait())
+SCREENS["talk-portrait"] = (
+  "Talk, portrait: one column, the same order as landscape, the tip above the dock", 834, 1210, "t-neg",
+  talk_portrait())
+
+
+def urgent_small():
+  """Compact and large text: Urgent at the top trailing corner, with its name."""
+  return (f'<div class="g b stk" style="width:68px;height:60px;border-radius:22px;flex:none;color:var(--er);'
+          f'font-weight:700;box-shadow:var(--gsh),inset 0 0 0 2px var(--er)">{ic("urgent", 24)}Urgent</div>')
 
 
 def talk_compact():
+  rd = lambda g, w: f'{ic(g, 22)}<b>{w}</b>'
   strip = (f'<section class="g" aria-label="How it is going" style="border-radius:26px;padding:6px 8px 6px 14px;flex:none">'
-           f'<div class="row" style="height:42px;gap:8px">{ic("g-negative", 22)}<b>Negative</b>{ic("g-formal", 22)}<b>Formal</b>'
-           f'{ic("g-louder", 22)}<b>Louder</b><span class="sp"></span>{ic("chevd", 22)}</div>'
-           f'<hr class="sep"><div class="row" style="height:42px;gap:8px"><span style="color:var(--pr)">{ic("bulb", 22)}</span>'
+           f'<div class="row" style="min-height:42px;gap:8px">{rd("g-negative", "Negative")}{rd("g-formal", "Formal")}'
+           f'{rd("g-louder", "Louder")}<span class="sp"></span>{ic("chevd", 22)}</div>'
+           f'<hr class="sep"><div class="row" style="min-height:42px;gap:8px"><span style="color:var(--pr)">{ic("bulb", 22)}</span>'
            f'<span class="gr b6">{TIP[0]}</span>{ic("chevr", 22)}</div></section>')
   asked = (f'<section class="c" style="padding:12px 16px;flex:none"><div class="row s" style="gap:6px">'
-           f'<span style="color:var(--pr)">{ic("pin", 18)}</span><b style="color:var(--tx)">What was asked</b></div>'
+           f'<span style="color:var(--pr)">{ic("pin", 18)}</span><b style="color:var(--tx)">What was asked</b>'
+           f'<span>· a question is open</span></div>'
            f'<div class="cap" style="margin-top:2px">“{ASKED}”</div></section>')
   cards = (reply(*OWN, vertical=True, compact=True) + reply(*BEST, best=True, vertical=True, compact=True))
   cards = cards.replace('<div class="t" style="margin-top:3px">', '<div class="t" style="margin-top:2px;font-size:19px;line-height:25px">')
-  bar = (f'<div class="row" style="gap:8px;flex:none"><header class="bar g gr" style="height:56px;padding:4px 4px 4px 14px;gap:6px">'
-         f'{level((8, 18, 12, 22, 10))}<div class="h3">Listening</div><span class="sp"></span>'
-         f'<span class="b gl s48 ico">{ic("pause")}</span><span class="b gl s48" style="padding:0 12px;gap:4px">Choose{ic("chevd", 18)}</span></header>'
-         f'<div class="g" style="width:56px;height:56px;border-radius:28px;display:grid;place-items:center;flex:none;'
-         f'color:var(--er);box-shadow:var(--gsh),inset 0 0 0 2px var(--er)">{ic("urgent", 26)}</div></div>')
-  dk = (f'<div class="dock g" style="height:72px;border-radius:36px;padding:6px;flex:none">'
-        f'<span class="b gl ico" style="height:60px;width:60px">{ic("keyboard", 26)}</span>'
+  bar = (f'<div class="row" style="gap:8px;flex:none;align-items:flex-start">'
+         f'<header class="bar g" style="flex:1 1 0;min-width:0;padding:6px 6px 8px 14px;gap:0;flex-direction:column;align-items:stretch;border-radius:26px">'
+         f'<div class="row" style="gap:6px">{level((8, 18, 12, 22, 10))}<div class="h3 gr" style="font-size:19px">Listening</div>'
+         f'<span class="b gl stk" style="height:52px;width:60px">{ic("pause", 20)}Pause</span>'
+         f'<span class="b gl s48 ico" title="More: Quiet screen, How I reply, End">{ic("more")}</span></div>'
+         f'<div class="s" style="color:var(--tx);padding:2px 4px 0 0">{NOTICE}</div></header>'
+         f'{urgent_small()}</div>')
+  dk = (f'<div class="dock g" style="min-height:72px;border-radius:36px;padding:6px;flex:none">'
+        f'<span class="b gl stk" style="height:60px;width:64px">{ic("keyboard", 24)}Type</span>'
         f'<span class="b gl talk gr" style="height:60px">{ic("mic", 26)}<span>Talk again</span></span>'
         f'<span class="b gl dim" style="height:60px">{ic("stop", 24)}Stop</span></div>')
+  scroll = (f'<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;'
+            f'-webkit-mask-image:linear-gradient(to top,transparent 0,#000 26px);mask-image:linear-gradient(to top,transparent 0,#000 26px)">'
+            f'{asked}<div class="row" style="flex:none;height:26px;padding:0 4px"><div class="h3 gr">Your reply</div>'
+            f'<span class="s b6" style="color:var(--pr)">Show 1 more</span></div>{cards}</div>')
   return f"""<main class="ct" style="left:10px;right:10px;top:10px;bottom:10px;gap:8px">
-{bar}{strip}{asked}
-<div class="row" style="flex:none;height:26px;padding:0 4px"><div class="h3 gr">Your reply</div><span class="s b6" style="color:var(--pr)">Show 1 more</span></div>
-{cards}<span class="sp"></span>{dk}{tabs("Talk", "flex:none")}
+{bar}{strip}{scroll}{dk}{tabs("Talk", "flex:none")}
 </main>"""
 
 
-SCREENS["talk-compact"] = ("Talk, compact width (a narrow window)", 375, 834, "t-neg", talk_compact())
+SCREENS["talk-compact"] = (
+  "Talk, compact width (a narrow window). The part between the strip and the dock scrolls", 375, 834, "t-neg",
+  talk_compact())
+
+BIG = "font:700 56px/64px Inter;letter-spacing:-.02em"
+BIGBODY = "font:400 53px/62px Inter;letter-spacing:-.02em"
+BIGBTN = "height:auto;min-height:120px;font-size:50px;border-radius:36px;padding:14px 28px;gap:18px"
+BIGSTK = "height:auto;min-height:132px;font-size:40px;font-weight:700;border-radius:36px;padding:10px 22px;gap:6px;flex-direction:column"
+
+
+def big_content(clip):
+  """Large text: the same order. What was asked, then the user's own words first."""
+  return f"""<section class="row" style="gap:18px;padding:0 8px;flex:none">{ic("g-negative", 60)}
+<div style="{BIG}">Tone: Negative</div><span class="sp"></span>{ic("chevd", 48)}</section>
+<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:14px;
+-webkit-mask-image:linear-gradient(to top,transparent 0,#000 {clip}px);mask-image:linear-gradient(to top,transparent 0,#000 {clip}px)">
+<section class="c" style="padding:18px 26px;border-radius:36px;flex:none">
+<div style="font:600 40px/48px Inter">What was asked</div>
+<div style="{BIGBODY};margin-top:6px">“Can you come on Friday at ten instead?”</div></section>
+<article class="c" style="padding:18px 26px;border-radius:36px;flex:none">
+<div style="font:600 40px/48px Inter">Your words · may sound sharp</div>
+<div style="{BIGBODY};margin:6px 0 16px">No. Not Friday. I told you.</div>
+<span class="b" style="{BIGBTN};width:100%">{ic("speak", 52)}Speak</span></article>
+<article class="c best" style="padding:18px 26px;box-shadow:inset 0 0 0 4px var(--pr);border-radius:36px;flex:none">
+<div style="font:600 40px/48px Inter">Suggested · clear and calm</div>
+<div style="{BIGBODY};margin:6px 0 16px">Friday does not work for me. I did say that before.</div>
+<span class="b pri" style="{BIGBTN};width:100%">{ic("speak", 52)}Speak</span></article></div>"""
+
+
+def big_bar():
+  return (f'<header class="g row" style="border-radius:40px;padding:10px 10px 10px 22px;flex:none;gap:12px">'
+          f'{level((18, 40, 26, 46, 22))}<div class="gr" style="{BIG}">Listening</div>'
+          f'<span class="b gl" style="{BIGSTK}">{ic("pause", 44)}Pause</span>'
+          f'<span class="b" style="{BIGSTK};color:var(--er);background:var(--lens);box-shadow:inset 0 0 0 3px var(--er)">'
+          f'{ic("urgent", 44)}Urgent</span></header>')
+
+
+def big_dock():
+  return (f'<div class="g row" style="border-radius:44px;padding:10px;gap:10px;flex:none">'
+          f'<span class="b gl talk gr" style="{BIGBTN}">{ic("mic", 52)}<span>Talk</span></span>'
+          f'<span class="b gl dim gr" style="{BIGBTN}">{ic("stop", 48)}Stop</span>'
+          f'<span class="b gl gr" style="{BIGBTN}">{ic("more", 48)}More</span></div>')
+
+
+def big_nav(columns):
+  cell = "".join(
+    f'<a style="display:flex;align-items:center;justify-content:center;min-height:{118 if columns == 2 else 124}px;border-radius:30px;'
+    f'font:{"700" if n == "Talk" else "500"} {44 if columns == 2 else 36}px/1 Inter;'
+    f'flex-direction:{"row" if columns == 2 else "column"};gap:{16 if columns == 2 else 8}px;'
+    f'{"background:var(--lens);box-shadow:inset 0 0 0 3px var(--pr);color:var(--pr)" if n == "Talk" else ""}">'
+    f'{ic(i, 52 if columns == 2 else 44)}{n}</a>' for i, n in
+    [("talk", "Talk"), ("tiles", "Phrases"), ("clock", "History"), ("sliders", "Settings")])
+  return (f'<nav class="g" aria-label="Places" style="border-radius:40px;padding:10px;display:grid;'
+          f'grid-template-columns:repeat({columns},1fr);gap:8px;flex:none">{cell}</nav>')
 
 
 def talk_large_text():
-  big = "font:700 56px/64px Inter;letter-spacing:-.02em"
-  body = "font:400 53px/62px Inter;letter-spacing:-.02em"
-  btn = "height:auto;min-height:120px;font-size:50px;border-radius:36px;padding:14px 28px;gap:18px"
-  nav = "".join(
-    f'<a style="height:118px;border-radius:30px;font:{"700" if n == "Talk" else "500"} 44px/1 Inter;flex-direction:row;gap:16px;'
-    f'{"background:var(--lens);box-shadow:inset 0 0 0 3px var(--pr);color:var(--pr)" if n == "Talk" else ""}"'
-    f'{" class=on" if n == "Talk" else ""}>{ic(i, 52)}{n}</a>' for i, n in
-    [("talk", "Talk"), ("tiles", "Phrases"), ("clock", "History"), ("sliders", "Settings")])
   return f"""<main class="ct" style="left:16px;right:16px;gap:14px">
-<header class="g row" style="border-radius:36px;padding:12px 12px 12px 24px;flex:none;gap:18px">
-{level((18, 40, 26, 46, 22))}<div class="gr" style="{big}">Listening</div>
-<span class="b gl" style="{btn};min-height:96px">{ic("pause", 44)}Pause</span></header>
-<section class="row" style="gap:18px;padding:4px 8px;flex:none">{ic("g-negative", 60)}
-<div style="{big}">Tone: Negative</div><span class="sp"></span>{ic("chevd", 48)}</section>
-<article class="c best" style="padding:22px 26px;box-shadow:inset 0 0 0 4px var(--pr);border-radius:36px;flex:1;min-height:0;overflow:hidden">
-<div style="font:600 40px/48px Inter">Suggested · clear and calm</div>
-<div style="{body};margin:10px 0 18px">Friday does not work for me. I did say that before.</div>
-<span class="b pri" style="{btn};width:100%">{ic("speak", 52)}Speak</span></article>
-<div class="g row" style="border-radius:44px;padding:10px;gap:10px;flex:none">
-<span class="b gl talk gr" style="{btn}">{ic("mic", 52)}<span>Talk</span></span>
-<span class="b gl dim gr" style="{btn}">{ic("stop", 48)}Stop</span></div>
-<nav class="g" aria-label="Places" style="border-radius:40px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none">
-{nav.replace("<a ", '<a style="display:flex;align-items:center;justify-content:center" ').replace('style="display:flex;align-items:center;justify-content:center" style="', 'style="display:flex;align-items:center;justify-content:center;')}</nav>
+{big_bar()}
+{big_content(60)}
+{big_dock()}
+{big_nav(2)}
+</main>"""
+
+
+def talk_large_text_landscape():
+  return f"""<div style="position:absolute;left:16px;top:16px;bottom:16px;width:212px;display:flex;flex-direction:column;justify-content:center">{big_nav(1)}</div>
+<main class="ct" style="left:244px;right:16px;gap:12px">
+{big_bar()}
+{big_content(50)}
+{big_dock()}
 </main>"""
 
 
 SCREENS["talk-large-text"] = (
-  "Talk at the largest text size (AX5): one column, Talk and Stop stay", 834, 1210, "t-neg",
-  talk_large_text())
+  "Talk at the largest text size (AX5), portrait: one column, your own words first, the middle scrolls", 834, 1210,
+  "t-neg", talk_large_text())
+SCREENS["talk-large-text-landscape"] = (
+  "Talk at the largest text size (AX5), landscape: the places move to the side so the words keep the height",
+  1210, 834, "t-neg", talk_large_text_landscape())
 
 # ---------------------------------------------------------------- Urgent, Show large
 
 
 def utile(text):
-  return (f'<div class="tile" style="min-height:138px;border-radius:28px;padding:18px 20px">'
+  return (f'<div class="tile" style="min-height:138px;border-radius:28px;padding:18px 20px;background:var(--bg);'
+          f'box-shadow:inset 0 0 0 1.500px var(--bd)">'
           f'<div style="font:700 27px/33px Inter;letter-spacing:-.02em">{text}</div>'
           f'<span class="m">{ic("speak", 26)}</span></div>')
 
 
 URGENT = f"""<div class="scrim"></div>
-<section class="panel g" aria-label="Urgent" style="position:absolute;left:16px;bottom:16px;width:800px;padding:18px;
-box-shadow:var(--gsh),inset 0 0 0 2.500px var(--er)">
+<section class="panel" aria-label="Urgent" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);width:820px;padding:18px;
+box-shadow:0 18px 48px rgba(24,36,64,.28),inset 0 0 0 3px var(--er)">
 <div class="row" style="padding:0 2px 14px 8px"><span style="color:var(--er)">{ic("urgent", 34)}</span>
 <div class="gr"><div class="h1" style="color:var(--er)">Urgent</div>
 <div class="s" style="color:var(--tx)">One tap speaks it at once. These work with no AI model and no internet.</div></div>
-<span class="b gl">{ic("x")}Close</span></div>
+<span class="b out">{ic("x")}Close</span></div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
 {utile("I need help now")}{utile("Please wait. I am typing")}{utile("I am in pain")}
 {utile("Yes")}{utile("No")}{utile("Please call Ana")}</div>
-<div class="row s" style="padding:14px 8px 2px">Speech is loud and clear, at your voice setting.
-<span class="sp"></span><b style="color:var(--pr)">Change these phrases</b></div></section>"""
+<div class="row" style="padding:14px 4px 0;gap:8px"><span class="b out s48">{ic("person", 22)}People I can contact</span>
+<span class="sp"></span><span class="b lk s48">Change these phrases</span></div></section>"""
 
 SCREENS["urgent"] = (
-  "Urgent: the board grows from its button, over any place", 1210, 834, "t-neg",
+  "Urgent: a solid board grows from its button, over any place. Close or Escape closes it", 1210, 834, "t-neg",
   talk_choose().replace('<div class="urg g">', '<div class="urg g" style="visibility:hidden">') + URGENT)
 
 SHOW_LARGE = f"""<main class="ct" style="left:16px;gap:0">
@@ -427,10 +498,10 @@ def phrases(edit=False):
   for i, text in enumerate(PHRASES[:6] if edit else PHRASES):
     if edit:
       sel = "box-shadow:inset 0 0 0 2.500px var(--pr),var(--csh);" if i == 1 else ""
-      tiles += (f'<div class="tile" style="{sel}"><div class="t">{text}</div><div class="row" style="gap:8px">'
-                f'<span class="b out s44 ico" title="Favourite">{ic("starf" if i < 3 else "star", 20)}</span>'
+      tiles += (f'<div class="tile" style="padding:16px 14px;{sel}"><div class="t" style="padding:0 4px">{text}</div><div class="row" style="gap:6px">'
+                f'<span class="b out s44 ico" title="Favourite: {"on" if i < 3 else "off"}">{ic("starf" if i < 3 else "star", 20)}</span>'
                 f'<span class="b out s44">{ic("pencil", 20)}Change</span><span class="sp"></span>'
-                f'<span class="b out s44 ico" title="Delete" style="color:var(--er)">{ic("trash", 20)}</span></div></div>')
+                f'<span class="b out s44">{ic("trash", 20)}Delete</span></div></div>')
     else:
       tiles += fav(text, on=(i == 0))
   cols = 2 if edit else 3
@@ -438,7 +509,7 @@ def phrases(edit=False):
           f'align-content:start;overflow:hidden">{tiles}</div>')
   if edit:
     editor = f"""<section class="c" aria-label="Change phrase" style="width:400px;flex:none;padding:20px;display:flex;flex-direction:column;gap:12px">
-<div class="row"><div class="h2 gr">Change phrase</div><span class="b out s44 ico" title="Close">{ic("x", 20)}</span></div>
+<div class="row"><div class="h2 gr">Change phrase</div><span class="b out s44">{ic("x", 20)}Close</span></div>
 <div><div class="h3">Words</div><div class="field" style="height:auto;min-height:92px;border-radius:20px;padding:14px 18px;align-items:flex-start;line-height:28px;margin-top:6px">Please speak slowly<span class="car"></span></div></div>
 <div><div class="h3">Group</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">{chips(["Home", "Doctor", "Food", "Feelings"], 1)}</div></div>
 {setting("Favourite", "Shown on Talk when no reply is waiting.", True)}
@@ -463,6 +534,43 @@ def phrases(edit=False):
 SCREENS["phrases"] = ("Phrases: tap a tile to speak; Stop stays in reach", 1210, 834, "", phrases())
 SCREENS["phrases-edit"] = ("Phrases, Edit: the editor opens beside the tiles, not over them", 1210, 834, "",
                            phrases(edit=True))
+
+WHY_PANEL = f"""<section class="panel" aria-label="Why negative" style="flex:none;padding:14px 16px 14px 20px;border-radius:28px">
+<div class="row" style="align-items:flex-start;gap:16px"><div class="gr">
+<div class="row" style="gap:8px">{ic("g-negative", 26)}<div class="h2">Tone: Negative, probably</div></div>
+<div class="s" style="color:var(--tx);margin-top:6px">I read it from these words:</div>
+<div class="cap" style="margin-top:2px;padding-left:14px;box-shadow:inset 3px 0 0 var(--bd)">“We need to move your appointment. The doctor is away on Monday.”</div>
+<div class="s" style="margin-top:8px">This is my reading of the words. It can be wrong. I do not read how anyone feels.</div></div>
+<div class="col" style="gap:8px;flex:none"><span class="b out s48">{ic("x", 20)}Close</span>
+<span class="b lk s48">Not helpful</span></div></div></section>"""
+
+SCREENS["talk-why-panel"] = (
+  "Talk, Why: the words that led to a reading open under the band and push the rest down; no sheet", 1210, 834, "t-neg",
+  talk_choose(why=WHY_PANEL, lines=LINES[2:]))
+
+
+def rtile(text, show=False):
+  icon = ic("expand", 22) if show else ic("speak", 22)
+  return (f'<div class="tile" style="min-height:76px;padding:12px 16px;background:var(--bg);box-shadow:inset 0 0 0 1.500px var(--bd)">'
+          f'<div class="t" style="font-size:19px;line-height:25px">{text}</div><span class="m">{icon}</span></div>')
+
+
+READY_PANEL = f"""<div class="scrim" style="background:rgba(20,28,44,.10)"></div>
+<section class="panel" aria-label="Ready phrases" style="position:absolute;left:265px;bottom:112px;width:600px;padding:16px">
+<div class="row" style="padding:0 2px 10px 6px"><div class="gr"><div class="h2">Ready phrases</div>
+<div class="s">One tap speaks it. They work with no AI model.</div></div><span class="b out s44">{ic("x", 20)}Close</span></div>
+<div class="row" style="flex-wrap:wrap;gap:8px">{chips(["Slow down", "I need a moment", "A boundary", "Leaving", "That came out wrong", "Help"], 1)}</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+{rtile("I need a minute.")}{rtile("Can we pause for a moment?")}
+{rtile("Please give me time to answer.")}{rtile("I am thinking. I will answer soon.")}</div>
+<hr class="sep" style="margin:14px 0 10px">
+<div class="h3" style="padding:0 6px 8px">Show to the other person</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+{rtile("I use this app to follow conversations.", show=True)}{rtile("Please give me time.", show=True)}</div></section>"""
+
+SCREENS["talk-ready-panel"] = (
+  "Talk, Ready phrases: the panel grows upward from its dock button; one group at a time", 1210, 834, "t-neg",
+  talk_choose(dock_state="ready-open") + READY_PANEL)
 
 # ---------------------------------------------------------------- History
 
@@ -633,29 +741,29 @@ def dots(n, total=6):
                  f'background:var({"--pr" if i == n else "--bd"});opacity:{1 if i <= n else .5}"></i>' for i in range(total))
 
 
-FIRST_RUN = f"""<main class="ct" style="left:16px;align-items:center">
+FIRST_RUN = f"""<main class="ct" style="left:124px;align-items:center">
 <div class="row" style="align-self:stretch;height:56px;flex:none"><span class="b gl">{ic("chevl", 20)}Back</span><span class="sp"></span>
 <div class="row" style="gap:6px" aria-label="Step 4 of 6">{dots(3)}</div><span class="sp"></span><span class="b gl">Skip set-up</span></div>
 <div style="width:760px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px">
-<div><div class="xs">Step 4 of 6</div><div class="h0">What should I show you?</div>
-<div class="cap m" style="margin-top:4px">You can change this at any time, in one tap.</div></div>
+<div><div class="s">Step 4 of 6</div><div class="h0">What should I show you?</div>
+<div class="cap m" style="margin-top:4px">Pick one. You can change it later in Settings.</div></div>
 <div class="row" style="gap:16px;align-items:stretch">
 {choice("Simple", "What was said, what was asked, your reply.", False, False)}
-{choice("Standard", "Adds how it is going, and one tip at a time.", True, True)}</div>
-<div class="c" style="padding:6px 20px">{setting("Read how the conversation is going", "Tone and style, from the words people say. It describes the conversation. It never judges a person, and it can be wrong.", True)}</div>
-<div class="row"><span class="s gr">Nothing is listening yet. The microphone question comes next.</span>
+{choice("Standard", "Adds how it is going (tone and style, from the words people say) and one tip at a time.", True, True)}</div>
+<div class="s" style="color:var(--tx);padding:0 6px">“How it is going” describes the conversation. It never judges a person, and it can be wrong. Nothing is read until you pick Standard.</div>
+<div class="row"><span class="s gr" style="padding-left:6px">Nothing is listening yet. The microphone question comes next.</span>
 <span class="b pri s72" style="min-width:220px">Continue{ic("arrowr", 26)}</span></div></div>
 <div style="height:40px;flex:none"></div></main>
-<div class="urg g">{ic("urgent", 28)}Urgent</div>"""
+{urgent_only()}"""
 
-SCREENS["first-run"] = ("First run, step 4 of 6: one question on the canvas, no sheet", 1210, 834, "", FIRST_RUN)
+SCREENS["first-run"] = ("First run, step 4 of 6: one question, the user picks; Urgent already works", 1210, 834, "", FIRST_RUN)
 
 # ---------------------------------------------------------------- States that are not the happy path
 
 
 def cell(ident, name, inner, span=""):
   return (f'<div style="{span}"><div class="xs" style="padding:0 6px 6px"><b style="color:var(--tx)">{name}</b> · {ident}</div>'
-          f'<section class="c" style="padding:18px 20px;height:264px;display:flex;flex-direction:column;gap:8px;overflow:hidden">{inner}</section></div>')
+          f'<section class="c" style="padding:18px 20px;height:288px;display:flex;flex-direction:column;gap:8px;overflow:hidden">{inner}</section></div>')
 
 
 def msg(icon, title, text, buttons, color="--pr"):
@@ -686,13 +794,13 @@ STATES = "".join([
   cell("talk-no-model", "No AI model yet", msg(
     "chip", "Suggestions are not set up yet",
     "I can speak what you type, your phrases and the ready phrases. For suggestions and readings, add the AI model (1.1 GB).",
-    sb("Add the AI model", "out", "download") + sb("Later", "pl dim"))),
+    sb("Add the AI model", "out", "download") + sb("Later", "lk"))),
   cell("talk-model-downloading", "Model downloading", (
     f'<div class="row" style="align-items:flex-start;gap:12px"><span style="color:var(--pr)">{ic("download", 30)}</span>'
     f'<div class="gr"><div class="h2" style="font-size:19px;line-height:25px">Getting the AI model</div>'
     f'<div class="s" style="color:var(--tx);margin-top:4px">42% · 460 MB of 1.1 GB · about 3 minutes left</div>{PROGRESS}'
     f'<div class="s" style="margin-top:8px">You can keep using Vocalis. This is the only time it uses the internet.</div></div></div>'
-    f'<span class="sp"></span><div class="row">{sb("Pause", "out", "pause")}{sb("Cancel", "pl dim")}</div>')),
+    f'<span class="sp"></span><div class="row">{sb("Pause", "out", "pause")}{sb("Cancel", "lk")}</div>')),
   cell("talk-offline-no-model", "Offline, model missing", msg(
     "wifioff", "No internet right now",
     "The AI model can only be downloaded with internet. Everything else works offline: typing, phrases, history, speech.",
@@ -704,7 +812,7 @@ STATES = "".join([
   cell("talk-composing", "Replies loading", (
     f'<div class="row" style="gap:12px"><div class="gr"><div class="s"><b style="color:var(--tx)">Your words</b> · ready now</div>'
     f'<div class="cap">No. Not Friday. I told you.</div></div>{sb("Speak", "", "speak")}</div><hr class="sep">'
-    f'<div class="s">Finding other ways to say it…</div>{SKEL}<span class="sp"></span><div class="row">{sb("Cancel")}</div>')),
+    f'<div class="s">Finding other ways to say it…</div>{SKEL}<span class="sp"></span><div class="row">{sb("Cancel", "out")}</div>')),
   cell("talk-low-confidence", "Not sure what was heard", msg(
     "g-unclear", "I am not sure I heard that right",
     "I heard: “no not fry day I told you”. I will not speak it by myself.",
@@ -720,17 +828,44 @@ STATES = "".join([
   cell("talk-paused", "Paused", msg(
     "pause", "Paused. Nothing is being heard",
     "Anyone at the table can pause. What I heard so far stays until you end or clear it.",
-    sb("Resume", "", "play") + sb("Clear what I heard") + sb("End", "pl dim"))),
+    sb("Resume", "", "play") + sb("Clear what I heard") + sb("End", "lk"))),
   cell("talk-ended", "Conversation ended", (
     f'<div class="h2" style="font-size:19px;line-height:25px">Conversation ended</div>'
     f'<div class="soft" style="border-radius:16px;padding:10px 14px"><div class="s"><b style="color:var(--tx)">Summary</b> · it may be wrong</div>'
     f'<div class="s" style="color:var(--tx)">You agreed on Thursday at 15:00 instead of Friday.</div></div>'
     f'<div class="s">Other people’s words were deleted.</div>'
     f'<span class="sp"></span><div class="row">{sb("Open in History")}{sb("Start another", "out")}</div>')),
+  cell("expansion-error", "Suggestions did not arrive", (
+    f'<div class="row" style="gap:12px"><div class="gr"><div class="s"><b style="color:var(--tx)">Your words</b> · ready now</div>'
+    f'<div class="cap">No. Not Friday. I told you.</div></div>{sb("Speak", "", "speak")}</div><hr class="sep">'
+    f'<div class="s" style="color:var(--tx)">I could not find other ways to say it this time. Your own words still work.</div>'
+    f'<span class="sp"></span><div class="row">{sb("Try again", "out", "undo")}</div>')),
+  cell("talk-voice-none", "No voice installed at all", msg(
+    "speak", "I cannot speak on this iPad yet",
+    "No voice is installed for English. I can show your words large for the other person to read.",
+    sb("Show large", "", "expand") + sb("Add a voice in iPad Settings"), "--wa")),
+  cell("talk-route-private", "Sound goes to headphones", msg(
+    "info", "Your voice is playing in your headphones",
+    "People near you cannot hear it. Take the headphones off, or show the words instead.",
+    sb("Show large", "", "expand") + sb("Speak again", "out", "speak"))),
+  cell("talk-volume-low", "The iPad is almost silent", msg(
+    "speak", "The volume is very low",
+    "I spoke, but people may not have heard it. Turn the volume up with the buttons on the iPad.",
+    sb("Speak again", "", "speak") + sb("Show large", "out", "expand"), "--wa")),
+  cell("talk-cleared-away", "Back after a long time away", msg(
+    "pause", "I cleared what I heard while you were away",
+    "Other people’s words are not kept when you leave Vocalis for long. Your own words and the summary so far are still here.",
+    sb("Resume", "", "play") + sb("End", "lk"))),
+  cell("talk-input-too-long", "Typed text over the limit", (
+    f'<div class="field" style="height:auto;min-height:92px;border-radius:20px;padding:12px 16px;align-items:flex-start;line-height:27px;font-size:19px;flex:none">'
+    f'…and then I would like to ask about the second appointment as well<span class="car"></span></div>'
+    f'<div class="row s" style="color:var(--tx);gap:8px"><span style="color:var(--wa)">{ic("info", 22)}</span>'
+    f'<span class="gr">This is too long to suggest from. I can still speak it as typed, or you can shorten it.</span></div>'
+    f'<span class="sp"></span><div class="row">{sb("Speak as typed", "", "speak")}</div>')),
 ])
 
 SCREENS["talk-states"] = (
-  "Talk: permission, no model, offline, loading and error states, at real size", 1210, 1370, "",
+  "Talk: permission, no model, offline, loading, error and sound states, at real size", 1210, 2100, "",
   f'<main class="ct" style="left:16px;gap:10px"><div class="h1" style="padding:0 6px">Talk: every state that is not the happy path</div>'
   f'<div class="s" style="padding:0 6px">Each card replaces only the zone it concerns. Typing, phrases, Urgent and Stop stay available in all of them. '
   f'The identifier after each name is the accessibility identifier of the state.</div>'
@@ -741,18 +876,19 @@ SCREENS["talk-states"] = (
 
 def step(n, title, text, primary, secondary="", extra=""):
   sec = f'<span class="b out s48">{secondary}</span>' if secondary else ""
-  return (f'<div class="sub fr" style="height:270px;padding:18px 20px;display:flex;flex-direction:column;gap:6px">'
-          f'<div class="row" style="gap:5px">{dots(n - 1)}</div><div class="xs" style="margin-top:6px">Step {n} of 6</div>'
+  return (f'<div class="sub fr" style="height:290px;padding:18px 20px;display:flex;flex-direction:column;gap:6px">'
+          f'<div class="row" style="gap:5px">{dots(n - 1)}</div><div class="s" style="margin-top:6px">Step {n} of 6</div>'
           f'<div class="h1" style="font-size:24px;line-height:30px">{title}</div><div class="s" style="color:var(--tx)">{text}</div>{extra}'
           f'<span class="sp"></span><div class="row"><span class="b pri s48">{primary}</span>{sec}</div></div>')
 
 
 STEPS = "".join([
   step(1, "Welcome to Vocalis", "It helps you follow a conversation and say what you mean. Set-up takes about two minutes.", "Start"),
-  step(2, "It stays on this iPad", "No account. Nothing is sent anywhere. No audio is kept. Other people’s words are not kept, only a short summary.", "Continue"),
+  step(2, "It stays on this iPad", "No account. Nothing is sent anywhere. No audio is kept. Other people’s words are not kept, only a short summary.", "Continue",
+       extra='<div class="row s" style="gap:8px;margin-top:6px;color:var(--tx)">' + toggle(False) + 'Lock Vocalis with Face ID or the passcode</div>'),
   step(3, "Which language do you speak here?", "You can add another later.", "Continue",
        extra=f'<div class="row" style="gap:8px;margin-top:6px">{chips(["English", "Português (Brasil)"])}</div>'),
-  step(4, "What should I show you?", "Simple or Standard, and whether I read how the conversation is going.", "Continue"),
+  step(4, "What should I show you?", "Simple, or Standard, which adds how the conversation is going and one tip. You pick; nothing is chosen for you.", "Continue"),
   step(5, "May I use the microphone?", "Only during a conversation you start. iPadOS will ask you next. You tell people I am listening.",
        "Allow microphone", "Not now"),
   step(6, "Add the AI model?", "1.1 GB, once, over Wi-Fi. It gives suggestions and readings. Without it you can still type, use phrases and speak.",
@@ -760,7 +896,7 @@ STEPS = "".join([
 ])
 
 SCREENS["first-run-steps"] = (
-  "First run: the six steps. Each has one question and one main button", 1210, 680, "",
+  "First run: the six steps. Each has one question and one main button", 1210, 720, "",
   f'<main class="ct" style="left:16px"><div class="h1" style="padding:0 6px">First run, six steps on one canvas</div>'
   f'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">{STEPS}</div></main>')
 
@@ -770,38 +906,50 @@ GHOST = ('<div style="position:absolute;inset:0;padding:12px 0 0 122px">'
          + "".join('<div class="c" style="height:74px;margin-top:10px;border-radius:24px 0 0 24px"></div>' for _ in range(5)) + '</div>')
 
 
-def nav_frame(title, note, theme="", body=None, w=160, h=520):
-  inner = body if body is not None else GHOST + rail("Phrases").replace("translateY(-58%)", "translateY(-62%)")
-  return (f'<div style="width:{w}px"><div class="h3" style="height:44px">{title}</div><div class="s" style="height:84px">{note}</div>'
+def nav_frame(title, note, theme="", body=None, w=136, h=520):
+  inner = body if body is not None else GHOST + rail("Phrases")
+  return (f'<div style="width:{w}px"><div class="h3" style="height:46px">{title}</div><div class="s" style="height:134px">{note}</div>'
           f'<div class="sub fr {theme}" style="width:{w}px;height:{h}px">{inner}</div></div>')
 
 
 COMPACT_NAV = (f'<div style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px">'
-               f'<div class="dock g" style="height:72px;border-radius:36px;padding:6px">'
-               f'<span class="b gl ico" style="height:60px;width:60px">{ic("keyboard", 26)}</span>'
+               f'<div class="dock g" style="min-height:72px;border-radius:36px;padding:6px">'
+               f'<span class="b gl stk" style="height:60px;width:60px">{ic("keyboard", 24)}Type</span>'
                f'<span class="b pri gr" style="height:60px">{ic("mic", 26)}Talk</span>'
-               f'<span class="b gl dim" style="height:60px">{ic("stop", 24)}Stop</span></div>{tabs("Talk")}</div>'
-               f'<div class="g" style="position:absolute;right:10px;top:10px;width:56px;height:56px;border-radius:28px;display:grid;place-items:center;'
-               f'color:var(--er);box-shadow:var(--gsh),inset 0 0 0 2px var(--er)">{ic("urgent", 26)}</div>'
+               f'<span class="b gl dim stk" style="height:60px;width:60px">{ic("stop", 22)}Stop</span></div>{tabs("Talk")}</div>'
+               f'<div style="position:absolute;right:10px;top:10px">{urgent_small()}</div>'
                f'<div style="position:absolute;left:16px;top:20px" class="h1">Talk</div>')
 
-AX_NAV = ('<div style="position:absolute;left:10px;right:10px;bottom:10px"><nav class="g" style="border-radius:30px;padding:8px;display:grid;'
-          'grid-template-columns:1fr 1fr;gap:6px">'
-          + "".join(f'<a style="height:84px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;'
-                    f'font:{"700" if n == "Talk" else "500"} 22px/1 Inter;{"background:var(--lens);box-shadow:inset 0 0 0 3px var(--pr);color:var(--pr)" if n == "Talk" else ""}">'
-                    f'{ic(i, 26)}{n}</a>' for i, n in [("talk", "Talk"), ("tiles", "Phrases"), ("clock", "History"), ("sliders", "Settings")])
-          + '</nav></div><div style="position:absolute;left:16px;top:20px;font:700 44px/50px Inter">Talk</div>')
+
+def ax_cells(size, direction):
+  return "".join(
+    f'<a style="min-height:{72 if direction == "row" else 84}px;border-radius:22px;display:flex;flex-direction:{direction};align-items:center;justify-content:center;gap:{10 if direction == "row" else 4}px;'
+    f'font:{"700" if n == "Talk" else "500"} {size}px/1 Inter;{"background:var(--lens);box-shadow:inset 0 0 0 3px var(--pr);color:var(--pr)" if n == "Talk" else ""}">'
+    f'{ic(i, 22)}{n}</a>' for i, n in [("talk", "Talk"), ("tiles", "Phrases"), ("clock", "History"), ("sliders", "Settings")])
+
+
+AX_URG = (f'<span class="b stk" style="height:auto;min-height:64px;font-size:17px;font-weight:700;border-radius:22px;padding:6px 12px;'
+          f'color:var(--er);background:var(--lens);box-shadow:var(--gsh),inset 0 0 0 2px var(--er)">{ic("urgent", 24)}Urgent</span>')
+AX_NAV = ('<div style="position:absolute;left:8px;right:8px;bottom:8px"><nav class="g" style="border-radius:28px;padding:6px;display:grid;'
+          f'grid-template-columns:1fr 1fr;gap:6px">{ax_cells(16, "row").replace("gap:10px", "gap:6px")}</nav></div>'
+          f'<div style="position:absolute;right:8px;top:8px">{AX_URG}</div>'
+          '<div style="position:absolute;left:14px;top:18px;font:700 38px/44px Inter">Talk</div>')
+AX_SIDE = ('<div style="position:absolute;left:8px;top:8px;bottom:8px;width:108px;display:flex;flex-direction:column;justify-content:center">'
+           f'<nav class="g" style="border-radius:28px;padding:6px;display:grid;gap:6px">{ax_cells(19, "column")}</nav></div>'
+           f'<div style="position:absolute;right:8px;top:8px">{AX_URG}</div>'
+           '<div style="position:absolute;left:128px;top:86px;font:700 30px/36px Inter">Talk</div>')
 
 SCREENS["navigation"] = (
-  "Place switcher: one component, five looks", 1210, 740, "",
+  "Place switcher: one component, six looks. Urgent has its name in every one", 1210, 790, "",
   '<main class="ct" style="left:16px"><div class="h1" style="padding:0 6px">The place switcher</div>'
-  '<div class="row" style="gap:14px;align-items:flex-start">'
-  + nav_frame("Regular width", "Glass on 26, material on 18. Dot: a conversation is running.",
-              body=GHOST + rail("Phrases", session_dot=True).replace("translateY(-58%)", "translateY(-62%)"))
+  '<div class="row" style="gap:10px;align-items:flex-start">'
+  + nav_frame("Regular width", "Glass on 26, material on 18. Urgent is under it. The dot: a conversation is running.",
+              body=GHOST + rail("Phrases", session_dot=True))
   + nav_frame("Dark", "The same tokens, dark values.", "dark")
   + nav_frame("Reduce Transparency", "Also Increase Contrast: solid, 2 pt outline, no blur.", "hc")
-  + nav_frame("Compact width", "A capsule at the bottom, the Talk dock above it, Urgent at the top right.", body=COMPACT_NAV, w=320)
-  + nav_frame("Accessibility text sizes", "Two by two at every width. No name is ever cut.", body=AX_NAV, w=320)
+  + nav_frame("Compact width", "A capsule at the bottom, the Talk dock above it, Urgent at the top trailing corner.", body=COMPACT_NAV, w=270)
+  + nav_frame("Large text, tall window", "Two by two at the bottom. No name is ever cut.", body=AX_NAV, w=215)
+  + nav_frame("Large text, short window", "The places go to the side, so the words keep the height.", body=AX_SIDE, w=215, h=360)
   + '</div></main>')
 
 # ---------------------------------------------------------------- Reading states
@@ -854,10 +1002,12 @@ TOKENS = [
   ("statusError / urgent", "B3261E", "FF8A80", "8E1510", "FFB3AD", False),
   ("accentSoft", "E4EDFB", "1A2A44", "D6E4FA", "14233B", True),
   ("separator", "D9DEE6", "2E3641", "4A5260", "B4BCC8", True),
-  ("atmosphere neutral", "D6E3FC", "172848", "FFFFFF", "000000", True),
+  ("onUrgent", "FFFFFF", "1B0A08", "FFFFFF", "000000", True),
+  ("atmosphere neutral", "DDE8FC", "172848", "FFFFFF", "000000", True),
   ("atmosphere warm", "F6E4C8", "38290F", "FFFFFF", "000000", True),
   ("atmosphere cool", "CFEFE7", "0F2E2B", "FFFFFF", "000000", True),
   ("atmosphere grey", "E3E7ED", "1A1F27", "FFFFFF", "000000", True),
+  ("atmosphere lilac", "EAE4FB", "261D44", "FFFFFF", "000000", True),
 ]
 
 
@@ -885,7 +1035,8 @@ def token_column(name, index, theme):
   get = lambda role: next(v[index] for r, *v in TOKENS if r == role)
   pairs = [("textPrimary", "background"), ("textSecondary", "background"), ("textSecondary", "atmosphere warm"),
            ("textSecondary", "accentSoft"), ("primary", "surface"), ("primary", "accentSoft"), ("onPrimary", "primary"),
-           ("statusError / urgent", "surface"), ("border", "background")]
+           ("statusError / urgent", "surface"), ("onUrgent", "statusError / urgent"), ("border", "background"),
+           ("border", "atmosphere neutral"), ("border", "atmosphere lilac"), ("border", "atmosphere warm")]
   checks = "".join(
     f'<div class="row xs" style="gap:6px"><span class="gr">{f.split(" /")[0]} on {b.replace("atmosphere ", "atm. ")}</span>'
     f'<b style="color:var(--tx)">{contrast(get(f), get(b)):.1f}:1</b></div>' for f, b in pairs)
@@ -896,8 +1047,8 @@ def token_column(name, index, theme):
 TYPE = [("largeTitle", "34 bold", "h0", "History"), ("title", "28 bold", "h1", "Appointment on Friday"),
         ("reading (new)", "24 bold, rounded", "word", "Negative"), ("communication", "22 regular", "t", "Friday does not work for me."),
         ("caption (new)", "20 regular", "cap", "We need to move your appointment."), ("headline", "17 semibold", "h3", "Your reply"),
-        ("body", "17 regular", "", "A pause is fine too."), ("callout", "16 regular", "s", "No audio is kept."),
-        ("footnote", "13 medium", "xs", "14:12")]
+        ("body", "17 regular", "", "A pause is fine too."), ("callout", "16 regular; the smallest on Talk", "s", "No audio is kept."),
+        ("footnote", "13 medium; times in History only", "xs", "14:12")]
 TYPE_ROWS = "".join(f'<div class="row" style="gap:14px;padding:2px 0"><span class="xs" style="width:190px">{n} · {s}</span>'
                     f'<span class="{c}" style="color:var(--tx)">{t}</span></div>' for n, s, c, t in TYPE)
 SHAPES = "".join(f'<div style="text-align:center"><div style="width:{w}px;height:64px;border-radius:{r}px;background:var(--sf);'
@@ -906,16 +1057,17 @@ SHAPES = "".join(f'<div style="text-align:center"><div style="width:{w}px;height
                                  ("capsule control", 32, 130)])
 
 SCREENS["tokens"] = (
-  "Tokens: colour in four appearances, type and shape", 1210, 1290, "",
+  "Tokens: colour in four appearances, type and shape", 1210, 1420, "",
   f'<main class="ct" style="left:16px"><div class="h1" style="padding:0 6px">Tokens</div>'
   f'<div class="row" style="gap:12px;align-items:stretch">{token_column("Light", 0, "")}{token_column("Dark", 1, "dark")}'
   f'{token_column("Light, Increase Contrast", 2, "hc")}{token_column("Dark, Increase Contrast", 3, "hc dark")}</div>'
   f'<div class="row" style="gap:12px;align-items:stretch;flex:1"><div class="c gr" style="padding:14px 18px"><div class="h2">Type, at the default size. All of it scales</div>{TYPE_ROWS}</div>'
   f'<div class="c" style="padding:14px 18px;width:560px"><div class="h2">Shape and layers</div><div class="row" style="gap:14px;margin-top:10px;align-items:flex-end">{SHAPES}</div>'
   f'<div class="s" style="color:var(--tx);margin-top:14px"><b>Atmosphere</b>: soft colour behind everything. It repeats the tone and never carries it.<br>'
-  f'<b>Content</b>: solid cards. Words people read are always on a solid surface.<br>'
-  f'<b>Controls</b>: glass capsules that float: place switcher, conversation bar, dock, panels.<br>'
-  f'<b>Stage</b>: one thing fills the canvas: first run, Urgent, Show large.</div></div></div></main>')
+  f'<b>Content</b>: solid cards, or straight on the atmosphere, whose every tint is in the contrast table.<br>'
+  f'<b>Controls</b>: glass capsules that float over the atmosphere only: place switcher, conversation bar, dock.<br>'
+  f'<b>Panels</b>: solid, never glass: they hold several lines of words and float over content.<br>'
+  f'<b>Stage</b>: one thing takes the canvas, solid: first run, Urgent, Show large, app lock.</div></div></div></main>')
 
 # ---------------------------------------------------------------- Motion storyboard
 
@@ -969,9 +1121,9 @@ MOTION_ROWS = [
       box(12, 12, 120, 12, 6, LN) + box(12, 34, 196, 30, 8, "background:var(--as)") + box(12, 74, 170, 10, 5, LN) + box(12, 92, 150, 10, 5, LN))),
     ("Reduce Motion", box(8, 8, 220, 134, 16, "background:var(--sf);opacity:.55")),
   ]),
-  ("Urgent", "The round button becomes the board. stage: spring 0.5 s, bounce 0.1. Reduce Motion: the board appears at once, with a 0.15 s fade.", [
-    ("0 ms", CONTENT + box(8, 112, 30, 30, 15, "background:var(--lens);box-shadow:inset 0 0 0 2px var(--er)")),
-    ("200 ms", CONTENT + box(8, 70, 110, 72, 16, "background:var(--gl);box-shadow:inset 0 0 0 2px var(--er)")),
+  ("Urgent", "The round button becomes the solid board. stage: spring 0.5 s, bounce 0.1. Reduce Motion: the board appears at once, with a 0.15 s fade.", [
+    ("0 ms", CONTENT + box(8, 104, 30, 30, 15, "background:var(--lens);box-shadow:inset 0 0 0 2px var(--er)")),
+    ("200 ms", CONTENT + box(8, 62, 110, 76, 16, "background:var(--sf);box-shadow:inset 0 0 0 2px var(--er)")),
     ("500 ms, settled", CONTENT + box(0, 0, 236, 150, 0, "background:var(--scrim)")
      + box(8, 34, 164, 108, 16, "background:var(--sf);box-shadow:inset 0 0 0 2px var(--er)",
            "".join(box(8 + (i % 3) * 51, 28 + (i // 3) * 38, 46, 32, 8, "background:var(--se)") for i in range(6)))),

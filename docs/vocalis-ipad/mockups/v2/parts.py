@@ -109,7 +109,7 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
   --gl:rgba(255,255,255,.56);--glb:rgba(255,255,255,.9);--lens:rgba(255,255,255,.86);
   --gsh:0 12px 32px rgba(24,36,64,.13),0 1px 2px rgba(24,36,64,.08);
   --csh:0 1px 2px rgba(24,36,64,.05),0 4px 14px rgba(24,36,64,.04);
-  --a1:#D6E3FC;--a2:#E6DEFA;--a3:#DDF0F4;--scrim:rgba(20,28,44,.22)}
+  --a1:#DDE8FC;--a2:#EAE4FB;--a3:#DDF0F4;--scrim:rgba(20,28,44,.40)}
 .dark{--bg:#101317;--sf:#1C2128;--tx:#F2F4F7;--t2:#B4BCC8;--pr:#6FA3F5;--op:#0B1220;--se:#2B3340;
   --bd:#7C8696;--ln:#2E3641;--as:#1A2A44;--er:#FF8A80;--ok:#5ED18A;--wa:#F0B84A;
   --gl:rgba(46,54,68,.58);--glb:rgba(255,255,255,.16);--lens:rgba(255,255,255,.13);
@@ -155,7 +155,7 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .h3{font:600 17px/22px Inter}
 .t{font:400 21px/28px Inter;letter-spacing:-.014em}
 .cap{font:400 20px/27px Inter;letter-spacing:-.012em}
-.s{font:400 15px/20px Inter;color:var(--t2)}
+.s{font:400 16px/21px Inter;color:var(--t2)}
 .xs{font:500 13px/18px Inter;color:var(--t2);letter-spacing:0}
 .word{font:700 24px/29px Inter;letter-spacing:-.022em;white-space:nowrap}
 .m{color:var(--t2)} .b7{font-weight:700} .b6{font-weight:600}
@@ -167,6 +167,8 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .b.gl{background:var(--lens);box-shadow:inset 0 0 0 1px var(--glb)}
 .b.out{background:transparent;box-shadow:inset 0 0 0 1.500px var(--bd)}
 .b.pl{background:transparent}
+.b.lk{background:transparent;color:var(--pr);padding:0 12px}
+.hc .b.lk{color:var(--pr)}
 .b.ico{width:56px;padding:0}
 .b.s44{height:44px;font-size:16px;padding:0 14px} .b.s44.ico{width:44px;padding:0}
 .b.s48{height:48px;padding:0 16px} .b.s48.ico{width:48px;padding:0}
@@ -184,16 +186,17 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .row{display:flex;align-items:center;gap:12px} .col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .gr{flex:1;min-width:0} .sp{flex:1}
 /* Place switcher. */
-.rail{position:absolute;left:16px;top:50%;transform:translateY(-58%);width:92px;border-radius:46px;
-  padding:8px;display:flex;flex-direction:column;gap:4px}
-.rail a{height:76px;border-radius:38px;display:flex;flex-direction:column;align-items:center;
+.side{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:92px;display:flex;
+  flex-direction:column;align-items:center;gap:14px}
+.rail{width:92px;border-radius:46px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.rail a{position:relative;height:76px;border-radius:38px;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:5px;font:500 14px/1 Inter;color:var(--tx);letter-spacing:0}
 .rail a.on{background:var(--lens);box-shadow:inset 0 0 0 2px var(--pr),0 2px 8px rgba(24,36,64,.10);
   font-weight:700;color:var(--pr)}
 .hc .rail a.on{box-shadow:inset 0 0 0 3px var(--pr)}
-.rail a .dot{position:absolute;width:10px;height:10px;border-radius:5px;background:var(--pr);
-  margin:-46px 0 0 34px;box-shadow:0 0 0 2px var(--sf)}
-.urg{position:absolute;left:22px;bottom:16px;width:80px;height:80px;border-radius:40px;
+.rail a .dot{position:absolute;right:14px;top:10px;width:10px;height:10px;border-radius:5px;
+  background:var(--pr);box-shadow:0 0 0 2px var(--sf)}
+.urg{width:84px;height:84px;border-radius:42px;flex:none;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   font:700 14px/1 Inter;color:var(--er);box-shadow:var(--gsh),inset 0 0 0 2px var(--er);letter-spacing:0}
 .tabs{display:flex;border-radius:36px;padding:6px;gap:2px}
@@ -202,7 +205,9 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .tabs a.on{background:var(--lens);box-shadow:inset 0 0 0 2px var(--pr);font-weight:700;color:var(--pr)}
 /* Canvas regions. */
 .ct{position:absolute;left:124px;right:16px;top:16px;bottom:16px;display:flex;flex-direction:column;gap:12px}
-.bar{height:64px;border-radius:32px;padding:4px 4px 4px 20px;display:flex;align-items:center;gap:10px;flex:none}
+.bar{min-height:64px;border-radius:32px;padding:4px 4px 4px 20px;display:flex;align-items:center;gap:10px;flex:none}
+.bar .st{min-width:0}
+.bar.spk{padding-left:4px}
 .lv{display:flex;align-items:center;gap:3px;height:28px;color:var(--pr)}
 .lv i{width:4px;border-radius:2px;background:currentColor}
 .band{display:flex;align-items:center;gap:20px;padding:2px 4px 0 6px;flex:none;min-height:60px}
@@ -210,10 +215,13 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .rd .pl{width:52px;height:52px;border-radius:18px;background:var(--lens);display:grid;place-items:center;
   flex:none;box-shadow:inset 0 0 0 1px var(--glb),0 2px 10px rgba(24,36,64,.07)}
 .hc .rd .pl{box-shadow:inset 0 0 0 2px var(--bd)}
-.cols{flex:1;min-height:0;display:grid;grid-template-columns:400px 1fr;gap:20px}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:400px 1fr;grid-template-rows:minmax(0,1fr);gap:20px}
+.cols>.col{min-height:0;overflow:hidden}
+.fadeb{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 44px);mask-image:linear-gradient(to top,transparent 0,#000 44px)}
 .stream{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;
-  padding:0 6px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%);
-  mask-image:linear-gradient(to bottom,transparent 0,#000 34%);overflow:hidden}
+  padding:0 6px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 22px);overflow:hidden}
+.hc .stream{-webkit-mask-image:none;mask-image:none}
 .me{align-self:flex-end;max-width:86%;background:var(--as);border-radius:22px 22px 6px 22px;padding:9px 16px}
 .hc .me{box-shadow:inset 0 0 0 2px var(--bd)}
 .rp{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:12px 12px 12px 20px}
@@ -221,13 +229,16 @@ body{font:17px/1.35 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;backg
 .rp.v{grid-template-columns:1fr;gap:10px;padding:14px 14px 14px 18px}
 .tip{border-radius:28px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:14px;flex:none}
 .dockw{display:flex;justify-content:center;flex:none}
-.dock{height:88px;border-radius:44px;padding:8px;display:flex;align-items:center;gap:8px}
+.dock{min-height:88px;border-radius:44px;padding:8px;display:flex;align-items:center;gap:8px}
+.b.stk{flex-direction:column;gap:3px;font-size:13px;padding:0 10px}
+.zh{display:flex;align-items:center;gap:8px;height:32px;flex:none;padding:0 6px}
 .field{height:72px;border-radius:36px;background:var(--sf);box-shadow:inset 0 0 0 1.500px var(--bd);
   display:flex;align-items:center;padding:0 22px;font:400 21px/1 Inter;color:var(--tx);flex:1;min-width:0}
 .field .ph{color:var(--t2)} .field .car{width:2px;height:28px;background:var(--pr);margin-left:2px}
-.panel{border-radius:32px;padding:14px}
-.panel.g{background:color-mix(in srgb,var(--sf) 84%,transparent)}
-.hc .panel.g{background:var(--sf)}
+.panel{border-radius:32px;padding:14px;background:var(--sf);
+  box-shadow:0 18px 48px rgba(24,36,64,.22),0 0 0 1px var(--ln)}
+.dark .panel{box-shadow:0 18px 48px rgba(0,0,0,.6),0 0 0 1px var(--ln)}
+.hc .panel{box-shadow:0 0 0 2px var(--bd)}
 .scrim{position:absolute;inset:0;background:var(--scrim)}
 .sep{height:1px;background:var(--ln);border:0} .hc .sep{height:2px}
 .tog{width:58px;height:34px;border-radius:17px;background:var(--bd);flex:none;position:relative}
@@ -275,14 +286,26 @@ PLACES = [("talk", "Talk"), ("tiles", "Phrases"), ("clock", "History"), ("slider
 
 
 def rail(active, session_dot=False, urgent=True):
-  """Floating place switcher on the leading edge, and Urgent apart below it."""
+  """Floating place switcher on the leading edge. Urgent is apart, directly under it:
+  it travels with the switcher and never depends on the bottom edge of the window."""
   items = ""
   for icon, name in PLACES:
     on = ' class="on" aria-current="page"' if name == active else ""
     dot = '<span class="dot"></span>' if (session_dot and name == "Talk" and active != "Talk") else ""
     items += f'<a{on}>{ic(icon, 28)}{name}{dot}</a>'
   urg = f'<div class="urg g">{ic("urgent", 28)}Urgent</div>' if urgent else ""
-  return f'<nav class="rail g" aria-label="Places">{items}</nav>{urg}'
+  return f'<div class="side"><nav class="rail g" aria-label="Places">{items}</nav>{urg}</div>'
+
+
+def urgent_only():
+  return (f'<div class="side"><div style="height:332px"></div>'
+          f'<div class="urg g">{ic("urgent", 28)}Urgent</div></div>')
+
+
+def zone_head(title, note="", right=""):
+  """A visible title for a zone. It is also the VoiceOver heading of the zone."""
+  n = f'<span class="s">· {note}</span>' if note else ""
+  return f'<div class="zh"><div class="h2">{title}</div>{n}<span class="sp"></span>{right}</div>'
 
 
 def tabs(active, style=""):
@@ -299,63 +322,70 @@ def level(heights=(10, 22, 14, 26, 12)):
     f'<i style="height:{h}px"></i>' for h in heights) + '</span>'
 
 
+NOTICE = "No audio is kept. A short summary is saved."
+
+
 def convbar(state="listening", mode="Choose", mode_open=False, kind="talk", speaking=None,
-            short=False):
-  """Top capsule of Talk: what the app hears, in words another person can read."""
+            short=False, show_mode=True):
+  """Top capsule of Talk: what the app hears, in words another person can read.
+
+  Every control keeps its place in every state. While the app speaks, a second Stop takes
+  the place of the level mark at the leading end; Pause stays where it is."""
+  def status(title, sub):
+    return (f'<div class="st"><div class="h2">{title}</div>'
+            f'<div class="s" style="color:var(--tx)">{sub}</div></div>')
   if state == "listening":
-    sub = "No audio is kept." if short else "No audio is kept. A short summary is saved."
-    left = (f'{level()}<div><div class="h3">Listening</div>'
-            f'<div class="xs">{sub}</div></div>')
+    left = level() + status("Listening", NOTICE)
     ctl = f'<span class="b gl">{ic("pause")}Pause</span>'
   elif state == "paused":
-    left = (f'{ic("pause", 28)}<div><div class="h3">Paused</div>'
-            f'<div class="xs">Nothing is being heard.</div></div>')
+    left = ic("pause", 28) + status("Paused", "Nothing is being heard.")
     ctl = f'<span class="b gl">{ic("play")}Resume</span>'
   elif state == "live":
-    left = (f'{level((14, 26, 18, 28, 16))}<div><div class="h3">Live is on</div>'
-            f'<div class="xs">I listen all the time and speak when you stop.</div></div>')
+    left = level((14, 26, 18, 28, 16)) + status("Live is on", "I listen all the time and speak when you stop.")
     ctl = f'<span class="b gl">{ic("pause")}Pause</span>'
   elif state == "chat":
-    left = (f'{ic("paste", 28)}<div><div class="h3">Chat</div>'
-            f'<div class="xs">The microphone is off. Nothing is sent anywhere.</div></div>')
+    left = ic("paste", 28) + status("Chat", "The microphone is off. Nothing is sent anywhere.")
     ctl = ""
   else:
-    left = (f'{ic("mic", 28)}<div><div class="h3">Not listening</div>'
-            f'<div class="xs">The microphone is off.</div></div>')
+    left = ic("mic", 28) + status("Not listening", "The microphone is off.")
     ctl = ""
+  cls = "bar g"
   if speaking:
-    # While the app speaks, Stop is also here: the bottom edge of a window can be off screen.
     name = "Live is on. Speaking" if state == "live" else "Speaking"
-    left = (f'{level((10, 24, 16, 28, 12))}<div style="min-width:0"><div class="h3">{name}</div>'
-            f'<div class="xs" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
-            f'max-width:300px">{speaking}</div></div>')
-    ctl = f'<span class="b redf">{ic("stop")}Stop</span>'
+    width = 200 if short else 330
+    left = (f'<span class="b redf">{ic("stop")}Stop</span>'
+            f'<div class="st"><div class="h2">{name}</div>'
+            f'<div class="s" style="color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
+            f'max-width:{width}px">{speaking}</div></div>')
+    cls += " spk"
   mode_cls = "b pri" if mode_open else "b gl"
+  quiet = f'<span class="b gl">{ic("quiet")}Quiet</span>'
   right = ""
-  if kind == "talk":
-    right = (f'<span class="b gl ico" title="Quiet screen">{ic("quiet")}</span>'
-             f'<span class="{mode_cls}">{mode}{ic("chevd", 20)}</span>'
+  if kind == "talk" and show_mode:
+    right = (f'{quiet}<span class="{mode_cls}">{mode}{ic("chevd", 20)}</span>'
              f'<span class="b gl">End</span>')
+  elif kind == "talk":
+    # Narrower windows: what does not fit goes under More, the mode first.
+    right = (f'{quiet}<span class="b gl">End</span>'
+             f'<span class="b gl ico" title="More: How I reply">{ic("more")}</span>')
   elif kind == "chat":
     right = '<span class="b gl">Close chat</span>'
   elif kind == "idle":
     right = f'<span class="b gl">{mode}{ic("chevd", 20)}</span>'
-  elif kind == "compact":
-    right = f'<span class="b gl">{mode}{ic("chevd", 20)}</span>'
-    ctl = f'<span class="b gl ico" title="Pause">{ic("pause")}</span>'
-  return f'<header class="bar g">{left}<span class="sp"></span>{ctl}{right}</header>'
+  return f'<header class="{cls}">{left}<span class="sp"></span>{ctl}{right}</header>'
 
 
 def reading(label, word, glyph, qual=""):
   q = f' <span class="s" style="font-weight:500">{qual}</span>' if qual else ""
   return (f'<div class="rd"><div class="pl">{ic(glyph, 32)}</div>'
-          f'<div><div class="xs">{label}</div><div class="word">{word}{q}</div></div></div>')
+          f'<div><div class="s">{label}</div><div class="word">{word}{q}</div></div></div>')
 
 
-def band(items, extra=True, style=""):
+def band(items, extra=True, style="", why_open=False):
   """How it is going: a word and a shape per reading, on the open canvas."""
-  ctl = ('<span class="sp"></span><span class="b s44 out">Why?</span>'
-         '<span class="b s44 pl dim" style="padding:0 6px">Hide</span>') if extra else ""
+  why_cls = "b s44 pri" if why_open else "b s44 out"
+  ctl = (f'<span class="sp"></span><span class="{why_cls}">Why?</span>'
+         '<span class="b s44 lk">Hide</span>') if extra else ""
   return (f'<section class="band" aria-label="How it is going" style="{style}">'
           f'{"".join(items)}{ctl}</section>')
 
@@ -393,33 +423,36 @@ def tip(title, text, action, compact=False):
   return (f'<section class="tip soft" aria-label="Tip"><span style="color:var(--pr)">{ic("bulb", 30)}</span>'
           f'<div class="gr"><div class="h3">{title}</div><div class="s" style="color:var(--tx)">{text}</div></div>'
           f'<span class="b" style="background:var(--sf)">{action}</span>'
-          f'<span class="b out">Why?</span><span class="b pl dim">Not now</span></section>')
+          f'<span class="b out">Why?</span><span class="b lk">Not now</span></section>')
 
 
 def dock(state="ready", talk="Talk again", field=None, speaking=None, narrow=False,
          field_primary=True, field_width=500):
-  """Bottom capsule: Ready phrases, Type, Talk, Stop. Positions never change."""
+  """Bottom capsule: Ready phrases, Type, Talk, Stop. Stop never leaves it, in any state.
+  When nothing is speaking Stop is plain, with its name at full text contrast."""
+  stop_cls = "b redf s72" if speaking else "b gl s72 dim"
+  stop = f'<span class="{stop_cls}">{ic("stop", 28)}Stop</span>'
   if field is not None:
     speak_cls = "b pri s72" if field_primary else "b gl s72"
-    inner = (f'<span class="b gl s72 ico" title="Ready phrases">{ic("hand", 30)}</span>'
+    inner = (f'<span class="b gl s72 stk" style="width:84px">{ic("hand", 28)}Ready</span>'
              f'<div class="field" style="width:{field_width}px;flex:none">{field}</div>'
              f'<span class="b gl s72">Suggest</span>'
-             f'<span class="{speak_cls}">{ic("speak", 28)}Speak as typed</span>')
+             f'<span class="{speak_cls}">{ic("speak", 28)}Speak as typed</span>{stop}')
     return f'<div class="dockw"><div class="dock g">{inner}</div></div>'
   width = 190 if narrow else 250
   talk_cls = "b pri s72" if state == "idle" else "b gl s72 talk"
-  stop_cls = "b redf s72" if speaking else "b gl s72 dim"
   mid = f'<span class="{talk_cls}" style="min-width:{width}px">{ic("mic", 30)}<span>{talk}</span></span>'
   if state == "live":
-    mid = f'<span class="b gl s72" style="min-width:{width}px">{ic("live", 30)}Stop Live</span>'
+    mid = f'<span class="b gl s72" style="min-width:{width}px">{ic("live", 30)}Turn off Live</span>'
   if state == "recording":
     mid = (f'<span class="b pri s72" style="min-width:{width}px">{level((12, 30, 20, 34, 16))}'
            f'I am listening to you. Tap when done</span>')
   ready = f'<span class="b gl s72">{ic("hand", 28)}Ready phrases</span>'
   if narrow:
     ready = f'<span class="b gl s72">{ic("hand", 28)}Ready</span>'
-  inner = (f'{ready}<span class="b gl s72">{ic("keyboard", 28)}Type</span>{mid}'
-           f'<span class="{stop_cls}">{ic("stop", 28)}Stop</span>')
+  if state == "ready-open":
+    ready = f'<span class="b pri s72">{ic("hand", 28)}Ready phrases</span>'
+  inner = f'{ready}<span class="b gl s72">{ic("keyboard", 28)}Type</span>{mid}{stop}'
   return f'<div class="dockw"><div class="dock g">{inner}</div></div>'
 
 
