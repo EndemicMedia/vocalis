@@ -212,7 +212,8 @@ public struct ConversationSession: Hashable, Sendable {
   }
 
   public var microphone: MicrophoneUse {
-    let isConversationListening = phase == .listening
+    let isConversationListening =
+      phase == .listening
       || (phase == .askingEnd && phaseBeforeEndAsk == .listening)
     if isVocalisSpeaking { return isConversationListening ? .heldForSpeech : .off }
     if isConversationListening { return .conversation }

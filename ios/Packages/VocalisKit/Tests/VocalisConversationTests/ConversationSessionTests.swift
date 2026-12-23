@@ -200,7 +200,8 @@ struct SessionModeTests {
     }
     let judge = ScriptedFaithfulnessJudge([.faithful])
     let verdict = await judge.judge(request)
-    #expect(session.handle(.verdict(turn: turn, verdict)) == [.startCountdown(turn: turn, seconds: 3)])
+    #expect(
+      session.handle(.verdict(turn: turn, verdict)) == [.startCountdown(turn: turn, seconds: 3)])
     #expect(spoken(session.handle(.countdownElapsed(turn: turn))) == ["No, thank you."])
   }
 
