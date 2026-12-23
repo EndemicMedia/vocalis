@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Vocalis is an iPad communication aid in development: phrase bank and speak aloud. Not yet available." />
+  <meta name="description" content="Vocalis is coming soon to iPad. Speak a few words, choose a clearer, fuller sentence and let your iPad say it. Typing works too. Private, on your iPad, even offline." data-i18n="metaDescription" data-i18n-attr="content" />
   <link rel="canonical" href="https://endemicmedia.github.io/vocalis/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='6' y1='10' x2='42' y2='38' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%233c4aed'/%3E%3Cstop offset='1' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='12' fill='%230f172a'/%3E%3Cpath d='M10 16c5.2-5.4 9.6-5.6 13.8-2.4 4.2 3.2 8.6 3.4 13.8-2.4' stroke='url(%23a)' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M10 26c4.2-4.6 8.8-4.4 13.2-1 4.4 3.4 8.8 3.6 13.8-1.8' stroke='url(%23a)' stroke-width='4' stroke-linecap='round' opacity='.8'/%3E%3C/svg%3E" />
   <meta name="author" content="Vocalis" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#312e81" />
+  <meta name="theme-color" content="#FAF7F1" />
   <meta name="color-scheme" content="light dark" />
-  <meta property="og:title" content="Vocalis – From Fragments to Full Expression" />
-  <meta property="og:description" content="An iPad communication aid in development. Not yet available." />
+  <meta property="og:title" content="Vocalis – say a few words, choose your sentence, be heard" />
+  <meta property="og:description" content="Coming soon to iPad: speak a few words, choose a clearer sentence and let your iPad say it." />
   <meta property="og:url" content="https://endemicmedia.github.io/vocalis/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Vocalis" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Vocalis – From Fragments to Full Expression" />
-  <meta name="twitter:description" content="An iPad communication aid in development. Not yet available." />
+  <meta name="twitter:title" content="Vocalis – say a few words, choose your sentence, be heard" />
+  <meta name="twitter:description" content="Coming soon to iPad: speak a few words, choose a clearer sentence and let your iPad say it." />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -26,368 +26,859 @@
       "url": "https://endemicmedia.github.io/vocalis/",
       "operatingSystem": "iPadOS",
       "applicationCategory": "CommunicationApplication",
-      "description": "An iPad communication aid in development. Not yet available."
+      "description": "Coming soon to iPad: speak a few words, choose a clearer sentence and let your iPad say it."
     }
   </script>
-  <title>Vocalis – From Fragments to Full Expression</title>
+  <title data-i18n="pageTitle">Vocalis – say a few words, choose your sentence, be heard</title>
+  <script>
+    // Runs before first paint. Plain ES5 so that it also runs in old browsers.
+    (function () {
+      var root = document.documentElement;
+      var stored = function (key) {
+        try { return localStorage.getItem(key); } catch (error) { return null; }
+      };
+      // Dark theme first, so dark-mode visitors see no light flash.
+      var storedTheme = stored('vocalis-theme');
+      var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (storedTheme === 'dark' || (storedTheme !== 'light' && systemDark)) {
+        root.classList.add('dark');
+      }
+      // The markup is English. Visitors who will get another language see nothing
+      // until it is in place, instead of English text that then changes.
+      var storedLanguage = stored('vocalis-language');
+      var wanted = storedLanguage ? [storedLanguage] : (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]);
+      var first = null;
+      for (var i = 0; i < wanted.length && !first; i++) {
+        first = /^(en|pt|es|de|it)\b/i.exec(wanted[i] || '');
+      }
+      if (first && first[1].toLowerCase() !== 'en') {
+        root.classList.add('i18n-wait');
+        setTimeout(function () { root.classList.remove('i18n-wait'); }, 3000);
+      }
+    })();
+  </script>
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --link: #3730a3;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      line-height: 1.6;
+      --bg: #FAF7F1;
+      --surface: #FFFFFF;
+      --sunk: #F1ECE2;
+      --ink: #171A2B;
+      --muted: #4A4F63;
+      --line: #D8D2C4;
+      --line-strong: #767B8C;
+      --accent: #4338CA;
+      --accent-ink: #FFFFFF;
+      --accent-hover: #3730A3;
+      --link: #3730A3;
+      --accent-soft: #E9E7FB;
+      --focus: #4338CA;
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23171A2B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      --font-display: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --pad: clamp(1.25rem, 4vw, 3rem);
+      --band: clamp(3rem, 2rem + 5vw, 6rem);
+    }
+    /* Browsers without clamp() would otherwise drop every padding that uses these. */
+    @supports not (width: clamp(1px, 2px, 3px)) {
+      :root { --pad: 1.5rem; --band: 3.5rem; }
     }
     html.dark {
-      --bg: #020617;
-      --card: #0f172a;
-      --text: #e2e8f0;
-      --muted: #cbd5e1;
-      --border: #334155;
-      --link: #a5b4fc;
+      --bg: #0E1020;
+      --surface: #171A2E;
+      --sunk: #090B17;
+      --ink: #EEF0F8;
+      --muted: #BEC3D6;
+      --line: #2A2F4A;
+      --line-strong: #7C83A3;
+      --accent: #A5B4FC;
+      --accent-ink: #0E1020;
+      --accent-hover: #C7D2FE;
+      --link: #A5B4FC;
+      --accent-soft: #1D2148;
+      --focus: #C7D2FE;
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23EEF0F8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
+    @media (prefers-contrast: more) {
+      :root, html.dark { --muted: var(--ink); --line: var(--line-strong); }
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    main { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; display: flex; flex-direction: column; gap: 3rem; }
-    nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
-    .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; font-size: 1.125rem; }
-    .logo { width: 3rem; height: 3rem; padding: 0.25rem; border-radius: 1rem; background: #0f172a; }
-    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    select, button, .button { font: inherit; font-weight: 600; border-radius: 9999px; padding: 0.6rem 1.25rem; min-height: 2.75rem; }
-    select, button, .button.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    button, select { cursor: pointer; }
-    .button { display: inline-flex; align-items: center; justify-content: center; background: #4338ca; color: #ffffff; border: 1px solid transparent; text-decoration: none; }
-    :focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
-    a { color: var(--link); }
-    header { display: grid; gap: 2rem; align-items: center; }
-    h1 { margin: 0; font-size: 3rem; line-height: 1.1; }
-    h2 { margin: 0 0 0.75rem; font-size: 1.5rem; line-height: 1.3; }
-    h3 { margin: 0 0 0.5rem; font-size: 1rem; }
-    p { margin: 0 0 1rem; color: var(--muted); }
-    ul { margin: 0; padding-left: 1.25rem; color: var(--muted); }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html.i18n-wait body { visibility: hidden; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3, p, ul, ol, figure { margin: 0; }
+    h1, h2 { font-family: var(--font-display); font-weight: 600; }
+    h1 { font-size: 2.25rem; font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4rem); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
+    h2 { font-size: 1.75rem; font-size: clamp(1.75rem, 1.3rem + 2vw, 2.625rem); line-height: 1.15; text-wrap: balance; }
+    h3 { font-size: 1.1875rem; line-height: 1.3; font-weight: 650; }
+    html[lang="de"] h1, html[lang="de"] h2, html[lang="de"] h3 { -webkit-hyphens: auto; hyphens: auto; }
+    p { max-width: 66ch; color: var(--muted); }
+    a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+    a:hover { color: var(--accent-hover); }
+    img, svg { display: block; }
+    [id] { scroll-margin-top: 1rem; }
+    #page { scroll-margin-top: 12rem; }
+    main:focus { outline: none; }
+
+    :focus { outline: 3px solid var(--focus); outline-offset: 3px; }
+    :focus:not(:focus-visible) { outline: none; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .badge { display: inline-block; margin-bottom: 1rem; padding: 0.25rem 1rem; border-radius: 9999px; border: 1px solid var(--border); background: var(--card); font-size: 0.875rem; font-weight: 600; }
-    .hero-image { display: block; width: 100%; height: auto; max-width: 37.5rem; margin: 0 auto; border-radius: 1.5rem; }
-    .cards { display: grid; gap: 1.5rem; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 1.5rem; padding: 1.5rem; }
-    .card p:last-child { margin-bottom: 0; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    footer { border-top: 1px solid var(--border); padding: 2rem 1rem; text-align: center; font-size: 0.875rem; color: var(--muted); }
-    @media (min-width: 768px) {
-      header { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wrap { width: 100%; max-width: 72rem; margin-left: auto; margin-right: auto; padding-left: var(--pad); padding-right: var(--pad); }
+    .band { padding-top: var(--band); padding-bottom: var(--band); }
+    .sunk { background: var(--sunk); }
+
+    /* Controls */
+    select, button, .button {
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 650;
+      line-height: 1.25;
+      min-height: 3rem;
+      border-radius: 0.75rem;
+      padding: 0.625rem 1.25rem;
+    }
+    select, button, .button.secondary { background-color: var(--surface); color: var(--ink); border: 1.5px solid var(--line-strong); }
+    select, button { cursor: pointer; width: 100%; color-scheme: light; }
+    html.dark select, html.dark button { color-scheme: dark; }
+    select:hover, button:hover, .button.secondary:hover { border-color: var(--ink); color: var(--ink); }
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 2.75rem;
+      text-overflow: ellipsis;
+      background-image: var(--chevron);
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1rem;
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 1.5px solid transparent;
+    }
+    .button:hover { background: var(--accent-hover); color: var(--accent-ink); }
+    .button.secondary:hover { background: var(--surface); }
+    .actions { display: flex; flex-wrap: wrap; margin-bottom: -0.75rem; }
+    .actions .button { margin: 0 0 0.75rem; flex: 1 1 100%; }
+
+    /* Chips */
+    .chip {
+      display: inline-block;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      padding: 0.3125rem 0.625rem;
+      border: 1px solid currentColor;
+      border-radius: 0.375rem;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    /* Top bar */
+    .topbar { position: relative; border-bottom: 1px solid var(--line); }
+    .skip-link {
+      position: absolute;
+      top: 0.5rem;
+      left: var(--pad);
+      z-index: 2;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 650;
+      transform: translateY(-250%);
+    }
+    .skip-link:hover { color: var(--accent-ink); }
+    .skip-link:focus { transform: none; }
+    .topbar-inner { display: grid; gap: 0.75rem; align-items: center; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .brand { display: grid; grid-template-columns: auto 1fr; gap: 0.625rem; align-items: center; font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; }
+    .logo { width: 2.5rem; height: 2.5rem; padding: 0.1875rem; border-radius: 0.75rem; background: #0f172a; }
+    .controls { display: grid; grid-template-columns: minmax(8.25rem, 2fr) minmax(0, 3fr); gap: 0.75rem; }
+    .controls select, .controls button { font-size: 0.9375rem; padding-left: 1rem; }
+    .controls button { padding-right: 1rem; }
+
+    /* Hero */
+    .hero { display: grid; gap: 2.5rem; align-items: center; padding-top: 2.5rem; padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); padding-bottom: 3rem; padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
+    .hero h1 { margin: 1.25rem 0; }
+    .hero .actions { margin-top: 1.75rem; }
+    .lead { font-size: 1.125rem; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); line-height: 1.55; color: var(--ink); max-width: 40rem; }
+    .art { width: 100%; height: auto; border: 1px solid transparent; border-radius: 1.5rem; }
+    html.dark .art { border-color: var(--line-strong); }
+    .mock { width: 100%; max-width: 34rem; margin: 0 auto; }
+
+    /* Section heads */
+    .head { max-width: 46rem; }
+    .head .chip { margin-bottom: 1rem; }
+    .head p { margin-top: 1rem; font-size: 1.125rem; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem); line-height: 1.55; }
+    .split, .cards, .features, .principles, .faq, .support-panel, .mock-cands, .ex, .hero, .steps, .topbar-inner, .footer-inner { grid-template-columns: minmax(0, 1fr); }
+    .split { display: grid; gap: 2.5rem; }
+
+    /* The idea */
+    .steps { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 1.5rem 3rem; }
+    .steps li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 1rem; align-content: start; }
+    .step-num {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .steps h3 { margin: 0.5rem 0 0.25rem; }
+    .mock-panel { padding: 1.25rem; padding: clamp(1.25rem, 0.75rem + 2vw, 2rem); border: 1px solid var(--line-strong); border-radius: 1.5rem; background: var(--surface); }
+    .mock-label { font-size: 0.9375rem; font-weight: 650; line-height: 1.5; margin-bottom: 0.5rem; }
+    .frag {
+      display: inline-block;
+      padding: 0.375rem 0.75rem;
+      border: 2px dashed var(--line-strong);
+      border-radius: 0.5rem;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      line-height: 1.4;
+      -webkit-hyphens: manual;
+      hyphens: manual;
+    }
+    .said { display: flex; gap: 0.5rem; align-items: center; }
+    .said svg { width: 1.5rem; height: 1.5rem; flex: none; color: var(--accent); }
+    .type-note { font-weight: 650; color: var(--ink); }
+    .mock-panel .frag { margin-bottom: 1.5rem; }
+    .sentence { font-family: var(--font-display); font-size: 1.25rem; font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem); line-height: 1.3; color: var(--ink); }
+    .mock-cands { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+    .cand {
+      display: grid;
+      grid-template-columns: 1.5rem minmax(0, 1fr);
+      gap: 0.5rem 0.75rem;
+      align-items: center;
+      padding: 0.875rem 1rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.75rem;
+    }
+    .cand .sentence { font-size: 1.125rem; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); }
+    .cand::before { content: ""; width: 1.5rem; height: 1.5rem; border: 2px solid var(--line-strong); border-radius: 50%; }
+    .cand.is-chosen { padding: calc(0.875rem - 1px) calc(1rem - 1px); border: 2px solid var(--accent); background: var(--accent-soft); }
+    .cand.is-chosen::before { content: none; }
+    .cand-check { width: 1.5rem; height: 1.5rem; color: var(--accent); }
+    .cand-speak {
+      grid-column: 2;
+      justify-self: start;
+      display: grid;
+      grid-template-columns: 1.25rem auto;
+      gap: 0.375rem;
+      align-items: center;
+      padding: 0.375rem 0.875rem 0.375rem 0.625rem;
+      border: 1px solid transparent;
+      border-radius: 0.75rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.9375rem;
+      font-weight: 650;
+      line-height: 1.5;
+    }
+    .cand-speak svg { width: 1.25rem; height: 1.25rem; }
+    .more { margin-top: 2.5rem; margin-top: clamp(2.5rem, 2rem + 3vw, 4rem); }
+    .examples { list-style: none; padding: 0; margin: 1.25rem 0 2rem; border-bottom: 1px solid var(--line); }
+    .ex { display: grid; gap: 0.5rem; justify-items: start; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+    .ex-arrow { width: 1.5rem; height: 1.5rem; color: var(--muted); transform: rotate(90deg); }
+
+    /* Cards */
+    .cards { display: grid; gap: 1.25rem; }
+    .card { padding: 1.5rem; border: 1px solid var(--line-strong); border-radius: 1rem; background: var(--surface); }
+    .card h3 { margin-bottom: 0.5rem; }
+    .card p + p { margin-top: 0.75rem; }
+    .icon-tile {
+      display: grid;
+      place-items: center;
+      width: 4rem;
+      height: 4rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid transparent;
+      border-radius: 1rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .icon-tile svg { width: 2.5rem; height: 2.5rem; }
+
+    /* Today */
+    .today-figure { max-width: 30rem; margin-top: 2rem; }
+    .features { list-style: none; padding: 0; display: grid; }
+    .feature { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1.25rem; padding: 1.5rem 0; border-top: 1px solid var(--line-strong); }
+    .feature .icon-tile { width: 3.5rem; height: 3.5rem; margin: 0; }
+    .feature .icon-tile svg { width: 2rem; height: 2rem; }
+    .feature h3 { margin-bottom: 0.375rem; }
+
+    /* Principles */
+    .principles { list-style: none; padding: 0; margin-top: 3rem; display: grid; gap: 2.5rem 3rem; }
+    .principles li { padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
+    .numeral { display: block; margin-bottom: 0.75rem; font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--accent); }
+    .principles h3 { margin-bottom: 0.5rem; }
+
+    /* Who */
+    .head + .cards { margin-top: 2.5rem; }
+
+    /* Questions */
+    .faq { margin-top: 2.5rem; display: grid; gap: 2rem 3rem; }
+    .qa { padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
+    .qa h3 { margin-bottom: 0.5rem; }
+
+    /* Support */
+    .support-panel { display: grid; gap: 2rem; align-items: center; padding: 1.5rem; padding: clamp(1.5rem, 1rem + 3vw, 3rem); border: 1px solid transparent; border-radius: 1.5rem; background: var(--accent-soft); }
+    .support-panel p { margin-top: 1rem; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.5; text-align: center; }
+    .footer-inner { display: grid; gap: 0.5rem; justify-items: center; padding-top: 2rem; padding-bottom: 2rem; }
+    .footer-inner p { max-width: none; }
+    .top-link { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 650; }
+
+    @media (max-width: 599px) {
+      /* Long German compounds would otherwise leave ragged gaps in narrow columns. */
+      html[lang="de"] body { -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; hyphenate-limit-chars: 12 4 4; }
+    }
+    @media (min-width: 600px) {
+      .topbar-inner { grid-template-columns: 1fr auto; }
+      .controls { grid-template-columns: auto auto; }
+      .actions .button { flex: 0 1 auto; margin-right: 0.75rem; }
+      .actions .button:last-child { margin-right: 0; }
+      .ex { grid-template-columns: minmax(0, 15rem) 1.5rem minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+      .ex-arrow { transform: none; }
+      .steps, .features, .principles, .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .features { column-gap: 3rem; }
+    }
+    @media (min-width: 700px) and (max-width: 959px) {
+      .today-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+      .today-figure { margin-top: 0; }
+    }
+    @media (min-width: 960px) {
+      .hero { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3.5rem; }
+      .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: center; }
+      .split.top { align-items: start; }
+      .principles, .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .features { grid-template-columns: minmax(0, 1fr); }
+      .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+      .steps li { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+      .feature:first-child { padding-top: 0; border-top: 0; }
+      .support-panel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; }
+      .support-panel .actions { display: grid; gap: 0.75rem; justify-self: end; margin: 0; }
+      .support-panel .actions .button { margin: 0; }
+      footer { text-align: left; }
+      .footer-inner { grid-template-columns: 1fr auto; justify-items: start; align-items: center; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+      .hero .mock { animation: rise 400ms ease-out both; }
+      @keyframes rise {
+        from { transform: translateY(8px); }
+        to { transform: none; }
+      }
+    }
+    @media (forced-colors: active) {
+      .card, .chip, .button, .icon-tile, .support-panel, .art, .cand-speak { border: 1px solid CanvasText; }
+    }
+    @media print {
+      :root, html.dark { --bg: #fff; --surface: #fff; --sunk: #fff; --ink: #000; --muted: #222; --link: #000; }
+      .controls, .skip-link, .today-figure, .top-link, .button[href^="#"] { display: none; }
+      .band { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+      .button { display: block; min-height: 0; padding: 0; border: 0; background: none; color: #000; text-align: left; text-decoration: underline; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; }
     }
   </style>
+  <noscript><style>.controls { display: none; }</style></noscript>
 </head>
 <body>
-  <main id="page">
-    <nav>
+  <div class="topbar" role="banner">
+    <a class="skip-link" href="#page" data-i18n="skipLink">Skip to main content</a>
+    <div class="wrap topbar-inner">
       <div class="brand">
-            <svg
-              aria-hidden="true"
-              class="logo"
-              viewBox="0 0 48 48"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <linearGradient id="logoGradient" x1="6" y1="10" x2="42" y2="38" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#a5b4fc" />
-                  <stop offset="0.5" stop-color="#38bdf8" />
-                  <stop offset="1" stop-color="#34d399" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M10 16c5.2-5.4 9.6-5.6 13.8-2.4 4.2 3.2 8.6 3.4 13.8-2.4"
-                stroke="url(#logoGradient)"
-                stroke-width="4"
-                stroke-linecap="round"
-              />
-              <path
-                d="M10 26c4.2-4.6 8.8-4.4 13.2-1 4.4 3.4 8.8 3.6 13.8-1.8"
-                stroke="url(#logoGradient)"
-                stroke-width="4"
-                stroke-linecap="round"
-                opacity="0.8"
-              />
-              <circle cx="13" cy="34" r="2.5" fill="#38bdf8" />
-              <circle cx="21" cy="38" r="2.5" fill="#a5b4fc" />
-              <circle cx="30" cy="36" r="2.5" fill="#34d399" />
-            </svg>
+        <svg
+          aria-hidden="true"
+          class="logo"
+          viewBox="0 0 48 48"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="logoGradient" x1="6" y1="10" x2="42" y2="38" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#a5b4fc" />
+              <stop offset="0.5" stop-color="#38bdf8" />
+              <stop offset="1" stop-color="#34d399" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M10 16c5.2-5.4 9.6-5.6 13.8-2.4 4.2 3.2 8.6 3.4 13.8-2.4"
+            stroke="url(#logoGradient)"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+          <path
+            d="M10 26c4.2-4.6 8.8-4.4 13.2-1 4.4 3.4 8.8 3.6 13.8-1.8"
+            stroke="url(#logoGradient)"
+            stroke-width="4"
+            stroke-linecap="round"
+            opacity="0.8"
+          />
+          <circle cx="13" cy="34" r="2.5" fill="#38bdf8" />
+          <circle cx="21" cy="38" r="2.5" fill="#a5b4fc" />
+          <circle cx="30" cy="36" r="2.5" fill="#34d399" />
+        </svg>
         <span>Vocalis</span>
       </div>
       <div class="controls">
         <label class="sr-only" for="language-select" data-i18n="languageLabel">Language</label>
         <select id="language-select">
-          <option value="en">English</option>
-          <option value="pt-BR">Português (Brasil)</option>
-          <option value="es">Español</option>
-          <option value="de">Deutsch</option>
-          <option value="it">Italiano</option>
+          <option value="en" lang="en">English</option>
+          <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
+          <option value="es" lang="es">Español</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="it" lang="it">Italiano</option>
         </select>
         <button id="theme-toggle" type="button">Switch to Dark Mode</button>
       </div>
-    </nav>
+    </div>
+  </div>
 
-    <header>
+  <main id="page" tabindex="-1">
+    <header class="hero wrap">
       <div>
-        <span class="badge" data-i18n="badge">In development · for iPad</span>
-        <h1>Vocalis</h1>
-        <p data-i18n="heroDescription">Vocalis is a communication aid for iPad, in development, for people who find speaking difficult.</p>
-        <p data-i18n="statusNote">Not yet available: there is no public release or test build.</p>
-        <a class="button" href="https://github.com/EndemicMedia/vocalis/issues" data-i18n="followLink">Follow progress on GitHub</a>
+        <span class="chip" data-i18n="badge">Coming soon to iPad</span>
+        <h1 data-i18n="heroTitle">Say a few words. Choose the sentence. Be heard.</h1>
+        <p class="lead" data-i18n="heroDescription">For people who find speaking difficult. Talk to your iPad: Vocalis listens, writes down what you said and offers clearer, fuller sentences. Pick one, and it says it out loud. Prefer to type? That works too.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/EndemicMedia/vocalis/issues" data-i18n="followLink">Follow progress on GitHub</a>
+          <a class="button secondary" href="#idea" data-i18n="heroSecondary">See how it works</a>
+        </div>
       </div>
-      <img
-        id="hero-image"
-        class="hero-image"
-        src="./assets/hero.svg"
-        width="600"
-        height="420"
-        alt="Illustration of a tablet showing a text field, large phrase buttons and a speaker symbol"
-        data-i18n="heroImageAlt"
-        data-i18n-attr="alt"
-      />
+      <figure class="mock">
+        <div class="mock-panel">
+          <p class="mock-label said">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <span data-i18n="ideaYouSaid">You said</span>
+          </p>
+          <p class="frag" data-i18n="ideaEx1Fragment">want… water</p>
+          <p class="mock-label" data-i18n="ideaAiLabel">Choose your sentence</p>
+          <ul class="mock-cands" role="list">
+            <li class="cand is-chosen">
+              <svg class="cand-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="var(--accent-ink)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="sr-only" data-i18n="ideaChosen">Chosen:</span>
+              <span class="sentence" data-i18n="ideaEx1A">Could I have a glass of water, please?</span>
+              <span class="cand-speak">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+                <span data-i18n="ideaSpeak">Speak</span>
+              </span>
+            </li>
+            <li class="cand"><span class="sentence" data-i18n="ideaEx1B">I’d like some water.</span></li>
+            <li class="cand"><span class="sentence" data-i18n="ideaEx1C">Water, please.</span></li>
+          </ul>
+        </div>
+      </figure>
     </header>
 
-    <section>
-      <h2 data-i18n="nowHeading">In the development build today</h2>
-      <p data-i18n="nowIntro">These parts exist in the current code. They have not yet been tested on a physical iPad.</p>
-      <div class="cards">
-        <article class="card">
-          <h3 data-i18n="phrasesTitle">Phrase bank</h3>
-          <p data-i18n="phrasesText">Starter phrases in English and Brazilian Portuguese. Add, edit, delete and mark favorites.</p>
-        </article>
-        <article class="card">
-          <h3 data-i18n="speakTitle">Speak aloud</h3>
-          <p data-i18n="speakText">Phrases are spoken with the voices installed on the iPad.</p>
-        </article>
-        <article class="card">
-          <h3 data-i18n="historyTitle">History</h3>
-          <p data-i18n="historyText">Spoken phrases are listed on the device. Delete single entries or clear them all.</p>
-        </article>
+    <section id="idea" class="band sunk">
+      <div class="wrap">
+        <div class="head">
+          <h2 data-i18n="ideaHeading">From your voice to your sentence</h2>
+          <p data-i18n="ideaIntro">Getting every word out takes effort, and the moment can pass. Say the few that matter, and Vocalis helps with the rest.</p>
+        </div>
+        <ol class="steps" role="list">
+          <li>
+            <span class="step-num" aria-hidden="true">1</span>
+            <div>
+              <h3 data-i18n="ideaStep1Title">You speak</h3>
+              <p data-i18n="ideaStep1Text">Press, talk and release. A few words are enough.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">2</span>
+            <div>
+              <h3 data-i18n="ideaStep2Title">Vocalis listens and writes it down</h3>
+              <p data-i18n="ideaStep2Text">Your words appear as text on your iPad. Change anything you like before going on.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">3</span>
+            <div>
+              <h3 data-i18n="ideaStep3Title">You choose a sentence</h3>
+              <p data-i18n="ideaStep3Text">Two or three clearer, fuller versions of what you said. Edit one or ask for new ones.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">4</span>
+            <div>
+              <h3 data-i18n="ideaStep4Title">Your iPad says it</h3>
+              <p data-i18n="ideaStep4Text">Out loud, when you choose. Never before.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="more">
+          <h3 data-i18n="ideaMoreHeading">Short in, whole sentence out</h3>
+          <ul class="examples" role="list">
+            <li class="ex">
+              <span class="frag" data-i18n="ideaEx2Fragment">cold… window</span>
+              <svg class="ex-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+              <span class="sr-only" data-i18n="ideaBecomes">becomes</span>
+              <span class="sentence" data-i18n="ideaEx2Sentence">I’m cold. Could you close the window, please?</span>
+            </li>
+            <li class="ex">
+              <span class="frag" data-i18n="ideaEx3Fragment">tired… go home</span>
+              <svg class="ex-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+              <span class="sr-only" data-i18n="ideaBecomes">becomes</span>
+              <span class="sentence" data-i18n="ideaEx3Sentence">I’m tired. I’d like to go home.</span>
+            </li>
+          </ul>
+          <p class="type-note" data-i18n="ideaTypeNote">Rather type? Enter a few words and get the same choices.</p>
+        </div>
       </div>
     </section>
 
-    <section>
-      <h2 data-i18n="missingHeading">Not working yet</h2>
-      <ul>
-        <li data-i18n="missingAi">AI sentence suggestions: no AI model is included yet.</li>
-        <li data-i18n="missingSpeech">Speech input: text has to be typed.</li>
-        <li data-i18n="missingSettings">Settings and personalization screens.</li>
-        <li data-i18n="missingUrgent">A shortcut to urgent phrases.</li>
-        <li data-i18n="missingAccess">Manual VoiceOver and Switch Control checks.</li>
-      </ul>
+    <section id="features" class="band">
+      <div class="wrap split top">
+        <div class="today-intro">
+          <div class="head">
+            <h2 data-i18n="nowHeading">Everything you need to be heard</h2>
+            <p data-i18n="nowIntro">For quick moments, long conversations and everything in between.</p>
+          </div>
+          <figure class="today-figure">
+            <img
+              class="art"
+              src="./assets/today.svg"
+              width="600"
+              height="420"
+              alt="Illustration of an iPad showing a search field and a list of saved phrases, each with a speaker button. The first two phrases are marked as favorites."
+              data-i18n="todayImageAlt"
+              data-i18n-attr="alt"
+            />
+          </figure>
+        </div>
+        <ul class="features" role="list">
+          <li class="feature">
+            <div class="icon-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h6M7 17h4"/></svg>
+            </div>
+            <div>
+              <h3 data-i18n="phrasesTitle">Phrase bank</h3>
+              <p data-i18n="phrasesText">Keep the things you say often. Search, mark favorites and speak with a tap.</p>
+            </div>
+          </li>
+          <li class="feature">
+            <div class="icon-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2L5 13.5h5.5L10 22l9-12.5h-6z"/></svg>
+            </div>
+            <div>
+              <h3 data-i18n="urgentTitle">Urgent phrases</h3>
+              <p data-i18n="urgentText">What cannot wait is always close at hand and spoken at once, with no suggestions to wait for.</p>
+            </div>
+          </li>
+          <li class="feature">
+            <div class="icon-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--accent-soft)"/><circle cx="15" cy="17" r="2.5" fill="var(--accent-soft)"/></svg>
+            </div>
+            <div>
+              <h3 data-i18n="styleTitle">Your personal style</h3>
+              <p data-i18n="styleText">Casual, formal, concise, warm or witty. Add the names and words that are yours.</p>
+            </div>
+          </li>
+          <li class="feature">
+            <div class="icon-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div>
+              <h3 data-i18n="historyTitle">History</h3>
+              <p data-i18n="historyText">Find something you said and say it again. Delete entries or clear them all.</p>
+            </div>
+          </li>
+          <li class="feature">
+            <div class="icon-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0"/><path d="M4 4l16 16"/></svg>
+            </div>
+            <div>
+              <h3 data-i18n="localTitle">Works offline</h3>
+              <p data-i18n="localText">After a one-time setup download, listening, suggestions and speech run on your iPad. No signal needed.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
     </section>
 
-    <section>
-      <h2 data-i18n="plannedHeading">What we are working toward</h2>
-      <p data-i18n="plannedText">On-device suggestions that turn a short typed fragment such as “want water” into a full sentence, which you check before it is spoken. This is a goal, not a current feature.</p>
-      <ul>
-        <li data-i18n="plannedStyle">Planned: your preferred tone and vocabulary.</li>
-        <li data-i18n="plannedSpeech">Planned: speaking in fragments instead of typing.</li>
-        <li data-i18n="plannedExplore">Being explored: symbols and eye tracking.</li>
-      </ul>
+    <section id="principles" class="band sunk">
+      <div class="wrap">
+        <div class="head">
+          <h2 data-i18n="principlesHeading">Built around you</h2>
+          <p data-i18n="principlesIntro">Your words, your choice, your privacy.</p>
+        </div>
+        <ol class="principles" role="list">
+          <li>
+            <span class="numeral" aria-hidden="true">01</span>
+            <h3 data-i18n="p1Title">You stay in control</h3>
+            <p data-i18n="p1Text">Nothing is spoken until you choose it, and suggested text is clearly marked.</p>
+          </li>
+          <li>
+            <span class="numeral" aria-hidden="true">02</span>
+            <h3 data-i18n="p2Title">Your meaning comes first</h3>
+            <p data-i18n="p2Text">Your original words stay in view beside every suggestion, so you can check it says what you mean.</p>
+          </li>
+          <li>
+            <span class="numeral" aria-hidden="true">03</span>
+            <h3 data-i18n="p3Title">Your tone, as an adult</h3>
+            <p data-i18n="p3Text">No childish wording, no needless apologies. You decide how you sound.</p>
+          </li>
+          <li>
+            <span class="numeral" aria-hidden="true">04</span>
+            <h3 data-i18n="p4Title">Private by design</h3>
+            <p data-i18n="p4Text">No account, no cloud AI and no tracking. Your voice is turned into text on your iPad.</p>
+          </li>
+          <li>
+            <span class="numeral" aria-hidden="true">05</span>
+            <h3 data-i18n="p5Title">Access is the foundation</h3>
+            <p data-i18n="p5Text">Made for VoiceOver, Switch Control, keyboards, large text and reduced motion, with big touch targets.</p>
+          </li>
+          <li>
+            <span class="numeral" aria-hidden="true">06</span>
+            <h3 data-i18n="p6Title">Always something to say</h3>
+            <p data-i18n="p6Text">Your phrase bank and your own typed words are ready even without suggestions.</p>
+          </li>
+        </ol>
+      </div>
     </section>
 
-    <div class="cards two">
-      <section class="card">
-        <h2 data-i18n="medicalHeading">Not a medical device</h2>
-        <p data-i18n="medicalText">Vocalis does not diagnose, treat or replace clinical care. Do not rely on it to reach emergency help.</p>
-      </section>
-      <section class="card">
-        <h2 data-i18n="privacyHeading">Privacy</h2>
-        <p data-i18n="privacyApp">The current app code contains no networking, analytics or accounts. Its data stays on the iPad and in that iPad’s own backups.</p>
-        <p data-i18n="privacySite">This page has no cookies, analytics or forms. It saves your language and theme choice in your browser. It is hosted on GitHub Pages, and GitHub may log visitor IP addresses.</p>
-      </section>
-    </div>
+    <section id="who" class="band">
+      <div class="wrap">
+        <div class="head">
+          <h2 data-i18n="whoHeading">Who Vocalis is for</h2>
+        </div>
+        <div class="cards three">
+          <article class="card">
+            <h3 data-i18n="whoUserTitle">If speaking is difficult for you</h3>
+            <p data-i18n="whoUserText">Say it in the words you have, then choose the sentence that sounds like you. Join in while the conversation is still there.</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="whoSupporterTitle">If you support someone</h3>
+            <p data-i18n="whoSupporterText">More of their own voice at the table. They decide what is said, what is saved and how it sounds.</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="whoTherapistTitle">If you are a speech therapist or teacher</h3>
+            <p data-i18n="whoTherapistText">A tool that keeps the person in charge: phrase sets, vocabulary and tone shaped around everyday life at home, school and work.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-    <section>
-      <h2 data-i18n="supportHeading">Support the project</h2>
-      <p data-i18n="supportText">You can support development with a donation through PayPal. Questions and feedback go to the public GitHub issues page, so do not include personal or health information.</p>
-      <div class="actions">
-        <a class="button" href="https://paypal.me/vocalisapp" data-i18n="fundingPayPalButton">Donate with PayPal</a>
-        <a class="button secondary" href="https://github.com/EndemicMedia/vocalis/issues" data-i18n="contactLink">Open an issue on GitHub</a>
+    <section id="questions" class="band sunk">
+      <div class="wrap">
+        <div class="head">
+          <h2 data-i18n="faqHeading">Questions</h2>
+        </div>
+        <div class="faq">
+          <div class="qa">
+            <h3 data-i18n="faqTypeQ">Can I type instead of speaking?</h3>
+            <p data-i18n="faqTypeA">Yes. Type a few words and choose from sentences in the same way, or have your own words spoken exactly as written.</p>
+          </div>
+          <div class="qa">
+            <h3 data-i18n="faqDeviceQ">Which iPad do I need?</h3>
+            <p data-i18n="faqDeviceA">Vocalis is made for iPad with an M1 chip or newer.</p>
+          </div>
+          <div class="qa">
+            <h3 data-i18n="faqLanguageQ">Which languages does the app speak?</h3>
+            <p data-i18n="faqLanguageA">English and Brazilian Portuguese.</p>
+          </div>
+          <div class="qa">
+            <h3 data-i18n="faqVoiceQ">What voice will I hear?</h3>
+            <p data-i18n="faqVoiceA">One of the voices installed on your iPad. You pick the voice, speed and pitch.</p>
+          </div>
+          <div class="qa">
+            <h3 data-i18n="faqOfflineQ">Does it need the internet?</h3>
+            <p data-i18n="faqOfflineA">Only to download what it needs during setup. After that it works offline.</p>
+          </div>
+          <div class="qa">
+            <h3 data-i18n="faqAudioQ">What happens to my voice recording?</h3>
+            <p data-i18n="faqAudioA">It is turned into text on your iPad and then discarded. It is not uploaded.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="support" class="band">
+      <div class="wrap">
+        <div class="support-panel">
+          <div>
+            <h2 data-i18n="supportHeading">Support the project</h2>
+            <p data-i18n="supportText">Help Vocalis reach more voices with a voluntary donation through PayPal. Ideas and questions are welcome on GitHub, which is public, so leave out personal or health details.</p>
+          </div>
+          <div class="actions">
+            <a class="button" href="https://paypal.me/vocalisapp" data-i18n="fundingPayPalButton">Donate with PayPal</a>
+            <a class="button secondary" href="https://github.com/EndemicMedia/vocalis/issues" data-i18n="contactLink">Open an issue on GitHub</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
-    © <span id="year"></span> Vocalis. <span data-i18n="footerRights">All rights reserved.</span>
+    <div class="wrap footer-inner">
+      <div>
+        <p>© <span id="year"></span> Vocalis. <span data-i18n="footerRights">All rights reserved.</span></p>
+        <p data-i18n="footerNote">Speech and text are processed on your iPad, with no account or tracking. This site sets no cookies. Vocalis is not a medical device.</p>
+      </div>
+      <a class="top-link" href="#page" data-i18n="footerTop">Back to top</a>
+    </div>
   </footer>
 
   <script src="./translations.js"></script>
-  <script type="module">
-    const bundle = window.vocalisTranslations || {};
-    const defaultLanguage = bundle.defaultLanguage || 'en';
-    const supportedLanguages = bundle.supportedLanguages || ['en'];
-    const translations = bundle.translations || { [defaultLanguage]: {} };
-    const detectBrowserLanguage =
-      bundle.detectBrowserLanguage ||
-      ((supported = supportedLanguages, fallback = defaultLanguage) => fallback);
+  <script>
+    // No optional chaining or ?? here, so that the page also works in old Safari.
+    (() => {
+      const bundle = window.vocalisTranslations || {};
+      const defaultLanguage = bundle.defaultLanguage || 'en';
+      const supportedLanguages = bundle.supportedLanguages || ['en'];
+      const translations = bundle.translations || {};
+      const detectBrowserLanguage = bundle.detectBrowserLanguage || (() => defaultLanguage);
+      const fallbackDictionary = translations[defaultLanguage] || {};
 
-    const doc = document;
-    const root = doc.documentElement;
-    const body = doc.body;
-    const themeToggle = doc.getElementById('theme-toggle');
-    const languageSelect = doc.getElementById('language-select');
+      const doc = document;
+      const root = doc.documentElement;
+      const themeToggle = doc.getElementById('theme-toggle');
+      const languageSelect = doc.getElementById('language-select');
+      const themeColorMeta = doc.querySelector('meta[name="theme-color"]');
 
-    let theme = 'light';
-    let hasManualTheme = false;
-    let prefersDarkQuery = null;
-    const fallbackDictionary = translations[defaultLanguage] ?? {};
-    let themeLabels = {
-      light: fallbackDictionary.themeToggleLight ?? 'Switch to Dark Mode',
-      dark: fallbackDictionary.themeToggleDark ?? 'Switch to Light Mode'
-    };
+      let theme = 'light';
+      let hasManualTheme = false;
+      let themeLabels = {
+        light: fallbackDictionary.themeToggleLight || 'Switch to Dark Mode',
+        dark: fallbackDictionary.themeToggleDark || 'Switch to Light Mode'
+      };
 
-    function updateToggleLabel(currentTheme) {
-      if (themeToggle) {
-        themeToggle.textContent = themeLabels[currentTheme];
+      // Storage can be blocked, for example in private browsing. The page then
+      // works without remembering the choice.
+      function readStored(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (error) {
+          return null;
+        }
       }
-    }
 
-    function applyTheme(nextTheme, { persist = false } = {}) {
-      theme = nextTheme;
-      const isDark = nextTheme === 'dark';
-      root.classList.toggle('dark', isDark);
-      body.dataset.theme = nextTheme;
-      root.dataset.theme = nextTheme;
-      root.style.colorScheme = isDark ? 'dark light' : 'light dark';
-      updateToggleLabel(isDark ? 'dark' : 'light');
-      if (persist) {
-        localStorage.setItem('vocalis-theme', nextTheme);
-        hasManualTheme = true;
+      function writeStored(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (error) {}
       }
-    }
 
-    function toggleTheme() {
-      const nextTheme = theme === 'dark' ? 'light' : 'dark';
-      applyTheme(nextTheme, { persist: true });
-    }
+      function updateToggleLabel() {
+        themeToggle.textContent = themeLabels[theme];
+      }
 
-    function initTheme() {
-      if (window.matchMedia) {
-        prefersDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      function applyTheme(nextTheme, persist) {
+        theme = nextTheme;
+        const isDark = nextTheme === 'dark';
+        root.classList.toggle('dark', isDark);
+        doc.body.dataset.theme = nextTheme;
+        root.dataset.theme = nextTheme;
+        root.style.colorScheme = isDark ? 'dark light' : 'light dark';
+        themeColorMeta.setAttribute('content', isDark ? '#0E1020' : '#FAF7F1');
+        updateToggleLabel();
+        if (persist) {
+          writeStored('vocalis-theme', nextTheme);
+          hasManualTheme = true;
+        }
       }
-      const stored = localStorage.getItem('vocalis-theme');
-      if (stored === 'dark' || stored === 'light') {
-        hasManualTheme = true;
-        applyTheme(stored);
-      } else if (prefersDarkQuery) {
-        applyTheme(prefersDarkQuery.matches ? 'dark' : 'light');
-      } else {
-        applyTheme('light');
+
+      function initTheme() {
+        const systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        const stored = readStored('vocalis-theme');
+        if (stored === 'dark' || stored === 'light') {
+          hasManualTheme = true;
+          applyTheme(stored);
+        } else {
+          applyTheme(systemDark && systemDark.matches ? 'dark' : 'light');
+        }
+        if (systemDark) {
+          const follow = event => {
+            if (!hasManualTheme) applyTheme(event.matches ? 'dark' : 'light');
+          };
+          // Safari before 14 only has addListener.
+          if (systemDark.addEventListener) systemDark.addEventListener('change', follow);
+          else if (systemDark.addListener) systemDark.addListener(follow);
+        }
+        themeToggle.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark', true));
       }
-      if (prefersDarkQuery) {
-        prefersDarkQuery.addEventListener('change', event => {
-          if (!hasManualTheme) {
-            applyTheme(event.matches ? 'dark' : 'light');
+
+      function resolveLanguage(language) {
+        const wanted = String(language || '').toLowerCase();
+        return supportedLanguages.find(code => code.toLowerCase() === wanted) || defaultLanguage;
+      }
+
+      function applyTranslations(language) {
+        const resolved = resolveLanguage(language);
+        const dictionary = translations[resolved] || fallbackDictionary;
+        root.lang = resolved;
+        doc.querySelectorAll('[data-i18n]').forEach(element => {
+          const key = element.dataset.i18n;
+          const translation = dictionary[key] || fallbackDictionary[key];
+          if (!translation) return;
+          const attr = element.dataset.i18nAttr;
+          if (attr) {
+            element.setAttribute(attr, translation);
+          } else {
+            element.textContent = translation;
           }
         });
-      }
-    }
-
-    function initThemeToggle() {
-      if (!themeToggle) return;
-      themeToggle.addEventListener('click', toggleTheme);
-    }
-
-    function translateNode(element, dictionary) {
-      const key = element.dataset.i18n;
-      if (!key) return;
-      const attr = element.dataset.i18nAttr;
-      const translation = dictionary[key] ?? fallbackDictionary[key];
-      if (!translation) return;
-      if (attr) {
-        element.setAttribute(attr, translation);
-      } else {
-        element.innerHTML = translation;
-      }
-    }
-
-    function resolveLanguage(language) {
-      if (!language) return defaultLanguage;
-      const match = supportedLanguages.find(code => code.toLowerCase() === language.toLowerCase());
-      return match ?? defaultLanguage;
-    }
-
-    function getStoredLanguage() {
-      try {
-        return localStorage.getItem('vocalis-language');
-      } catch (error) {
-        console.warn('Language preference read failed', error);
-        return null;
-      }
-    }
-
-    function storeLanguage(language) {
-      try {
-        localStorage.setItem('vocalis-language', language);
-      } catch (error) {
-        console.warn('Language preference write failed', error);
-      }
-    }
-
-    function applyTranslations(language) {
-      const resolved = resolveLanguage(language);
-      const dictionary = translations[resolved] ?? fallbackDictionary;
-      doc.documentElement.lang = resolved;
-      doc.querySelectorAll('[data-i18n]').forEach(element => {
-        translateNode(element, dictionary);
-      });
-      themeLabels = {
-        light: dictionary.themeToggleLight ?? fallbackDictionary.themeToggleLight ?? themeLabels.light,
-        dark: dictionary.themeToggleDark ?? fallbackDictionary.themeToggleDark ?? themeLabels.dark
-      };
-      updateToggleLabel(theme === 'dark' ? 'dark' : 'light');
-      if (languageSelect && languageSelect.value !== resolved) {
+        themeLabels = {
+          light: dictionary.themeToggleLight || themeLabels.light,
+          dark: dictionary.themeToggleDark || themeLabels.dark
+        };
+        updateToggleLabel();
         languageSelect.value = resolved;
       }
-    }
 
-    function initLanguage() {
-      const stored = getStoredLanguage();
-      const browserPreferred = detectBrowserLanguage(supportedLanguages, defaultLanguage);
-      const initial = resolveLanguage(stored ?? browserPreferred);
-      applyTranslations(initial);
-      if (languageSelect) {
-        languageSelect.value = initial;
+      function initLanguage() {
+        applyTranslations(readStored('vocalis-language') || detectBrowserLanguage(supportedLanguages, defaultLanguage));
         languageSelect.addEventListener('change', event => {
           const selected = resolveLanguage(event.target.value);
           applyTranslations(selected);
-          storeLanguage(selected);
+          writeStored('vocalis-language', selected);
         });
       }
-    }
 
-    // Earlier versions of this page cached remote images in localStorage.
-    function removeOldImageCache() {
-      try {
-        Object.keys(localStorage)
-          .filter(key => key.startsWith('vocalis-img-'))
-          .forEach(key => localStorage.removeItem(key));
-      } catch (error) {
-        console.warn('Old image cache cleanup failed', error);
+      // Earlier versions of this page cached remote images in localStorage.
+      function removeOldImageCache() {
+        try {
+          Object.keys(localStorage)
+            .filter(key => key.startsWith('vocalis-img-'))
+            .forEach(key => localStorage.removeItem(key));
+        } catch (error) {}
       }
-    }
 
-    function init() {
-      doc.getElementById('year').textContent = new Date().getFullYear();
+      // Everything this script touches is above it in the document.
+      try {
+        doc.getElementById('year').textContent = new Date().getFullYear();
+        initLanguage();
+        initTheme();
+      } finally {
+        root.classList.remove('i18n-wait');
+      }
       removeOldImageCache();
-      initLanguage();
-      initTheme();
-      initThemeToggle();
-    }
-
-    if (doc.readyState === 'loading') {
-      doc.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
+    })();
   </script>
 </body>
 </html>
