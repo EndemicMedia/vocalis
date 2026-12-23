@@ -2,7 +2,7 @@
   <rect width="1200" height="800" fill="#DDD5C5"/>
   <path d="M0 0L1200 800M1200 0L0 800" stroke="#C6BCA8" stroke-width="3"/>
   <rect x="203" y="3" width="794" height="794" fill="#E6DFD1" stroke="#4338CA" stroke-width="4" stroke-dasharray="18 12"/>
-  <rect x="253" y="63" width="694" height="574" fill="#EEE8DC" stroke="#6B4300" stroke-width="4" stroke-dasharray="18 12"/>
+  <rect x="253" y="63" width="694" height="537" fill="#EEE8DC" stroke="#6B4300" stroke-width="4" stroke-dasharray="18 12"/>
   <text x="222" y="44" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="24" font-weight="700" fill="#3730A3">Tablet crop 1:1</text>
   <text x="272" y="104" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="24" font-weight="700" fill="#6B4300">Safe area: faces, hands, iPad</text>
   <text x="600" y="370" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle" font-size="52" font-weight="700" fill="#171A2B">who-professional.jpg</text>

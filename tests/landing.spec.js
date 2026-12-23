@@ -393,6 +393,34 @@ test('placeholders are labelled with the final file name and size', () => {
   }
 });
 
+// Width and height from the first start-of-frame marker of a JPEG.
+function jpegSize(buffer) {
+  for (let offset = 2; offset + 9 < buffer.length; offset += 2 + buffer.readUInt16BE(offset + 2)) {
+    const marker = buffer[offset + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return [buffer.readUInt16BE(offset + 7), buffer.readUInt16BE(offset + 5)];
+    }
+  }
+  return null;
+}
+
+test('real photos match the documented pixel size and weight', () => {
+  const limits = {
+    'hero-conversation': [1600, 1200, 250],
+    'who-communicating': [1200, 800, 140],
+    'who-supporting': [1200, 800, 140],
+    'who-professional': [1200, 800, 140],
+    'og-share': [1200, 630, 250]
+  };
+  for (const [name, [width, height, kilobytes]] of Object.entries(limits)) {
+    const file = path.join(__dirname, '..', 'assets', 'photos', `${name}.jpg`);
+    if (!fs.existsSync(file)) continue;
+    const buffer = fs.readFileSync(file);
+    expect(jpegSize(buffer), name).toEqual([width, height]);
+    expect(buffer.length, name).toBeLessThanOrEqual(kilobytes * 1000);
+  }
+});
+
 test('the share image is only announced once the real file exists', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   const tag = /<meta property="og:image" content="([^"]+)"/.exec(html);
