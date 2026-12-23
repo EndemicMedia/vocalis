@@ -171,8 +171,15 @@ final class AccessibilitySmokeTests: XCTestCase {
   @MainActor
   private func performAudit(of app: XCUIApplication) throws {
     try app.performAccessibilityAudit { issue in
-      issue.auditType == .dynamicType
+      let isExempt =
+        issue.auditType == .dynamicType
         && issue.element?.identifier == Self.dynamicTypeExemptIdentifier
+      if !isExempt {
+        // Name the element, which the failure message alone does not.
+        print("Accessibility issue: \(issue.detailedDescription)")
+        print(issue.element?.debugDescription ?? "no element")
+      }
+      return isExempt
     }
   }
 

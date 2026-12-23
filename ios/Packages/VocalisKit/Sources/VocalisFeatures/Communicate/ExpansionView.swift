@@ -24,6 +24,7 @@ import VocalisDesignSystem
 public struct ExpansionView: View {
   @State private var viewModel: ExpansionViewModel
   @FocusState private var isInputFocused: Bool
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private let strings: ExpansionStrings
   private let screenIdentifier: String?
@@ -69,55 +70,71 @@ public struct ExpansionView: View {
   }
 
   public var body: some View {
-    ViewThatFits(in: .vertical) {
-      content
+    scrollingContent
+      .vocalisBackground(.background)
+      .navigationTitle(Text(verbatim: strings.title))
+      .accessibilityElement(children: .contain)
+      .accessibilityIdentifier(screenIdentifier ?? ExpansionAccessibilityID.screen)
+      .sheet(isPresented: isEditorPresented) {
+        CandidateEditorSheet(
+          text: editorText,
+          errorText: viewModel.editError.map { strings.repositoryErrorText(for: $0) },
+          strings: strings,
+          onSave: { viewModel.commitEdit() },
+          onCancel: { viewModel.cancelEditing() }
+        )
+      }
+      .toolbar {
+        #if os(iOS)
+          ToolbarItemGroup(placement: .keyboard) {
+            Spacer()
+            Button(strings.submitAction) {
+              Task { await submit() }
+            }
+            .disabled(!viewModel.canSubmit)
+          }
+        #endif
+      }
+      .onChange(of: viewModel.stateChangeCount) { _, _ in
+        if let announcement = stateAnnouncement {
+          AccessibilityNotification.Announcement(announcement).post()
+        }
+      }
+      .onChange(of: viewModel.isShowingSaveFeedback) { _, isShowing in
+        if isShowing {
+          AccessibilityNotification.Announcement(strings.saveSavedText).post()
+        }
+      }
+      .onChange(of: viewModel.historyError) { _, error in
+        if error != nil {
+          AccessibilityNotification.Announcement(strings.historyErrorText).post()
+        }
+      }
+  }
+
+  // MARK: Content and input
+
+  /// The screen in a container whose identity never changes with text size.
+  /// `ViewThatFits` swaps its whole subtree when text grows, and the
+  /// accessibility audit then reports the replaced elements as not fully
+  /// supporting Dynamic Type.
+  @ViewBuilder private var scrollingContent: some View {
+    #if os(macOS)
+      // Only the package rendering tests run here, and `ImageRenderer` cannot
+      // draw the contents of a `ScrollView`.
+      ViewThatFits(in: .vertical) {
+        content
+        ScrollView {
+          content
+        }
+      }
+    #else
       ScrollView {
         content
       }
       .scrollBounceBehavior(.basedOnSize)
-    }
-    .vocalisBackground(.background)
-    .navigationTitle(Text(verbatim: strings.title))
-    .accessibilityElement(children: .contain)
-    .accessibilityIdentifier(screenIdentifier ?? ExpansionAccessibilityID.screen)
-    .sheet(isPresented: isEditorPresented) {
-      CandidateEditorSheet(
-        text: editorText,
-        errorText: viewModel.editError.map { strings.repositoryErrorText(for: $0) },
-        strings: strings,
-        onSave: { viewModel.commitEdit() },
-        onCancel: { viewModel.cancelEditing() }
-      )
-    }
-    .toolbar {
-      #if os(iOS)
-        ToolbarItemGroup(placement: .keyboard) {
-          Spacer()
-          Button(strings.submitAction) {
-            Task { await submit() }
-          }
-          .disabled(!viewModel.canSubmit)
-        }
-      #endif
-    }
-    .onChange(of: viewModel.stateChangeCount) { _, _ in
-      if let announcement = stateAnnouncement {
-        AccessibilityNotification.Announcement(announcement).post()
-      }
-    }
-    .onChange(of: viewModel.isShowingSaveFeedback) { _, isShowing in
-      if isShowing {
-        AccessibilityNotification.Announcement(strings.saveSavedText).post()
-      }
-    }
-    .onChange(of: viewModel.historyError) { _, error in
-      if error != nil {
-        AccessibilityNotification.Announcement(strings.historyErrorText).post()
-      }
-    }
+    #endif
   }
-
-  // MARK: Content and input
 
   /// Everything on the screen; it scrolls only when it does not fit.
   private var content: some View {
@@ -156,14 +173,15 @@ public struct ExpansionView: View {
     }
   }
 
+  /// Side by side, or stacked at accessibility text sizes. `AnyLayout` keeps
+  /// each button's identity across the change (see ``scrollingContent``).
   private var actionRow: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: VocalisSpacing.s) {
-        primaryActions
-      }
-      VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-        primaryActions
-      }
+    let layout =
+      dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: VocalisSpacing.s))
+      : AnyLayout(HStackLayout(spacing: VocalisSpacing.s))
+    return layout {
+      primaryActions
     }
   }
 
