@@ -339,8 +339,8 @@ Three levels, and no more: atmosphere, content, controls. A stage replaces all t
 
 ### 3.6 Icons
 
-SF Symbols, always beside a visible name. Two controls have no visible name: More (three dots)
-and the favourite star on a phrase tile in Edit mode. Each has an accessibility label, a value
+SF Symbols, always beside a visible name. One control has no visible name: the favourite star on a
+phrase tile in Edit mode. It has an accessibility label, a value
 where it has a state, and the large content viewer (`accessibilityShowsLargeContentViewer()`
 **[V]**). The first version also left Quiet screen (now "Show less"), Close, and in Compact Pause, Type and
 Urgent as bare icons; an unfamiliar icon with no word is a barrier for the people this app is
@@ -351,7 +351,10 @@ per state that also survives greyscale. Symbol names below are from memory **[U]
 checked in the SF Symbols app in UI0-5: `bubble.left` (Talk), `square.grid.2x2` (Phrases),
 `clock` (History), `slider.horizontal.3` (Settings), `exclamationmark.triangle` (Urgent), `mic`,
 `keyboard`, `stop.fill`, `speaker.wave.2`, `doc.on.doc`, `ellipsis`, `pause.fill`, `play.fill`,
-`lightbulb`, `pin`, `hand.raised`, `square.and.arrow.up`, `magnifyingglass`.
+`lightbulb`, `pin`, `square.and.arrow.up`, `magnifyingglass`. **The speaker mark has one meaning on
+every screen: one tap on this says it out loud.** "I need a moment" has it for that reason (it had a
+hand). For "I say it myself" the mark is the one of Show large instead. No two controls on a screen
+share a symbol unless they do the same thing.
 
 ### 3.7 Haptics
 
@@ -439,11 +442,11 @@ behind keeps updating, and Stop, Urgent and the place switcher stay usable.
 
 | Panel | Opens from | Where it sits | Closes by |
 |---|---|---|---|
-| Options | "Options" beside the status | Under the button, 470 wide. When Vocalis speaks, How I answer, I can't talk now | Picking one, Close, tapping outside, Escape |
-| Why | "Why?" in the status | In zone 2, under the question, in place of the older lines. Zone 3 does not move | "Why?" again, Close, Escape |
+| How you answer | "How you answer" beside the status | Under the button, 470 wide. Who says it, When Vocalis speaks, I can't talk now | Picking one, Close, tapping outside, Escape |
+| Why | "Why?" in the status | At the top of zone 2, in place of the older lines, above the question. Zone 3 does not move | "Why?" again, Close, Escape |
 | Line actions | A line, while "Check a line" is on | Under the line | Tapping the line again, Escape |
 | Catch me up | "Catch me up" at the foot of "What was said" (only if its gate passed) | At the top of the lines, pushing them down | Close, Escape |
-| Phrases panel | "Phrases" in the dock | Grows upward from the button, 600 wide | Speaking one, Close, tapping outside, Escape |
+| Phrases panel | "Say a phrase" in the dock | Grows upward from the button, 600 wide | Speaking one, Close, tapping outside, Escape |
 | Start card | "Start a conversation" | In place of the two start tiles | Start, Cancel |
 | Reply editor | More, Edit on a reply | The reply card itself becomes editable | Save, Cancel |
 | Phrase editor | Add, or Change in Edit mode | A card beside the tiles (400 wide); below them in one column | Save, Close |
@@ -457,7 +460,7 @@ Rules:
   shows "Draft kept" when it opens again.
 - A panel never covers Stop voice, Answer by voice, Urgent or the place switcher.
 - In one-column layouts a panel that would not fit beside its content sits below the content it
-  belongs to, in the scroll, never over it. Only Options and the Phrases panel float.
+  belongs to, in the scroll, never over it. Only How you answer and the Phrases panel float.
 - A panel is solid `surface` (section 3.1). Every panel has a Close button with the word
   "Close". Tapping outside closes only the two floating panels, and never loses words: a draft
   is kept.
@@ -465,8 +468,8 @@ Rules:
   closes. It is not marked modal. Close carries `keyboardShortcut(.cancelAction)` **[V, iOS
   14]**, which is how Escape reaches it (`onExitCommand` does not exist on iPadOS **[V]**), and
   the panel has `accessibilityAction(.escape)` **[V]** for the VoiceOver scrub.
-- **If a floating panel fails on a device.** Options and the Phrases panel are the two
-  panels a system popover could replace (`popover(isPresented:attachmentAnchor:arrowEdge:
+- **If a floating panel fails on a device.** How you answer and the Phrases panel are the
+  two panels a system popover could replace (`popover(isPresented:attachmentAnchor:arrowEdge:
   content:)` **[V]** with `presentationCompactAdaptation(.popover)` **[V, iOS 16.4]**; that
   iPadOS 26 grows a popover out of its glass button by itself is from memory and was not
   searched **[U]**). If UI1-3 or UI7-1 shows that focus, Switch Control or Escape cannot be made
@@ -535,7 +538,7 @@ CanvasState
 | 1 | `select(place)` | No stage | `place` changes; `panel` becomes none; drafts stay in stores |
 | 2 | `select(place)` | A stage is open | Ignored. The switcher is not reachable under a stage |
 | 3 | `open(panel)` | No stage; the panel belongs to the current place | `panel` is replaced |
-| 4 | `open(panel)` | The panel belongs to another place | `place` changes first, then the panel opens (used by "Open Settings" in Options, "Change these phrases" on the Urgent board) |
+| 4 | `open(panel)` | The panel belongs to another place | `place` changes first, then the panel opens (used by "Open Settings" in How you answer, "Change these phrases" on the Urgent board) |
 | 5 | `closePanel()` | - | `panel` becomes none |
 | 6 | `present(urgent)` | Always | `stage` becomes urgent; the stage that was open, if any, is remembered and comes back on close |
 | 7 | `present(showLarge)` | Not first run or app lock | `stage` becomes showLarge |
@@ -585,7 +588,7 @@ Also:
   on screen, and Show large exists for exactly this. The first version claimed every size
   "supported and tested" without having drawn landscape.
 - **The conversation controls by width.** Beside the status in Wide, a row under it in Medium. In
-  Compact: Pause listening, End, and More for the other two. Where a control sits never depends on
+  Compact: Pause, End, and More for the other two. Where a control sits never depends on
   whether the app is speaking.
 - **Keyboard open**: the status takes one line, the dock becomes the text field above the keyboard,
   and the question stays visible above it.
@@ -669,7 +672,7 @@ questions yet.** If an answer is no, this is what changes:
 | 1. Ask how the user answers | A first-run step; Speak or Show large as the first button | Speak is first for everyone; Show large goes back to More |
 | 2. Names | The button is "Answer by voice". **The place is still called "Talk"**, the name the owner approved in `19` | Yes: the place becomes "Conversation" (pt-BR "Conversa"). No: nothing changes here, and pt-BR still needs a word for the place that is not "Falar" |
 | 3. One-tap answers in the first release | The moment "They ask" | That moment shows only "use your own words" |
-| 4. Two wordings first | Two cards and "More ways to say it" | A third card, below the two |
+| 4. Two wordings first | Two cards and "Change how it sounds" | A third card, below the two |
 | 5. Quick waits 3 seconds | Section 6.2.9 | 1 second |
 | 6. End asks once | Section 6.2.3 | End acts at once |
 
@@ -690,6 +693,8 @@ Three rules hold for all of it:
 
 1. **What can be tapped looks like it, and nothing else does.** A button is a capsule, a circle or a
    strongly rounded tile, with a light fill, an outline and a name. Information has none of these.
+   Blue outline with a soft fill means "on" or "open", so it is never on something not yet chosen.
+   A speaker mark means that one tap says it out loud.
    The status has one button, "Why?", and it is drawn like every other button.
 2. **Every sentence says where it comes from.** "They" and "They asked you": heard. "Your words":
    the user's, as heard or typed. "Another way to say it, by Vocalis": written by the app.
@@ -697,7 +702,7 @@ Three rules hold for all of it:
 3. **Zone 3 shows one moment at a time.** Its title never changes. The large line under it says what
    is happening; the line below says what a tap does.
 
-On screen in the moment "Options": 24 buttons, counted in `flow-4-options.html`, against 31 in the
+On screen in the moment "Pick one": 24 buttons, counted in `flow-4-options.html`, against 31 in the
 first version. "They ask" has 20, "Speaking" 16, "Listening" 15. Ten of them are the places,
 Urgent and the dock. None is hidden in the status.
 
@@ -707,7 +712,7 @@ Mockups: any of the flow; `tense.html`, `tense-why.html`, `show-less.html`.
 
 **The status** is one frame: `statusFill`, a 2 pt `statusFrame` line, no shadow, no plates behind the
 shapes. Its height and its columns are fixed, so a longer word moves nothing. Title: "How it is
-going", then "read from the words. It can be wrong".
+going", then "read from everyone's words. It can be wrong".
 
 | Item | Shows | When |
 |---|---|---|
@@ -728,15 +733,16 @@ going", then "read from the words. It can be wrong".
 - "probably" stands beside the label: "Tone, probably" above "Negative". Low confidence is
   "Unclear". Before enough was said, the two readings are one line: "Not enough words yet to read
   tone and style."
-- The readings cover the last words of the conversation, from everyone in it. They do not say whose
-  tone it is, because the app does not know who spoke (`18` section 6.5). The Why panel gives the
+- The readings cover the last words of the conversation, from everyone in it, and the title line says
+  so: "read from everyone's words". "Tone: Negative" alone can be read as "my tone is wrong". They do not
+  name one person, because the app does not know who spoke (`18` section 6.5). The Why panel gives the
   line, and so the speaker's side.
 - **There is no "Waiting" reading.** The question box in zone 2 says it once.
 - A reading changes only at a turn boundary, holds at least 8 seconds, and cross-fades (M22).
 - **Readings cannot be tapped.** "Why?" explains all of them: the line that led to the tone, the
   reason for the style, "Vocalis reads words, not feelings. It can be wrong. It says nothing about
-  you.", "Not helpful" and Close. The panel opens in zone 2, under the question, in place of the
-  older lines. Zone 3 does not move.
+  you.", "Not helpful" and Close. The panel opens at the top of zone 2, next to the
+  status it explains, in place of the older lines; the question stays below it. Zone 3 does not move.
 - The level mark is five bars, sound level only. It changes at most four times a second, and is
   still under Reduce Motion, in Show less, or with "Moving sound level" off (section 7.1).
 - The notice is never shortened to an icon or one word. In narrow windows the frame grows. Its
@@ -754,13 +760,14 @@ going", then "read from the words. It can be wrong".
 |---|---|
 | Pause listening / Resume listening | Stops and starts the microphone. The name says what is paused, since "a pause" is also something people ask for |
 | Show less / Show more | Switches between Simple and Standard. One tap. Replaces Hide and Quiet screen |
-| Options | A panel: "When Vocalis speaks" (section 6.2.9), "How I answer" (Vocalis speaks for me, or I say it myself), "I can't talk now" |
+| How you answer | A panel: "Who says it" (Vocalis speaks for me, or I say it myself), "When Vocalis speaks" (section 6.2.9), "I can't talk now". It was "Options", which said nothing, had the icon of Settings, and read like the options for an answer |
 | End | Asks once (section 6.2.3) |
 
 - They exist only while a conversation runs. On the start screen there is nothing to pause or end.
 - "I can't talk now" takes "Answer by voice" out of the dock, puts Type first, and offers the card
   "I can hear you. I will type." for Show large. The app does not ask why and does not count it.
-- In Medium the four are a row of 56 under the status. In Compact: Pause listening, End and More.
+- In Medium the four are a row of 56 under the status. In Compact: Pause, End and More, the only
+  More outside the cards there.
   Where a full name does not fit in one line, "Pause" is allowed, beside the pause mark.
 - Pause works for anyone who can reach the iPad. While Vocalis speaks, every control keeps its place.
 - While a conversation runs and the user is on another place, a small copy ("Listening" and Pause)
@@ -780,7 +787,7 @@ none --Open a message--> message --Close message--> none
 | `talk-idle` | "What do you need?"; "Talk with someone here" (Start a conversation, See an example); "Answer a message" (Open a message); favourite phrases; the dock (`start.html`) | Start a conversation |
 | `talk-setup` | The first box becomes the start card: who it is with, today's goal, "Tell them Vocalis is listening", one line on when the microphone is on. "You can skip all of this." "For people in the room with you, not for calls." | Start |
 | `talk-listening` | The three zones, in one of the moments of section 6.2.6. Before anything is said, zone 2 says "What people say will appear here." | By moment |
-| `talk-paused` | The zones stay at full contrast. Zone 3: "Listening is paused.", Resume listening, Clear what was said (`paused.html`) | None |
+| `talk-paused` | The zones stay at full contrast. Zone 3: "Listening is paused.", that one can still answer, Resume listening, Clear what was said (`paused.html`) | None |
 | `talk-end-ask` | Zone 3: "End this conversation?", what is deleted, what is saved, and that Pause is the way to stop and read. End conversation, Go back (`end-ask.html`). Listening goes on until the answer | None |
 | `talk-ended` | The summary in parts: what it was about, what was agreed, what you said you would do, still open. An empty part is left out, never guessed. Change summary, Open in History, Start another (`ended.html`) | None |
 | `talk-chat` | Section 6.2.10 | Copy on the second wording |
@@ -799,15 +806,29 @@ none --Open a message--> message --Close message--> none
   `talk-cleared-away`. "Vocalis cleared what it heard while you were away." The user's own lines and
   the summary so far remain. Resume, End. The pause state says beforehand that this will happen.
 - Leaving Talk for another place does not pause.
+- **Answer by voice when nothing is listening** (paused, before a conversation, after it). A tap turns
+  the microphone on for that answer only, until Done, Cancel or silence; then it is off again and the
+  state is what it was. The status says "Listening to you" meanwhile, so a person across the table
+  sees it. The screens say so: "Answer by voice turns the microphone on only until Done." and, on the
+  start screen, "It turns on only when you start a conversation or tap Answer by voice." The first
+  drawing said only "when you start a conversation", with Answer by voice on the same screen. What
+  others say into that turn is treated as in any turn opened by touch. **Owner to confirm** (question
+  21).
 - "Clear what was said" empties zone 2 and the readings, and keeps the conversation open.
 - End with nothing said saves nothing, does not ask, and returns to `talk-idle`.
 
 #### 6.2.4 What was said
 
-- **The question box**, "They asked you", is first: the last question or request in the other
-  person's own words. It is lifted out of the lines, so it is on screen once. Older lines follow
-  under "Before that". Several open questions are numbered in the same box.
-- **When a question closes.** Each way puts it back among the lines, as "They asked":
+- **One order: the order in which it was said.** The question is not lifted to the top. In the first
+  drawing it was, with older lines under "Before that", so the newest sentence came first and the
+  oldest second, and it jumped down the list when it closed.
+- **The question box**, "They asked you", is the last question or request, in the other person's own
+  words, drawn as a box at its place among the lines. It is on screen once. Lines said after it come
+  below it. When it would scroll out of view it stays at the top edge of the zone until it closes (a
+  pinned section header; to be tried in UI2-1), so it is always visible. Several open questions are
+  numbered in one box, at the place of the latest.
+- **When a question closes.** Each way turns the box into a plain line, "They asked", in the
+  same place:
   the user answered (a sentence was spoken, or "I said it" was tapped after Show large); a newer
   question replaced it and the user had not started to answer; or the user tapped **Not for me**.
   "I need a moment" and "Can you say that another way?" do not close it.
@@ -824,16 +845,19 @@ none --Open a message--> message --Close message--> none
   Contrast or Reduce Transparency. When the lines do not fill the zone they start at the top.
 - **Lines are text, not buttons.** Two helpers sit at the foot of the zone, each only if its gate
   passed (`check-a-line.html`):
-  - **Check a line**: while it is on, each line is drawn as a button. A tap opens, under the line:
+  - **Check a line**: while it is on, each line is drawn as a button, still with its label and on its own
+    side, under "Tap a line to see what it might mean, or to say who said it." A tap opens, under the line:
     "What might they mean?" with a plainer wording, up to two readings, "Written by Vocalis. It may
     be wrong." and "Ask them"; and "That was me", "That was them", Copy. Without the gate the helper
     stays, with everything but the meaning. For VoiceOver these are actions on each line at any
     time, so no mode is needed.
   - **Catch me up**: two or three lines on the last minutes, marked the same way, with Close.
-- With recognition that the app marks as weak, the title reads "What was said · may be inaccurate ·
-  not kept". With no recognizer: "Vocalis cannot show what people say on this iPad. Typing and
+- With recognition that the app marks as weak, the title line reads "may be inaccurate ·
+  their words are not kept". With no recognizer: "Vocalis cannot show what people say on this iPad. Typing and
   phrases still work."
-- Nothing in this zone is saved (`18` section 7.3).
+- The title line says "their words are not kept", not "not kept": the user's own lines are saved, unless
+  History is off, and so is the summary (`18` section 7.3). "Not kept" under "A short summary is
+  saved" read as a contradiction.
 - In Compact the zone shows the question and "Show 3 lines", which opens the lines in place.
 
 #### 6.2.5 The dock
@@ -842,7 +866,7 @@ Glass, centred at the bottom, 88 high, buttons 72 high. Always these five, in th
 
 | Button | Does |
 |---|---|
-| Phrases | Opens the panel of section 6.2.11 |
+| Say a phrase | Opens the panel of section 6.2.11. It was "Phrases", the name and icon of the place on the same screen, which does something else: there phrases are kept and changed |
 | I need a moment | Speaks that sentence at one tap (or shows it large, by the user's way of answering). No model. Always here, because the app's own reading of a tense moment is always late |
 | Type | Widens into the text field (M8) with "Show other ways", "Speak as typed" and Stop voice. "Speak as typed" is there whenever there is text, with or without a model |
 | Answer by voice | Starts the user's turn; tap again or "Done" ends it; or hold, by setting. While on: `primary` outline, soft fill, level mark. The name stays |
@@ -854,8 +878,8 @@ Glass, centred at the bottom, 88 high, buttons 72 high. Always these five, in th
 - The dock never moves and nothing covers it, except the keyboard: then the dock is the field,
   directly above it (`message-typing.html`). With a floating, split or hardware keyboard it stays at
   the bottom (UI7-3).
-- In Medium three of the five have the icon above the name. In Compact: I need a moment, Type,
-  Answer by voice, Stop voice, More (Phrases). At accessibility text sizes: Answer by voice, Stop
+- In Medium four of the five have the icon above the name. In Compact all five do, in the same order;
+  there is no More, which had held one thing. At accessibility text sizes: Answer by voice, Stop
   voice, then Pause, More and Urgent (`large-text.html`).
 
 #### 6.2.6 Your answer, moment by moment
@@ -864,23 +888,23 @@ The user is in exactly one moment at a time.
 
 ```text
 listen --question--> theyAsk --one-tap answer--> speaking
-listen | theyAsk --Answer by voice--> hearing --Done or silence--> composing --> options
-listen | theyAsk --Type, Show other ways--> composing --> options      Type, Speak as typed --> speaking
+listen | theyAsk --Answer by voice--> hearing --Done or silence--> composing --> pick
+listen | theyAsk --Type, Show other ways--> composing --> pick      Type, Speak as typed --> speaking
 hearing --nothing heard--> nothingHeard --> hearing | typing           hearing --Cancel--> listen | theyAsk
-options --Speak--> (chosen) --> speaking --end or Stop voice--> after --next line or tap--> listen | theyAsk
-options --Show large--> stage --I said it--> after                     options --Start over--> listen | theyAsk
+pick --Speak--> (chosen) --> speaking --end or Stop voice--> after --next line or tap--> listen | theyAsk
+pick --Show large--> stage --I said it--> after                     pick --Clear answer--> listen | theyAsk
 ```
 
 | Moment | Large line | Second line | Content | Filled |
 |---|---|---|---|---|
 | Listening `talk-listen` | Nothing to answer right now. | You can just listen. When you want to say something, tap Answer by voice or Type first, so Vocalis knows it is you. | - | None |
 | They ask `talk-your-turn` | They asked you a question. | Take your time. Tap an answer and Vocalis says it out loud. | Ready-made answers: Yes. / No. / I don't know. / Can you say that another way? Then "Or use your own words", pointing at the dock | None: no answer is pushed |
-| You answer `talk-capturing` | Vocalis is hearing you. | The people near you can hear you too. | "Your words so far", as they are recognised if the recognizer streams; Done; Cancel | Done |
+| You answer `talk-capturing` | Vocalis is hearing you. | The people near you can hear you too. After Done, you pick what Vocalis says. | "Your words so far", as they are recognised if the recognizer streams; Done; Cancel | Done |
 | Working `talk-transcribing`, `talk-composing` | Your words are ready. | Vocalis is finding another way to say it. | "Your words", complete and speakable; one placeholder; Cancel | None |
-| Options `talk-choosing` | Pick one. Both say what you just said. | Tap Speak and Vocalis says it out loud. | Two wordings (section 6.2.7) | Speak on the second |
+| Pick one `talk-choosing` | Pick one. Both say what you just said. | Tap Speak on the one you want. Vocalis says it out loud. | Two wordings (section 6.2.7) | Speak on the second |
 | Chosen | You picked this one. | Vocalis starts to speak at once. | The picked wording grows, the other fades. **A transition of 0.3 s (M30), not a state**: speech has started and Stop voice is already red | - |
 | Speaking `talk-speaking` | Vocalis is saying this out loud. | To stop it, tap Stop voice, below. | The sentence, large; Show large, "if they cannot hear it" | Stop voice, red |
-| After `talk-said` | Done. Vocalis said it. | It is now your line in What was said. Nothing more to answer. | Say it again; Show large. Stays until the next line or tap | None |
+| After `talk-said` | Done. Vocalis said it. | It is now your line in What was said. To say more, tap Answer by voice or Type. | Say it again; Show large. Stays until the next line or tap | None |
 
 - The heading "Pick one. Both say what you just said." is the answer to the owner's question. With
   one wording it is "Say it like this?"; with three, "Pick one. They all say what you just said.";
@@ -888,7 +912,7 @@ options --Show large--> stage --I said it--> after                     options -
 - A ready-made answer shows exactly what will be spoken. It is spoken only by a tap, in every mode.
   The user can change the words in Phrases; the order and places stay.
 - For "I say it myself": the ready-made answers, "I need a moment" and the cards open Show large, and
-  the second line says so ("Tap Show large to read it out yourself. Vocalis stays silent."). Zone 3
+  the second line says so ("Tap Show large on one, and read it out. Vocalis stays silent."). Zone 3
   suggests Type before Answer by voice, because a person whom others understand is heard the first
   time they speak. Afterwards "I said it" on Show large makes it the user's line; it is optional.
 - With hands-free listening on (`17` section 3), Listening says "Just speak. Vocalis shows your words
@@ -918,7 +942,9 @@ Cancel and words of status after 2 s.
   never about the user.
 - A card has the sentence in `communication` and, below it, Speak, Copy and More. For "I say it
   myself", Show large takes the place of Speak and Speak goes to More.
-- The second wording has the filled button and the 2.5 pt `primary` outline. If it did not pass the
+- The second wording has the filled button. **Neither card has an outline**: the first drawing gave the
+  second one the blue outline that means "on" everywhere else, so it looked already picked. Only the
+  picked card gets it (M30). If the second wording did not pass the
   check that it says the same thing, it is not shown, and nothing is filled.
 - Speak is enabled the moment the card exists, before any note arrives (`18` section 7.2).
 - Copy puts the exact text on the pasteboard, on this iPad only (`UIPasteboard.OptionsKey
@@ -926,11 +952,13 @@ Cancel and words of status after 2 s.
   card stays; VoiceOver hears "Copied". It never speaks and never sends.
 - More is a system menu: Edit, Save as phrase, Show large (or Speak), Share…. Edit turns the card
   into a text field with Save and Cancel; its title becomes "Changed by you".
-- **More ways to say it** opens a row in its own place: Softer, Firmer, Shorter, Clearer
-  (`options-more-ways.html`). A tap changes the second wording; the user's own words never change.
+- **Change how it sounds** opens a row in its own place: "Make the second one" Softer, Firmer, Shorter,
+  Clearer, and Close (`options-more-ways.html`). It was "More ways to say it", next to "More", "Another
+  way to say it" and, in Message, "Show other ways". A tap changes the second wording; the user's own words never change.
   No version adds an apology, a reason or a promise the user did not make. `18` section 5.4 has these
   at one tap; here they take two.
-- **Start over** empties the zone and returns to the question.
+- **Clear answer** empties the zone and returns to the question. It was "Start over", which can be read
+  as starting the conversation over.
 
 #### 6.2.8 One line of help
 
@@ -952,7 +980,7 @@ The tip of `18` section 5.3, much smaller. Mockup: `tense.html`.
 
 #### 6.2.9 When Vocalis speaks
 
-Choose, Quick and Live are named by what they do, in Options. The old names stay in Settings and in
+Choose, Quick and Live are named by what they do, in How you answer. The old names stay in Settings and in
 the code. The v2 drawings of Quick and Live are **not redrawn**; this text replaces their wording.
 
 | Row | One sentence | Was |
@@ -986,14 +1014,16 @@ Was "Chat"; the owner used that word for the live conversation. Mockups: `messag
 `message-dark.html`, `message-copied.html`, `message-typing.html`. The microphone is on only while
 Dictate runs.
 
-- Zone 1 is "How this message sounds": Tone, Style, "Microphone off. Nothing is sent.", "Why?".
+- Zone 1 is "How their message sounds", since the user's own draft is on screen too: Tone, Style, "Microphone off. Nothing is sent.", "Why?".
   Beside it: Paste next message, Close message.
 - Zone 2 is "Their message": the text, then "They asked you two things", numbered, in its own words.
   Before anything is pasted: "Copy a message in your chat app, then tap Paste", with the system
   Paste button.
 - Zone 3 is the same as in a conversation, with **Copy** first and filled on the second wording. After
   the tap: "Copied. Now paste it in your chat app." "It stays on this iPad. Vocalis sends nothing."
-- The dock is Dictate, the field, Show other ways, Stop voice. "Speak as typed" is not here: the
+- While the user writes, the dock is Dictate, the field, Show other ways, Stop voice. **While the
+  wordings are shown** it is Dictate, Change your words, Stop voice: the field is closed, so the user's
+  words are on screen once, on their card. "Change your words" opens the field with them in it. "Speak as typed" is not here: the
   first card has the typed words and a Speak button.
 - With the keyboard open the status is one line, zone 2 shows only the questions with "Show all of
   it", and zone 3 "Write it your way."
@@ -1006,7 +1036,7 @@ Dictate runs.
 #### 6.2.11 Phrases panel
 
 Mockup: v2 `talk-ready-panel.html`, for the layout; not redrawn. A solid panel that grows upward from
-"Phrases" in the dock. Sentences that need no model.
+"Say a phrase" in the dock. Sentences that need no model.
 
 - **One set, two kinds of group**: the user's Favourites first, then the ready groups of `18` section
   5.3 with plain names: Slow it down, I need time, Set a limit, Leaving, That came out wrong, Help.
@@ -1072,11 +1102,11 @@ canvas is the same, and these parts are absent, not disabled:
 |---|---|
 | "Start a conversation" and "Open a message" on `talk-idle` | "Your answer" across the canvas: "Tap one and Vocalis says it out loud.", ready-made answers and favourite phrases (`no-model.html`) |
 | The readings, "Why?", the conversation controls | The status has one item: "Not listening. Vocalis can speak for you. It cannot follow a conversation yet." On an iPad that can run a model, "Add the AI model" is beside it |
-| "More ways to say it", "Show other ways" | Nothing. The field has "Speak as typed" only, filled |
+| "Change how it sounds", "Show other ways" | Nothing. The field has "Speak as typed" only, filled |
 | Zone 2 | Nothing |
 | Answer by voice | Nothing, unless a recognizer runs without a model (`18`, tier D after the core): then the button and the "Your words" card come back, and nothing else |
 
-Phrases, I need a moment, Type, Stop voice, Urgent, Copy, Show large and History are unchanged.
+Say a phrase, I need a moment, Type, Stop voice, Urgent, Copy, Show large and History are unchanged.
 
 ### 6.3 Urgent
 
@@ -1270,7 +1300,7 @@ rows across sections.
 Menus in the app, all system `Menu`s: More on a reply (Edit, Save as phrase, Show large,
 Share…); More on a history sentence (Save as phrase, Show large, Delete); More on a
 conversation (Rename, Delete conversation); language in the phrase editor; voice in Settings;
-"More" in the dock in Compact and at large text (what does not fit, section 6.2.5). Every menu item is also a VoiceOver
+"More" beside the status in Compact and in the dock at large text (what does not fit, sections 6.2.2 and 6.2.5). Every menu item is also a VoiceOver
 action on its row.
 
 Sheets and dialogs that exist today and go away: `CandidateEditorSheet` (now in the card);
@@ -1338,13 +1368,13 @@ is that glass is solid.
 | ID | Change | What moves | Token | Under RM |
 |---|---|---|---|---|
 | M1 | Place to place | The lens slides to the new item (`place-lens`). Old content fades out in 0.12 s; new content fades in and rises 8 pt | `morph` for the lens, `standard` for content | Lens jumps; content cross-fades |
-| M2 | "Options" to its panel | The button's shape grows into the panel (`mode`); rows fade in after 0.1 s; canvas dims 10% | `morph` | Panel fades in at full size |
-| M3 | "Why?" to its panel | The older lines in zone 2 fade out and the panel fades in where they were. The status, the question and zone 3 do not move | `standard` | Swap |
+| M2 | "How you answer" to its panel | The button's shape grows into the panel (`mode`); rows fade in after 0.1 s; canvas dims 10% | `morph` | Panel fades in at full size |
+| M3 | "Why?" to its panel | The older lines in zone 2 fade out and the panel fades in where they were. The question may move to make room; the status and zone 3 do not | `standard` | Swap |
 | M4 | One moment to the next in "Your answer" | The old content fades out in 0.12 s, the new fades in. The title and the zone stay still. A help line arrives with its moment, not after it | `standard` | Swap |
 | M5 | Replies arrive | "Your words" is already there. Each other card replaces its placeholder with a fade, 40 ms apart | `standard` | All fade together |
 | M6 | A reply into its editor | The card grows to fit the field; buttons become Save and Cancel | `standard` | Cross-fade |
 | M7 | Copy | The copy symbol becomes a check mark (`contentTransition(.symbolEffect(.replace))` **[V, iOS 17]**); the label becomes "Copied" | `quick` | Swap, no effect |
-| M8 | Type to the text field | The Type button widens into the field (`dock-type`); Phrases, I need a moment and Answer by voice give way to it, Show other ways and Speak as typed; Stop voice stays. The keyboard uses the system's own curve | `morph` | Cross-fade |
+| M8 | Type to the text field | The Type button widens into the field (`dock-type`); Say a phrase, I need a moment and Answer by voice give way to it, Show other ways and Speak as typed; Stop voice stays. The keyboard uses the system's own curve | `morph` | Cross-fade |
 | M9 | Answer by voice, capturing | The button gets its `primary` outline and soft fill; the level mark follows the sound | `quick` | The same; the mark is still |
 | M10 | Speaking starts and ends | Stop voice becomes solid; the first item of the status cross-fades; outside Talk the capsule rises 16 pt and fades in | `quick`, `standard` | Fades |
 | M11 | Quick countdown | The ring empties in real time; the number changes with `contentTransition(.numericText(countsDown:))` **[V, iOS 16]** | Linear, real time | The ring is replaced by a bar that steps twice a second; the number swaps |
@@ -1363,7 +1393,7 @@ is that glass is solid.
 | M24 | Keyboard opens | The status goes to its one-line form | `standard` | Jump |
 | M25 | Live is on | The level mark; nothing else. No pulsing dot | - | The mark is still |
 | M28 | Phrases panel opens | The dock button grows upward into the panel (`ready`); the tiles fade in; canvas dims 10% | `morph` | Panel fades in at full size |
-| M29 | A question arrives, and closes | It fades in as the box at the top of zone 2; on closing it fades out there and in among the lines | `standard` | Swap |
+| M29 | A question arrives, and closes | It fades in as a box, as the newest line; on closing the box fades to a plain line in the same place | `standard` | Swap |
 | M26 | Window resize, rotation, text size | No animation of ours. Parts keep their identity, so nothing reloads | - | - |
 | M27 | Focus ring | Appears on the focused control | `quick` | Appears |
 | M30 | A wording is picked (`flow-5-chosen.html`) | Its card grows toward the size of the Speaking moment while the other fades. Speech has already started and Stop voice is already red, so nothing waits for the motion | `standard` | The Speaking moment appears at once |
@@ -1387,7 +1417,7 @@ shortcuts only.
 | Tap | Everything | - | - |
 | Hold | Talk, only if the user chose "Hold to talk" | Captures while held | Default is tap to start, tap to end |
 | Long press | A reply, a history sentence, a phrase tile | Opens the same menu as More | The More button; in Phrases, Edit |
-| Tap outside | Options and the Phrases panel only | Closes; a draft is kept | Close; Escape |
+| Tap outside | How you answer and the Phrases panel only | Closes; a draft is kept | Close; Escape |
 | Swipe down | A floating panel, Show large | Closes | Close; Escape. Not on the Urgent board, where a stray swipe must not close it |
 | Swipe from the leading edge | A conversation or a Settings section in one column | Back | The Back button |
 | Drag a sentence out | A reply card, a history sentence (after the core) | Drops the text in another app | Copy; Share… |
@@ -1523,7 +1553,7 @@ that every pair of states still differs (UI2-3).
 - The same thing is always in the same place and has the same name in every state.
 - Plain words, short sentences, no metaphors, no percentages, no jargon ("model" is the only
   technical word, always as "AI model").
-- Nothing has to be remembered from one screen for another: the question stays pinned; the
+- Nothing has to be remembered from one screen for another: the question stays in view; the
   user's own words stay on their card; a draft is kept.
 - Show less reduces what is shown without changing where things are.
 - Nothing times out. Nothing closes by itself.
@@ -1564,8 +1594,8 @@ app in `18`.
   screen more than once (two Speak buttons, two Copy buttons), each gets a second spoken
   name with `accessibilityInputLabels(_:)` **[V, iOS 14]**: "Speak my words", "Speak the other
   one"; and "Stop" for Stop voice.
-- More and the favourite star, which have no visible name, have the input labels "More" and
-  "Favourite".
+- The favourite star, which has no visible name, has the input label "Favourite". Each More gets a
+  second name, as Speak does: "More for my words", "More for the other one".
 - Voice Control listens with the microphone while the app does too. Whether iPadOS lets both
   run, and whether a spoken command is captioned as a line of the conversation, is **[U]** and
   is the same kind of risk as VoiceOver's voice (section 9.1). It is tested in UI7-2.
@@ -1793,12 +1823,12 @@ and its tests green. Steps that carry a step of `19` or `18` say so.
 | ID | What | Done when | Where | Deps | Size |
 |---|---|---|---|---|---|
 | UI2-1 | Talk layout with typed input and a scripted store: the three zones, the moments, wordings, dock. Carries U2 and the layout of CA2-2 | Layout tests at the eight sizes; the scripted flow of `storyboard.html` passes moment by moment, and the frames of zones, dock and controls are equal in all of them; at most one filled button in every state (a debug counter, asserted in tests); reading order as section 6.2.1; the table from phases to moments as a Linux test | CI, Linux | UI1-2, UI0-3 | L |
-| UI2-2 | Reply cards: Speak, Copy, More, inline editor, "More ways to say it", ready-made answers, I need a moment, How I answer. Carries U3 and CA2-4 | Through an injected pasteboard service: the text written equals the card's text exactly and the local-only option is passed (the system pasteboard does not report an item's options, and a test that reads it raises the paste prompt); "Copied" shown and announced; nothing spoken; E2E-04b passes with no sheet. One paste into Notes on a device | CI, Device | UI2-1 | M |
+| UI2-2 | Reply cards: Speak, Copy, More, inline editor, "Change how it sounds", ready-made answers, I need a moment, How you answer. Carries U3 and CA2-4 | Through an injected pasteboard service: the text written equals the card's text exactly and the local-only option is passed (the system pasteboard does not report an item's options, and a test that reads it raises the paste prompt); "Copied" shown and announced; nothing spoken; E2E-04b passes with no sheet. One paste into Notes on a device | CI, Device | UI2-1 | M |
 | UI2-3 | Status, Why, Show less; `ReadingGlyph` for every state; atmosphere | Greyscale screenshot: every pair of states of a reading differs; the status is one accessibility element with no button trait, and "Why?" is the only button in it; its height is the same for every word; no reading uses `statusError` | CI | UI2-1 | M |
 | UI2-4 | Conversation controls and the conversation states with fakes: start card, example, pause, clear, End and its question, summary in parts; session capsule. UI of CA3-1 and CA2-5 | The indicator is present in every state where the fake says analysis runs, on every place; leaving the app pauses; nothing restarts by itself | CI | UI2-1 | M |
 | UI2-5 | Every state of section 6.2.13 from `TalkStateCard` | One UI test per identifier, driven by launch keys; each state has a next action; typing and Urgent work in each | CI | UI2-1 | M |
 | UI2-6 | Message. UI of CA2-3 | E2E-13 with the message given by a launch key: see what was asked, reply, copy; no microphone request; Stop is in the dock. The system Paste button itself is tapped on a device: whether a UI test can press it is **[U]** | CI, Device | UI2-2 | M |
-| UI2-7 | Options, the countdown, the Live card, behind build flags. Carries U9 | Cancel and Stop hittable in every state; with `assistiveTechnologyRunning` set in the settings value the countdown does not start (a test cannot turn VoiceOver on); a touch and a key each stop it; no Quick or Live row in a build without the flag | CI, Device for the key | UI2-1, R3 for real use | M |
+| UI2-7 | How you answer, the countdown, the Live card, behind build flags. Carries U9 | Cancel and Stop hittable in every state; with `assistiveTechnologyRunning` set in the settings value the countdown does not start (a test cannot turn VoiceOver on); a touch and a key each stop it; no Quick or Live row in a build without the flag | CI, Device for the key | UI2-1, R3 for real use | M |
 | UI2-8 | Show large and the Phrases panel, with the notice, the support card and "People I can contact" | Opens from a reply, a sentence and the capsule; Close and Stop hittable at the largest text; a "Show to the other person" tile opens Show large and speaks nothing; the screen stays awake (Device) | CI, Device | UI1-3, CA2-6, CA2-5 | M |
 | UI2-9 | Sound that nobody hears: `talk-voice-none`, `talk-route-private`, `talk-volume-low`; the screen awake while listening | Fake speech service reports each case and the state appears with Show large; thresholds and the real route on a device with headphones | CI, Device | UI2-1 | S |
 
@@ -2026,7 +2056,7 @@ Each has a recommendation, and the mockups follow it.
    when VoiceOver is running.
 8. **Is "Show large" the right name for the full-screen sentence?** Yes; `18` called the same
    thing "I will say it". One name for both uses.
-9. **Should "When Vocalis speaks" be hidden in Options until Quick or Live has passed its gate?** Yes. A chooser
+9. **Should "When Vocalis speaks" be hidden in How you answer until Quick or Live has passed its gate?** Yes. A chooser
    with one choice is noise.
 10. **Are the keyboard shortcuts of section 9.3 acceptable?** They are a first set; UI1-6 checks
     them against iPadOS.
@@ -2057,6 +2087,11 @@ Each has a recommendation, and the mockups follow it.
     of the place and the ready-made answers.
 20. **Lines of the conversation as plain text, with "Check a line" to act on one?** Yes. It costs one
     tap for a rare action and keeps principle 11 without a mark on every line.
+21. **May "Answer by voice" turn the microphone on while listening is paused, for that answer only?**
+    Recommended: yes, and the status says "Listening to you" while it does. Otherwise a person who
+    paused to read must resume listening to everyone in order to answer. If no: the button is absent
+    while paused, and Type and the phrases stay. The other person was told that listening is paused, so
+    H11 should see this too.
 
 Still open from `19` and assumed here as recommended there: the app asks about reading the
 conversation at first start (step 4); the summary is off in an export each time; the countdown
@@ -2074,9 +2109,9 @@ text spilling out of a button, frame or zone.
 | File | Shows | Size |
 |---|---|---|
 | `storyboard.html`, `storyboard-dark.html` | The whole flow on one sheet, seven steps, with a key | 1570 x 2444 |
-| `flow-1-listening` to `flow-7-after`, each also `-dark` | Listening; They ask; You answer by voice; Options; Chosen (a transition); Speaking; After | 1210 x 834 |
+| `flow-1-listening` to `flow-7-after`, each also `-dark` | Listening; They ask; You answer by voice; Pick one; Chosen (a transition); Speaking; After | 1210 x 834 |
 | `tense.html`, `-dark`, `-contrast` | A tense moment: one line of help, the same places | 1210 x 834 |
-| `tense-why.html` | "Why?" open, under the question | 1210 x 834 |
+| `tense-why.html` | "Why?" open, above the question | 1210 x 834 |
 | `message.html`, `-dark`, `message-copied.html`, `message-typing.html` | Message (was Chat): wordings, copied, with the keyboard | 1210 x 834 |
 | `options-say-myself.html`, `options-more-ways.html` | Show large first; Softer, Firmer, Shorter, Clearer | 1210 x 834 |
 | `nothing-heard.html`, `paused.html`, `show-less.html`, `check-a-line.html` | Other states of a conversation | 1210 x 834 |
@@ -2087,7 +2122,7 @@ text spilling out of a button, frame or zone.
 | `large-text.html` | The largest text size | 834 x 1210 |
 | `urgent.html`, `first-run-answer.html` | It does not call anyone; the new first-run step | 1210 x 834 |
 
-Not redrawn: the start card, Options, the Phrases panel, the countdown, Live, most states of section
+Not redrawn: the start card, How you answer, the Phrases panel, the countdown, Live, most states of section
 6.2.13, "I can't talk now", the example, Show large with "I said it", landscape at the largest text,
 Compact with wordings, pt-BR. **No user has seen v3.** The test script of `21` section 10 can be used
 with these files as they are.
@@ -2269,7 +2304,7 @@ built, and no user was asked.
 |---|---|---|---|
 | 1 | Readings on white plates, like the round buttons, each tappable; "Why?" and "Hide" in the same row | One grey frame with a title, text and shapes only; one button, "Why?", drawn as a button; the controls in their own group outside it (6.2.2, principle 11) | Owner; X1, CUT-1, CUT-2 |
 | 2 | Six zones of equal weight, all steps of a conversation at once | Three titled zones in a fixed order and a dock; "Your answer" shows one moment at a time and says what a tap does (6.2.1, 6.2.6) | Owner; X2, GAP-4 |
-| 3 | Three cards, "Your words", "Suggested", "Softer", with nothing to say they are one sentence | "Pick one. Both say what you just said."; two cards, each with its source; the rest under "More ways to say it" (6.2.7) | Owner; CUT-4, CUT-5 |
+| 3 | Three cards, "Your words", "Suggested", "Softer", with nothing to say they are one sentence | "Pick one. Both say what you just said."; two cards, each with its source; the rest under a button (6.2.7) | Owner; CUT-4, CUT-5 |
 | 4 | "Talk", "Speak" and the place "Talk"; "Stop"; "Chat"; "Quiet" | "Answer by voice", "Speak", "Stop voice", "Message", "Show less". The place is still "Talk" | X4, X6, X15, X16 |
 | 5 | Asked and stuck: an empty zone | Ready-made answers, and "I need a moment" always in the dock | X5, GAP-2, GAP-11 |
 | 6 | The app always speaks for the user | "How do you want to answer?" sets the first button | X3, GAP-1. Owner to decide |
@@ -2284,3 +2319,33 @@ built, and no user was asked.
 
 Taken from `21` and not decided here: My points (GAP-12), whether Urgent may call. Not solved: with
 three or more people everyone else is still "They" (X21); "Not for me" is the only help.
+
+### 18.1 First-look test of these mockups (2026-12-23)
+
+One reviewer, not a user, looked at the screenshots before reading any document and wrote down what
+each part seemed to be. The status, the three titled areas and the ready-made answers were understood
+at first sight. These were not:
+
+| # | Seen at first look | Now |
+|---|---|---|
+| 1 | The question was on top and older lines below it, "Before that": newest, then oldest, then newer. After answering, it jumped down | The order in which it was said; the box stays at its place (6.2.4) |
+| 2 | The second wording had the blue outline that means "on" elsewhere: already picked? | No outline until it is picked (6.2.7) |
+| 3 | "Pick one", but tapping a card did nothing that the screen explained | "Tap Speak on the one you want" |
+| 4 | "Phrases" twice on one screen, same name and icon, two results | "Say a phrase" in the dock (6.2.5) |
+| 5 | "Options" had the icon of Settings, and "options" is also what the wordings are | "How you answer", with its own icon (6.2.2) |
+| 6 | "More ways to say it", "Another way to say it", "Show other ways" and three bare dots | "Change how it sounds"; "Make the second one ..."; More has its name (6.2.7) |
+| 7 | "Tone: Negative": mine or theirs? | "read from everyone's words"; in Message "How their message sounds" (6.2.2, 6.2.10) |
+| 8 | "Not kept" beside "A short summary is saved", and "Your own lines are saved" at End | "their words are not kept" (6.2.4) |
+| 9 | Does "I need a moment" speak, or pause the app? | The speaker mark, with one meaning everywhere (3.6) |
+| 10 | Does "Done" already say it out loud? | "After Done, you pick what Vocalis says." |
+| 11 | "Start over": the answer or the conversation? | "Clear answer" |
+| 12 | In Message the user's words were in the field and on the card, with two buttons for other wordings | The field closes while the wordings are shown (6.2.10) |
+| 13 | "Turns on only when you start a conversation", with "Answer by voice" on the same screen; the same while paused | Both screens say it; the rule is in 6.2.3; question 21 |
+| 14 | "Check a line": check it for what? The labels and the user's own line were gone | The line above says what a tap gives; labels and sides stay (6.2.4) |
+| 15 | Two "More" in the narrow window | One (6.2.2, 6.2.5) |
+
+Seen and not changed, to be asked in UI7-5: "Stop voice" beside "Answer by voice" (whose voice?);
+"Your answer" as the title over "End this conversation?" and "Listening is paused."; "Can you say that
+another way?" is for the other person and could be taken as an order to Vocalis; "Answer by voice" on
+the start screen and after the end, where nobody has asked anything; "Not for me" could mean "I do not
+like this".

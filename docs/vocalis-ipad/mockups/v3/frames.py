@@ -14,7 +14,7 @@ OTHER = "Friday does not work for me. I did say that before."
 L1 = [("They", "Good morning. Thanks for coming."),
       ("You, spoken by Vocalis", "Good morning."),
       ("They", "We need to move your appointment. The doctor is away on Monday.")]
-AFTER = L1[1:] + [("They asked", ASKED), ("You, spoken by Vocalis", OTHER)]
+AFTER = L1 + [("They asked", ASKED), ("You, spoken by Vocalis", OTHER)]
 
 
 def flow(theme_tone=("Neutral", ""), hearing="listening"):
@@ -36,18 +36,18 @@ LISTEN = answer("Nothing to answer right now.",
 TURN = answer("They asked you a question.", "Take your time. Tap an answer and Vocalis says it out loud.",
               ready(), OWNWAY)
 HEARING_YOU = answer(
-  "Vocalis is hearing you.", "The people near you can hear you too.",
+  "Vocalis is hearing you.", "The people near you can hear you too. After Done, you pick what Vocalis says.",
   f'<div class="sent" style="min-height:170px;padding:18px 22px"><div class="s"><b style="color:var(--tx)">Your words so far</b></div>'
   f'<div style="font:400 30px/40px Inter;letter-spacing:-.02em;margin-top:8px">{HEARD}'
   f'<span style="display:inline-block;width:3px;height:30px;background:var(--pr);margin-left:5px;vertical-align:-5px"></span></div></div>',
   f'<div class="row"><span class="b pri s72 gr">{ic("check", 28)}Done</span><span class="b s72" style="width:180px">Cancel</span></div>')
-FOOT = (f'<div class="row"><span class="b">{ic("plus", 22)}More ways to say it</span><span class="sp"></span>'
-        f'<span class="b">{ic("undo", 22)}Start over</span></div>')
+FOOT = (f'<div class="row"><span class="b">{ic("pencil", 22)}Change how it sounds</span><span class="sp"></span>'
+        f'<span class="b">{ic("x", 22)}Clear answer</span></div>')
 
 
 def pick(own="speak", foot=FOOT):
-  how = ("Tap Speak and Vocalis says it out loud." if own == "speak"
-         else "Tap Show large to read it out yourself. Vocalis stays silent.")
+  how = ("Tap Speak on the one you want. Vocalis says it out loud." if own == "speak"
+         else "Tap Show large on one, and read it out. Vocalis stays silent.")
   return answer("Pick one. Both say what you just said.", how,
                 sentence("Your words", "may sound sharp to them", OWN, own=own)
                 + sentence("Another way to say it, by Vocalis", "sounds clear and polite", OTHER, best=True, own=own), foot)
@@ -71,24 +71,24 @@ SPEAKING = answer(
   f'<div class="row"><span class="b">{ic("expand", 22)}Show large</span>'
   f'<span class="s" style="color:var(--tx)">if they cannot hear it</span></div>')
 SAID_IT = answer(
-  "Done. Vocalis said it.", "It is now your line in What was said. Nothing more to answer.",
+  "Done. Vocalis said it.", "It is now your line in What was said. To say more, tap <b>Answer by voice</b> or <b>Type</b>.",
   f'<div class="row" style="gap:10px"><span class="b">{ic("speak", 22)}Say it again</span>'
   f'<span class="b">{ic("expand", 22)}Show large</span></div>')
 
 FLOW = [
   ("1-listening", "Listening", "Nobody has asked anything. The answer area says so, and no button is filled.",
    screen(flow(), said(L1), LISTEN, dock())),
-  ("2-they-ask", "They ask", "The question moves into its own box. Ready-made answers appear: one tap speaks.",
+  ("2-they-ask", "They ask", "The question gets a box, where it was said. One tap speaks an answer.",
    screen(flow(), said(L1, asked(ASKED)), TURN, dock())),
   ("3-you-answer", "You answer by voice", "Only your words, Done and Cancel. The status says who is being heard.",
    screen(flow(hearing="you"), said(L1, asked(ASKED)), HEARING_YOU, dock(voice="on"))),
-  ("4-options", "Options", "One sentence, two wordings. Yours first, then one written by Vocalis.",
+  ("4-options", "Pick one", "One sentence, two wordings. Yours first, then one written by Vocalis.",
    screen(flow(), said(L1, asked(ASKED)), pick(), dock())),
   ("5-chosen", "Chosen", "In between, about a third of a second: the picked wording grows, the other leaves.",
    screen(flow(hearing="speaking"), said(L1, asked(ASKED, button=False)), chosen(), dock(speaking=True))),
   ("6-speaking", "Speaking", "The sentence and one red button. Nothing else to read or choose.",
    screen(flow(hearing="speaking"), said(L1, asked(ASKED, button=False)), SPEAKING, dock(speaking=True))),
-  ("7-after", "After", "Your line joins the conversation, the question closes, the area is free again.",
+  ("7-after", "After", "Your line joins under the question. The box closes and nothing else moves.",
    screen(flow(), said(AFTER), SAID_IT, dock())),
 ]
 for name, title, _, body in FLOW:
@@ -114,6 +114,7 @@ def board(theme):
   key = [("How it is going", "A frame with flat text. Information only. Its one button is Why?"),
          ("What was said", "Theirs on the left, yours on the right in blue. Only what was really said."),
          ("Your answer", "The blue area. The large line says what is happening and what a tap does."),
+         ("A speaker mark", "One tap says it out loud."),
          ("A pill with an outline", "You can tap it. Information never looks like this."),
          ("The bottom bar", "The same five buttons, in the same places, in every step.")]
   rows = "".join(f'<div style="margin-top:16px"><div style="font:700 19px/25px Inter">{a}</div>'
@@ -151,7 +152,7 @@ WHY = f"""<section class="status" aria-label="Why" style="flex:none;gap:12px">
 <div class="s" style="color:var(--tx)">Vocalis reads words, not feelings. It can be wrong. It says nothing about you.</div>
 <div><span class="b s44">Not helpful</span></div></section>"""
 SCREENS["tense-why"] = (
-  "Why?: one button explains all the readings. It opens under the question; the answer area does not move", W, H, "",
+  "Why?: one button explains all the readings. It opens above the question; the answer area does not move", W, H, "",
   screen(status(tone=("Negative", "probably"), why_open=True) + controls(), said([], asked(TENSE_Q), extra=WHY), TENSE, dock()))
 
 # ---------------------------------------------------------------- Message (was Chat)
@@ -173,6 +174,13 @@ def msg_dock(text=MOWN, button="Show other ways", width=410):
           f'<span class="b gl s72 dim">{ic("stop", 28)}Stop voice</span></div></div>')
 
 
+def msg_pick_dock():
+  """While the wordings are shown the words are on their card, once: the field is closed."""
+  return (f'<div class="dockw"><div class="dock g"><span class="b gl s72">{ic("mic", 28)}Dictate</span>'
+          f'<span class="b gl s72">{ic("keyboard", 28)}Change your words</span><span class="vr"></span>'
+          f'<span class="b gl s72 dim">{ic("stop", 28)}Stop voice</span></div></div>')
+
+
 MSG_ZONE = f"""<section class="zone them" aria-label="Their message"><div class="zt"><h2 class="h2">Their message</h2><span class="s">not kept</span></div>
 <div class="cap">{MSG}</div>
 {asked("", "They asked you two things", button=False, multiple='<div class="t">1. “Are you still OK to help on Saturday?”</div><div class="t" style="margin-top:8px">2. “Can you bring the big table?”</div><div class="s" style="color:var(--tx);margin-top:8px">They want an answer today.</div>')}</section>"""
@@ -186,8 +194,8 @@ def message(copied=False):
     best = best.replace(f'{ic("copy")}Copy', f'{ic("check")}Copied')
   z3 = answer(now, how, sentence("Your words", "short", MOWN, copy_first=True)
               + best,
-              f'<div class="row"><span class="b">{ic("plus", 22)}More ways to say it</span></div>')
-  return screen(status("message", ("Positive", "probably"), "Casual", message=True) + msg_controls(), MSG_ZONE, z3, msg_dock())
+              FOOT)
+  return screen(status("message", ("Positive", "probably"), "Casual", message=True) + msg_controls(), MSG_ZONE, z3, msg_pick_dock())
 
 
 SCREENS["message"] = ("Message (was Chat): pick a wording and copy it", W, H, "", message())
@@ -202,8 +210,8 @@ def keyboard():
           f'<div><i style="flex:1">.?123</i><i style="flex:6">space</i><i style="flex:1">return</i></div></div>')
 
 
-strip = (f'<section class="status" aria-label="How this message sounds" style="flex:none;padding:6px 8px 6px 16px"><div class="row" style="gap:18px">'
-         f'<h2 class="h2">How this message sounds</h2><div class="val">{ic("g-positive", 24)}Positive<span class="q">probably</span></div>'
+strip = (f'<section class="status" aria-label="How their message sounds" style="flex:none;padding:6px 8px 6px 16px"><div class="row" style="gap:18px">'
+         f'<h2 class="h2">How their message sounds</h2><div class="val">{ic("g-positive", 24)}Positive<span class="q">probably</span></div>'
          f'<div class="val">{ic("g-casual", 24)}Casual</div><span class="sp"></span><span class="b s44">Why?</span></div></section>')
 SCREENS["message-typing"] = (
   "Message with the keyboard open: the question and what you write stay in view", W, H, "",
@@ -218,12 +226,12 @@ SCREENS["message-typing"] = (
 # ---------------------------------------------------------------- Variants of the moments
 
 SCREENS["options-say-myself"] = (
-  "Options, for someone who answers “I say it myself”: Show large comes first", W, H, "",
-  screen(flow(), said(L1, asked(ASKED)), pick(own="show"), dock()))
-MORE = ('<div><div class="row" style="gap:8px">' + "".join(f'<span class="b gr">{x}</span>' for x in ["Softer", "Firmer", "Shorter", "Clearer"])
-        + f'<span class="b lk">Close</span></div></div>')
+  "Pick one, for someone who answers “I say it myself”: Show large comes first", W, H, "",
+  screen(flow(), said(L1, asked(ASKED)), pick(own="show"), dock(own="show")))
+MORE = ('<div><div style="padding:0 4px 8px"><b class="h3">Make the second one</b></div><div class="row" style="gap:8px">' + "".join(f'<span class="b gr">{x}</span>' for x in ["Softer", "Firmer", "Shorter", "Clearer"])
+        + f'<span class="b">{ic("x", 20)}Close</span></div></div>')
 SCREENS["options-more-ways"] = (
-  "Options, More ways to say it opened: a tap changes the second wording only", W, H, "",
+  "Pick one, Change how it sounds opened: a tap changes the second wording only", W, H, "",
   screen(flow(), said(L1, asked(ASKED)), pick(foot=MORE), dock()))
 SCREENS["nothing-heard"] = (
   "Nothing heard after Answer by voice", W, H, "",
@@ -234,7 +242,7 @@ SCREENS["nothing-heard"] = (
 SCREENS["paused"] = (
   "Paused: everything stays readable", W, H, "",
   screen(status("paused") + controls(paused=True), said(L1, asked(ASKED)), answer(
-    "Listening is paused.", "What was said stays here to read. You can still type, or use phrases.",
+    "Listening is paused.", "What was said stays here to read. You can still answer. <b>Answer by voice</b> turns the microphone on only until Done.",
     f'<div class="row" style="gap:12px"><span class="b s72 gr">{ic("play", 26)}Resume listening</span>'
     f'<span class="b s72 gr">Clear what was said</span></div>'), dock()))
 SCREENS["end-ask"] = (
@@ -271,7 +279,7 @@ def portrait(z3, lines, ask=ASKED):
 
 
 SCREENS["portrait-they-ask"] = ("Portrait, They ask: the same three areas, one under the other", 834, 1210, "", portrait(TURN, L1[1:]))
-SCREENS["portrait-options"] = ("Portrait, Options", 834, 1210, "", portrait(pick(), L1[2:]))
+SCREENS["portrait-options"] = ("Portrait, Pick one", 834, 1210, "", portrait(pick(), L1[2:]))
 
 
 def compact(z3):
@@ -280,11 +288,11 @@ def compact(z3):
          f'<div class="row" style="gap:12px"><div class="val" style="font-size:18px;gap:5px">{ic("g-neutral", 22)}Neutral</div>'
          f'<div class="val" style="font-size:18px;gap:5px">{ic("g-formal", 22)}Formal</div></div></section>'
          f'<div class="col" style="gap:8px;justify-content:space-between">{urgent_small()}<span class="b s48" style="width:68px;padding:0">Why?</span></div></div>')
-  ctl = (f'<div class="row" style="gap:8px;flex:none"><span class="b s48 gr">{ic("pause", 20)}Pause listening</span>'
-         f'<span class="b s48">{ic("x", 20)}End</span><span class="b s48 ico" title="More: Show less, Options">{ic("more")}</span></div>')
+  ctl = (f'<div class="row" style="gap:8px;flex:none"><span class="b s48 gr">{ic("pause", 20)}Pause</span>'
+         f'<span class="b s48 gr">{ic("x", 20)}End</span><span class="b s48 gr">{ic("more")}More</span></div>')
   dk = (f'<div class="dock g" style="min-height:72px;border-radius:36px;padding:6px;gap:5px;flex:none">'
         + "".join(f'<span class="b gl stk gr" style="height:62px;padding:0 2px;font-size:13px;line-height:15px;white-space:normal;border-radius:20px;text-align:center">{ic(i, 22)}{t}</span>'
-                  for i, t in [("hand", "I need a moment"), ("keyboard", "Type"), ("mic", "Answer by voice"), ("stop", "Stop voice"), ("more", "More")]) + '</div>')
+                  for i, t in [("tiles", "Say a phrase"), ("speak", "I need a moment"), ("keyboard", "Type"), ("mic", "Answer by voice"), ("stop", "Stop voice")]) + '</div>')
   return f"""<main class="ct" style="left:10px;right:10px;top:10px;bottom:10px;gap:8px">{bar}{ctl}
 <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px">
 <section class="zone them" style="padding:10px 12px 12px;border-radius:22px;gap:8px;flex:none"><div class="row"><h2 class="h3 gr">What was said</h2><span class="b s44">Show 3 lines</span></div>
@@ -346,7 +354,7 @@ OFF = (f'<section class="status" aria-label="Status"><div class="bd2"><div class
        '<div class="s" style="color:var(--tx)">{}</div></div></div></section>')
 SCREENS["start"] = (
   "Start: nothing is running yet", W, H, "", f"""{rail("Talk")}
-<main class="ct" style="gap:14px"><div class="top">{OFF.format("The microphone is off. It turns on only when you start a conversation.")}</div>
+<main class="ct" style="gap:14px"><div class="top">{OFF.format("The microphone is off. It turns on only when you start a conversation or tap Answer by voice.")}</div>
 <div style="padding:8px 6px 0"><div class="h0">What do you need?</div></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:none">
 <section class="zone them"><h2 class="now">Talk with someone here</h2><div class="how" style="margin:0">Vocalis shows what was said, how it is going, and helps with your answer.</div>
@@ -397,9 +405,18 @@ SCREENS["large-text"] = (
 <span class="b" style="{BTN}">{ic("speak", 48)}Yes.</span><span class="b" style="{BTN}">{ic("speak", 48)}No.</span></section></div>
 {big_bottom()}</main>""")
 
+
+
+def check(who, text):
+  """A line while "Check a line" is on: a button, still with its label and on its own side."""
+  mine = who.startswith("You")
+  pos = "align-self:flex-end;border-bottom-right-radius:6px;background:var(--you)" if mine else "align-self:stretch"
+  return (f'<span class="b" style="height:auto;white-space:normal;flex-direction:column;align-items:flex-start;gap:0;border-radius:24px;'
+          f'padding:9px 18px 11px;font:400 19px/25px Inter;flex:none;{pos}"><span class="s">{who}</span>{text}</span>')
+
+
 SCREENS["check-a-line"] = (
   "Listening, with the two gated helpers for what was said; Check a line is on", W, H, "",
-  screen(flow(), said([], extra="""<div class="s" style="color:var(--tx)">Tap a line to check it.</div>""" + "".join(
-    f'<span class="b" style="height:auto;min-height:56px;white-space:normal;justify-content:flex-start;border-radius:26px;padding:12px 18px;font:400 19px/25px Inter;flex:none">{t}</span>'
-    for t in ["Good morning. Thanks for coming.", "We need to move your appointment. The doctor is away on Monday."]),
+  screen(flow(), said([], extra='<div class="s" style="color:var(--tx)">Tap a line to see what it might mean, or to say who said it.</div>'
+                      + "".join(check(*line) for line in L1),
     foot='<div class="row" style="gap:8px"><span class="b s48 gr">Catch me up</span><span class="b on s48 gr">Check a line</span></div>'), LISTEN, dock()))

@@ -120,8 +120,9 @@ def status(hearing="listening", tone=("Neutral", ""), style="Formal", why_open=F
     rest = item("Tone", *tone) + item("Style", style) + why
   else:
     rest = '<div class="it"><div class="s" style="color:var(--tx)">Not enough words yet<br>to read tone and style.</div></div>'
-  note = "" if simple else "read from the words. It can be wrong"
-  name = "How this message sounds" if message else "How it is going"
+  words = "the words" if message else "everyone’s words"
+  note = "" if simple else f"read from {words}. It can be wrong"
+  name = "How their message sounds" if message else "How it is going"
   return (f'<section class="status" aria-label="{name}" style="min-height:130px;{style_css}"><div class="hd"><h2 class="h2">{name}</h2>'
           f'<span class="s">{note}</span></div><div class="bd2">{first}{rest}</div></section>')
 
@@ -135,7 +136,7 @@ def controls(paused=False, ending=False, horizontal=False, less=False):
   return (f'<div class="ctl g" aria-label="Conversation controls">'
           f'<span class="{size}" style="{w}">{ic(pause[0], 24)}{pause[1]}</span>'
           f'<span class="{size}" style="{w}">{ic("quiet", 24)}{"Show more" if less else "Show less"}</span>'
-          f'<span class="{size}" style="{w}">{ic("sliders", 24)}Options</span>'
+          f'<span class="{size}" style="{w}">{ic("bubbleyou", 24)}How you answer</span>'
           f'<span class="{end}" style="{w}">{ic("x", 24)}<span>End</span></span></div>')
 
 
@@ -146,18 +147,17 @@ def asked(text, note="They asked you", button=True, multiple=None):
           f'<span class="row gr" style="gap:8px">{ic("bubbleq", 22)}<b class="h3">{note}</b></span>{no}</div>{body}</section>')
 
 
-def said(lines, ask="", title="What was said", note="not kept", extra="", foot=""):
-  """Zone 2. Theirs on the leading side, yours on the trailing side in the colour of zone 3."""
+def said(lines, ask="", title="What was said", note="their words are not kept", extra="", foot=""):
+  """Zone 2. Theirs on the leading side, yours on the trailing side in the colour of zone 3.
+  In the order it was said: the question box is the last line, not lifted to the top."""
   out = ""
   for who, text in lines:
     if who.startswith("You"):
       out += f'<div class="me"><div class="s">{who}</div><div class="cap">{text}</div></div>'
     else:
       out += f'<div style="max-width:92%"><div class="s">{who}</div><div class="cap">{text}</div></div>'
-  if ask and out:
-    out = '<h3 class="s b6" style="padding-top:2px">Before that</h3>' + out
   return (f'<section class="zone them" aria-label="{title}"><div class="zt"><h2 class="h2">{title}</h2>'
-          f'<span class="s">{note}</span></div>{ask}{extra}<div class="stream">{out}</div>{foot}</section>')
+          f'<span class="s">{note}</span></div>{extra}<div class="stream">{out}{ask}</div>{foot}</section>')
 
 
 def answer(now, how="", body="", foot="", style=""):
@@ -176,11 +176,10 @@ def sentence(tag, note, text, best=False, own="speak", more=True, compact=False,
   first = f'<span class="b{" pri" if best and not copy_first else ""}{s}" style="min-width:140px">{ic(icon)}{name}</span>'
   copy = f'<span class="b{" pri" if best and copy_first else ""}{s}"{" style=min-width:140px" if copy_first else ""}>{ic("copy")}Copy</span>'
   acts = (copy + first) if copy_first else (first + copy)
-  dots = f'<span class="b ico{s}" title="More">{ic("more")}</span>' if more else ""
-  edge = "box-shadow:inset 0 0 0 2.500px var(--pr)" if best else ""
+  dots = f'<span class="b{s}">{ic("more")}More</span>' if more else ""
   return (f'<div style="flex:none"><div class="row" style="gap:8px;align-items:baseline;padding:0 4px 7px"><h3 class="h3">{tag}</h3>'
           f'<span class="sp"></span><span class="s" style="color:var(--tx)">{note}</span></div>'
-          f'<article class="sent" style="{edge}"><div class="t">{text}</div>'
+          f'<article class="sent"><div class="t">{text}</div>'
           f'<div class="row" style="gap:8px">{acts}<span class="sp"></span>{dots}</div></article></div>')
 
 
@@ -189,22 +188,24 @@ def sub(title, note=""):
   return f'<div class="row" style="gap:8px;align-items:baseline;padding:2px 4px 0"><b class="h3">{title}</b>{n}</div>'
 
 
-def dock(voice="ready", speaking=False, width=None):
-  """The same five buttons in the same places in every moment."""
+def dock(voice="ready", speaking=False, width=None, own="speak"):
+  """The same five buttons in the same places in every moment.
+  The mark on "I need a moment" says what a tap does: speaks it, or shows it large."""
+  mark = "speak" if own == "speak" else "expand"
   stop = (f'<span class="b redf s72">{ic("stop", 28)}Stop voice</span>' if speaking
           else f'<span class="b gl s72 dim">{ic("stop", 28)}Stop voice</span>')
   mic = level((12, 28, 18, 32, 14)) if voice == "on" else ic("mic", 28)
   v = "b on s72" if voice == "on" else "b gl s72"
   small = width == "medium"
-  moment = (f'<span class="b gl stk s72" style="width:104px;font-size:14px;line-height:16px;white-space:normal;text-align:center">{ic("hand", 24)}I need a moment</span>'
-            if small else f'<span class="b gl s72">{ic("hand", 28)}I need a moment</span>')
+  moment = (f'<span class="b gl stk s72" style="width:104px;font-size:14px;line-height:16px;white-space:normal;text-align:center">{ic(mark, 24)}I need a moment</span>'
+            if small else f'<span class="b gl s72">{ic(mark, 28)}I need a moment</span>')
   typ = (f'<span class="b gl stk s72" style="width:76px;font-size:14px">{ic("keyboard", 26)}Type</span>'
          if small else f'<span class="b gl s72">{ic("keyboard", 28)}Type</span>')
   if small:
     stop = (stop.replace(" s72", " stk s72").replace(ic("stop", 28), ic("stop", 24))
             .replace('">', '" style="width:92px;font-size:14px">', 1))
   return (f'<div class="dockw"><div class="dock g" aria-label="Always here">'
-          f'<span class="b gl stk s72" style="width:84px;font-size:14px">{ic("tiles", 26)}Phrases</span>{moment}'
+          f'<span class="b gl stk s72" style="width:96px;font-size:14px;line-height:15px;white-space:normal;text-align:center">{ic("tiles", 24)}Say a phrase</span>{moment}'
           f'<span class="vr"></span>{typ}'
           f'<span class="{v}">{mic}<span>Answer by voice</span></span>'
           f'<span class="vr"></span>{stop}</div></div>')
