@@ -1085,3 +1085,7 @@ This supersedes earlier scope and priority wherever they conflict. In the owner'
 > communicate better and also add features like if we're using like a chat, we should be able to easily
 > copy the things we talk into the chat so they can send it online as well. We need to really dive deep
 > into all the features that we can extend from this basic core functionality and vision
+- Export: from the history/conversation browser, the user can export a full conversation as PDF or
+  Markdown (user-initiated, through the share sheet). Partner content follows decision 8 (summary only).
+- UI: the owner finds the left sidebar and its buttons poorly defined; review the app's usability and
+  record redesign notes (19-ui-redesign-notes.md).
