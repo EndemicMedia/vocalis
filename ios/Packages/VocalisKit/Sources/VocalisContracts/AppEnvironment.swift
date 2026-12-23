@@ -46,7 +46,8 @@ public struct AppEnvironment: Sendable {
   /// services passed explicitly first, then any wired services in property
   /// order (phrase, history, settings, TTS, voice catalog, history recording,
   /// LLM, expansion, guardrail, candidate saving, profile, context preset,
-  /// vocabulary, feedback, urgent phrase, onboarding, model manager).
+  /// vocabulary, feedback, urgent phrase, onboarding, model manager,
+  /// conversation).
   ///
   /// The composition root and tests audit this list against ``runMode``; see
   /// ``disallowedServices``.
@@ -115,6 +116,10 @@ public struct AppEnvironment: Sendable {
   /// `nil`.
   public let modelManager: (any ModelManager)?
 
+  /// Conversation records of the history store, or `nil` when unwired. The
+  /// same instance as ``historyRepository`` in a wired environment.
+  public let conversationRepository: (any ConversationRepository)?
+
   /// Creates an environment for `runMode` that wires `services` plus any
   /// repositories passed here.
   ///
@@ -139,7 +144,8 @@ public struct AppEnvironment: Sendable {
     feedbackStore: (any PersonalizationFeedbackStore)? = nil,
     urgentPhraseProvider: (any UrgentPhraseProvider)? = nil,
     onboardingStateStore: (any OnboardingStateStore)? = nil,
-    modelManager: (any ModelManager)? = nil
+    modelManager: (any ModelManager)? = nil,
+    conversationRepository: (any ConversationRepository)? = nil
   ) {
     self.runMode = runMode
     var wired = services
@@ -194,6 +200,9 @@ public struct AppEnvironment: Sendable {
     if let modelManager {
       wired.append(modelManager)
     }
+    if let conversationRepository {
+      wired.append(conversationRepository)
+    }
     self.services = wired
     self.phraseRepository = phraseRepository
     self.historyRepository = historyRepository
@@ -212,6 +221,7 @@ public struct AppEnvironment: Sendable {
     self.urgentPhraseProvider = urgentPhraseProvider
     self.onboardingStateStore = onboardingStateStore
     self.modelManager = modelManager
+    self.conversationRepository = conversationRepository
   }
 
   /// `true` when every service is a fake and the app must not touch real

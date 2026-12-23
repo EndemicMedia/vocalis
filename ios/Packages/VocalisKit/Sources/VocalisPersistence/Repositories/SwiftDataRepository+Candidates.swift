@@ -37,9 +37,12 @@ extension SwiftDataRepository {
         inputText: draft.inputText,
         modelMetadata: draft.modelMetadata,
         isUserAuthored: draft.isUserAuthored,
-        styleName: draft.styleName
+        styleName: draft.styleName,
+        conversationID: draft.conversationID,
+        speaker: draft.speaker,
+        heardText: draft.heardText
       )
-      context.insert(VocalisSchemaV2.HistoryRecord(entry: entry))
+      context.insert(VocalisSchemaV3.HistoryRecord(entry: entry))
       context.insert(
         VocalisSchemaV2.ExpansionActivityRecord(
           activity: ExpansionActivity(

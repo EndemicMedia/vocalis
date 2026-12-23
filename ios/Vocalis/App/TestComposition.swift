@@ -53,7 +53,8 @@ enum TestComposition {
       feedbackStore: feedback,
       urgentPhraseProvider: FakeUrgentPhraseProvider(),
       // Completed, so existing UI flows never start in onboarding.
-      onboardingStateStore: FakeOnboardingStateStore(state: FakeOnboardingStateStore.completed)
+      onboardingStateStore: FakeOnboardingStateStore(state: FakeOnboardingStateStore.completed),
+      conversationRepository: historyRepository
     )
   }
 }

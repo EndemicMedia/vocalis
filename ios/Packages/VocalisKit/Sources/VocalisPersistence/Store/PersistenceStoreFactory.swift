@@ -5,14 +5,12 @@ import VocalisContracts
 /// Opens the local store (`ModelContainer`) for this build (V2-T03, V4-T09).
 ///
 /// `VocalisContracts` owns the `DataSchemaVersion` numbering; this target
-/// owns the version it currently writes, ``currentSchemaVersion`` (v2 since
-/// V4-T09).
+/// owns the version it currently writes, ``currentSchemaVersion`` (v3).
 /// Opening a store means:
 ///
 /// 1. Create/open the SwiftData container at ``currentSchema`` with
 ///    ``VocalisMigrationPlan``. A fresh store starts empty at v2; an older
-///    store migrates forward through the plan's stages (v1 to v2 is one
-///    lightweight stage).
+///    store migrates forward through the plan's lightweight stages.
 /// 2. Read the schema version stamp in the store. No stamp means a fresh
 ///    store, so stamp it with ``currentSchemaVersion`` in a single save.
 ///    A stamp equal to ``currentSchemaVersion`` is left as is, which makes
@@ -32,15 +30,15 @@ import VocalisContracts
 /// `storageFailure` (in-memory), because the stamp cannot be read before the
 /// container opens.
 public enum PersistenceStoreFactory {
-  /// The schema version this build writes: v2, the V4 expansion schema.
-  public static let currentSchemaVersion: DataSchemaVersion = .initial.next
+  /// The schema version this build writes: v3, the conversation schema.
+  public static let currentSchemaVersion: DataSchemaVersion = .initial.next.next
 
   /// SwiftData schema of ``currentSchemaVersion``, with the plan below.
   public static var currentSchema: Schema {
-    Schema(versionedSchema: VocalisSchemaV2.self)
+    Schema(versionedSchema: VocalisSchemaV3.self)
   }
 
-  /// Creates an in-memory store at v2, stamped and ready for tests.
+  /// Creates an in-memory store at v3, stamped and ready for tests.
   ///
   /// - Throws: `RepositoryError/storageFailure` if the in-memory container
   ///   or its version stamp cannot be created.

@@ -113,7 +113,7 @@ func storedPhraseCount(in container: ModelContainer) throws -> Int {
 /// History rows as contract snapshots, newest first.
 func storedHistoryEntries(in container: ModelContainer) throws -> [HistoryEntry] {
   let context = ModelContext(container)
-  let records = try context.fetch(FetchDescriptor<VocalisSchemaV2.HistoryRecord>())
+  let records = try context.fetch(FetchDescriptor<VocalisSchemaV3.HistoryRecord>())
   return records.compactMap(\.historyEntry).sorted(by: HistoryEntry.precedesInList)
 }
 
@@ -125,7 +125,7 @@ func storedHistoryTexts(in container: ModelContainer) throws -> [String] {
 
 /// Number of history rows, including damaged ones.
 func storedHistoryCount(in container: ModelContainer) throws -> Int {
-  try ModelContext(container).fetchCount(FetchDescriptor<VocalisSchemaV2.HistoryRecord>())
+  try ModelContext(container).fetchCount(FetchDescriptor<VocalisSchemaV3.HistoryRecord>())
 }
 
 /// The settings row as a contract snapshot, or `nil` when no row is stored.

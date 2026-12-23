@@ -22,7 +22,7 @@ import VocalisContracts
 /// Scripting ``FakeRepositoryOperation/settingsRead`` on the injected
 /// settings fake also fails appends, because the append reads the switch
 /// from that fake on every call.
-public actor FakeHistoryRepository: HistoryRepository {
+public actor FakeHistoryRepository: HistoryRepository, ConversationRepository {
   /// Always ``ServiceOrigin/fake``.
   public nonisolated var origin: ServiceOrigin { .fake }
 
@@ -31,6 +31,7 @@ public actor FakeHistoryRepository: HistoryRepository {
 
   private let settingsRepository: any SettingsRepository
   private var storage: [HistoryEntry]
+  private var conversationStorage: [UUID: Conversation]
   private var now: Date
   private let timeStep: TimeInterval
   private var entryCounter: UInt64 = 0
@@ -52,12 +53,18 @@ public actor FakeHistoryRepository: HistoryRepository {
     entries: [HistoryEntry] = UITestLocalDataConfiguration.current.historySeed,
     retentionLimit: Int = HistoryEntry.defaultRetentionLimit,
     startDate: Date = LocalDataFixtures.referenceDate,
-    timeStep: TimeInterval = 1
+    timeStep: TimeInterval = 1,
+    conversations: [Conversation] = []
   ) {
     self.settingsRepository = settings
     self.historyRetentionLimit = max(1, retentionLimit)
     self.storage = UITestLocalDataConfiguration.current.load(
       [HistoryEntry].self, fileName: UITestLocalDataConfiguration.historyFileName, seed: entries)
+    var records: [UUID: Conversation] = [:]
+    for conversation in conversations {
+      records[conversation.id] = conversation
+    }
+    self.conversationStorage = records
     self.now = startDate
     self.timeStep = timeStep
   }
@@ -126,11 +133,19 @@ public actor FakeHistoryRepository: HistoryRepository {
       inputText: draft.inputText,
       modelMetadata: draft.modelMetadata,
       isUserAuthored: draft.isUserAuthored,
-      styleName: draft.styleName
+      styleName: draft.styleName,
+      conversationID: draft.conversationID,
+      speaker: draft.speaker,
+      heardText: draft.heardText
     )
-    storage = Array(
-      ([entry] + storage).sorted(by: HistoryEntry.precedesInList)
-        .prefix(historyRetentionLimit))
+    let ordered = ([entry] + storage).sorted(by: HistoryEntry.precedesInList)
+    storage = Array(ordered.prefix(historyRetentionLimit))
+    let kept = Set(storage.compactMap(\.conversationID))
+    for dropped in ordered.dropFirst(historyRetentionLimit) {
+      if let id = dropped.conversationID, !kept.contains(id) {
+        conversationStorage[id] = nil
+      }
+    }
     persist()
     return .recorded(entry)
   }
@@ -147,6 +162,36 @@ public actor FakeHistoryRepository: HistoryRepository {
   public func clearHistory() async throws(RepositoryError) {
     try await behavior.prepare(.historyClear)
     storage.removeAll()
+    conversationStorage.removeAll()
+    persist()
+  }
+
+  public func conversations() async throws(RepositoryError) -> [Conversation] {
+    try await behavior.prepare(.historyList)
+    return conversationStorage.values.sorted(by: Conversation.precedesInList)
+  }
+
+  @discardableResult
+  public func saveConversation(_ conversation: Conversation) async throws(RepositoryError)
+    -> ConversationSaveResult
+  {
+    try await behavior.prepare(.historyAppend)
+    try conversation.validate()
+    guard try await settingsRepository.isHistoryEnabled() else {
+      return .historyDisabled
+    }
+    conversationStorage[conversation.id] = conversation
+    return .saved
+  }
+
+  public func deleteConversation(id: UUID) async throws(RepositoryError) {
+    try await behavior.prepare(.historyDelete)
+    let hadRecord = conversationStorage.removeValue(forKey: id) != nil
+    let before = storage.count
+    storage.removeAll { $0.conversationID == id }
+    guard hadRecord || storage.count != before else {
+      throw .notFound(id: id)
+    }
     persist()
   }
 
