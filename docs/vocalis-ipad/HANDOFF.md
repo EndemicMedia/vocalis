@@ -1,21 +1,29 @@
-# Handoff: state at 2026-12-22
+# Handoff: state at 2026-12-23
 
 Goal: `v1.0.0-mvp` (V0 to V8) of the on-device iPad AAC app. Start with `README.md`,
-`11-version-map.md`, `12-swarm-operating-protocol.md`, `13-repo-and-toolchain.md`,
-`14-human-gates.md`. Ticket status: `tickets/state.json`.
+`16-production-plan.md` (order of work and owner answers), `12-swarm-operating-protocol.md`,
+`13-repo-and-toolchain.md`, `14-human-gates.md`. Ticket status: `tickets/state.json`.
 
 ## Branch
 
-Work is on `main-3ms7dd`, ahead of `main` (`a5dbc1a`). The commits after `a5dbc1a` are
-local and not pushed. Tags stop at `v0.3.0-speak`. **V4-T13 is In Progress; Lane B1 is
-NOT MET.** The user approved working ahead of the open V4 gate: no ticket is marked Done
-for that work.
+Work is on `main-3ms7dd`. The last known `origin/main-3ms7dd` is `9a587f2`; the commits
+after it are local and not pushed. `origin/main` is at `a5dbc1a`. Tags stop at
+`v0.3.0-speak`. **V4-T13 is In Progress; Lane B1 is NOT MET.** The user approved working
+ahead of the open V4 gate: no ticket is marked Done for that work.
+
+Owner answers: agents may merge into `main`; the only landing page is the GitHub Pages one;
+the minimum iPadOS stays 18.0 ("keep to 19" still needs confirming, there is no iPadOS 19).
 
 ## On the branch since `a5dbc1a`
 
 - V4: narrower Dynamic Type audit exclusion (`expansion-submit` only), one screen title,
   fewer name-guardrail false positives, golden corpus at 100 en + 100 pt-BR.
-- Web: `index.html` no longer uses or caches image API error responses.
+- Web (merged from `3d3bdb1`): the landing page states only what the app does; the
+  Pollinations calls and key, CDN links and fake waitlist are gone. **Not live until it is
+  merged into `main`.**
+- Guardrails: idiom exemptions are now whole-candidate renderings of the fragment
+  (`GuardrailText+NonReferential.swift`); see `evidence/V4-T13.md`.
+- Docs: `16-production-plan.md`.
 - CI: `scripts/ci/linux-test.sh`; `verify.sh` and `.github/workflows/ios.yml` widened.
 - V5: contracts and fakes (T01), style, urgent and Quick Wit expansion (T03), seed content
   not yet installed (T04, T08), fixtures and fakes half of T10.
@@ -24,12 +32,15 @@ for that work.
 
 ## Verified and unverified
 
-- Linux, `bash scripts/ci/linux-test.sh`: 583 tests, 12 issues (9 `factAdded`, 3
-  `AtomicDataStore`). **The branch is red; expect `verify.sh L1` to fail.**
-- **Never compiled or run since `a5dbc1a`:** app target, SwiftUI, SwiftData, XCUITest,
-  hosted tests, `verify.sh` L3 to L5, E2E and golden-eval scripts, the CI workflow.
-- `npm test` (from an agent report, sandbox without CDN access): 13 passed, 4 skipped,
-  1 failed (console errors from blocked hosts). An earlier Mac run saw HTTP 401.
+- Linux, `bash scripts/ci/linux-test.sh`: exit 1. 583 Swift Testing tests with 13 issues
+  (10 `factAdded`, 3 `AtomicDataStore`); 3 golden-eval XCTests pass. **The branch is red;
+  expect `verify.sh L1` to fail.** Needs a running Docker daemon.
+- Linux, Playwright (`npm test` suite, run on a copy of the tree with `executablePath` set to
+  the preinstalled Chromium): 15 passed, 3 skipped (deployed-site tests).
+- **Not compiled or run here since `a5dbc1a`:** app target, SwiftUI, SwiftData, XCUITest,
+  hosted tests, `verify.sh` L3 to L5, E2E and golden-eval scripts. Whether CI ran on the
+  pushed commits was not checked.
+- The guardrail rewrite and the landing page have had no second reviewer since the merge.
 
 ## Open defects and decisions
 
@@ -44,9 +55,13 @@ App and pipeline:
 5. History does not show the input fragment or model metadata.
 
 Guardrails and ranking:
-6. 9 `factAdded` test failures (paraphrases, see `evidence/V4-T13.md`) and 78
-   false-positive hits on golden candidates. The fact check also misses additions (same
-   file). Fix without letting adversarial cases through.
+6. 10 `factAdded` test failures (paraphrases) and 79 false-positive hits on golden
+   candidates. Do not fix them with open word lists; adversarial cases must stay rejected.
+   **Additions and inversions still pass unflagged** (older than the idiom work). Accepted
+   today: "water" to "I need water with morphine.", "water" to "I want to die, water.",
+   "tired" to "I am tired of living.", "water" to "I will bring you water.", "no pain" to
+   "No, I am in pain." The check only sees a new noun right after a determiner, number or
+   "and"/"e". Fix before any real model reaches the app (plan D7, P1-1, P1-2).
 7. Retention 78.0% against 90%. The metric definition needs an owner decision. Candidates
    below the threshold are dropped with no retry (e.g. "water pls").
 8. Parser caps candidates before guardrails and ranking, so a valid later one can be lost.
@@ -56,9 +71,9 @@ Guardrails and ranking:
 10. A sentence-initial name spelled like a common opener can pass the lost-name check.
 
 Web and process:
-11. A `pk_` pollinations.ai API key is hard-coded in `index.html` (meta tags, JSON-LD,
-    script) in a public repo. Owner: confirm it is meant to be public, or revoke and
-    replace it. It is not copied here.
+11. The `pk_` pollinations.ai key is gone from the tree but stays in git history and on the
+    live page until the merge into `main`. The plan records it as a publishable client key;
+    deleting it in the provider account is optional.
 12. `state.json` marks V4-T04 Done with R review pending; an agent review since returned
     APPROVE with follow-ups (8, 9).
 13. Contract freeze (A0): overlapping model descriptor types, standalone
@@ -66,13 +81,13 @@ Web and process:
 
 ## Next
 
-1. On a Mac: `bash scripts/ci/verify.sh L0 L1 L3 L4 L5`, `scripts/e2e/run-v4-e2e.sh`,
-   `scripts/e2e/run-v4-golden-eval.sh`; record exit codes in `evidence/V4-T13.md`. Check
-   the navigation title at the largest text size.
-2. Fix defects 1, 2 and 6; decide 7.
-3. Lane B1: add MLX and a `RealModel` suite, implement `fetch.sh`, pass `verify.sh L2` and
-   `scripts/e2e/device-gate-v4.sh`.
-4. Only then close V4-T13 and tag.
+There is no Mac: CI of record is GitHub Actions (plan D1).
 
-Human gates H1 to H8 are pending: `evidence/human-queue.md`. Toolchain on the Mac: Xcode 27,
-`export PATH="/opt/homebrew/bin:$PATH"`.
+1. Push `main-3ms7dd`, open the PR into `main` and get the first full CI run (P0-1, P0-2).
+   Do not merge a red SHA; the landing page fix is waiting on this merge.
+2. Close the guardrail gaps in defect 6 (P1-1, P1-2).
+3. Follow `16-production-plan.md` phases 2 to 5. Defects 1 and 2 are P3-9 and P2-3.
+4. Close V4-T13 and tag only after a real-model run (P3-10).
+
+Human gates H1 to H8 are pending: `evidence/human-queue.md`. Owner decisions:
+`16-production-plan.md` section 6.
