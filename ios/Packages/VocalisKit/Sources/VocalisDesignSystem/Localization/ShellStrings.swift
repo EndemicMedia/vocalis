@@ -228,6 +228,7 @@ public enum ShellStringKey {
     keys.append(contentsOf: OutputCardStringKey.all)
     keys.append(contentsOf: TTSSettingsStringKey.all)
     keys.append(contentsOf: ExpansionStringKey.all)
+    keys.append(contentsOf: CanvasStringKey.all)
     return keys
   }
 }

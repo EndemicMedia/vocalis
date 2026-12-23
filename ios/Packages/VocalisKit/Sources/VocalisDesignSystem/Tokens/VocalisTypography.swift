@@ -29,11 +29,23 @@ public enum VocalisTypography: String, Sendable, CaseIterable {
   /// Text that the user composes or that is spoken aloud. Larger than body.
   case communication
 
+  /// The word of a reading, "Negative" or "Formal". Rounded design.
+  case reading
+
+  /// What was said, and messages.
+  case caption
+
+  /// Show large. ``largeTitle`` scaled 2.5 times; use `vocalisFont(_:)` to get
+  /// the scaled size, ``font`` alone is the unscaled fallback.
+  case display
+
   /// The SwiftUI text style that drives scaling.
   public var textStyle: Font.TextStyle {
     switch self {
-    case .largeTitle: .largeTitle
+    case .largeTitle, .display: .largeTitle
     case .title: .title
+    case .reading: .title2
+    case .caption: .title3
     case .headline: .headline
     case .body, .bodyEmphasized: .body
     case .callout: .callout
@@ -45,9 +57,9 @@ public enum VocalisTypography: String, Sendable, CaseIterable {
   /// Font weight.
   public var weight: Font.Weight {
     switch self {
-    case .largeTitle, .title: .bold
+    case .largeTitle, .title, .reading, .display: .bold
     case .headline, .bodyEmphasized: .semibold
-    case .body, .callout, .footnote, .communication: .regular
+    case .body, .callout, .footnote, .communication, .caption: .regular
     }
   }
 
@@ -60,12 +72,19 @@ public enum VocalisTypography: String, Sendable, CaseIterable {
     case .headline, .body, .bodyEmphasized: 17
     case .callout: 16
     case .footnote: 13
-    case .communication: 22
+    case .communication, .reading: 22
+    case .caption: 20
+    case .display: 86
     }
+  }
+
+  /// Font design. Only ``reading`` is rounded.
+  public var design: Font.Design {
+    self == .reading ? .rounded : .default
   }
 
   /// Dynamic Type font for this token.
   public var font: Font {
-    Font.system(textStyle, design: .default, weight: weight)
+    Font.system(textStyle, design: design, weight: weight)
   }
 }

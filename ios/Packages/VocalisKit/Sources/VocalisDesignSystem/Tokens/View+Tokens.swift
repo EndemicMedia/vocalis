@@ -3,7 +3,7 @@ import SwiftUI
 extension View {
   /// Applies a type token. Scales with Dynamic Type.
   public func vocalisFont(_ token: VocalisTypography) -> some View {
-    font(token.font)
+    modifier(VocalisFontModifier(token: token))
   }
 
   /// Applies a semantic foreground color.
@@ -44,5 +44,20 @@ extension View {
   /// Clips to a rounded rectangle of a radius token.
   public func vocalisCornerRadius(_ radius: CGFloat = VocalisRadius.medium) -> some View {
     clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+  }
+}
+
+private struct VocalisFontModifier: ViewModifier {
+  let token: VocalisTypography
+
+  /// ``VocalisTypography/display`` follows Dynamic Type through this value.
+  @ScaledMetric(relativeTo: .largeTitle) private var displaySize =
+    VocalisTypography.display.basePointSize
+
+  func body(content: Content) -> some View {
+    content.font(
+      token == .display
+        ? Font.system(size: displaySize, weight: token.weight)
+        : token.font)
   }
 }
