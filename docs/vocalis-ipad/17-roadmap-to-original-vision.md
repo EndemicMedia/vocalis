@@ -1049,3 +1049,8 @@ The sections above are written to match these.
 - Model downloads: approved for testing, after recording each licence and size; unclear or restrictive
   licences need a separate question.
 - Apple: the owner has a paid Developer Program account.
+- Countdown option when a rephrasing fails the checks (decision 11): after the countdown, speak the
+  best rephrasing only if the doubt is about wording alone. If a number, name, dose or medicine,
+  negation or new item differs, or the judge fails or times out, speak the user's own recognised words.
+  This supersedes "never speak an unchecked rewrite" for wording-only doubt; define "wording only"
+  in the R1-9 decision table and test it before it ships.
