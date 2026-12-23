@@ -1042,3 +1042,10 @@ The sections above are written to match these.
    people talk, show the emotional level and whether the conversation is positive or
    negative, and summarise the context for the user. Decisions 15 to 20 of section 11 are
    the open points.
+
+### Further owner answers (2026-12-23)
+
+- Hardware: the owner has or will get an Apple Silicon Mac and an M1-or-newer iPad.
+- Model downloads: approved for testing, after recording each licence and size; unclear or restrictive
+  licences need a separate question.
+- Apple: the owner has a paid Developer Program account.
