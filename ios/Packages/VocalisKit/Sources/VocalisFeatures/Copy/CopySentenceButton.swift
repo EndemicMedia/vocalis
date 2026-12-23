@@ -35,10 +35,22 @@ struct CopySentenceButton: View {
   @State private var copyCount = 0
   @State private var isShowingCopied = false
 
-  let text: String
-  let identifier: String
-  var strings = CopySentenceStrings()
-  var isPrimarySize = false
+  private let text: String
+  private let identifier: String
+  private let strings: CopySentenceStrings
+  private let isPrimarySize: Bool
+
+  init(
+    text: String,
+    identifier: String,
+    strings: CopySentenceStrings = CopySentenceStrings(),
+    isPrimarySize: Bool = false
+  ) {
+    self.text = text
+    self.identifier = identifier
+    self.strings = strings
+    self.isPrimarySize = isPrimarySize
+  }
 
   var body: some View {
     Button {
