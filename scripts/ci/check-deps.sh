@@ -29,6 +29,7 @@ expected = {
     "VocalisSpeech": ["VocalisContracts"],
     "VocalisTTS": ["VocalisContracts"],
     "VocalisTestSupport": ["VocalisContracts"],
+    "VocalisConversation": ["VocalisContracts"],
 }
 
 for name, deps in expected.items():
@@ -61,11 +62,11 @@ if "VocalisContracts" not in design_imports:
 features_imports = imports("VocalisFeatures")
 if not features_imports.issuperset({"VocalisContracts", "VocalisDesignSystem"}):
     raise SystemExit("VocalisFeatures must import VocalisContracts and VocalisDesignSystem")
-for prohibited in ["VocalisAI", "VocalisSpeech", "VocalisTTS", "VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "MLX", "CoreML", "AVFoundation", "AVFAudio", "SwiftData"]:
+for prohibited in ["VocalisAI", "VocalisSpeech", "VocalisTTS", "VocalisConversation", "VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "MLX", "CoreML", "AVFoundation", "AVFAudio", "SwiftData"]:
     if prohibited in features_imports:
         raise SystemExit(f"VocalisFeatures must not import {prohibited}")
 
-for service in ["VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "VocalisAI", "VocalisSpeech", "VocalisTTS"]:
+for service in ["VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "VocalisAI", "VocalisSpeech", "VocalisTTS", "VocalisConversation"]:
     service_imports = imports(service)
     if "VocalisContracts" not in service_imports:
         raise SystemExit(f"{service} must import VocalisContracts")

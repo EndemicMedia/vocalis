@@ -7,8 +7,8 @@
 # out everything listed under "Excluded" below. Gates still need L1 on macOS.
 #
 # Covered: VocalisContracts, VocalisAI, VocalisTestSupport, VocalisSecurity,
-# VocalisTTS, VocalisSpeech, VocalisModelManager, VocalisExportImport, plus
-# the golden eval harness from ios/VocalisTests.
+# VocalisTTS, VocalisSpeech, VocalisModelManager, VocalisExportImport,
+# VocalisConversation, plus the golden eval harness from ios/VocalisTests.
 # AVFoundation code is behind `#if canImport(AVFoundation)`, so the real system
 # speech engine and voice provider, and their tests, are compiled out here.
 #
@@ -25,7 +25,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 IMAGE="${SWIFT_IMAGE:-swift:6.2-noble}"
 TARGETS=(VocalisContracts VocalisAI VocalisTestSupport VocalisSecurity VocalisTTS
-  VocalisSpeech VocalisModelManager VocalisExportImport)
+  VocalisSpeech VocalisModelManager VocalisExportImport VocalisConversation)
 
 # "path under ios/Packages/VocalisKit|reason"
 EXCLUDED_FILES=(

@@ -58,7 +58,9 @@
       "ios/Packages/VocalisKit/Sources/VocalisTTS/**",
       "ios/Packages/VocalisKit/Tests/VocalisAITests/**",
       "ios/Packages/VocalisKit/Tests/VocalisSpeechTests/**",
-      "ios/Packages/VocalisKit/Tests/VocalisTTSTests/**"
+      "ios/Packages/VocalisKit/Tests/VocalisTTSTests/**",
+      "ios/Packages/VocalisKit/Sources/VocalisConversation/**",
+      "ios/Packages/VocalisKit/Tests/VocalisConversationTests/**"
     ]
   },
   {
