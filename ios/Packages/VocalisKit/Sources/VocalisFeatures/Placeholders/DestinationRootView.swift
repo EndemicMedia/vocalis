@@ -67,9 +67,11 @@ public struct DestinationRootView<Accessory: View>: View {
     case .communicate:
       if let expansionService, let candidateSaving, let ttsService {
         ExpansionView(
-          expansionService: expansionService,
-          candidateSaving: candidateSaving,
-          ttsService: ttsService,
+          viewModel: ExpansionSessionStore.shared.viewModel(
+            expansionService: expansionService,
+            candidateSaving: candidateSaving,
+            ttsService: ttsService
+          ),
           screenIdentifier: screenIdentifier
         )
       } else {

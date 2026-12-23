@@ -122,6 +122,9 @@ public struct HistoryView: View {
     }
     .safeAreaInset(edge: .bottom) {
       VStack(spacing: 0) {
+        if viewModel.speakingEntryID != nil {
+          stopBar
+        }
         if viewModel.savedPhrase != nil {
           savedFeedback
         }
@@ -351,6 +354,31 @@ public struct HistoryView: View {
       .accessibilityElement(children: .combine)
       .accessibilityLabel(Text(verbatim: strings.disabledBanner))
       .accessibilityIdentifier(HistoryAccessibilityID.disabledBanner)
+  }
+
+  // MARK: Stop
+
+  /// Stop for speak-again, fixed below the list so it never scrolls away.
+  private var stopBar: some View {
+    let output = OutputCardStrings()
+    return Button {
+      Task { await viewModel.stopSpeaking() }
+    } label: {
+      Label {
+        Text(verbatim: output.stopAction)
+      } icon: {
+        Image(systemName: "stop.fill")
+          .accessibilityHidden(true)
+      }
+      .vocalisFont(.bodyEmphasized)
+      .frame(maxWidth: .infinity)
+      .vocalisTouchTarget(primary: true)
+    }
+    .buttonStyle(.borderedProminent)
+    .accessibilityHint(Text(verbatim: output.stopHint))
+    .accessibilityIdentifier("history-stop")
+    .vocalisPadding(VocalisSpacing.m)
+    .vocalisBackground(.surface)
   }
 
   // MARK: Feedback and errors

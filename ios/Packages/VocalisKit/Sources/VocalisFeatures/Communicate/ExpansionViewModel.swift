@@ -246,7 +246,7 @@ public final class ExpansionViewModel {
 
   /// Whether new candidates can be requested while old ones are shown.
   public var canRegenerate: Bool {
-    !candidates.isEmpty && !state.isExpanding
+    !candidates.isEmpty && submittedFragment != nil && !state.isExpanding
   }
 
   /// The failure to present, if the last request failed.
@@ -264,6 +264,12 @@ public final class ExpansionViewModel {
   /// failed or came back empty and there is text to speak.
   public var showsManualFallback: Bool {
     !trimmedInput.isEmpty && (state.failure != nil || state == .empty)
+  }
+
+  /// Whether the typed words can be spoken as they are: there is text. Needs
+  /// no model and no earlier request.
+  public var canSpeakTypedText: Bool {
+    !trimmedInput.isEmpty
   }
 
   /// Whether a candidate is being spoken right now.
@@ -435,7 +441,7 @@ public final class ExpansionViewModel {
   /// text readable.
   public func speak(_ candidateID: UUID) async {
     guard let candidate = candidate(withID: candidateID) else { return }
-    await speak(candidate, historyInput: submittedFragment ?? candidate.text)
+    await speak(candidate, historyInput: sourceText(of: candidate))
   }
 
   /// Speaks `candidate` and records `historyInput` as the fragment it came
@@ -468,6 +474,13 @@ public final class ExpansionViewModel {
     await ttsService.stop()
   }
 
+  /// Stops speech because the screen is going away, also a speech that is
+  /// still being started. A shown speech failure stays.
+  public func leaveScreen() async {
+    guard speakingState.failure == nil else { return }
+    await stopSpeaking()
+  }
+
   /// Speaks the last candidate again with the same text and language.
   public func replaySpeech() async {
     guard speakingCandidateID != nil else { return }
@@ -492,9 +505,10 @@ public final class ExpansionViewModel {
 
   /// Speaks the typed text without any model, as a user-authored candidate.
   ///
-  /// This is the manual fallback of FR-097: when the LLM is unavailable the
-  /// user can still communicate. The text becomes a candidate so it can also
-  /// be edited and saved.
+  /// Offered whenever there is text, and the manual fallback of FR-097. The
+  /// text becomes a candidate so it can also be copied, edited and saved.
+  /// While a request runs it is only spoken, so the request and its loading
+  /// state are left alone.
   public func speakTypedText() async {
     guard !trimmedInput.isEmpty else { return }
     let manual = Candidate(text: inputText, isUserAuthored: true)
@@ -502,9 +516,15 @@ public final class ExpansionViewModel {
       await speak(existing, historyInput: existing.text)
       return
     }
+    if state.isExpanding {
+      await speak(manual, historyInput: manual.text)
+      return
+    }
     candidates.append(manual)
     isPartial = false
-    if !state.isReady {
+    // Only a failed or empty result changes; speaking before any request
+    // announces nothing over the speech.
+    if state.failure != nil || state == .empty {
       apply(.ready)
     }
     await speak(manual, historyInput: manual.text)
@@ -552,6 +572,15 @@ public final class ExpansionViewModel {
     saveError = nil
   }
 
+  /// What `candidate` came from: typed words spoken as they are come from
+  /// themselves, everything else from the submitted fragment.
+  private func sourceText(of candidate: Candidate) -> String {
+    if candidate.isUserAuthored && !candidate.isEdited {
+      return candidate.text
+    }
+    return submittedFragment ?? candidate.text
+  }
+
   /// The contract value for one save or history call. The fragment is the
   /// submitted one, never candidate text, and the timestamp is the moment of
   /// the action. `inputText` overrides the fragment for the manual path, where
@@ -563,7 +592,7 @@ public final class ExpansionViewModel {
   ) -> CandidateSelection {
     CandidateSelection(
       candidate: candidate,
-      inputText: inputText ?? submittedFragment ?? candidate.text,
+      inputText: inputText ?? sourceText(of: candidate),
       language: language,
       styleName: style?.name,
       spokenAt: date

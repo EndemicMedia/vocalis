@@ -113,18 +113,33 @@ public struct HistoryRowView: View {
   @ViewBuilder
   private var actions: some View {
     if dynamicTypeSize.isAccessibilitySize {
-      VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-        speakButton
-        savePhraseButton
-        deleteButton
-      }
+      stackedActions
     } else {
-      HStack(spacing: VocalisSpacing.s) {
-        speakButton
-        savePhraseButton
-        deleteButton
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: VocalisSpacing.s) {
+          speakButton
+          copyButton
+          savePhraseButton
+          deleteButton
+        }
+        stackedActions
       }
     }
+  }
+
+  private var stackedActions: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      speakButton
+      copyButton
+      savePhraseButton
+      deleteButton
+    }
+  }
+
+  private var copyButton: some View {
+    CopySentenceButton(text: content.text, identifier: content.rowIdentifier + "-copy")
+      .buttonStyle(.plain)
+      .vocalisForeground(.textPrimary)
   }
 
   @ViewBuilder

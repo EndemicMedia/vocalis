@@ -203,6 +203,7 @@ public struct PhrasesView: View {
       }
     }
     .modifier(ScreenIdentifierModifier(identifier: screenIdentifier))
+    .onDisappear(perform: stopSpeechAfterCardDismiss)
     // One structured load path: a search change cancels the previous task
     // and starts the next one, and the view model drops any older result
     // that still finishes late.
