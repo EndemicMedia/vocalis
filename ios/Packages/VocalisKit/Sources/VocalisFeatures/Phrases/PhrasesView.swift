@@ -2,7 +2,7 @@ import SwiftUI
 import VocalisContracts
 import VocalisDesignSystem
 
-/// Phrases screen: searchable list with a favorites section, add, edit,
+/// Phrases screen: searchable cards with a favorites section, add, edit,
 /// favorite, delete with confirmation, and session-scoped undo (V2-T08),
 /// plus tap-to-speak through the V3 speak pipeline (V3-T05).
 ///
@@ -32,6 +32,7 @@ public struct PhrasesView: View {
   @State private var isShowingAddForm = false
   @State private var isShowingSpeakCard = false
   @State private var phraseBeingEdited: PhraseItem?
+  @State private var phraseShownLarge: PhraseItem?
 
   private let strings: PhrasesStrings
   private let screenIdentifier: String?
@@ -124,24 +125,28 @@ public struct PhrasesView: View {
         }
       }
     }
+    .accessibilityHidden(phraseShownLarge != nil)
+    .disabled(phraseShownLarge != nil)
     .vocalisBackground(.background)
     .navigationTitle(Text(verbatim: strings.screenTitle))
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
-        Button {
-          presentAddForm()
-        } label: {
-          Label {
-            Text(verbatim: strings.addTitle)
-          } icon: {
-            Image(systemName: "plus")
-              .accessibilityHidden(true)
+        if phraseShownLarge == nil {
+          Button {
+            presentAddForm()
+          } label: {
+            Label {
+              Text(verbatim: strings.addTitle)
+            } icon: {
+              Image(systemName: "plus")
+                .accessibilityHidden(true)
+            }
           }
+          .vocalisTouchTarget(primary: true)
+          .accessibilityLabel(Text(verbatim: strings.addTitle))
+          .accessibilityHint(Text(verbatim: strings.addHint))
+          .accessibilityIdentifier(PhrasesAccessibilityID.add)
         }
-        .vocalisTouchTarget(primary: true)
-        .accessibilityLabel(Text(verbatim: strings.addTitle))
-        .accessibilityHint(Text(verbatim: strings.addHint))
-        .accessibilityIdentifier(PhrasesAccessibilityID.add)
       }
     }
     .safeAreaInset(edge: .bottom) {
@@ -202,6 +207,7 @@ public struct PhrasesView: View {
         await viewModel.updatePhrase(phrase, from: draft) != nil
       }
     }
+    .overlay { showLargeStage }
     .modifier(ScreenIdentifierModifier(identifier: screenIdentifier))
     .onDisappear(perform: stopSpeechAfterCardDismiss)
     // One structured load path: a search change cancels the previous task
@@ -223,6 +229,26 @@ public struct PhrasesView: View {
         )
         .presentationDragIndicator(.visible)
       }
+    }
+  }
+
+  // MARK: Show large
+
+  @ViewBuilder
+  private var showLargeStage: some View {
+    if let phrase = phraseShownLarge {
+      ShowLargeView(
+        text: phrase.text,
+        isSpeaking: speakViewModel?.isSpeaking ?? false,
+        onSpeak: speakViewModel.map { model in
+          { Task { await model.speak(phrase) } }
+        },
+        onStop: { Task { await speakViewModel?.stop() } },
+        onClose: {
+          phraseShownLarge = nil
+          stopSpeechAfterCardDismiss()
+        }
+      )
     }
   }
 
@@ -259,7 +285,10 @@ public struct PhrasesView: View {
       }
     }
     .vocalisPadding(VocalisSpacing.m)
-    .vocalisBackground(.surface)
+    .frame(minHeight: VocalisTouchTarget.primary)
+    .vocalisSurface(.control)
+    .padding(.horizontal, VocalisSpacing.m)
+    .padding(.vertical, VocalisSpacing.xs)
   }
 
   // MARK: States
@@ -292,14 +321,9 @@ public struct PhrasesView: View {
         .vocalisFont(.body)
         .vocalisForeground(.textSecondary)
         .fixedSize(horizontal: false, vertical: true)
-      Button {
-        presentAddForm()
-      } label: {
+      VocalisButton(.filled, action: { presentAddForm() }) {
         Text(verbatim: strings.addTitle)
-          .vocalisFont(.bodyEmphasized)
-          .vocalisTouchTarget(primary: true)
       }
-      .buttonStyle(.borderedProminent)
       .accessibilityLabel(Text(verbatim: strings.addTitle))
       .accessibilityHint(Text(verbatim: strings.addHint))
       .accessibilityIdentifier(PhrasesAccessibilityID.emptyAdd)
@@ -334,31 +358,37 @@ public struct PhrasesView: View {
   // MARK: List
 
   private var phraseList: some View {
-    List {
-      if !viewModel.favoritePhrases.isEmpty {
-        Section {
+    ScrollView {
+      LazyVStack(alignment: .leading, spacing: VocalisSpacing.s) {
+        if !viewModel.favoritePhrases.isEmpty {
+          sectionHeader(
+            strings.favoritesSectionTitle,
+            identifier: PhrasesAccessibilityID.favoritesSection)
           ForEach(viewModel.favoritePhrases) { phrase in
             row(for: phrase)
           }
-        } header: {
-          Text(verbatim: strings.favoritesSectionTitle)
-            .accessibilityIdentifier(PhrasesAccessibilityID.favoritesSection)
         }
-      }
-      if !viewModel.otherPhrases.isEmpty {
-        Section {
+        if !viewModel.otherPhrases.isEmpty {
+          sectionHeader(
+            strings.otherSectionTitle, identifier: PhrasesAccessibilityID.otherSection)
           ForEach(viewModel.otherPhrases) { phrase in
             row(for: phrase)
           }
-        } header: {
-          Text(verbatim: strings.otherSectionTitle)
-            .accessibilityIdentifier(PhrasesAccessibilityID.otherSection)
         }
       }
+      .vocalisPadding(VocalisSpacing.m)
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: strings.listLabel))
     .accessibilityIdentifier(PhrasesAccessibilityID.list)
+  }
+
+  private func sectionHeader(_ title: String, identifier: String) -> some View {
+    Text(verbatim: title)
+      .vocalisFont(.headline)
+      .vocalisForeground(.textSecondary)
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityIdentifier(identifier)
   }
 
   private func row(for phrase: PhraseItem) -> some View {
@@ -373,9 +403,12 @@ public struct PhrasesView: View {
           isShowingSpeakCard = true
           Task { await model.speak(phrase) }
         }
-      }
+      },
+      onShowLarge: { phraseShownLarge = phrase }
     )
-    .listRowBackground(VocalisColor.surface.color)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .vocalisSurface(
+      .card, in: RoundedRectangle(cornerRadius: VocalisRadius.card, style: .continuous))
   }
 
   // MARK: Undo and errors
@@ -387,26 +420,21 @@ public struct PhrasesView: View {
         .vocalisForeground(.textPrimary)
         .fixedSize(horizontal: false, vertical: true)
       Spacer()
-      Button {
-        Task { _ = await viewModel.undoLastDeletion() }
-      } label: {
+      VocalisButton(.filled, action: { Task { _ = await viewModel.undoLastDeletion() } }) {
         Text(verbatim: strings.undoAction)
-          .vocalisFont(.bodyEmphasized)
-          .vocalisTouchTarget(primary: true)
       }
       .accessibilityHint(Text(verbatim: strings.undoHint))
       .accessibilityIdentifier(PhrasesAccessibilityID.undoAction)
-      Button {
-        viewModel.dismissUndo()
-      } label: {
+      VocalisButton(.plain, action: { viewModel.dismissUndo() }) {
         Text(verbatim: strings.undoDismissAction)
-          .vocalisFont(.body)
-          .vocalisTouchTarget()
       }
       .accessibilityIdentifier(PhrasesAccessibilityID.undoDismiss)
     }
     .vocalisPadding(VocalisSpacing.m)
-    .vocalisBackground(.surface)
+    .vocalisSurface(
+      .control, in: RoundedRectangle(cornerRadius: VocalisRadius.card, style: .continuous)
+    )
+    .padding(.horizontal, VocalisSpacing.m)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(PhrasesAccessibilityID.undoBar)
   }
