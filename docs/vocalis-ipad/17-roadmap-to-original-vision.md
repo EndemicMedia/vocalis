@@ -546,3 +546,13 @@ Each has a recommendation. Decisions 1 to 4 block R0-1.
 - Critical path to M1: P1-1, P1-2, P3-1, R1, H1, H2, P3-4, P4-4, R0-2, R0-4, R2.
 - Nothing here changes Beta A (no model). Beta B gains nothing from this document. M1 is a
   third beta before 1.0 if decision 1 is yes.
+
+## Owner decisions taken (2026-12-23)
+
+These supersede any conflicting recommendation above. Sections and steps above are not yet rewritten to match.
+
+1. **All three conversation modes are in scope:**
+   - **Choose:** talk, see options, tap one to speak it.
+   - **Quick:** talk, and the recommended option is selected and spoken automatically, guided by the
+     user's history, preferences and system prompts.
+   - **Live:** the app listens in real time, rephrases, and speaks as soon as the user stops speaking.
