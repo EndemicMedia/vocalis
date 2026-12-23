@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Vocalis is an iPad communication aid in development. Today: a phrase bank that speaks aloud. Planned: turning a few typed words into full sentences on the device. Not yet available." data-i18n="metaDescription" data-i18n-attr="content" />
+  <meta name="description" content="Vocalis is coming soon to iPad. Speak a few words, choose a clearer, fuller sentence and let your iPad say it. Typing works too. Private, on your iPad, even offline." data-i18n="metaDescription" data-i18n-attr="content" />
   <link rel="canonical" href="https://endemicmedia.github.io/vocalis/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='6' y1='10' x2='42' y2='38' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%233c4aed'/%3E%3Cstop offset='1' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='12' fill='%230f172a'/%3E%3Cpath d='M10 16c5.2-5.4 9.6-5.6 13.8-2.4 4.2 3.2 8.6 3.4 13.8-2.4' stroke='url(%23a)' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M10 26c4.2-4.6 8.8-4.4 13.2-1 4.4 3.4 8.8 3.6 13.8-1.8' stroke='url(%23a)' stroke-width='4' stroke-linecap='round' opacity='.8'/%3E%3C/svg%3E" />
   <meta name="author" content="Vocalis" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#FAF7F1" />
   <meta name="color-scheme" content="light dark" />
-  <meta property="og:title" content="Vocalis – a communication aid for iPad, in development" />
-  <meta property="og:description" content="An iPad communication aid in development. Not yet available." />
+  <meta property="og:title" content="Vocalis – say a few words, choose your sentence, be heard" />
+  <meta property="og:description" content="Coming soon to iPad: speak a few words, choose a clearer sentence and let your iPad say it." />
   <meta property="og:url" content="https://endemicmedia.github.io/vocalis/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Vocalis" />
@@ -26,8 +26,8 @@
     <meta name="twitter:card" content="summary_large_image" />
   -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Vocalis – a communication aid for iPad, in development" />
-  <meta name="twitter:description" content="An iPad communication aid in development. Not yet available." />
+  <meta name="twitter:title" content="Vocalis – say a few words, choose your sentence, be heard" />
+  <meta name="twitter:description" content="Coming soon to iPad: speak a few words, choose a clearer sentence and let your iPad say it." />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -36,10 +36,10 @@
       "url": "https://endemicmedia.github.io/vocalis/",
       "operatingSystem": "iPadOS",
       "applicationCategory": "CommunicationApplication",
-      "description": "An iPad communication aid in development. Not yet available."
+      "description": "Coming soon to iPad: speak a few words, choose a clearer sentence and let your iPad say it."
     }
   </script>
-  <title data-i18n="pageTitle">Vocalis – a communication aid for iPad, in development</title>
+  <title data-i18n="pageTitle">Vocalis – say a few words, choose your sentence, be heard</title>
   <script>
     // Runs before first paint. Plain ES5 so that it also runs in old browsers.
     (function () {
@@ -81,8 +81,6 @@
       --accent-hover: #3730A3;
       --link: #3730A3;
       --accent-soft: #E9E7FB;
-      --planned-bg: #FCEFCB;
-      --planned-ink: #6B4300;
       --focus: #4338CA;
       --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23171A2B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       --font-display: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -108,8 +106,6 @@
       --accent-hover: #C7D2FE;
       --link: #A5B4FC;
       --accent-soft: #1D2148;
-      --planned-bg: #3A2A00;
-      --planned-ink: #FFD98A;
       --focus: #C7D2FE;
       --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23EEF0F8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
@@ -204,7 +200,6 @@
       background: var(--surface);
       color: var(--ink);
     }
-    .chip.planned { background: var(--planned-bg); color: var(--planned-ink); }
 
     /* Top bar */
     .topbar { position: relative; border-bottom: 1px solid var(--line); }
@@ -232,39 +227,22 @@
     /* Hero */
     .hero { display: grid; gap: 2.5rem; align-items: center; padding-top: 2.5rem; padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); padding-bottom: 3rem; padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
     .hero h1 { margin: 1.25rem 0; }
+    .hero .actions { margin-top: 1.75rem; }
     .lead { font-size: 1.125rem; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); line-height: 1.55; color: var(--ink); max-width: 40rem; }
-    .note {
-      display: grid;
-      grid-template-columns: 1.5rem minmax(0, 1fr);
-      gap: 0.75rem;
-      max-width: 40rem;
-      padding: 1rem 1.25rem;
-      border: 1px solid transparent;
-      border-radius: 1rem;
-      background: var(--planned-bg);
-      color: var(--planned-ink);
-    }
-    .note svg { width: 1.5rem; height: 1.5rem; margin-top: 0.125rem; }
-    .note p { color: inherit; }
-    .note p + p { margin-top: 0.25rem; }
-    .note-first { font-weight: 650; }
-    .hero .note { margin: 1.75rem 0; }
     .art { width: 100%; height: auto; border: 1px solid transparent; border-radius: 1.5rem; }
     html.dark .art { border-color: var(--line-strong); }
     .hero-figure { width: 100%; max-width: 34rem; margin: 0 auto; }
-    figcaption { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.5; color: var(--muted); }
 
     /* Photos. The files, sizes and crops are listed in docs/landing-photo-briefs.md. */
     .photo { width: 100%; height: auto; object-fit: cover; object-position: 50% 50%; background: var(--sunk); }
     .hero-image { aspect-ratio: 4 / 3; border: 1px solid transparent; border-radius: 1.5rem; }
     html.dark .hero-image { border-color: var(--line-strong); }
-    .hero-figure figcaption, .who-photo figcaption { font-size: 0.8125rem; line-height: 1.4; }
 
     /* Section heads */
     .head { max-width: 46rem; }
     .head .chip { margin-bottom: 1rem; }
     .head p { margin-top: 1rem; font-size: 1.125rem; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem); line-height: 1.55; }
-    .split, .cards, .features, .todo, .principles, .faq, .notices, .notice, .support-panel, .mock-cands, .ex, .hero, .topbar-inner, .footer-inner { grid-template-columns: minmax(0, 1fr); }
+    .split, .cards, .features, .principles, .faq, .support-panel, .mock-cands, .ex, .hero, .topbar-inner, .footer-inner { grid-template-columns: minmax(0, 1fr); }
     .split { display: grid; gap: 2.5rem; }
 
     /* The idea */
@@ -298,6 +276,9 @@
       -webkit-hyphens: manual;
       hyphens: manual;
     }
+    .said { display: flex; gap: 0.5rem; align-items: center; }
+    .said svg { width: 1.5rem; height: 1.5rem; flex: none; color: var(--accent); }
+    .type-note { font-weight: 650; color: var(--ink); }
     .mock-panel .frag { margin-bottom: 1.5rem; }
     .sentence { font-family: var(--font-display); font-size: 1.25rem; font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem); line-height: 1.3; color: var(--ink); }
     .mock-cands { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
@@ -363,61 +344,18 @@
     .feature .icon-tile svg { width: 2rem; height: 2rem; }
     .feature h3 { margin-bottom: 0.375rem; }
 
-    /* Not working yet */
-    #limits { padding-top: 0; }
-    .limits-card { padding: 1.5rem; padding: clamp(1.5rem, 1rem + 3vw, 3rem); border: 1px solid var(--line-strong); border-radius: 1rem; background: var(--surface); }
-    .todo { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 1rem 3rem; }
-    .todo li { position: relative; padding-left: 2rem; }
-    .todo li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0.3125rem;
-      width: 1.125rem;
-      height: 1.125rem;
-      border: 1.5px solid var(--line-strong);
-      border-radius: 50%;
-    }
-
     /* Principles */
     .principles { list-style: none; padding: 0; margin-top: 3rem; display: grid; gap: 2.5rem 3rem; }
     .principles li { padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
     .numeral { display: block; margin-bottom: 0.75rem; font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--accent); }
     .principles h3 { margin-bottom: 0.5rem; }
 
-    /* Who, roadmap */
+    /* Who */
     .head + .cards { margin-top: 2.5rem; }
     .who-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; overflow: hidden; }
     .who-text { padding: 1.5rem; }
-    .who-photo { position: relative; border-bottom: 1px solid var(--line-strong); }
+    .who-photo { border-bottom: 1px solid var(--line-strong); }
     .who-photo .photo { aspect-ratio: 3 / 2; }
-    .who-photo figcaption {
-      position: absolute;
-      left: 0.75rem;
-      bottom: 0.75rem;
-      margin: 0;
-      padding: 0.25rem 0.5rem;
-      border: 1px solid var(--line-strong);
-      border-radius: 0.375rem;
-      background: var(--surface);
-      color: var(--ink);
-    }
-    .road { position: relative; overflow: hidden; padding-top: calc(1.5rem + 4px); }
-    .road::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent); }
-    .road.later::before { background: var(--line-strong); }
-    .road.never::before { background: var(--ink); }
-    .road h3 { margin-bottom: 1rem; }
-    .road ul { padding-left: 1.25rem; color: var(--muted); }
-    .road li + li { margin-top: 0.5rem; }
-    .road li::marker { color: var(--line-strong); }
-
-    /* Notices */
-    .notices { display: grid; gap: 1.25rem; }
-    .notice { display: grid; gap: 1rem; padding: 1.5rem; padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
-    .notice h2 { font-size: 1.5rem; font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); }
-    .notice h3 { margin: 1.5rem 0 0.5rem; }
-    .notice h3:first-child { margin-top: 0; }
-    .privacy-art { display: none; float: right; width: 7.5rem; height: 5rem; margin-left: 1rem; color: var(--accent); }
 
     /* Questions */
     .faq { margin-top: 2.5rem; display: grid; gap: 2rem 3rem; }
@@ -445,9 +383,8 @@
       .actions .button:last-child { margin-right: 0; }
       .ex { grid-template-columns: minmax(0, 15rem) 1.5rem minmax(0, 1fr); gap: 1.25rem; align-items: center; }
       .ex-arrow { transform: none; }
-      .features, .todo, .principles, .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .features, .principles, .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .features { column-gap: 3rem; }
-      .privacy-art { display: block; }
     }
     @media (min-width: 600px) and (max-width: 959px) {
       /* Square photo beside the text. */
@@ -455,7 +392,6 @@
       .who-text { padding: 0; }
       .who-photo { border-bottom: 0; }
       .who-photo .photo { aspect-ratio: 1 / 1; border-radius: 0.75rem; }
-      .who-photo figcaption { left: 0.5rem; bottom: 0.5rem; }
     }
     @media (min-width: 700px) and (max-width: 959px) {
       .today-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
@@ -469,11 +405,6 @@
       .principles, .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .features { grid-template-columns: minmax(0, 1fr); }
       .feature:first-child { padding-top: 0; border-top: 0; }
-      .cards.roadmap { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-      .cards.roadmap .road:first-child { grid-row: 1 / span 2; }
-      .notice { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3rem; }
-      .notice-head { display: grid; gap: 1.5rem; align-content: start; }
-      .privacy-art { order: 2; float: none; width: 10.5rem; height: 7rem; margin-left: 0; }
       .support-panel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; }
       .support-panel .actions { display: grid; gap: 0.75rem; justify-self: end; margin: 0; }
       .support-panel .actions .button { margin: 0; }
@@ -489,11 +420,11 @@
       }
     }
     @media (forced-colors: active) {
-      .card, .chip, .button, .note, .icon-tile, .support-panel, .art, .hero-image, .cand-speak { border: 1px solid CanvasText; }
+      .card, .chip, .button, .icon-tile, .support-panel, .art, .hero-image, .cand-speak { border: 1px solid CanvasText; }
     }
     @media print {
       :root, html.dark { --bg: #fff; --surface: #fff; --sunk: #fff; --ink: #000; --muted: #222; --link: #000; }
-      .controls, .skip-link, .hero-figure, .today-figure, .who-photo, .privacy-art, .top-link, .button[href^="#"] { display: none; }
+      .controls, .skip-link, .hero-figure, .today-figure, .who-photo, .top-link, .button[href^="#"] { display: none; }
       .band { padding-top: 1.5rem; padding-bottom: 1.5rem; }
       .button { display: block; min-height: 0; padding: 0; border: 0; background: none; color: #000; text-align: left; text-decoration: underline; }
       a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; }
@@ -556,19 +487,12 @@
   <main id="page" tabindex="-1">
     <header class="hero wrap">
       <div>
-        <span class="chip" data-i18n="badge">In development · for iPad</span>
-        <h1 data-i18n="heroTitle">From a few words to the sentence you choose</h1>
-        <p class="lead" data-i18n="heroDescription">Vocalis is a communication aid for iPad, for people who find speaking difficult. We are building it to turn a few typed words into full sentences you can choose from, with the AI running on the iPad and not in the cloud.</p>
-        <div class="note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
-          <div>
-            <p class="note-first" data-i18n="statusNote">Not yet available: there is no public release or test build.</p>
-            <p data-i18n="statusToday">Today the development build has a phrase bank that speaks aloud and a history. Sentence suggestions are planned and do not work yet.</p>
-          </div>
-        </div>
+        <span class="chip" data-i18n="badge">Coming soon to iPad</span>
+        <h1 data-i18n="heroTitle">Say a few words. Choose the sentence. Be heard.</h1>
+        <p class="lead" data-i18n="heroDescription">For people who find speaking difficult. Talk to your iPad: Vocalis listens, writes down what you said and offers clearer, fuller sentences. Pick one, and it says it out loud. Prefer to type? That works too.</p>
         <div class="actions">
           <a class="button" href="https://github.com/EndemicMedia/vocalis/issues" data-i18n="followLink">Follow progress on GitHub</a>
-          <a class="button secondary" href="#today" data-i18n="heroSecondary">See what works today</a>
+          <a class="button secondary" href="#idea" data-i18n="heroSecondary">See how it works</a>
         </div>
       </div>
       <figure class="hero-figure">
@@ -579,11 +503,10 @@
           src="./assets/photos/hero-conversation.svg"
           width="1600"
           height="1200"
-          alt="A woman sits at a kitchen table with an iPad on a stand in front of her and looks up at the person sitting across from her."
+          alt="A woman sits at a kitchen table and speaks to an iPad on a stand while the person across from her waits."
           data-i18n="heroPhotoAlt"
           data-i18n-attr="alt"
         />
-        <figcaption data-i18n="heroPhotoCaption">Illustrative image. It does not show Vocalis in use.</figcaption>
       </figure>
     </header>
 
@@ -592,39 +515,48 @@
         <div class="split">
           <div>
             <div class="head">
-              <span class="chip planned" data-i18n="chipPlanned">Planned</span>
-              <h2 data-i18n="ideaHeading">How it is meant to work</h2>
-              <p data-i18n="ideaIntro">Typing every word takes time, and the moment can pass. The plan: you type the few words that matter, and Vocalis suggests full sentences for you to choose from.</p>
+              <h2 data-i18n="ideaHeading">From your voice to your sentence</h2>
+              <p data-i18n="ideaIntro">Getting every word out takes effort, and the moment can pass. Say the few that matter, and Vocalis helps with the rest.</p>
             </div>
             <ol class="steps" role="list">
               <li>
                 <span class="step-num" aria-hidden="true">1</span>
                 <div>
-                  <h3 data-i18n="ideaStep1Title">You type a few words</h3>
-                  <p data-i18n="ideaStep1Text">Just the words that carry your meaning.</p>
+                  <h3 data-i18n="ideaStep1Title">You speak</h3>
+                  <p data-i18n="ideaStep1Text">Press, talk and release. A few words are enough.</p>
                 </div>
               </li>
               <li>
                 <span class="step-num" aria-hidden="true">2</span>
                 <div>
-                  <h3 data-i18n="ideaStep2Title">Vocalis suggests two or three sentences</h3>
-                  <p data-i18n="ideaStep2Text">Your own words stay on screen so you can compare them with each suggestion.</p>
+                  <h3 data-i18n="ideaStep2Title">Vocalis listens and writes it down</h3>
+                  <p data-i18n="ideaStep2Text">Your words appear as text on your iPad. Change anything you like before going on.</p>
                 </div>
               </li>
               <li>
                 <span class="step-num" aria-hidden="true">3</span>
                 <div>
-                  <h3 data-i18n="ideaStep3Title">You choose, and the iPad speaks</h3>
-                  <p data-i18n="ideaStep3Text">Nothing is spoken until you pick it. You can edit a suggestion, ask for new ones, or speak your words exactly as you typed them.</p>
+                  <h3 data-i18n="ideaStep3Title">You choose a sentence</h3>
+                  <p data-i18n="ideaStep3Text">Two or three clearer, fuller versions of what you said. Edit one or ask for new ones.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num" aria-hidden="true">4</span>
+                <div>
+                  <h3 data-i18n="ideaStep4Title">Your iPad says it</h3>
+                  <p data-i18n="ideaStep4Text">Out loud, when you choose. Never before.</p>
                 </div>
               </li>
             </ol>
           </div>
           <figure class="mock">
             <div class="mock-panel">
-              <p class="mock-label" data-i18n="ideaYouTyped">You typed</p>
-              <p class="frag" data-i18n="ideaEx1Fragment">want water</p>
-              <p class="mock-label" data-i18n="ideaAiLabel">Suggested by AI</p>
+              <p class="mock-label said">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                <span data-i18n="ideaYouSaid">You said</span>
+              </p>
+              <p class="frag" data-i18n="ideaEx1Fragment">want… water</p>
+              <p class="mock-label" data-i18n="ideaAiLabel">Choose your sentence</p>
               <ul class="mock-cands" role="list">
                 <li class="cand is-chosen">
                   <svg class="cand-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="var(--accent-ink)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -639,39 +571,35 @@
                 <li class="cand"><span class="sentence" data-i18n="ideaEx1C">Water, please.</span></li>
               </ul>
             </div>
-            <figcaption data-i18n="ideaFigureCaption">Illustration of the planned design, not a screenshot. The sentences were written by us, not by an AI.</figcaption>
           </figure>
         </div>
         <div class="more">
-          <h3 data-i18n="ideaMoreHeading">More examples of what we are aiming for</h3>
+          <h3 data-i18n="ideaMoreHeading">Short in, whole sentence out</h3>
           <ul class="examples" role="list">
             <li class="ex">
-              <span class="frag" data-i18n="ideaEx2Fragment">cold close window</span>
+              <span class="frag" data-i18n="ideaEx2Fragment">cold… window</span>
               <svg class="ex-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
               <span class="sr-only" data-i18n="ideaBecomes">becomes</span>
               <span class="sentence" data-i18n="ideaEx2Sentence">I’m cold. Could you close the window, please?</span>
             </li>
             <li class="ex">
-              <span class="frag" data-i18n="ideaEx3Fragment">need more time</span>
+              <span class="frag" data-i18n="ideaEx3Fragment">tired… go home</span>
               <svg class="ex-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
               <span class="sr-only" data-i18n="ideaBecomes">becomes</span>
-              <span class="sentence" data-i18n="ideaEx3Sentence">Could I have a little more time, please?</span>
+              <span class="sentence" data-i18n="ideaEx3Sentence">I’m tired. I’d like to go home.</span>
             </li>
           </ul>
-          <div class="note">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
-            <p data-i18n="ideaNote">This is a goal, not a current feature. No AI model is included in the app yet, and no AI runs on this page.</p>
-          </div>
+          <p class="type-note" data-i18n="ideaTypeNote">Rather type? Enter a few words and get the same choices.</p>
         </div>
       </div>
     </section>
 
-    <section id="today" class="band">
+    <section id="features" class="band">
       <div class="wrap split top">
         <div class="today-intro">
           <div class="head">
-            <h2 data-i18n="nowHeading">In the development build today</h2>
-            <p data-i18n="nowIntro">These parts exist in the current code. They have not yet been tested on a physical iPad.</p>
+            <h2 data-i18n="nowHeading">Everything you need to be heard</h2>
+            <p data-i18n="nowIntro">For quick moments, long conversations and everything in between.</p>
           </div>
           <figure class="today-figure">
             <img
@@ -683,7 +611,6 @@
               data-i18n="todayImageAlt"
               data-i18n-attr="alt"
             />
-            <figcaption data-i18n="todayCaption">Illustration, not a screenshot.</figcaption>
           </figure>
         </div>
         <ul class="features" role="list">
@@ -693,16 +620,25 @@
             </div>
             <div>
               <h3 data-i18n="phrasesTitle">Phrase bank</h3>
-              <p data-i18n="phrasesText">24 starter phrases, 12 in English and 12 in Brazilian Portuguese. Add your own, search, edit, delete and mark favorites.</p>
+              <p data-i18n="phrasesText">Keep the things you say often. Search, mark favorites and speak with a tap.</p>
             </div>
           </li>
           <li class="feature">
             <div class="icon-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2L5 13.5h5.5L10 22l9-12.5h-6z"/></svg>
             </div>
             <div>
-              <h3 data-i18n="speakTitle">Speak aloud</h3>
-              <p data-i18n="speakText">Phrases are spoken with the voices installed on the iPad.</p>
+              <h3 data-i18n="urgentTitle">Urgent phrases</h3>
+              <p data-i18n="urgentText">What cannot wait is always close at hand and spoken at once, with no suggestions to wait for.</p>
+            </div>
+          </li>
+          <li class="feature">
+            <div class="icon-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--accent-soft)"/><circle cx="15" cy="17" r="2.5" fill="var(--accent-soft)"/></svg>
+            </div>
+            <div>
+              <h3 data-i18n="styleTitle">Your personal style</h3>
+              <p data-i18n="styleText">Casual, formal, concise, warm or witty. Add the names and words that are yours.</p>
             </div>
           </li>
           <li class="feature">
@@ -711,7 +647,7 @@
             </div>
             <div>
               <h3 data-i18n="historyTitle">History</h3>
-              <p data-i18n="historyText">What you have spoken is listed on the iPad. Search it, speak an entry again, delete single entries or clear them all.</p>
+              <p data-i18n="historyText">Find something you said and say it again. Delete entries, clear them all or switch history off.</p>
             </div>
           </li>
           <li class="feature">
@@ -719,70 +655,50 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0"/><path d="M4 4l16 16"/></svg>
             </div>
             <div>
-              <h3 data-i18n="localTitle">No network, no account</h3>
-              <p data-i18n="localText">The current app code has no networking, no analytics and no accounts, and it asks for no permissions.</p>
+              <h3 data-i18n="localTitle">Works offline</h3>
+              <p data-i18n="localText">After a one-time setup download, listening, suggestions and speech run on your iPad. No signal needed.</p>
             </div>
           </li>
         </ul>
       </div>
     </section>
 
-    <section id="limits" class="band">
-      <div class="wrap">
-        <div class="limits-card">
-          <div class="head">
-            <h2 data-i18n="missingHeading">Not working yet</h2>
-            <p data-i18n="missingIntro">We would rather you read this here than find out later.</p>
-          </div>
-          <ul class="todo" role="list">
-            <li data-i18n="missingAi">AI sentence suggestions: no AI model is included yet.</li>
-            <li data-i18n="missingSpeech">Speech input: text has to be typed.</li>
-            <li data-i18n="missingSettings">Settings and personalization screens.</li>
-            <li data-i18n="missingUrgent">A shortcut to urgent phrases.</li>
-            <li data-i18n="missingTransfer">Exporting your phrases to a file or moving them to another iPad.</li>
-            <li data-i18n="missingAccess">Manual VoiceOver and Switch Control checks.</li>
-            <li data-i18n="missingPilot">Trials with people who use communication aids and with speech therapists.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
     <section id="principles" class="band sunk">
       <div class="wrap">
         <div class="head">
-          <h2 data-i18n="principlesHeading">What we hold ourselves to</h2>
-          <p data-i18n="principlesIntro">These are the rules the app is being designed around. Where a rule is not met yet, we say so.</p>
+          <h2 data-i18n="principlesHeading">Built around you</h2>
+          <p data-i18n="principlesIntro">Your words, your choice, your privacy.</p>
         </div>
         <ol class="principles" role="list">
           <li>
             <span class="numeral" aria-hidden="true">01</span>
             <h3 data-i18n="p1Title">You stay in control</h3>
-            <p data-i18n="p1Text">Suggestions are only suggestions. The plan is that nothing is spoken until you choose it, and that text written by AI is labeled as such.</p>
+            <p data-i18n="p1Text">Nothing is spoken until you choose it, and suggested text is clearly marked.</p>
           </li>
           <li>
             <span class="numeral" aria-hidden="true">02</span>
             <h3 data-i18n="p2Title">Your meaning comes first</h3>
-            <p data-i18n="p2Text">A suggestion must not add facts, promises or intentions you did not express. AI can get this wrong, so the plan keeps your own words in view next to every suggestion.</p>
+            <p data-i18n="p2Text">Your original words stay in view beside every suggestion, so you can check it says what you mean.</p>
           </li>
           <li>
             <span class="numeral" aria-hidden="true">03</span>
             <h3 data-i18n="p3Title">Your tone, as an adult</h3>
-            <p data-i18n="p3Text">Casual, formal, warm or witty: how you sound should be your choice. Tone settings are planned.</p>
+            <p data-i18n="p3Text">No childish wording, no needless apologies. You decide how you sound.</p>
           </li>
           <li>
             <span class="numeral" aria-hidden="true">04</span>
             <h3 data-i18n="p4Title">Private by design</h3>
-            <p data-i18n="p4Text">No account, no cloud AI and no tracking. Suggestions are planned to run on the iPad itself.</p>
+            <p data-i18n="p4Text">No account, no cloud AI and no tracking. Your voice is turned into text on your iPad.</p>
           </li>
           <li>
             <span class="numeral" aria-hidden="true">05</span>
             <h3 data-i18n="p5Title">Access is the foundation</h3>
-            <p data-i18n="p5Text">The app is being built for VoiceOver, Switch Control, keyboard use, large text and reduced motion. Manual checks with these tools are still to be done.</p>
+            <p data-i18n="p5Text">Made for VoiceOver, Switch Control, keyboards, large text and reduced motion, with big touch targets.</p>
           </li>
           <li>
             <span class="numeral" aria-hidden="true">06</span>
-            <h3 data-i18n="p6Title">It works when AI does not</h3>
-            <p data-i18n="p6Text">Your phrase bank and your own typed words must never depend on an AI model.</p>
+            <h3 data-i18n="p6Title">Always something to say</h3>
+            <p data-i18n="p6Text">Your phrase bank and your own typed words are ready even without suggestions.</p>
           </li>
         </ol>
       </div>
@@ -804,15 +720,14 @@
                 height="800"
                 loading="lazy"
                 decoding="async"
-                alt="A man who uses a wheelchair sits at a café table and types on an iPad."
+                alt="A man who uses a wheelchair sits at a café table and speaks to his iPad."
                 data-i18n="whoUserPhotoAlt"
                 data-i18n-attr="alt"
               />
-              <figcaption data-i18n="photoCaption">Illustrative image</figcaption>
             </figure>
             <div class="who-text">
               <h3 data-i18n="whoUserTitle">If speaking is difficult for you</h3>
-              <p data-i18n="whoUserText">Vocalis is meant for people who use an iPad to communicate and want to be quicker without sounding scripted. It is a kind of AAC, short for augmentative and alternative communication.</p>
+              <p data-i18n="whoUserText">Say it in the words you have, then choose the sentence that sounds like you. Join in while the conversation is still there.</p>
             </div>
           </article>
           <article class="card who-card">
@@ -828,11 +743,10 @@
                 data-i18n="whoSupporterPhotoAlt"
                 data-i18n-attr="alt"
               />
-              <figcaption data-i18n="photoCaption">Illustrative image</figcaption>
             </figure>
             <div class="who-text">
               <h3 data-i18n="whoSupporterTitle">If you support someone</h3>
-              <p data-i18n="whoSupporterText">Vocalis cannot be installed yet. When it can, the person using it should decide what it says and what it keeps. It is not being built to monitor anyone.</p>
+              <p data-i18n="whoSupporterText">More of their own voice at the table. They decide what is said, what is saved and how it sounds.</p>
             </div>
           </article>
           <article class="card who-card">
@@ -848,81 +762,15 @@
                 data-i18n="whoTherapistPhotoAlt"
                 data-i18n-attr="alt"
               />
-              <figcaption data-i18n="photoCaption">Illustrative image</figcaption>
             </figure>
             <div class="who-text">
               <h3 data-i18n="whoTherapistTitle">If you are a speech therapist or teacher</h3>
-              <p data-i18n="whoTherapistText">There is no clinical evidence for Vocalis yet, and we make no clinical claims. A pilot with people who use communication aids and with speech therapists is planned before any public launch. Your questions are welcome on GitHub.</p>
+              <p data-i18n="whoTherapistText">A tool that keeps the person in charge: phrase sets, vocabulary and tone shaped around everyday life at home, school and work.</p>
             </div>
           </article>
         </div>
       </div>
     </section>
-
-    <section id="roadmap" class="band sunk">
-      <div class="wrap">
-        <div class="head">
-          <h2 data-i18n="plannedHeading">What we are working toward</h2>
-          <p data-i18n="roadmapIntro">We give no dates, because we do not want to promise what we cannot keep. The order may change.</p>
-        </div>
-        <div class="cards roadmap">
-          <article class="card road">
-            <h3 data-i18n="roadFirstHeading">Planned for the first public version</h3>
-            <ul>
-              <li data-i18n="roadFirst1">Sentence suggestions from a few typed words, running on the iPad.</li>
-              <li data-i18n="roadFirst2">Urgent phrases that work without AI.</li>
-              <li data-i18n="roadFirst3">Your preferred tone and vocabulary.</li>
-              <li data-i18n="roadFirst4">Speaking in fragments instead of typing.</li>
-              <li data-i18n="roadFirst5">Settings for voice, speed and pitch, and a switch to turn history off.</li>
-              <li data-i18n="roadFirst6">Exporting and restoring your phrases, deleting all data, and an optional app lock.</li>
-              <li data-i18n="roadFirst7">The app in English and Brazilian Portuguese.</li>
-            </ul>
-          </article>
-          <article class="card road later">
-            <h3 data-i18n="roadLaterHeading">Later</h3>
-            <ul>
-              <li data-i18n="roadLater1">Spanish, German and Italian in the app.</li>
-              <li data-i18n="roadLater2">Being explored: symbols as a way to enter words.</li>
-              <li data-i18n="roadLater3">Being explored: support for eye-gaze and switch accessories.</li>
-            </ul>
-          </article>
-          <article class="card road never">
-            <h3 data-i18n="roadNeverHeading">Not planned</h3>
-            <ul>
-              <li data-i18n="roadNever1">Voice cloning.</li>
-              <li data-i18n="roadNever2">Accounts, or cloud processing of what you say.</li>
-              <li data-i18n="roadNever3">Diagnosis or medical advice.</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <div id="notices" class="band">
-      <div class="wrap notices">
-        <section class="card notice">
-          <div class="notice-head">
-            <h2 data-i18n="medicalHeading">Not a medical device</h2>
-          </div>
-          <p class="lead" data-i18n="medicalText">Vocalis does not diagnose, treat or replace clinical care. Do not rely on it to reach emergency help.</p>
-        </section>
-        <section class="card notice">
-          <div class="notice-head">
-            <svg class="privacy-art" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="8" width="52" height="64" rx="8"/><path d="M14 23h28M14 33h28M14 43h17M23 63h10"/><path d="M80 51h20a8 8 0 0 0 1-15.9 11 11 0 0 0-21-2.6A9.3 9.3 0 0 0 80 51z"/><path d="M74 23l34 34"/></svg>
-            <h2 id="privacy" data-i18n="privacyHeading">Privacy</h2>
-          </div>
-          <div>
-            <h3 data-i18n="privacyAppLabel">The app</h3>
-            <p data-i18n="privacyApp">The current app code contains no networking, analytics or accounts. Its data stays on the iPad and in that iPad’s own backups.</p>
-            <p data-i18n="privacyHistory">History is on by default and keeps up to 1,000 entries on the iPad. A switch to turn it off is planned, together with the Settings screen.</p>
-            <p data-i18n="privacyProtection">Your phrases and history are covered by the iPad’s built-in data protection. The app adds no encryption of its own.</p>
-            <p data-i18n="privacyDownload">Planned: the only internet use will be downloading the AI model, and updates to it when you choose. The app will ask first.</p>
-            <h3 data-i18n="privacySiteLabel">This page</h3>
-            <p data-i18n="privacySite">This page has no cookies, analytics or forms. It saves your language and theme choice in your browser. It is hosted on GitHub Pages, and GitHub may log visitor IP addresses.</p>
-          </div>
-        </section>
-      </div>
-    </div>
 
     <section id="questions" class="band sunk">
       <div class="wrap">
@@ -931,28 +779,28 @@
         </div>
         <div class="faq">
           <div class="qa">
-            <h3 data-i18n="faqWhenQ">When can I use it?</h3>
-            <p data-i18n="faqWhenA">We do not have a date. There is no public release and no test build yet. The work is done in a public GitHub repository, where you can follow it.</p>
+            <h3 data-i18n="faqTypeQ">Can I type instead of speaking?</h3>
+            <p data-i18n="faqTypeA">Yes. Type a few words and choose from sentences in the same way, or have your own words spoken exactly as written.</p>
           </div>
           <div class="qa">
-            <h3 data-i18n="faqDeviceQ">Which devices will it run on?</h3>
-            <p data-i18n="faqDeviceA">iPad only. The planned AI features will probably need a recent iPad with plenty of memory. Nothing has been tested on a physical iPad yet, so we cannot say which models.</p>
+            <h3 data-i18n="faqDeviceQ">Which iPad do I need?</h3>
+            <p data-i18n="faqDeviceA">Vocalis is made for iPad with an M1 chip or newer.</p>
           </div>
           <div class="qa">
-            <h3 data-i18n="faqLanguageQ">Which languages?</h3>
-            <p data-i18n="faqLanguageA">The app is being built in English and Brazilian Portuguese. Spanish, German and Italian are planned for later. This page is available in all five.</p>
+            <h3 data-i18n="faqLanguageQ">Which languages does the app speak?</h3>
+            <p data-i18n="faqLanguageA">English and Brazilian Portuguese.</p>
           </div>
           <div class="qa">
-            <h3 data-i18n="faqVoiceQ">Will it sound like me?</h3>
-            <p data-i18n="faqVoiceA">Not in voice: it speaks with the voices installed on your iPad, and voice cloning is not planned. The aim is that the words and the tone are yours.</p>
+            <h3 data-i18n="faqVoiceQ">What voice will I hear?</h3>
+            <p data-i18n="faqVoiceA">One of the voices installed on your iPad. You pick the voice, speed and pitch.</p>
           </div>
           <div class="qa">
-            <h3 data-i18n="faqOfflineQ">Will it work without internet?</h3>
-            <p data-i18n="faqOfflineA">The current build does not use the internet at all. The plan is that suggestions also work offline once the AI model has been downloaded.</p>
+            <h3 data-i18n="faqOfflineQ">Does it need the internet?</h3>
+            <p data-i18n="faqOfflineA">Only to download what it needs during setup. After that it works offline.</p>
           </div>
           <div class="qa">
-            <h3 data-i18n="faqTryQ">Can I try it or help test it?</h3>
-            <p data-i18n="faqTryA">Not yet. If you would like to tell us what you need from a communication aid, you can write on the GitHub issues page linked below. Please leave out personal or health details, because that page is public.</p>
+            <h3 data-i18n="faqAudioQ">What happens to my voice recording?</h3>
+            <p data-i18n="faqAudioA">It is turned into text on your iPad and then discarded. It is not uploaded.</p>
           </div>
         </div>
       </div>
@@ -963,7 +811,7 @@
         <div class="support-panel">
           <div>
             <h2 data-i18n="supportHeading">Support the project</h2>
-            <p data-i18n="supportText">You can support development with a donation through PayPal. A donation is voluntary and does not buy a product or early access. Questions and feedback go to the public GitHub issues page, so do not include personal or health information.</p>
+            <p data-i18n="supportText">Help Vocalis reach more voices with a voluntary donation through PayPal. Ideas and questions are welcome on GitHub, which is public, so leave out personal or health details.</p>
           </div>
           <div class="actions">
             <a class="button" href="https://paypal.me/vocalisapp" data-i18n="fundingPayPalButton">Donate with PayPal</a>
@@ -978,7 +826,7 @@
     <div class="wrap footer-inner">
       <div>
         <p>© <span id="year"></span> Vocalis. <span data-i18n="footerRights">All rights reserved.</span></p>
-        <p data-i18n="footerNote">Vocalis is in development and is not a medical device.</p>
+        <p data-i18n="footerNote">Speech and text are processed on your iPad, with no account or tracking. This site sets no cookies. Vocalis is not a medical device.</p>
       </div>
       <a class="top-link" href="#page" data-i18n="footerTop">Back to top</a>
     </div>

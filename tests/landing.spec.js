@@ -127,14 +127,18 @@ test('respects system dark mode and toggles theme', async ({ page }) => {
   await expect(body).toHaveAttribute('data-theme', 'light');
 });
 
-test('states status, limits and contact honestly', async ({ page }) => {
+test('announces one coming soon badge, offers no download and links contact', async ({ page }) => {
   await page.goto(fileUrl);
-  await expect(page.getByText('Not yet available')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Not working yet' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Not a medical device' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Privacy' })).toBeVisible();
+  await expect(page.getByText('Coming soon to iPad', { exact: true })).toHaveCount(1);
+  await expect(page.locator('.chip')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /download|buy|pre-?order|app store/i })).toHaveCount(0);
+  await expect(page.locator('a[href*="apps.apple.com"]')).toHaveCount(0);
+  await expect(page.locator('footer')).toContainText('processed on your iPad');
+  await expect(page.locator('footer')).toContainText('not a medical device');
   await expect(page.getByRole('link', { name: 'Open an issue on GitHub' }))
     .toHaveAttribute('href', 'https://github.com/EndemicMedia/vocalis/issues');
+  await expect(page.getByRole('link', { name: 'Donate with PayPal' }))
+    .toHaveAttribute('href', 'https://paypal.me/vocalisapp');
   await expect(page.locator('link[rel="canonical"]'))
     .toHaveAttribute('href', 'https://endemicmedia.github.io/vocalis/');
   await expect(page.locator('form, input')).toHaveCount(0);
@@ -221,15 +225,21 @@ test('skip link is the first focusable element and moves focus to main', async (
   await expect(page.locator('main#page')).toBeFocused();
 });
 
-test('labels the planned design as planned and as an illustration', async ({ page }) => {
+test('tells the speaking story first, with typing as the alternative', async ({ page }) => {
   await page.goto(fileUrl);
-  await expect(page.locator('[data-i18n="chipPlanned"]')).toBeVisible();
-  await expect(page.locator('[data-i18n="chipPlanned"]')).toHaveText('Planned');
-  await expect(page.locator('[data-i18n="ideaFigureCaption"]')).toBeVisible();
-  await expect(page.locator('[data-i18n="ideaFigureCaption"]')).toContainText('not a screenshot');
-  await expect(page.locator('[data-i18n="ideaNote"]')).toBeVisible();
-  // The planned-design figure is a picture, not a control.
+  await expect(page.locator('.steps h3')).toHaveText([
+    'You speak', 'Vocalis listens and writes it down', 'You choose a sentence', 'Your iPad says it'
+  ]);
+  await expect(page.locator('.mock-panel')).toContainText('You said');
+  await expect(page.locator('.type-note')).toContainText('Rather type?');
+  // The example figure is a picture, not a control.
   await expect(page.locator('figure button, figure a, figure [role="button"]')).toHaveCount(0);
+});
+
+test('carries no status or roadmap notes', async ({ page }) => {
+  await page.goto(fileUrl);
+  const text = await page.locator('body').textContent();
+  expect(text).not.toMatch(/planned|not yet|not working|roadmap|in development|illustrative image|not a screenshot/i);
 });
 
 test('hero image only animates when motion is allowed', async ({ browser }) => {
@@ -260,7 +270,7 @@ for (const [code, width] of [['en', 1280], ['de', 320]]) {
 }
 
 test('page files make none of the claims we cannot support', () => {
-  const banned = ['HIPAA', 'advisory board', 'FDA', 'certified', 'clinically proven', 'trusted by', 'testimonial'];
+  const banned = ['HIPAA', 'advisory board', 'FDA', 'certified', 'clinically proven', 'trusted by', 'testimonial', 'eye-gaze', 'eye tracking', 'dysarthri', 'clinical evidence', 'cloud sync'];
   for (const file of ['index.html', 'translations.js']) {
     const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8').toLowerCase();
     const found = banned.filter(term => text.includes(term.toLowerCase()));
@@ -275,7 +285,7 @@ test('no locale says the app is available', async ({ page }) => {
     const pattern = /is available|está disponible|disponível|verfügbar|disponibile/i;
     return Object.entries(translations).flatMap(([code, dictionary]) =>
       Object.entries(dictionary)
-        .filter(([key, value]) => pattern.test(value) && !['statusNote', 'faqLanguageA'].includes(key))
+        .filter(([, value]) => pattern.test(value))
         .map(([key]) => `${code}:${key}`));
   });
   expect(hits).toEqual([]);
@@ -321,7 +331,7 @@ test('document outline and images follow the page rules', async ({ page }) => {
 
 const photoNames = ['hero-conversation', 'who-communicating', 'who-supporting', 'who-professional'];
 
-test('photos have the documented size, a crop, a caption and lazy loading', async ({ page }) => {
+test('photos have the documented size, a crop and lazy loading', async ({ page }) => {
   await page.goto(fileUrl);
   const photos = page.locator('img.photo');
   await expect(photos).toHaveCount(photoNames.length);
@@ -334,15 +344,12 @@ test('photos have the documented size, a crop, a caption and lazy loading', asyn
       // A real photo that is not the size in docs/landing-photo-briefs.md fails here.
       sizeMatches: img.naturalWidth === Number(img.getAttribute('width')) && img.naturalHeight === Number(img.getAttribute('height')),
       fit: getComputedStyle(img).objectFit,
-      lazy: img.loading === 'lazy',
-      caption: img.closest('figure').querySelector('figcaption').textContent
+      lazy: img.loading === 'lazy'
     }));
     expect(info.src).toMatch(new RegExp(`^\\./assets/photos/${photoNames[index]}\\.(svg|jpg)$`));
     expect(info.sizeMatches, info.src).toBe(true);
     expect(info.fit).toBe('cover');
     expect(info.lazy).toBe(index > 0);
-    expect(info.caption).toContain('Illustrative image');
-    await expect(photo.locator('xpath=ancestor::figure/figcaption')).toBeVisible();
   }
 });
 
@@ -361,7 +368,7 @@ test('photos are cropped for each layout without distortion', async ({ page }) =
   expect(ratios[1280]).toEqual([0.8, 1.5, 1.5, 1.5]);
 });
 
-test('every photo has its own alt text and caption in every language', async ({ page }) => {
+test('every photo has its own alt text in every language', async ({ page }) => {
   await page.goto(fileUrl);
   const english = await page.$$eval('img.photo', imgs => imgs.map(img => img.alt));
   expect(new Set(english).size).toBe(photoNames.length);
@@ -370,8 +377,6 @@ test('every photo has its own alt text and caption in every language', async ({ 
     const alts = await page.$$eval('img.photo', imgs => imgs.map(img => img.alt));
     expect(new Set(alts).size, code).toBe(photoNames.length);
     expect(alts.filter(alt => english.includes(alt)), code).toEqual([]);
-    const captions = await page.$$eval('.hero-figure figcaption, .who-photo figcaption', els => els.map(el => el.textContent));
-    expect(captions.filter(caption => /Illustrative image/.test(caption)), code).toEqual([]);
   }
 });
 
@@ -494,14 +499,6 @@ test('page scripts avoid syntax that old Safari cannot parse', () => {
   for (const script of [...inline, code]) {
     expect(script).not.toMatch(/\?\?|\?\.[a-zA-Z_(\[]/);
   }
-});
-
-test('the picture of today’s build is labelled as an illustration', async ({ page }) => {
-  await page.goto(fileUrl);
-  const caption = page.locator('#today figcaption');
-  await expect(caption).toBeVisible();
-  await expect(caption).toContainText('not a screenshot');
-  await expect(page.locator('#today img')).toHaveAttribute('alt', /^Illustration/);
 });
 
 test('hero heading and buttons fit a landscape tablet', async ({ page }) => {

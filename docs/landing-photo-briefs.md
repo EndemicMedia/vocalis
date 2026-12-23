@@ -2,7 +2,7 @@
 
 The landing page (`index.html`) has four photo slots and one share image. Each slot currently shows an SVG placeholder from `assets/photos/`. This document says what each photo must show, at what size, and how to put the real file in.
 
-Vocalis is not released. The photos are illustrative: they must never look like pictures of real Vocalis users, of a working product, or of a customer story. Every photo on the page keeps its "Illustrative image" caption after the swap.
+The main story is speaking: a person talks to the iPad, chooses a sentence and the iPad says it. Typing is the alternative. The photos are illustrations of everyday life: they must never look like a testimonial or a customer story. They carry no captions on the page.
 
 ## The set at a glance
 
@@ -16,7 +16,7 @@ Vocalis is not released. The photos are illustrative: they must never look like 
 
 Only the hero photo loads with the page. The three card photos load lazily when the visitor scrolls near them.
 
-The explanatory pictures stay as drawn art and are not part of this set: the planned-design example in "How it is meant to work" and `assets/today.svg`.
+The explanatory pictures stay as drawn art and are not part of this set: the speaking example in "From your voice to your sentence" and `assets/today.svg`.
 
 ## File format
 
@@ -43,7 +43,7 @@ For the share image:
 
 Then run `npm test`. The tests fail if a `.jpg` in `assets/photos/` is not exactly the documented pixel size or is over the maximum size, if a referenced file is missing, or if the share image is announced before `og-share.jpg` exists.
 
-Alt texts and captions are already in `translations.js` in all five languages, under the keys named in each brief. If the photo you accept differs from its brief (for example the person is standing, not sitting), update that key in every language.
+Alt texts are already in `translations.js` in all five languages, under the keys named in each brief. If the photo you accept differs from its brief (for example the person is standing, not sitting), update that key in every language.
 
 ## Shared style guide
 
@@ -100,7 +100,7 @@ Put this in front of every generation so the five images look like one set. Each
 | Format, max size | JPEG, 250 KB |
 | Where it appears | Top of the page, in the hero. Right of the headline on wide screens, below the buttons on tablets and phones. Loads immediately. |
 | Line to change | `src="./assets/photos/hero-conversation.svg"` in the `<img id="hero-image">` tag |
-| Alt text key | `heroPhotoAlt` (caption: `heroPhotoCaption`) |
+| Alt text key | `heroPhotoAlt` |
 
 **Crops**
 
@@ -110,7 +110,7 @@ Put this in front of every generation so the five images look like one set. Each
 
 **Prompt**
 
-> Documentary editorial photograph, natural and unposed. A Black woman in her late fifties with short grey-flecked natural hair, wearing an oat-coloured cardigan, sits at a wooden kitchen table in the centre of the frame, seen from the front at a slight angle. On the table in front of her a plain tablet stands in a simple stand, seen from behind so that its screen is not visible to the camera. One of her hands rests on the table next to the tablet. She has just looked up from it and is looking, with an amused, attentive expression, at a person sitting across the table from her. That second person is at the far left edge of the frame, seen from behind as a soft out-of-focus shoulder and the back of a head. Morning light from a window on the right, soft and slightly warm. On the table: two mugs, one of them deep indigo blue, a plate with toast, a bowl of fruit. Behind her a lived-in home kitchen, gently out of focus: shelves, a plant, a kettle. Camera at her eye level, 35 mm lens on a full-frame camera at f/3.2. Warm neutral colours, cream, wood and soft grey, true-to-life skin texture, no colour grading. The woman, her hands and the tablet all sit in the central 55 percent of the frame width, with calm space above her head. No text, letters, logos or readable screen anywhere in the picture. Landscape format, 4:3.
+> Documentary editorial photograph, natural and unposed. A Black woman in her late fifties with short grey-flecked natural hair, wearing an oat-coloured cardigan, sits at a wooden kitchen table in the centre of the frame, seen from the front at a slight angle. On the table in front of her a plain tablet stands in a simple stand, seen from behind so that its screen is not visible to the camera. One of her hands rests on the table next to the tablet. She is in the middle of saying something to the tablet, lips slightly parted, relaxed and attentive. A person sitting across the table from her is waiting, unhurried. That second person is at the far left edge of the frame, seen from behind as a soft out-of-focus shoulder and the back of a head. Morning light from a window on the right, soft and slightly warm. On the table: two mugs, one of them deep indigo blue, a plate with toast, a bowl of fruit. Behind her a lived-in home kitchen, gently out of focus: shelves, a plant, a kettle. Camera at her eye level, 35 mm lens on a full-frame camera at f/3.2. Warm neutral colours, cream, wood and soft grey, true-to-life skin texture, no colour grading. The woman, her hands and the tablet all sit in the central 55 percent of the frame width, with calm space above her head. No text, letters, logos or readable screen anywhere in the picture. Landscape format, 4:3.
 
 **Negative prompt**
 
@@ -118,7 +118,7 @@ Put this in front of every generation so the five images look like one set. Each
 
 **Alt text**
 
-> A woman sits at a kitchen table with an iPad on a stand in front of her and looks up at the person sitting across from her.
+> A woman sits at a kitchen table and speaks to an iPad on a stand while the person across from her waits.
 
 The other four languages are in `translations.js` under `heroPhotoAlt`.
 
@@ -133,18 +133,18 @@ The other four languages are in `translations.js` under `heroPhotoAlt`.
 | Format, max size | JPEG, 140 KB |
 | Where it appears | Section "Who Vocalis is for", card "If speaking is difficult for you". Top of the card on desktop and phone, a square beside the text on tablets. Loads lazily. |
 | Line to change | `src="./assets/photos/who-communicating.svg"` |
-| Alt text key | `whoUserPhotoAlt` (caption: `photoCaption`) |
+| Alt text key | `whoUserPhotoAlt` |
 
 **Crops** (the same for all three card photos)
 
 - Desktop (960 px and wider) and phone (below 600 px): the whole 3:2 frame.
 - Tablet (600 to 959 px): a square cut from the centre. Only x 200 to 1000 is visible.
 - Safe area: faces, hands and the tablet inside x 250 to 950, y 60 to 600.
-- The "Illustrative image" label sits on the photo in the lower left corner. In the longest language on a tablet it reaches about x 840 and starts about y 625. Keep the bottom quarter (below y 600) calm (table, floor, sofa).
+- Keep the bottom quarter (below y 600) calm (table, floor, sofa).
 
 **Prompt**
 
-> Documentary editorial photograph, natural and unposed. A South Asian man in his mid-thirties with a short beard, wearing a denim jacket over a grey T-shirt, sits in a compact modern wheelchair at a small round table outside a neighbourhood café. He is in the centre of the frame, seen from the front at a slight angle. A plain tablet in a sturdy plain case is propped on the table in front of him, seen from the side and behind so that its screen is not visible to the camera. He is typing on it with one finger, relaxed and concentrating, with the hint of a smile, as if he is writing something he looks forward to saying. Next to the tablet a coffee cup with a deep indigo blue saucer. Behind him a quiet street with trees and a café window, gently out of focus. Open shade on a bright day, soft even light. Camera at his eye level, 50 mm lens on a full-frame camera at f/2.8. Warm neutral colours, true-to-life skin texture, no colour grading. He, his hands and the tablet sit in the central 55 percent of the frame width; the lower left corner shows only pavement and table edge. No face, hand or tablet in the bottom quarter of the frame. No text, letters, logos or readable screen anywhere in the picture. Landscape format, 3:2.
+> Documentary editorial photograph, natural and unposed. A South Asian man in his mid-thirties with a short beard, wearing a denim jacket over a grey T-shirt, sits in a compact modern wheelchair at a small round table outside a neighbourhood café. He is in the centre of the frame, seen from the front at a slight angle. A plain tablet in a sturdy plain case is propped on the table in front of him, seen from the side and behind so that its screen is not visible to the camera. He is speaking to it, lips slightly parted, one hand resting beside it, relaxed, with the hint of a smile. Next to the tablet a coffee cup with a deep indigo blue saucer. Behind him a quiet street with trees and a café window, gently out of focus. Open shade on a bright day, soft even light. Camera at his eye level, 50 mm lens on a full-frame camera at f/2.8. Warm neutral colours, true-to-life skin texture, no colour grading. He, his hands and the tablet sit in the central 55 percent of the frame width; the lower left corner shows only pavement and table edge. No face, hand or tablet in the bottom quarter of the frame. No text, letters, logos or readable screen anywhere in the picture. Landscape format, 3:2.
 
 **Negative prompt**
 
@@ -152,7 +152,7 @@ The other four languages are in `translations.js` under `heroPhotoAlt`.
 
 **Alt text**
 
-> A man who uses a wheelchair sits at a café table and types on an iPad.
+> A man who uses a wheelchair sits at a café table and speaks to his iPad.
 
 The other four languages are in `translations.js` under `whoUserPhotoAlt`.
 
@@ -167,13 +167,13 @@ The other four languages are in `translations.js` under `whoUserPhotoAlt`.
 | Format, max size | JPEG, 140 KB |
 | Where it appears | Section "Who Vocalis is for", card "If you support someone". Top of the card on desktop and phone, a square beside the text on tablets. Loads lazily. |
 | Line to change | `src="./assets/photos/who-supporting.svg"` |
-| Alt text key | `whoSupporterPhotoAlt` (caption: `photoCaption`) |
+| Alt text key | `whoSupporterPhotoAlt` |
 
 **Crops**
 
 Same as card 1: full 3:2 frame on desktop and phone, centre square (x 200 to 1000) on tablets, safe area x 250 to 950 and y 60 to 600, bottom quarter calm.
 
-The card text says that the person using Vocalis decides what it says. The photo must show that: he holds the tablet, she listens.
+The card text says that the person using Vocalis decides what is said. The photo must show that: he holds the tablet, she listens.
 
 **Prompt**
 
@@ -200,13 +200,13 @@ The other four languages are in `translations.js` under `whoSupporterPhotoAlt`.
 | Format, max size | JPEG, 140 KB |
 | Where it appears | Section "Who Vocalis is for", card "If you are a speech therapist or teacher". Top of the card on desktop and phone, a square beside the text on tablets. Loads lazily. |
 | Line to change | `src="./assets/photos/who-professional.svg"` |
-| Alt text key | `whoTherapistPhotoAlt` (caption: `photoCaption`) |
+| Alt text key | `whoTherapistPhotoAlt` |
 
 **Crops**
 
 Same as card 1: full 3:2 frame on desktop and phone, centre square (x 200 to 1000) on tablets, safe area x 250 to 950 and y 60 to 600, bottom quarter calm.
 
-The card text says there is no clinical evidence yet. The photo must not look like a treatment session with a result: two people at a table, one typing, one waiting.
+This card shows the typing alternative. The photo must not look like a treatment session with a result: two people at a table, one typing, one waiting.
 
 **Prompt**
 
@@ -240,7 +240,7 @@ The other four languages are in `translations.js` under `whoTherapistPhotoAlt`.
 - Most services show the whole 1200 × 630 frame.
 - Some show a centre square in small previews: only x 285 to 915 is visible.
 - Safe area: the tablet and both pairs of hands inside x 325 to 875, y 40 to 590.
-- The image goes out without a caption, so it shows no faces: nobody can be taken for a named user. Do not add a headline, logo or any text to it; the link preview adds the title itself.
+- The image shows no faces: nobody can be taken for a named user. Do not add a headline, logo or any text to it; the link preview adds the title itself.
 
 **Prompt**
 
@@ -256,6 +256,6 @@ The other four languages are in `translations.js` under `whoTherapistPhotoAlt`.
 
 ## Where photos were left out on purpose
 
-- "How it is meant to work" and "In the development build today" explain the interface. They keep their drawn illustrations, each labelled as not being a screenshot. A photo of a screen there would suggest a working product.
+- "From your voice to your sentence" and "Everything you need to be heard" explain the interface. They keep their drawn illustrations.
 - "Support the project" asks for donations. A photo of a person next to a donation button turns that person into an appeal.
-- "Not a medical device", "Privacy", the roadmap and the questions are reference text and read better without pictures.
+- "Built around you" and the questions are reference text and read better without pictures.
