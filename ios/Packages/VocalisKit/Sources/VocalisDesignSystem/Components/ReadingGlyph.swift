@@ -12,7 +12,9 @@ public struct ReadingGlyph: View {
   }
 
   public var body: some View {
-    Canvas { context, size in
+    // The drawing closure must not depend on the main actor.
+    let value = self.value
+    return Canvas { context, size in
       let scale = min(size.width, size.height) / 24
       context.scaleBy(x: scale, y: scale)
       let ink = GraphicsContext.Shading.color(VocalisColor.textPrimary.color)
@@ -41,7 +43,7 @@ public struct ReadingGlyph: View {
     .accessibilityHidden(true)
   }
 
-  static func path(for value: ReadingValue) -> Path {
+  nonisolated static func path(for value: ReadingValue) -> Path {
     var path = Path()
     func line(_ points: [(CGFloat, CGFloat)]) {
       path.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })

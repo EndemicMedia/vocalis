@@ -8,7 +8,7 @@ public struct ConversationStatus: View {
   private let showsReadings: Bool
   private let level: Double
   private let strings: CanvasStrings
-  private let onWhy: () -> Void
+  private let onWhy: @MainActor () -> Void
 
   @Environment(\.vocalisAccessibility) private var accessibility
 
@@ -25,7 +25,7 @@ public struct ConversationStatus: View {
     showsReadings: Bool = true,
     level: Double = 0,
     strings: CanvasStrings = CanvasStrings(),
-    onWhy: @escaping () -> Void
+    onWhy: @escaping @MainActor () -> Void
   ) {
     self.hearing = hearing
     self.readings = readings

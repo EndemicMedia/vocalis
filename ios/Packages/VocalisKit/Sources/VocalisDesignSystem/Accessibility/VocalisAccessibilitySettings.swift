@@ -36,7 +36,7 @@ public struct VocalisAccessibilitySettings: Equatable, Sendable {
 }
 
 extension EnvironmentValues {
-  @Entry fileprivate var vocalisAccessibilityOverride: VocalisAccessibilitySettings?
+  @Entry fileprivate var vocalisAccessibilityOverride: VocalisAccessibilitySettings? = nil
 
   /// The system's settings, unless a test or a launch key replaced them.
   /// AssistiveTouch and "prefers cross-fade" are only added by

@@ -15,8 +15,8 @@ public struct PlaceSwitcher: View {
   private let style: SwitcherStyle
   private let conversationRunning: Bool
   private let strings: CanvasStrings
-  private let onSelect: (AppDestination) -> Void
-  private let onUrgent: (() -> Void)?
+  private let onSelect: @MainActor (AppDestination) -> Void
+  private let onUrgent: (@MainActor () -> Void)?
 
   public init(
     items: [PlaceItem] = PlaceItem.standard(),
@@ -24,8 +24,8 @@ public struct PlaceSwitcher: View {
     style: SwitcherStyle,
     conversationRunning: Bool = false,
     strings: CanvasStrings = CanvasStrings(),
-    onSelect: @escaping (AppDestination) -> Void,
-    onUrgent: (() -> Void)? = nil
+    onSelect: @escaping @MainActor (AppDestination) -> Void,
+    onUrgent: (@MainActor () -> Void)? = nil
   ) {
     self.items = items
     self.selection = selection
@@ -171,12 +171,12 @@ public struct PlaceSwitcher: View {
 public struct UrgentButton: View {
   private let isCircle: Bool
   private let strings: CanvasStrings
-  private let action: () -> Void
+  private let action: @MainActor () -> Void
 
   public init(
     isCircle: Bool = false,
     strings: CanvasStrings = CanvasStrings(),
-    action: @escaping () -> Void
+    action: @escaping @MainActor () -> Void
   ) {
     self.isCircle = isCircle
     self.strings = strings
