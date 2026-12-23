@@ -1068,3 +1068,20 @@ The sections above are written to match these.
   to drop features on newer ones. iPadOS 18 behaviour needs its own test route (device or installed
   simulator runtime). Whether pre-M1 iPads can run the on-device models is unverified: they must at
   least keep the phrase bank, typing, history and speech output.
+
+## Owner direction (2026-12-23): the conversation assistant is the product
+
+This supersedes earlier scope and priority wherever they conflict. In the owner's words:
+
+> It should be part of the first release. [...] The most important thing is this feature. This is like
+> the whole reason it exists is to help kind of neurodivergent people to understand conversations
+> better. And then, on top of that, we have this like rephrasing what they say, and if they're speaking
+> in a weird way, we can correct it. That's the secondary thing. But the view of the application should
+> have this as the major thing, like visual indicator of conversation mood, style, if their responses
+> are appropriate or not, if we should rephrase it, you know, we should be giving tips to the user of
+> how they're conducting the conversation, if they need to de-escalate, if they need to use different
+> words, then we can also show them or fix them. You know, this needs to be like a full assistant to
+> neurodivergent people that have both speech issues or mental issues so that it can help them
+> communicate better and also add features like if we're using like a chat, we should be able to easily
+> copy the things we talk into the chat so they can send it online as well. We need to really dive deep
+> into all the features that we can extend from this basic core functionality and vision
