@@ -327,6 +327,13 @@ struct PartnerSummaryTests {
     #expect(lifecycle.end() == nil)
   }
 
+  @Test func aShortConversationIsSummarisedWhenEndIsAsked() async {
+    var session = started()
+    _ = session.handle(.partnerLine("hello", isQuestion: false))
+    await run(session.handle(.askEnd), &session, FakePartnerSummarizer())
+    #expect(session.handle(.confirmEnd).count == 1)
+  }
+
   @Test func historyOffSavesNothing() async {
     var session = started(ConversationSettings(isHistoryEnabled: false))
     let summarizer = FakePartnerSummarizer()

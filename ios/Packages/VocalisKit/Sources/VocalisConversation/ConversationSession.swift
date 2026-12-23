@@ -174,6 +174,7 @@ public struct ConversationSession: Hashable, Sendable {
   private var lastSpoken: String?
   private var ownTurns: [String] = []
   private var turnSpeaker = SpeakerCheck.openedByTouch
+  private var pendingWordings: Wordings?
 
   public init(
     language: LanguageTag,
@@ -245,6 +246,8 @@ public struct ConversationSession: Hashable, Sendable {
     case .pause:
       guard phase == .listening else { break }
       pauseListening(&effects)
+      // A pause is a chance to catch the summary up before anything is cleared.
+      refreshSummary(&effects)
     case .resume:
       if phase == .paused { phase = .listening }
     case .askEnd:
@@ -257,6 +260,7 @@ public struct ConversationSession: Hashable, Sendable {
       } else {
         phaseBeforeEndAsk = phase
         phase = .askingEnd
+        refreshSummary(&effects)
       }
     case .goBack:
       if phase == .askingEnd { phase = phaseBeforeEndAsk }
@@ -442,8 +446,6 @@ public struct ConversationSession: Hashable, Sendable {
 
   // MARK: Helpers
 
-  private var pendingWordings: Wordings?
-
   private func allowedMode(_ settings: ConversationSettings) -> ConversationMode {
     let wanted = settings.mode
     guard wanted != .choose, availableModes.contains(wanted),
@@ -521,6 +523,10 @@ public struct ConversationSession: Hashable, Sendable {
       effects.append(.cancelCountdown)
     default: break
     }
+  }
+
+  private mutating func refreshSummary(_ effects: inout [SessionEffect]) {
+    if let request = partner.refresh() { effects.append(.summarize(request)) }
   }
 
   private mutating func clearOthers(_ effects: inout [SessionEffect]) {
