@@ -49,10 +49,12 @@ level_l0() {
   bash scripts/ci/check-ownership.sh "$BASE_BRANCH"
 }
 
-# SwiftData resolves entities by name process-wide. The one test that writes
-# rows with the VocalisSchemaV1 classes aborts (NSUnknownKeyException, signal 6)
-# when V2 containers are live in the same process, so it runs in its own process.
-LEGACY_STORE_TEST="v1StoreMigratesToV2KeepingEveryRowAndDefaultingV4Fields"
+# SwiftData resolves entities by name process-wide. A test that writes rows with
+# the classes of an older schema (VocalisSchemaV1, or the VocalisSchemaV2 history
+# row) aborts (NSUnknownKeyException, signal 6) when containers of the current
+# schema are live in the same process, so each one runs in its own process.
+LEGACY_V1_STORE_TEST="v1StoreMigratesToCurrentKeepingEveryRowAndDefaultingNewFields"
+LEGACY_V2_STORE_TEST="v2StoreMigratesToV3KeepingHistoryAsSinglePhrases"
 
 # A wall-clock latency budget on the main actor. In the shared run, other suites
 # held the main actor for tens of seconds on the CI runner (17.9 s measured
@@ -73,10 +75,12 @@ run_isolated() {
 level_l1() {
   local status=0
   xcrun swift test --package-path ios/Packages/VocalisKit \
-    --skip RealModel --skip "$LEGACY_STORE_TEST" --skip "$LATENCY_TEST" || status=$?
+    --skip RealModel --skip "$LEGACY_V1_STORE_TEST" \
+    --skip "$LEGACY_V2_STORE_TEST" --skip "$LATENCY_TEST" || status=$?
   mkdir -p build
   # The isolated tests run even when the shared run failed.
-  run_isolated "$LEGACY_STORE_TEST" || status=1
+  run_isolated "$LEGACY_V1_STORE_TEST" || status=1
+  run_isolated "$LEGACY_V2_STORE_TEST" || status=1
   run_isolated "$LATENCY_TEST" || status=1
   return "$status"
 }
