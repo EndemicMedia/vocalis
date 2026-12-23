@@ -12,6 +12,11 @@ public enum SpeechTurnKind: String, Hashable, Sendable {
 public struct SpeechTurn: Hashable, Sendable {
   public var id: Int
   public var kind: SpeechTurnKind
+
+  public init(id: Int, kind: SpeechTurnKind) {
+    self.id = id
+    self.kind = kind
+  }
 }
 
 /// What speech input reports. Every turn that was reported as started ends with
