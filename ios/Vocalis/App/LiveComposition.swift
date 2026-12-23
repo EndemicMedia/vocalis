@@ -45,7 +45,7 @@ enum LiveComposition {
       ttsVoiceCatalog: ttsVoiceCatalog,
       historyRecording: HistoryRecorder(repository: repository),
       expansionService: PlaceholderExpansionService(),
-      candidateSaving: PlaceholderCandidateSaving()
+      candidateSaving: repository
     )
   }
 }
