@@ -291,7 +291,7 @@ test('every locale has the same keys and plain-text values', async ({ page }) =>
     return supportedLanguages.flatMap(code => {
       const dictionary = translations[code];
       const issues = Object.keys(dictionary).sort().join() === expected ? [] : [`${code}: key set differs`];
-      // Strings are inserted with innerHTML, so they must not contain markup.
+      // Strings are inserted as plain text, so markup would show up literally.
       return issues.concat(Object.entries(dictionary)
         .filter(([, value]) => /[<>&]/.test(value))
         .map(([key]) => `${code}:${key} contains markup`));
@@ -316,4 +316,97 @@ test('document outline and images follow the page rules', async ({ page }) => {
   expect(outline.skips).toEqual([]);
   expect(outline.images.length).toBe(2);
   expect(outline.images.every(img => img.sized && !img.lazy && img.loaded)).toBe(true);
+});
+
+// Records whether the page was hidden while the English markup was still in place.
+function recordWaitClass() {
+  window.sawWait = false;
+  const add = DOMTokenList.prototype.add;
+  DOMTokenList.prototype.add = function (...names) {
+    if (names.includes('i18n-wait')) window.sawWait = true;
+    return add.apply(this, names);
+  };
+}
+
+test('visitors with another language never see the English text first', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'de-DE' });
+  const page = await context.newPage();
+  await page.addInitScript(recordWaitClass);
+  await page.goto(fileUrl);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page.locator('html')).not.toHaveClass(/i18n-wait/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => window.sawWait)).toBe(true);
+  // A saved language choice wins over the browser language, in both directions.
+  await page.locator('#language-select').selectOption('en');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(await page.evaluate(() => window.sawWait)).toBe(false);
+  await context.close();
+});
+
+test('English visitors are never hidden', async ({ page }) => {
+  await page.addInitScript(recordWaitClass);
+  await page.goto(fileUrl);
+  expect(await page.evaluate(() => window.sawWait)).toBe(false);
+});
+
+test('works when browser storage is blocked', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() { throw new DOMException('denied', 'SecurityError'); }
+    });
+  });
+  await page.goto(fileUrl);
+  await page.getByRole('button', { name: /switch to dark mode/i }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.locator('#language-select').selectOption('it');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+  await expect(page.locator('#year')).not.toBeEmpty();
+  expect(errors).toEqual([]);
+});
+
+test('page scripts avoid syntax that old Safari cannot parse', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const inline = [...html.matchAll(/<script(?![^>]*(?:src=|ld\+json))[^>]*>([\s\S]*?)<\/script>/g)]
+    .map(match => match[1].replace(/\/\/.*$/gm, ''));
+  expect(inline.length).toBe(2);
+  expect(html).not.toContain('type="module"');
+  const code = fs.readFileSync(path.join(__dirname, '..', 'translations.js'), 'utf8')
+    .split('const translations =')[1];
+  for (const script of [...inline, code]) {
+    expect(script).not.toMatch(/\?\?|\?\.[a-zA-Z_(\[]/);
+  }
+});
+
+test('the picture of today’s build is labelled as an illustration', async ({ page }) => {
+  await page.goto(fileUrl);
+  const caption = page.locator('#today figcaption');
+  await expect(caption).toBeVisible();
+  await expect(caption).toContainText('not a screenshot');
+  await expect(page.locator('#today img')).toHaveAttribute('alt', /^Illustration/);
+});
+
+test('hero heading and buttons fit a landscape tablet', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto(fileUrl);
+  const layout = await page.evaluate(() => {
+    const heading = document.querySelector('h1');
+    const lines = Math.round(heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight));
+    const tops = [...document.querySelectorAll('.hero .button')].map(el => Math.round(el.getBoundingClientRect().top));
+    return { lines, tops };
+  });
+  expect(layout.lines).toBeLessThanOrEqual(3);
+  expect(new Set(layout.tops).size).toBe(1);
+});
+
+test('language names and the chosen suggestion are exposed to assistive technology', async ({ page }) => {
+  await page.goto(fileUrl);
+  const langs = await page.$$eval('#language-select option', options => options.map(o => o.lang === o.value));
+  expect(langs.every(Boolean)).toBe(true);
+  // The check mark is decorative, so the chosen state needs text.
+  await expect(page.locator('.cand.is-chosen')).toContainText('Chosen:');
+  await expect(page.locator('.cand:not(.is-chosen)').first()).not.toContainText('Chosen:');
 });

@@ -31,14 +31,31 @@
   </script>
   <title data-i18n="pageTitle">Vocalis – a communication aid for iPad, in development</title>
   <script>
-    // Apply the dark theme before first paint so dark-mode visitors see no light flash.
-    try {
-      var storedTheme = localStorage.getItem('vocalis-theme');
+    // Runs before first paint. Plain ES5 so that it also runs in old browsers.
+    (function () {
+      var root = document.documentElement;
+      var stored = function (key) {
+        try { return localStorage.getItem(key); } catch (error) { return null; }
+      };
+      // Dark theme first, so dark-mode visitors see no light flash.
+      var storedTheme = stored('vocalis-theme');
       var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       if (storedTheme === 'dark' || (storedTheme !== 'light' && systemDark)) {
-        document.documentElement.classList.add('dark');
+        root.classList.add('dark');
       }
-    } catch (error) {}
+      // The markup is English. Visitors who will get another language see nothing
+      // until it is in place, instead of English text that then changes.
+      var storedLanguage = stored('vocalis-language');
+      var wanted = storedLanguage ? [storedLanguage] : (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]);
+      var first = null;
+      for (var i = 0; i < wanted.length && !first; i++) {
+        first = /^(en|pt|es|de|it)\b/i.exec(wanted[i] || '');
+      }
+      if (first && first[1].toLowerCase() !== 'en') {
+        root.classList.add('i18n-wait');
+        setTimeout(function () { root.classList.remove('i18n-wait'); }, 3000);
+      }
+    })();
   </script>
   <style>
     :root {
@@ -64,6 +81,10 @@
       --pad: clamp(1.25rem, 4vw, 3rem);
       --band: clamp(3rem, 2rem + 5vw, 6rem);
     }
+    /* Browsers without clamp() would otherwise drop every padding that uses these. */
+    @supports not (width: clamp(1px, 2px, 3px)) {
+      :root { --pad: 1.5rem; --band: 3.5rem; }
+    }
     html.dark {
       --bg: #0E1020;
       --surface: #171A2E;
@@ -88,6 +109,7 @@
 
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html.i18n-wait body { visibility: hidden; }
     body {
       margin: 0;
       background: var(--bg);
@@ -99,8 +121,8 @@
     }
     h1, h2, h3, p, ul, ol, figure { margin: 0; }
     h1, h2 { font-family: var(--font-display); font-weight: 600; }
-    h1 { font-size: clamp(2.25rem, 1.5rem + 4vw, 4.25rem); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
-    h2 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.625rem); line-height: 1.15; text-wrap: balance; }
+    h1 { font-size: 2.25rem; font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4rem); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
+    h2 { font-size: 1.75rem; font-size: clamp(1.75rem, 1.3rem + 2vw, 2.625rem); line-height: 1.15; text-wrap: balance; }
     h3 { font-size: 1.1875rem; line-height: 1.3; font-weight: 650; }
     html[lang="de"] h1, html[lang="de"] h2, html[lang="de"] h3 { -webkit-hyphens: auto; hyphens: auto; }
     p { max-width: 66ch; color: var(--muted); }
@@ -131,7 +153,8 @@
       padding: 0.625rem 1.25rem;
     }
     select, button, .button.secondary { background-color: var(--surface); color: var(--ink); border: 1.5px solid var(--line-strong); }
-    select, button { cursor: pointer; width: 100%; }
+    select, button { cursor: pointer; width: 100%; color-scheme: light; }
+    html.dark select, html.dark button { color-scheme: dark; }
     select:hover, button:hover, .button.secondary:hover { border-color: var(--ink); color: var(--ink); }
     select {
       -webkit-appearance: none;
@@ -192,14 +215,14 @@
     .topbar-inner { display: grid; gap: 0.75rem; align-items: center; padding-top: 0.75rem; padding-bottom: 0.75rem; }
     .brand { display: grid; grid-template-columns: auto 1fr; gap: 0.625rem; align-items: center; font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; }
     .logo { width: 2.5rem; height: 2.5rem; padding: 0.1875rem; border-radius: 0.75rem; background: #0f172a; }
-    .controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; }
+    .controls { display: grid; grid-template-columns: minmax(8.25rem, 2fr) minmax(0, 3fr); gap: 0.75rem; }
     .controls select, .controls button { font-size: 0.9375rem; padding-left: 1rem; }
     .controls button { padding-right: 1rem; }
 
     /* Hero */
-    .hero { display: grid; gap: 2.5rem; align-items: center; padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
+    .hero { display: grid; gap: 2.5rem; align-items: center; padding-top: 2.5rem; padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); padding-bottom: 3rem; padding-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
     .hero h1 { margin: 1.25rem 0; }
-    .lead { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); line-height: 1.55; color: var(--ink); max-width: 40rem; }
+    .lead { font-size: 1.125rem; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); line-height: 1.55; color: var(--ink); max-width: 40rem; }
     .note {
       display: grid;
       grid-template-columns: 1.5rem minmax(0, 1fr);
@@ -224,8 +247,8 @@
     /* Section heads */
     .head { max-width: 46rem; }
     .head .chip { margin-bottom: 1rem; }
-    .head p { margin-top: 1rem; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem); line-height: 1.55; }
-    .split, .cards, .todo, .principles, .faq, .notices, .notice, .support-panel, .mock-cands, .ex, .hero, .topbar-inner, .footer-inner { grid-template-columns: minmax(0, 1fr); }
+    .head p { margin-top: 1rem; font-size: 1.125rem; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem); line-height: 1.55; }
+    .split, .cards, .features, .todo, .principles, .faq, .notices, .notice, .support-panel, .mock-cands, .ex, .hero, .topbar-inner, .footer-inner { grid-template-columns: minmax(0, 1fr); }
     .split { display: grid; gap: 2.5rem; }
 
     /* The idea */
@@ -244,7 +267,7 @@
       line-height: 1;
     }
     .steps h3 { margin: 0.5rem 0 0.25rem; }
-    .mock-panel { padding: clamp(1.25rem, 0.75rem + 2vw, 2rem); border: 1px solid var(--line-strong); border-radius: 1.5rem; background: var(--surface); }
+    .mock-panel { padding: 1.25rem; padding: clamp(1.25rem, 0.75rem + 2vw, 2rem); border: 1px solid var(--line-strong); border-radius: 1.5rem; background: var(--surface); }
     .mock-label { font-size: 0.9375rem; font-weight: 650; line-height: 1.5; margin-bottom: 0.5rem; }
     .frag {
       display: inline-block;
@@ -260,7 +283,7 @@
       hyphens: manual;
     }
     .mock-panel .frag { margin-bottom: 1.5rem; }
-    .sentence { font-family: var(--font-display); font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem); line-height: 1.3; color: var(--ink); }
+    .sentence { font-family: var(--font-display); font-size: 1.25rem; font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem); line-height: 1.3; color: var(--ink); }
     .mock-cands { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
     .cand {
       display: grid;
@@ -271,7 +294,7 @@
       border: 1px solid var(--line-strong);
       border-radius: 0.75rem;
     }
-    .cand .sentence { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); }
+    .cand .sentence { font-size: 1.125rem; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); }
     .cand::before { content: ""; width: 1.5rem; height: 1.5rem; border: 2px solid var(--line-strong); border-radius: 50%; }
     .cand.is-chosen { padding: calc(0.875rem - 1px) calc(1rem - 1px); border: 2px solid var(--accent); background: var(--accent-soft); }
     .cand.is-chosen::before { content: none; }
@@ -293,7 +316,7 @@
       line-height: 1.5;
     }
     .cand-speak svg { width: 1.25rem; height: 1.25rem; }
-    .more { margin-top: clamp(2.5rem, 2rem + 3vw, 4rem); }
+    .more { margin-top: 2.5rem; margin-top: clamp(2.5rem, 2rem + 3vw, 4rem); }
     .examples { list-style: none; padding: 0; margin: 1.25rem 0 2rem; border-bottom: 1px solid var(--line); }
     .ex { display: grid; gap: 0.5rem; justify-items: start; padding: 1.25rem 0; border-top: 1px solid var(--line); }
     .ex-arrow { width: 1.5rem; height: 1.5rem; color: var(--muted); transform: rotate(90deg); }
@@ -315,11 +338,18 @@
       color: var(--accent);
     }
     .icon-tile svg { width: 2.5rem; height: 2.5rem; }
-    .today-art { max-width: 30rem; margin-top: 2rem; }
+
+    /* Today */
+    .today-figure { max-width: 30rem; margin-top: 2rem; }
+    .features { list-style: none; padding: 0; display: grid; }
+    .feature { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1.25rem; padding: 1.5rem 0; border-top: 1px solid var(--line-strong); }
+    .feature .icon-tile { width: 3.5rem; height: 3.5rem; margin: 0; }
+    .feature .icon-tile svg { width: 2rem; height: 2rem; }
+    .feature h3 { margin-bottom: 0.375rem; }
 
     /* Not working yet */
     #limits { padding-top: 0; }
-    .limits-card { padding: clamp(1.5rem, 1rem + 3vw, 3rem); border: 1px solid var(--line-strong); border-radius: 1rem; background: var(--surface); }
+    .limits-card { padding: 1.5rem; padding: clamp(1.5rem, 1rem + 3vw, 3rem); border: 1px solid var(--line-strong); border-radius: 1rem; background: var(--surface); }
     .todo { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 1rem 3rem; }
     .todo li { position: relative; padding-left: 2rem; }
     .todo li::before {
@@ -352,8 +382,8 @@
 
     /* Notices */
     .notices { display: grid; gap: 1.25rem; }
-    .notice { display: grid; gap: 0.75rem; padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
-    .notice h2 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); }
+    .notice { display: grid; gap: 1rem; padding: 1.5rem; padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
+    .notice h2 { font-size: 1.5rem; font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); }
     .notice h3 { margin: 1.5rem 0 0.5rem; }
     .notice h3:first-child { margin-top: 0; }
     .privacy-art { display: none; float: right; width: 7.5rem; height: 5rem; margin-left: 1rem; color: var(--accent); }
@@ -364,7 +394,7 @@
     .qa h3 { margin-bottom: 0.5rem; }
 
     /* Support */
-    .support-panel { display: grid; gap: 2rem; align-items: center; padding: clamp(1.5rem, 1rem + 3vw, 3rem); border: 1px solid transparent; border-radius: 1.5rem; background: var(--accent-soft); }
+    .support-panel { display: grid; gap: 2rem; align-items: center; padding: 1.5rem; padding: clamp(1.5rem, 1rem + 3vw, 3rem); border: 1px solid transparent; border-radius: 1.5rem; background: var(--accent-soft); }
     .support-panel p { margin-top: 1rem; }
 
     /* Footer */
@@ -381,17 +411,26 @@
       .topbar-inner { grid-template-columns: 1fr auto; }
       .controls { grid-template-columns: auto auto; }
       .actions .button { flex: 0 1 auto; margin-right: 0.75rem; }
+      .actions .button:last-child { margin-right: 0; }
       .ex { grid-template-columns: minmax(0, 15rem) 1.5rem minmax(0, 1fr); gap: 1.25rem; align-items: center; }
       .ex-arrow { transform: none; }
-      .cards.two, .todo, .principles, .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .features, .todo, .principles, .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .features { column-gap: 3rem; }
       .privacy-art { display: block; }
+    }
+    @media (min-width: 700px) and (max-width: 959px) {
+      .today-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+      .today-figure { margin-top: 0; }
     }
     @media (min-width: 960px) {
       .hero { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3.5rem; }
       .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: center; }
       .split.top { align-items: start; }
       .principles, .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .cards.roadmap { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr); align-items: start; }
+      .features { grid-template-columns: minmax(0, 1fr); }
+      .feature:first-child { padding-top: 0; border-top: 0; }
+      .cards.roadmap { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+      .cards.roadmap .road:first-child { grid-row: 1 / span 2; }
       .notice { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3rem; }
       .notice-head { display: grid; gap: 1.5rem; align-content: start; }
       .privacy-art { order: 2; float: none; width: 10.5rem; height: 7rem; margin-left: 0; }
@@ -414,11 +453,13 @@
     }
     @media print {
       :root, html.dark { --bg: #fff; --surface: #fff; --sunk: #fff; --ink: #000; --muted: #222; --link: #000; }
-      .controls, .skip-link, .hero-figure, .today-art, .privacy-art, .top-link { display: none; }
+      .controls, .skip-link, .hero-figure, .today-figure, .privacy-art, .top-link, .button[href^="#"] { display: none; }
       .band { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+      .button { display: block; min-height: 0; padding: 0; border: 0; background: none; color: #000; text-align: left; text-decoration: underline; }
       a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; }
     }
   </style>
+  <noscript><style>.controls { display: none; }</style></noscript>
 </head>
 <body>
   <div class="topbar" role="banner">
@@ -461,11 +502,11 @@
       <div class="controls">
         <label class="sr-only" for="language-select" data-i18n="languageLabel">Language</label>
         <select id="language-select">
-          <option value="en">English</option>
-          <option value="pt-BR">Português (Brasil)</option>
-          <option value="es">Español</option>
-          <option value="de">Deutsch</option>
-          <option value="it">Italiano</option>
+          <option value="en" lang="en">English</option>
+          <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
+          <option value="es" lang="es">Español</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="it" lang="it">Italiano</option>
         </select>
         <button id="theme-toggle" type="button">Switch to Dark Mode</button>
       </div>
@@ -511,7 +552,7 @@
           <div>
             <div class="head">
               <span class="chip planned" data-i18n="chipPlanned">Planned</span>
-              <h2 data-i18n="ideaHeading">From a fragment to a full sentence</h2>
+              <h2 data-i18n="ideaHeading">How it is meant to work</h2>
               <p data-i18n="ideaIntro">Typing every word takes time, and the moment can pass. The plan: you type the few words that matter, and Vocalis suggests full sentences for you to choose from.</p>
             </div>
             <ol class="steps" role="list">
@@ -546,6 +587,7 @@
               <ul class="mock-cands" role="list">
                 <li class="cand is-chosen">
                   <svg class="cand-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="var(--accent-ink)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="sr-only" data-i18n="ideaChosen">Chosen:</span>
                   <span class="sentence" data-i18n="ideaEx1A">Could I have a glass of water, please?</span>
                   <span class="cand-speak">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
@@ -556,17 +598,17 @@
                 <li class="cand"><span class="sentence" data-i18n="ideaEx1C">Water, please.</span></li>
               </ul>
             </div>
-            <figcaption data-i18n="ideaFigureCaption">Illustration of the planned design, not a screenshot. The sentences were written by hand.</figcaption>
+            <figcaption data-i18n="ideaFigureCaption">Illustration of the planned design, not a screenshot. The sentences were written by us, not by an AI.</figcaption>
           </figure>
         </div>
         <div class="more">
           <h3 data-i18n="ideaMoreHeading">More examples of what we are aiming for</h3>
           <ul class="examples" role="list">
             <li class="ex">
-              <span class="frag" data-i18n="ideaEx2Fragment">tired go home</span>
+              <span class="frag" data-i18n="ideaEx2Fragment">cold close window</span>
               <svg class="ex-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
               <span class="sr-only" data-i18n="ideaBecomes">becomes</span>
-              <span class="sentence" data-i18n="ideaEx2Sentence">I’m tired. I’d like to go home.</span>
+              <span class="sentence" data-i18n="ideaEx2Sentence">I’m cold. Could you close the window, please?</span>
             </li>
             <li class="ex">
               <span class="frag" data-i18n="ideaEx3Fragment">need more time</span>
@@ -585,51 +627,62 @@
 
     <section id="today" class="band">
       <div class="wrap split top">
-        <div>
+        <div class="today-intro">
           <div class="head">
             <h2 data-i18n="nowHeading">In the development build today</h2>
             <p data-i18n="nowIntro">These parts exist in the current code. They have not yet been tested on a physical iPad.</p>
           </div>
-          <img
-            class="art today-art"
-            src="./assets/today.svg"
-            width="600"
-            height="420"
-            alt="Illustration of a tablet showing a text field, large phrase buttons and a speaker symbol"
-            data-i18n="todayImageAlt"
-            data-i18n-attr="alt"
-          />
+          <figure class="today-figure">
+            <img
+              class="art"
+              src="./assets/today.svg"
+              width="600"
+              height="420"
+              alt="Illustration of an iPad showing a search field and a list of saved phrases, each with a speaker button. The first two phrases are marked as favorites."
+              data-i18n="todayImageAlt"
+              data-i18n-attr="alt"
+            />
+            <figcaption data-i18n="todayCaption">Illustration, not a screenshot.</figcaption>
+          </figure>
         </div>
-        <div class="cards two">
-          <article class="card">
+        <ul class="features" role="list">
+          <li class="feature">
             <div class="icon-tile">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h6M7 17h4"/></svg>
             </div>
-            <h3 data-i18n="phrasesTitle">Phrase bank</h3>
-            <p data-i18n="phrasesText">24 starter phrases, 12 in English and 12 in Brazilian Portuguese. Add your own, search, edit, delete and mark favorites.</p>
-          </article>
-          <article class="card">
+            <div>
+              <h3 data-i18n="phrasesTitle">Phrase bank</h3>
+              <p data-i18n="phrasesText">24 starter phrases, 12 in English and 12 in Brazilian Portuguese. Add your own, search, edit, delete and mark favorites.</p>
+            </div>
+          </li>
+          <li class="feature">
             <div class="icon-tile">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
             </div>
-            <h3 data-i18n="speakTitle">Speak aloud</h3>
-            <p data-i18n="speakText">Phrases are spoken with the voices installed on the iPad.</p>
-          </article>
-          <article class="card">
+            <div>
+              <h3 data-i18n="speakTitle">Speak aloud</h3>
+              <p data-i18n="speakText">Phrases are spoken with the voices installed on the iPad.</p>
+            </div>
+          </li>
+          <li class="feature">
             <div class="icon-tile">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             </div>
-            <h3 data-i18n="historyTitle">History</h3>
-            <p data-i18n="historyText">What you have spoken is listed on the iPad. Search it, speak an entry again, delete single entries or clear them all.</p>
-          </article>
-          <article class="card">
+            <div>
+              <h3 data-i18n="historyTitle">History</h3>
+              <p data-i18n="historyText">What you have spoken is listed on the iPad. Search it, speak an entry again, delete single entries or clear them all.</p>
+            </div>
+          </li>
+          <li class="feature">
             <div class="icon-tile">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0"/><path d="M4 4l16 16"/></svg>
             </div>
-            <h3 data-i18n="localTitle">No network, no account</h3>
-            <p data-i18n="localText">The current app code has no networking, no analytics and no accounts, and it asks for no permissions.</p>
-          </article>
-        </div>
+            <div>
+              <h3 data-i18n="localTitle">No network, no account</h3>
+              <p data-i18n="localText">The current app code has no networking, no analytics and no accounts, and it asks for no permissions.</p>
+            </div>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -701,14 +754,23 @@
         </div>
         <div class="cards three">
           <article class="card">
+            <div class="icon-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11h-9l-5 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/></svg>
+            </div>
             <h3 data-i18n="whoUserTitle">If speaking is difficult for you</h3>
             <p data-i18n="whoUserText">Vocalis is meant for people who use an iPad to communicate and want to be quicker without sounding scripted. It is a kind of AAC, short for augmentative and alternative communication.</p>
           </article>
           <article class="card">
+            <div class="icon-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.25"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M17 14.5a4.5 4.5 0 0 1 4 4.5"/></svg>
+            </div>
             <h3 data-i18n="whoSupporterTitle">If you support someone</h3>
             <p data-i18n="whoSupporterText">Vocalis cannot be installed yet. When it can, the person using it should decide what it says and what it keeps. It is not being built to monitor anyone.</p>
           </article>
           <article class="card">
+            <div class="icon-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h3"/></svg>
+            </div>
             <h3 data-i18n="whoTherapistTitle">If you are a speech therapist or teacher</h3>
             <p data-i18n="whoTherapistText">There is no clinical evidence for Vocalis yet, and we make no clinical claims. A pilot with people who use communication aids and with speech therapists is planned before any public launch. Your questions are welcome on GitHub.</p>
           </article>
@@ -842,178 +904,140 @@
   </footer>
 
   <script src="./translations.js"></script>
-  <script type="module">
-    const bundle = window.vocalisTranslations || {};
-    const defaultLanguage = bundle.defaultLanguage || 'en';
-    const supportedLanguages = bundle.supportedLanguages || ['en'];
-    const translations = bundle.translations || { [defaultLanguage]: {} };
-    const detectBrowserLanguage =
-      bundle.detectBrowserLanguage ||
-      ((supported = supportedLanguages, fallback = defaultLanguage) => fallback);
+  <script>
+    // No optional chaining or ?? here, so that the page also works in old Safari.
+    (() => {
+      const bundle = window.vocalisTranslations || {};
+      const defaultLanguage = bundle.defaultLanguage || 'en';
+      const supportedLanguages = bundle.supportedLanguages || ['en'];
+      const translations = bundle.translations || {};
+      const detectBrowserLanguage = bundle.detectBrowserLanguage || (() => defaultLanguage);
+      const fallbackDictionary = translations[defaultLanguage] || {};
 
-    const doc = document;
-    const root = doc.documentElement;
-    const body = doc.body;
-    const themeToggle = doc.getElementById('theme-toggle');
-    const languageSelect = doc.getElementById('language-select');
-    const themeColorMeta = doc.querySelector('meta[name="theme-color"]');
+      const doc = document;
+      const root = doc.documentElement;
+      const themeToggle = doc.getElementById('theme-toggle');
+      const languageSelect = doc.getElementById('language-select');
+      const themeColorMeta = doc.querySelector('meta[name="theme-color"]');
 
-    let theme = 'light';
-    let hasManualTheme = false;
-    let prefersDarkQuery = null;
-    const fallbackDictionary = translations[defaultLanguage] ?? {};
-    let themeLabels = {
-      light: fallbackDictionary.themeToggleLight ?? 'Switch to Dark Mode',
-      dark: fallbackDictionary.themeToggleDark ?? 'Switch to Light Mode'
-    };
+      let theme = 'light';
+      let hasManualTheme = false;
+      let themeLabels = {
+        light: fallbackDictionary.themeToggleLight || 'Switch to Dark Mode',
+        dark: fallbackDictionary.themeToggleDark || 'Switch to Light Mode'
+      };
 
-    function updateToggleLabel(currentTheme) {
-      if (themeToggle) {
-        themeToggle.textContent = themeLabels[currentTheme];
+      // Storage can be blocked, for example in private browsing. The page then
+      // works without remembering the choice.
+      function readStored(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (error) {
+          return null;
+        }
       }
-    }
 
-    function applyTheme(nextTheme, { persist = false } = {}) {
-      theme = nextTheme;
-      const isDark = nextTheme === 'dark';
-      root.classList.toggle('dark', isDark);
-      body.dataset.theme = nextTheme;
-      root.dataset.theme = nextTheme;
-      root.style.colorScheme = isDark ? 'dark light' : 'light dark';
-      if (themeColorMeta) {
+      function writeStored(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (error) {}
+      }
+
+      function updateToggleLabel() {
+        themeToggle.textContent = themeLabels[theme];
+      }
+
+      function applyTheme(nextTheme, persist) {
+        theme = nextTheme;
+        const isDark = nextTheme === 'dark';
+        root.classList.toggle('dark', isDark);
+        doc.body.dataset.theme = nextTheme;
+        root.dataset.theme = nextTheme;
+        root.style.colorScheme = isDark ? 'dark light' : 'light dark';
         themeColorMeta.setAttribute('content', isDark ? '#0E1020' : '#FAF7F1');
+        updateToggleLabel();
+        if (persist) {
+          writeStored('vocalis-theme', nextTheme);
+          hasManualTheme = true;
+        }
       }
-      updateToggleLabel(isDark ? 'dark' : 'light');
-      if (persist) {
-        localStorage.setItem('vocalis-theme', nextTheme);
-        hasManualTheme = true;
-      }
-    }
 
-    function toggleTheme() {
-      const nextTheme = theme === 'dark' ? 'light' : 'dark';
-      applyTheme(nextTheme, { persist: true });
-    }
+      function initTheme() {
+        const systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        const stored = readStored('vocalis-theme');
+        if (stored === 'dark' || stored === 'light') {
+          hasManualTheme = true;
+          applyTheme(stored);
+        } else {
+          applyTheme(systemDark && systemDark.matches ? 'dark' : 'light');
+        }
+        if (systemDark) {
+          const follow = event => {
+            if (!hasManualTheme) applyTheme(event.matches ? 'dark' : 'light');
+          };
+          // Safari before 14 only has addListener.
+          if (systemDark.addEventListener) systemDark.addEventListener('change', follow);
+          else if (systemDark.addListener) systemDark.addListener(follow);
+        }
+        themeToggle.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark', true));
+      }
 
-    function initTheme() {
-      if (window.matchMedia) {
-        prefersDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      function resolveLanguage(language) {
+        const wanted = String(language || '').toLowerCase();
+        return supportedLanguages.find(code => code.toLowerCase() === wanted) || defaultLanguage;
       }
-      const stored = localStorage.getItem('vocalis-theme');
-      if (stored === 'dark' || stored === 'light') {
-        hasManualTheme = true;
-        applyTheme(stored);
-      } else if (prefersDarkQuery) {
-        applyTheme(prefersDarkQuery.matches ? 'dark' : 'light');
-      } else {
-        applyTheme('light');
-      }
-      if (prefersDarkQuery) {
-        prefersDarkQuery.addEventListener('change', event => {
-          if (!hasManualTheme) {
-            applyTheme(event.matches ? 'dark' : 'light');
+
+      function applyTranslations(language) {
+        const resolved = resolveLanguage(language);
+        const dictionary = translations[resolved] || fallbackDictionary;
+        root.lang = resolved;
+        doc.querySelectorAll('[data-i18n]').forEach(element => {
+          const key = element.dataset.i18n;
+          const translation = dictionary[key] || fallbackDictionary[key];
+          if (!translation) return;
+          const attr = element.dataset.i18nAttr;
+          if (attr) {
+            element.setAttribute(attr, translation);
+          } else {
+            element.textContent = translation;
           }
         });
-      }
-    }
-
-    function initThemeToggle() {
-      if (!themeToggle) return;
-      themeToggle.addEventListener('click', toggleTheme);
-    }
-
-    function translateNode(element, dictionary) {
-      const key = element.dataset.i18n;
-      if (!key) return;
-      const attr = element.dataset.i18nAttr;
-      const translation = dictionary[key] ?? fallbackDictionary[key];
-      if (!translation) return;
-      if (attr) {
-        element.setAttribute(attr, translation);
-      } else {
-        element.innerHTML = translation;
-      }
-    }
-
-    function resolveLanguage(language) {
-      if (!language) return defaultLanguage;
-      const match = supportedLanguages.find(code => code.toLowerCase() === language.toLowerCase());
-      return match ?? defaultLanguage;
-    }
-
-    function getStoredLanguage() {
-      try {
-        return localStorage.getItem('vocalis-language');
-      } catch (error) {
-        console.warn('Language preference read failed', error);
-        return null;
-      }
-    }
-
-    function storeLanguage(language) {
-      try {
-        localStorage.setItem('vocalis-language', language);
-      } catch (error) {
-        console.warn('Language preference write failed', error);
-      }
-    }
-
-    function applyTranslations(language) {
-      const resolved = resolveLanguage(language);
-      const dictionary = translations[resolved] ?? fallbackDictionary;
-      doc.documentElement.lang = resolved;
-      doc.querySelectorAll('[data-i18n]').forEach(element => {
-        translateNode(element, dictionary);
-      });
-      themeLabels = {
-        light: dictionary.themeToggleLight ?? fallbackDictionary.themeToggleLight ?? themeLabels.light,
-        dark: dictionary.themeToggleDark ?? fallbackDictionary.themeToggleDark ?? themeLabels.dark
-      };
-      updateToggleLabel(theme === 'dark' ? 'dark' : 'light');
-      if (languageSelect && languageSelect.value !== resolved) {
+        themeLabels = {
+          light: dictionary.themeToggleLight || themeLabels.light,
+          dark: dictionary.themeToggleDark || themeLabels.dark
+        };
+        updateToggleLabel();
         languageSelect.value = resolved;
       }
-    }
 
-    function initLanguage() {
-      const stored = getStoredLanguage();
-      const browserPreferred = detectBrowserLanguage(supportedLanguages, defaultLanguage);
-      const initial = resolveLanguage(stored ?? browserPreferred);
-      applyTranslations(initial);
-      if (languageSelect) {
-        languageSelect.value = initial;
+      function initLanguage() {
+        applyTranslations(readStored('vocalis-language') || detectBrowserLanguage(supportedLanguages, defaultLanguage));
         languageSelect.addEventListener('change', event => {
           const selected = resolveLanguage(event.target.value);
           applyTranslations(selected);
-          storeLanguage(selected);
+          writeStored('vocalis-language', selected);
         });
       }
-    }
 
-    // Earlier versions of this page cached remote images in localStorage.
-    function removeOldImageCache() {
-      try {
-        Object.keys(localStorage)
-          .filter(key => key.startsWith('vocalis-img-'))
-          .forEach(key => localStorage.removeItem(key));
-      } catch (error) {
-        console.warn('Old image cache cleanup failed', error);
+      // Earlier versions of this page cached remote images in localStorage.
+      function removeOldImageCache() {
+        try {
+          Object.keys(localStorage)
+            .filter(key => key.startsWith('vocalis-img-'))
+            .forEach(key => localStorage.removeItem(key));
+        } catch (error) {}
       }
-    }
 
-    function init() {
-      doc.getElementById('year').textContent = new Date().getFullYear();
+      // Everything this script touches is above it in the document.
+      try {
+        doc.getElementById('year').textContent = new Date().getFullYear();
+        initLanguage();
+        initTheme();
+      } finally {
+        root.classList.remove('i18n-wait');
+      }
       removeOldImageCache();
-      initLanguage();
-      initTheme();
-      initThemeToggle();
-    }
-
-    if (doc.readyState === 'loading') {
-      doc.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
+    })();
   </script>
 </body>
 </html>
