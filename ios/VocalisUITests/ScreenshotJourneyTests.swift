@@ -44,22 +44,29 @@ final class ScreenshotJourneyTests: ScreenshotHarnessTestCase {
       shots.type("I need some water", into: "expansion-input")
       shots.capture("talk-typing", whenShowing: "expansion-input")
       shots.tap("expansion-submit")
-      shots.capture("talk-options", whenShowing: "talk-choosing")
+      shots.capture("talk-typed-options", whenShowing: "talk-choosing")
       shots.tap(matching: Self.candidateSpeak)
-      shots.capture("talk-speaking", whenShowing: "talk-speaking")
+      shots.capture("talk-typed-speaking", whenShowing: "talk-speaking")
       shots.tap("output-stop")
-      shots.capture("talk-after", whenShowing: "talk-said")
+      shots.capture("talk-typed-after", whenShowing: "talk-said")
     }
   }
 
   @MainActor
-  func testTalkListeningPausedAndEnded() {
+  func testTalkListeningAndPaused() {
     forEachLook { shots in
       shots.tap("talk-start")
       shots.capture("talk-listening", whenShowing: "talk-listen")
       shots.tap("talk-pause")
       shots.capture("talk-paused", whenShowing: "talk-paused")
-      shots.tap("talk-resume")
+    }
+  }
+
+  /// Ending a conversation with nothing in it ends at once, so this one has words.
+  @MainActor
+  func testTalkEndAsksOnceThenEnds() {
+    forEachLook(environment: listening(reading: "asked")) { shots in
+      shots.tap("talk-start")
       shots.tap("talk-end")
       shots.capture("talk-end-ask", whenShowing: "talk-end-ask")
       shots.tap("talk-end-confirm")
@@ -131,7 +138,7 @@ final class ScreenshotJourneyTests: ScreenshotHarnessTestCase {
     ) { shots in
       shots.tap("talk-start")
       shots.tap("talk-answer-yes")
-      shots.capture("show-large", whenShowing: "stage-showLarge")
+      shots.capture("show-large", whenShowing: "large-text")
       shots.tap("large-said-it")
       shots.capture("show-large-after", whenShowing: "talk-said")
     }
@@ -143,7 +150,7 @@ final class ScreenshotJourneyTests: ScreenshotHarnessTestCase {
   func testPhrases() {
     forEachLook { shots in
       shots.tap("tab-phrases")
-      shots.capture("phrases", whenShowing: "phrases-list")
+      shots.capture("phrases", whenShowing: "screen-phrases")
       shots.tap("phrases-add")
       shots.capture("phrases-add", whenShowing: "phrases-form")
       shots.tap("phrases-form-cancel")

@@ -41,8 +41,12 @@ set -e
 xcrun xcresulttool export attachments --path "$RESULT" --output-path "$EXPORT"
 mkdir -p "$OUT"
 python3 - "$EXPORT" "$OUT" <<'PY'
-import json, shutil, sys
+import json, re, shutil, sys
 from pathlib import Path
+
+# <state>-<light|dark>-<portrait|landscape>[-large-<xl|xxl|xxxl>]; Xcode's own
+# failure snapshots and logs are attachments too, and are left out.
+SCREEN_NAME = re.compile(r"^[a-z0-9-]+-(light|dark)-(portrait|landscape)(-large-(xl|xxl|xxxl))?$")
 
 export, out = Path(sys.argv[1]), Path(sys.argv[2])
 count = 0
@@ -51,6 +55,8 @@ for test in json.loads((export / "manifest.json").read_text()):
         name = attachment["suggestedHumanReadableName"]
         # Xcode appends "_<index>_<UUID>.png" to the name given in the test.
         stem = name.rsplit("_", 2)[0]
+        if not SCREEN_NAME.match(stem):
+            continue
         shutil.copy(export / attachment["exportedFileName"], out / f"{stem}.png")
         count += 1
 print(f"{count} screenshots in {out}")

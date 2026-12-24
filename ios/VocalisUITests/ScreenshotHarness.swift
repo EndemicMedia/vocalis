@@ -102,6 +102,7 @@ final class ScreenSession {
 
   func tap(_ identifier: String) {
     guard waitFor(identifier) else { return }
+    settle(seconds: 0.4)
     scrollIntoView(element(identifier))
     element(identifier).tap()
   }
