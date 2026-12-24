@@ -85,13 +85,14 @@ public struct VocalisGlassGroup<Content: View>: View {
 private struct VocalisSurfaceModifier<S: InsettableShape>: ViewModifier {
   @Environment(\.vocalisAccessibility) private var accessibility
   @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   let kind: SurfaceKind
   let shape: S
   let interactive: Bool
 
   func body(content: Content) -> some View {
-    switch SurfaceTreatment.resolve(kind: kind, settings: accessibility) {
+    switch treatment {
     case .solid:
       solid(content, outlined: false)
     case .solidOutlined:
@@ -99,6 +100,13 @@ private struct VocalisSurfaceModifier<S: InsettableShape>: ViewModifier {
     case .translucent:
       translucent(content.environment(\.vocalisOnControlSurface, true))
     }
+  }
+
+  /// At accessibility text sizes a control grows over the content scrolling under it, and text on
+  /// glass over changing content has no contrast that can be relied on: it is drawn solid.
+  private var treatment: SurfaceTreatment {
+    let resolved = SurfaceTreatment.resolve(kind: kind, settings: accessibility)
+    return resolved == .translucent && typeSize.isAccessibilitySize ? .solid : resolved
   }
 
   private var fill: VocalisColor {
