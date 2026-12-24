@@ -18,7 +18,9 @@ OUT=build/screens
 
 UDID="$(bash scripts/ci/sim-setup.sh)"
 xcodegen generate --spec ios/project.yml
-rm -rf "$RESULT" "$EXPORT" "$OUT"
+rm -rf "$RESULT" "$EXPORT"
+# A run of the whole class replaces the folder; a single test only its own files.
+if [ "$#" -eq 0 ]; then rm -rf "$OUT"; fi
 
 xcodebuild build-for-testing \
   -project ios/Vocalis.xcodeproj \

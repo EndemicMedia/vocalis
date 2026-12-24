@@ -127,10 +127,15 @@ final class ScreenSession {
   /// Large text pushes buttons off screen; a few swipes bring them back.
   private func scrollIntoView(_ target: XCUIElement) {
     var swipes = 0
-    while !target.isHittable && swipes < 6 {
+    while !isComfortablyOnScreen(target) && swipes < 6 {
       app.swipeUp()
       swipes += 1
     }
+  }
+
+  /// Hittable is not enough: a button cut off at the screen edge swallows taps.
+  private func isComfortablyOnScreen(_ target: XCUIElement) -> Bool {
+    target.isHittable && target.frame.maxY < app.frame.maxY - 40
   }
 
   func scrollToTop() {
