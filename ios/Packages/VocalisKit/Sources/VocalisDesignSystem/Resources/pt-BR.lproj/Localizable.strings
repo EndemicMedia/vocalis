@@ -382,9 +382,4 @@
 "canvas.sentence.input.copy.other" = "Copiar a outra";
 "canvas.sentence.input.more.mine" = "Mais para minhas palavras";
 "canvas.sentence.input.more.other" = "Mais para a outra";
-"canvas.urgent.notice" = "Toque em uma e o Vocalis a fala em voz alta, aqui. Ele não liga para ninguém.";
-"canvas.urgent.close" = "Fechar";
-"canvas.urgent.stop" = "Parar";
-"canvas.urgent.empty" = "Não há frases urgentes para mostrar.";
-"canvas.urgent.failed" = "A fala não começou. Mostre esta tela a alguém.";
 "canvas.menu.go" = "Ir";

@@ -2,11 +2,6 @@
 /// `ShellAccessibilityID.tab(_:)`.
 public enum CanvasAccessibilityID {
   public static let urgent = "urgent-button"
-  public static let urgentBoard = "urgent-board"
-  public static let urgentClose = "urgent-close"
-  public static let urgentStop = "urgent-stop"
-  public static let urgentEmpty = "urgent-empty"
-  public static func urgentPhrase(_ id: String) -> String { "urgent-phrase-\(id)" }
   public static let status = "talk-status"
   public static let statusWhy = "talk-status-why"
 

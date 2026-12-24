@@ -3,6 +3,10 @@ import VocalisContracts
 import VocalisConversation
 import VocalisDesignSystem
 
+#if canImport(UIKit)
+  import UIKit
+#endif
+
 /// "Your answer": one moment at a time.
 extension TalkScreen {
   var answerZone: some View {
@@ -15,6 +19,7 @@ extension TalkScreen {
       case .ended: ended
       default:
         messages
+        cancelledRequest
         momentContent
       }
     }
@@ -41,6 +46,80 @@ extension TalkScreen {
   }
 
   private var saysItThemselves: Bool { store.settings.primaryReplyAction == .showLarge }
+
+  /// A cancelled request keeps the words and can be tried again.
+  @ViewBuilder
+  private var cancelledRequest: some View {
+    if let words = store.cancelledWords {
+      VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
+        text(strings("Your words", "Suas palavras"), .headline, .textSecondary)
+        text(words, .communication)
+          .accessibilityIdentifier(ExpansionAccessibilityID.fragment)
+        button(
+          strings("Try again", "Tentar de novo"), "arrow.clockwise",
+          id: ExpansionAccessibilityID.retry
+        ) { store.retry() }
+      }
+    }
+  }
+
+  /// The explanation before the system asks, and what still works without
+  /// the microphone.
+  func speechProblemCard(_ problem: SpeechReadiness) -> some View {
+    let message: String
+    let id: String
+    switch problem {
+    case .needsPermission:
+      message = strings(
+        "Vocalis needs the microphone and speech recognition to hear. Sound stays on this iPad and is not kept.",
+        "O Vocalis precisa do microfone e do reconhecimento de fala para ouvir. O som fica neste iPad e não é guardado."
+      )
+      id = TalkAccessibilityID.permissionAsk
+    case .microphoneDenied, .recognitionDenied:
+      message = strings(
+        "Vocalis may not use the microphone or speech recognition. You can allow it in iPad Settings, or type.",
+        "O Vocalis não pode usar o microfone ou o reconhecimento de fala. Você pode permitir nos Ajustes do iPad, ou digitar."
+      )
+      id = TalkAccessibilityID.permissionDenied
+    case .ready, .languageUnsupported, .recognizerUnavailable:
+      message = strings(
+        "This iPad cannot recognize speech in this language right now. You can still type and speak.",
+        "Este iPad não reconhece fala neste idioma agora. Você ainda pode digitar e falar.")
+      id = TalkAccessibilityID.recognizerMissing
+    }
+    return VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      text(message)
+      HStack(spacing: VocalisSpacing.s) {
+        if problem == .needsPermission {
+          button(
+            strings("Continue", "Continuar"), "mic", kind: .filled,
+            id: TalkAccessibilityID.permissionContinue
+          ) { store.allowSpeech() }
+        }
+        #if canImport(UIKit)
+          if problem == .microphoneDenied || problem == .recognitionDenied {
+            button(
+              strings("Open iPad Settings", "Abrir Ajustes do iPad"), "gearshape", kind: .filled,
+              id: TalkAccessibilityID.permissionSettings
+            ) {
+              if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+          }
+        #endif
+        button(
+          strings("Type instead", "Digitar"), "keyboard", id: TalkAccessibilityID.permissionType
+        ) {
+          store.isTyping = true
+          store.dismissSpeechProblem()
+        }
+      }
+    }
+    .vocalisPadding(VocalisSpacing.m)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .vocalisSurface(.panel, in: RoundedRectangle(cornerRadius: VocalisRadius.panel))
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(id)
+  }
 
   @ViewBuilder
   private var momentContent: some View {
@@ -113,8 +192,7 @@ extension TalkScreen {
   /// At most one line and one button.
   @ViewBuilder
   private var helpLine: some View {
-    if showsReadings, store.readings.contains(where: { $0.kind == .tone && $0.value == .negative })
-    {
+    if showsReadings, store.reading?.tone == .negative {
       VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
         text(
           strings("You do not have to answer now.", "Você não precisa responder agora."),
@@ -175,6 +253,14 @@ extension TalkScreen {
         "The people near you can hear you too. After Done, you pick what Vocalis says.",
         "Quem está perto também ouve. Depois de Pronto, você escolhe o que o Vocalis fala."),
       id: TalkAccessibilityID.capturing)
+    if !store.partialWords.isEmpty {
+      VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
+        text(strings("Your words so far", "Suas palavras até agora"), .callout, .textSecondary)
+        text(store.partialWords, .communication)
+      }
+      .accessibilityElement(children: .combine)
+      .accessibilityIdentifier(TalkAccessibilityID.partialWords)
+    }
     HStack(spacing: VocalisSpacing.s) {
       button(
         strings("Done", "Pronto"), "checkmark", kind: .filled, size: .large,
@@ -284,6 +370,20 @@ extension TalkScreen {
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(ExpansionAccessibilityID.candidates)
+    if store.rewrites.first?.isFromPartialResult == true {
+      text(
+        strings("Some suggestions could not be read.", "Algumas sugestões não puderam ser lidas."),
+        .callout, .textSecondary
+      )
+      .accessibilityIdentifier(ExpansionAccessibilityID.partialNotice)
+    }
+    if store.rewrites.first?.isFromPartialResult == true && count == 1 {
+      text(
+        strings("Only one other way was found.", "Só foi encontrado um outro jeito."),
+        .callout, .textSecondary
+      )
+      .accessibilityIdentifier(ExpansionAccessibilityID.singleCandidateNotice)
+    }
     HStack(spacing: VocalisSpacing.s) {
       button(
         strings("Show other ways", "Ver outros jeitos"), "arrow.clockwise",
@@ -331,7 +431,7 @@ extension TalkScreen {
       model: SentenceCardModel(
         id: id, source: .yourWords, text: words, isCopied: store.copiedID == id),
       primary: primary,
-      more: [alternative(nil, words)],
+      more: [alternative(nil, words, prefix: "talk-own-words")],
       identifiers: SentenceCardIdentifiers(
         container: TalkAccessibilityID.ownWords, text: ExpansionAccessibilityID.fragment,
         speak: "talk-own-words-speak", copy: "talk-own-words-copy", more: "talk-own-words-more"),
@@ -357,7 +457,7 @@ extension TalkScreen {
         title: strings("Save as phrase", "Salvar como frase"), symbolName: "square.grid.2x2"
       ) { store.saveAsPhrase(index) },
     ]
-    more.append(alternative(index, candidate.text))
+    more.append(alternative(index, candidate.text, prefix: prefix))
     return SentenceCard(
       model: SentenceCardModel(
         id: id, source: candidate.isEdited ? .changedByYou : .anotherWay, text: candidate.text,
@@ -383,14 +483,16 @@ extension TalkScreen {
   }
 
   /// The way of answering that is not the card's first button.
-  private func alternative(_ index: Int?, _ sentence: String) -> SentenceAction {
+  private func alternative(_ index: Int?, _ sentence: String, prefix: String) -> SentenceAction {
     if saysItThemselves {
-      SentenceAction(id: "speak", title: strings("Speak", "Falar"), symbolName: "speaker.wave.2") {
+      SentenceAction(
+        id: prefix + "-speak-aloud", title: strings("Speak", "Falar"), symbolName: "speaker.wave.2"
+      ) {
         if let index { store.speakShown(index) } else { store.speakWording(nil) }
       }
     } else {
       SentenceAction(
-        id: "large", title: strings("Show large", "Mostrar grande"),
+        id: prefix + "-large", title: strings("Show large", "Mostrar grande"),
         symbolName: "arrow.up.left.and.arrow.down.right"
       ) { localLarge = sentence }
     }
@@ -404,6 +506,12 @@ extension TalkScreen {
 
   private func editor(_ index: Int) -> some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      // The sentence being changed stays in view until it is saved.
+      if store.rewrites.indices.contains(index) {
+        text(store.rewrites[index].candidate.text, .callout, .textSecondary)
+          .accessibilityIdentifier(
+            ExpansionAccessibilityID.candidateText(id: store.rewrites[index].candidate.id))
+      }
       TextField(strings("Your sentence", "Sua frase"), text: $editDraft, axis: .vertical)
         .vocalisFont(.communication)
         .textFieldStyle(.roundedBorder)
@@ -441,9 +549,17 @@ extension TalkScreen {
         strings("Vocalis is saying this out loud.", "O Vocalis está falando em voz alta."),
         strings("To stop it, tap Stop voice, below.", "Para parar, toque em Parar voz, abaixo."),
         id: TalkAccessibilityID.speaking)
+      text(strings("Speaking", "Falando"), .headline, .textSecondary)
+        .accessibilityIdentifier(OutputCardAccessibilityID.status)
       text(sentence, .communication)
         .accessibilityIdentifier(OutputCardAccessibilityID.text)
-      showLargeButton(sentence)
+      HStack(spacing: VocalisSpacing.s) {
+        button(
+          strings("Say it again", "Falar de novo"), "arrow.counterclockwise",
+          id: OutputCardAccessibilityID.replay
+        ) { store.sayAgain(sentence) }
+        showLargeButton(sentence)
+      }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(OutputCardAccessibilityID.card)
@@ -501,7 +617,7 @@ extension TalkScreen {
         id: ExpansionAccessibilityID.retry
       ) { store.send(.answerByVoice) }
       button(strings("Type instead", "Digitar"), "keyboard", id: "talk-type-instead") {
-        isTyping = true
+        store.isTyping = true
         store.send(.cancel)
       }
     }
@@ -521,32 +637,36 @@ extension TalkScreen {
     if isEmptyResult {
       text(strings("No other way was found this time.", "Desta vez não há outra versão."))
         .accessibilityIdentifier(ExpansionAccessibilityID.emptyResult)
+      retryButton
     }
     if let error = store.compositionError, error != .noCandidates {
-      VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
-        if error == .modelUnavailable {
+      if error == .modelUnavailable {
+        VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
           text(strings("The AI is not available", "A IA não está disponível"), .headline)
           text(
             strings(
               "Vocalis can still speak your words.", "O Vocalis ainda pode falar o que você disse.")
           )
-        } else if case .inputTooLong = error {
-          text(
-            strings(
-              "This is too long to find other ways. Vocalis can still speak it.",
-              "Texto longo demais para outras versões. O Vocalis ainda pode falar."))
-        } else {
-          text(
-            strings("No other way was found this time.", "Desta vez não há outra versão."))
-          button(
-            strings("Try again", "Tentar de novo"), "arrow.clockwise",
-            id: ExpansionAccessibilityID.retry
-          ) { store.retry() }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(TalkAccessibilityID.noModel)
+      } else if case .inputTooLong = error {
+        text(
+          strings(
+            "This is too long to find other ways. Vocalis can still speak it.",
+            "Texto longo demais para outras versões. O Vocalis ainda pode falar.")
+        )
+        .accessibilityIdentifier(ExpansionAccessibilityID.error)
+      } else {
+        text(strings("No other way was found this time.", "Desta vez não há outra versão."))
+          .accessibilityIdentifier(ExpansionAccessibilityID.error)
+        retryButton
       }
-      .accessibilityElement(children: .contain)
-      .accessibilityIdentifier(
-        error == .modelUnavailable ? TalkAccessibilityID.noModel : ExpansionAccessibilityID.error)
+    }
+    if store.settingsError != nil {
+      notice(
+        strings("Could not save your choice.", "Não foi possível salvar sua escolha."),
+        id: "talk-settings-error", dismissID: "talk-settings-error-dismiss")
     }
     if store.speechError != nil {
       text(
@@ -572,6 +692,12 @@ extension TalkScreen {
         id: ExpansionAccessibilityID.historyError,
         dismissID: ExpansionAccessibilityID.historyErrorDismiss)
     }
+  }
+
+  private var retryButton: some View {
+    button(
+      strings("Try again", "Tentar de novo"), "arrow.clockwise", id: ExpansionAccessibilityID.retry
+    ) { store.retry() }
   }
 
   private func notice(_ message: String, id: String, dismissID: String) -> some View {

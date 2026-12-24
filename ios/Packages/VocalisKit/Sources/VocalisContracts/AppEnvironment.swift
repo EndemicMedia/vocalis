@@ -47,7 +47,7 @@ public struct AppEnvironment: Sendable {
   /// order (phrase, history, settings, TTS, voice catalog, history recording,
   /// LLM, expansion, guardrail, candidate saving, profile, context preset,
   /// vocabulary, feedback, urgent phrase, onboarding, model manager,
-  /// conversation).
+  /// conversation, speech input, conversation reader).
   ///
   /// The composition root and tests audit this list against ``runMode``; see
   /// ``disallowedServices``.
@@ -120,6 +120,13 @@ public struct AppEnvironment: Sendable {
   /// same instance as ``historyRepository`` in a wired environment.
   public let conversationRepository: (any ConversationRepository)?
 
+  /// Microphone and on-device recognition, or `nil` when nothing can hear. In
+  /// test mode this is the scripted fake.
+  public let speechInput: (any SpeechInput)?
+
+  /// Readings and summaries of what others say, or `nil`.
+  public let conversationReader: (any ConversationReader & PartnerSummarizing)?
+
   /// Creates an environment for `runMode` that wires `services` plus any
   /// repositories passed here.
   ///
@@ -145,7 +152,9 @@ public struct AppEnvironment: Sendable {
     urgentPhraseProvider: (any UrgentPhraseProvider)? = nil,
     onboardingStateStore: (any OnboardingStateStore)? = nil,
     modelManager: (any ModelManager)? = nil,
-    conversationRepository: (any ConversationRepository)? = nil
+    conversationRepository: (any ConversationRepository)? = nil,
+    speechInput: (any SpeechInput)? = nil,
+    conversationReader: (any ConversationReader & PartnerSummarizing)? = nil
   ) {
     self.runMode = runMode
     var wired = services
@@ -203,6 +212,12 @@ public struct AppEnvironment: Sendable {
     if let conversationRepository {
       wired.append(conversationRepository)
     }
+    if let speechInput {
+      wired.append(speechInput)
+    }
+    if let conversationReader {
+      wired.append(conversationReader)
+    }
     self.services = wired
     self.phraseRepository = phraseRepository
     self.historyRepository = historyRepository
@@ -222,6 +237,8 @@ public struct AppEnvironment: Sendable {
     self.onboardingStateStore = onboardingStateStore
     self.modelManager = modelManager
     self.conversationRepository = conversationRepository
+    self.speechInput = speechInput
+    self.conversationReader = conversationReader
   }
 
   /// `true` when every service is a fake and the app must not touch real

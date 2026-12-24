@@ -192,6 +192,7 @@ public struct SentenceCard: View {
           Button(action: item.action) {
             Label(item.title, systemImage: item.symbolName)
           }
+          .accessibilityIdentifier(item.id)
         }
       } label: {
         label(strings.string(CanvasStringKey.more), "ellipsis")

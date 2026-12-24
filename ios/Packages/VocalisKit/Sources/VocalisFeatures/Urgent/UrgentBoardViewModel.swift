@@ -13,6 +13,14 @@ public final class UrgentBoardViewModel {
   /// Most tiles the board shows.
   public static let maximumTiles = 6
 
+  /// The content language that follows the user's preferred language, for when
+  /// no profile says otherwise.
+  public nonisolated static func language(
+    preferred: [String] = Locale.preferredLanguages
+  ) -> LanguageTag {
+    preferred.first?.lowercased().hasPrefix("pt") == true ? .brazilianPortuguese : .english
+  }
+
   /// Speak pipeline of the tiles and of Show large.
   public let speaker: PhraseSpeakViewModel
 

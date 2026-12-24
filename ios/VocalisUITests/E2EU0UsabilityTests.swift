@@ -24,8 +24,7 @@ final class E2EU0UsabilityTests: XCTestCase {
     V4UITestSupport.assertNoError(in: app)
     V4UITestSupport.stopSpeaking(in: app)
 
-    let id = V4UITestSupport.onlyCandidateID(in: app)
-    let copy = ExpansionUIIdentifier.candidate(id) + "-copy"
+    let copy = ExpansionUIIdentifier.saidCopy
     LocalDataUITest.tap(copy, in: app)
     V4UITestSupport.assertLabel("Copied", on: copy, in: app)
   }

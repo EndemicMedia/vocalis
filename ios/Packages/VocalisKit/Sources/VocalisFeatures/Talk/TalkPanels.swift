@@ -127,9 +127,7 @@ extension TalkScreen {
 
   var whyPanel: some View {
     panelBox(TalkAccessibilityID.why) {
-      ForEach(store.readings, id: \.kind) { reading in
-        if let reason = reading.reason { text(reason) }
-      }
+      if let reason = store.readingReason { text(reason) }
       text(
         strings(
           "Vocalis reads words, not feelings. It can be wrong. It says nothing about you.",

@@ -5,7 +5,7 @@ import VocalisDesignSystem
 extension TalkScreen {
   var dock: some View {
     VStack(spacing: VocalisSpacing.s) {
-      if isTyping { field }
+      if store.isTyping { field }
       ViewThatFits(in: .horizontal) {
         HStack(spacing: VocalisSpacing.s) { dockButtons }
         VStack(spacing: VocalisSpacing.xs) { dockButtons }
@@ -26,17 +26,24 @@ extension TalkScreen {
       .vocalisFont(.communication)
       .textFieldStyle(.roundedBorder)
       .lineLimit(1...4)
+      .focused($isFieldFocused)
       .accessibilityIdentifier(ExpansionAccessibilityID.input)
       HStack(spacing: VocalisSpacing.s) {
         button(
           strings("Show other ways", "Ver outros jeitos"), "sparkles", kind: .filled,
           id: ExpansionAccessibilityID.submit
-        ) { store.showOtherWays() }
+        ) {
+          isFieldFocused = false
+          store.showOtherWays()
+        }
         .disabled(!store.canSubmit)
         button(
           strings("Speak as typed", "Falar como escrevi"), "speaker.wave.2",
           id: ExpansionAccessibilityID.fallbackSpeak
-        ) { store.speakDraft() }
+        ) {
+          isFieldFocused = false
+          store.speakDraft()
+        }
         .disabled(!store.canSpeakDraft)
       }
     }
@@ -54,7 +61,7 @@ extension TalkScreen {
     ) { store.quickReply(strings.needAMoment, kind: .aside) }
     button(
       strings("Type", "Digitar"), "keyboard", size: .large, id: TalkAccessibilityID.type
-    ) { isTyping.toggle() }
+    ) { store.isTyping.toggle() }
     if store.canHear && !store.settings.cannotTalkNow {
       button(
         strings("Answer by voice", "Responder falando"),

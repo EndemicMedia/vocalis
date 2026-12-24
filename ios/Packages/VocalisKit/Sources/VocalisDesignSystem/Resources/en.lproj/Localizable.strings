@@ -384,9 +384,4 @@
 "canvas.sentence.input.copy.other" = "Copy the other one";
 "canvas.sentence.input.more.mine" = "More for my words";
 "canvas.sentence.input.more.other" = "More for the other one";
-"canvas.urgent.notice" = "Tap one and Vocalis says it out loud, here. It does not call anyone.";
-"canvas.urgent.close" = "Close";
-"canvas.urgent.stop" = "Stop";
-"canvas.urgent.empty" = "There are no urgent phrases to show.";
-"canvas.urgent.failed" = "Speech did not start. Show this screen to someone.";
 "canvas.menu.go" = "Go";

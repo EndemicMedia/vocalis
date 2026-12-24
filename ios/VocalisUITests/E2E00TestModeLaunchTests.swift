@@ -34,6 +34,12 @@ final class E2E00TestModeLaunchTests: XCTestCase {
     let app = XCUIApplication()
     app.launch()
 
+    // A live launch on a fresh simulator starts with first run.
+    let skipSetUp = app.buttons["firstrun-skip"]
+    if skipSetUp.waitForExistence(timeout: 3) {
+      skipSetUp.tap()
+    }
+
     assertPlaceholderLoaded(in: app)
   }
 

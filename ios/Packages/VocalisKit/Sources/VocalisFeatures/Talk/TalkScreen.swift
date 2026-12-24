@@ -22,7 +22,6 @@ public struct TalkScreen: View {
   private let screenIdentifier: String?
 
   @State var panel: TalkPanel?
-  @State var isTyping = false
   @State var showsReadings = true
   /// Show large for a sentence the session is not itself showing.
   @State var localLarge: String?
@@ -30,11 +29,12 @@ public struct TalkScreen: View {
   @State var editDraft = ""
   @State var editFailed = false
   @State var showsRewording = false
+  @FocusState var isFieldFocused: Bool
 
-  @Environment(\.scenePhase) private var scenePhase
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.vocalisAccessibility) private var accessibility
   @Environment(\.sentencePasteboard) var pasteboard
+  @Environment(\.openURL) var openURL
 
   public init(
     store: TalkStore,
@@ -62,11 +62,10 @@ public struct TalkScreen: View {
       store.activate()
       store.setAssistiveTechnology(isRunning: accessibility.assistiveTechnologyRunning)
     }
+    // Settings, first run or History may have changed the choices meanwhile.
+    .task { await store.load() }
     .onChange(of: accessibility.assistiveTechnologyRunning) { _, running in
       store.setAssistiveTechnology(isRunning: running)
-    }
-    .onChange(of: scenePhase) { _, phase in
-      if phase == .background { store.send(.leftForeground) }
     }
     .onChange(of: store.session.turn) { _, _ in
       editingIndex = nil
@@ -88,6 +87,7 @@ public struct TalkScreen: View {
             answeringStyleQuestion
           }
           status(isWide: isWide)
+          if let problem = store.speechProblem { speechProblemCard(problem) }
           if panel == .howYouAnswer { howYouAnswerPanel }
           if panel == .why { whyPanel }
           if isWide && showsSaidZone {
@@ -120,13 +120,17 @@ public struct TalkScreen: View {
     HearingState(rawValue: store.hearing.rawValue) ?? .notListening
   }
 
+  /// Tone and style from the words only, so both are "probably".
   private var readings: [Reading] {
-    store.readings.compactMap { reading in
-      guard let kind = ReadingKind(rawValue: reading.kind.rawValue),
-        let value = ReadingValue(rawValue: reading.value.rawValue)
-      else { return nil }
-      return Reading(kind: kind, value: value, isProbable: reading.isProbable)
+    guard let reading = store.reading else { return [] }
+    var result: [Reading] = []
+    if let tone = ReadingValue(rawValue: reading.tone.rawValue) {
+      result.append(Reading(kind: .tone, value: tone, isProbable: true))
     }
+    if let style = ReadingValue(rawValue: reading.style.rawValue) {
+      result.append(Reading(kind: .style, value: style, isProbable: true))
+    }
+    return result
   }
 
   @ViewBuilder

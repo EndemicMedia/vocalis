@@ -30,15 +30,9 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
     "placeholder-\(rawValue)-body"
   }
 
-  /// Expected navigation-bar title. The Communicate destination hosts the
-  /// expansion screen, whose title differs from its tab label.
+  /// Expected navigation-bar title, or for Settings the screen's own heading.
   var expectedNavigationTitle: String {
-    switch self {
-    case .communicate:
-      return "Expand your text"
-    default:
-      return expectedTitle
-    }
+    expectedTitle
   }
 
   /// Expected English tab/screen title from `VocalisDesignSystem` `Localizable.strings`.
@@ -57,10 +51,10 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
 
   /// Whether a real V2 screen replaced the V1 placeholder in this destination.
   ///
-  /// Phrases and history were mounted by the V2 integration commit; their
-  /// screens no longer show the placeholder body or the coming-soon copy.
+  /// Every place has its real screen; none shows the placeholder body or the
+  /// coming-soon copy.
   var hostsMountedLocalDataScreen: Bool {
-    self == .communicate || self == .phrases || self == .history
+    true
   }
 
   /// Identifier of the stable content state a mounted screen shows on a
@@ -68,13 +62,13 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
   var mountedContentIdentifier: String {
     switch self {
     case .communicate:
-      return "expansion-input"
+      return "talk-type"
     case .phrases:
       return "phrases-empty"
     case .history:
       return "history-empty"
-    default:
-      return ""
+    case .settings:
+      return "settings-section-conversation"
     }
   }
 
@@ -571,13 +565,26 @@ enum ShellUITestSupport {
     }
 
     let appFrame = app.frame
-    let navBar = app.navigationBars[destination.expectedNavigationTitle]
-    XCTAssertTrue(
-      ensureExists(navBar, timeout: timeout),
-      "Expected navigation bar with title '\(destination.expectedNavigationTitle)' for '\(destination.rawValue)'",
-      file: file,
-      line: line
-    )
+    if destination == .settings {
+      // Settings draws its own large heading instead of a bar title.
+      let heading = app.staticTexts["screen-settings-title"]
+      XCTAssertTrue(
+        ensureExists(heading, timeout: timeout),
+        "Expected the Settings heading",
+        file: file,
+        line: line
+      )
+      XCTAssertEqual(
+        heading.label, destination.expectedNavigationTitle, file: file, line: line)
+    } else {
+      let navBar = app.navigationBars[destination.expectedNavigationTitle]
+      XCTAssertTrue(
+        ensureExists(navBar, timeout: timeout),
+        "Expected navigation bar with title '\(destination.expectedNavigationTitle)' for '\(destination.rawValue)'",
+        file: file,
+        line: line
+      )
+    }
 
     if destination.hostsMountedLocalDataScreen {
       let content = app.descendants(matching: .any).matching(

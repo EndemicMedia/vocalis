@@ -1,7 +1,10 @@
 import Foundation
 import SwiftData
+import VocalisAI
 import VocalisContracts
+import VocalisConversation
 import VocalisPersistence
+import VocalisSpeech
 import VocalisTTS
 
 /// Live wiring: real services from the VocalisKit service targets.
@@ -21,6 +24,9 @@ enum LiveComposition {
     let baseService = PlaceholderAppService()
     let ttsService = SystemTTSService()
     let ttsVoiceCatalog = SystemVoiceCatalog()
+    let assistant = OnDeviceAssistant.system()
+    let speechInput = SpeechInputController.onDevice(
+      activity: EnergyVAD(), endpointing: { TurnDetector(profile: $0) })
     guard let repository = LiveLocalData.repository else {
       return AppEnvironment(
         runMode: .live,
@@ -31,10 +37,12 @@ enum LiveComposition {
         ttsService: ttsService,
         ttsVoiceCatalog: ttsVoiceCatalog,
         historyRecording: HistoryRecorder(repository: PlaceholderHistoryRepository()),
-        expansionService: PlaceholderExpansionService(),
+        expansionService: assistant.expansion,
         candidateSaving: PlaceholderCandidateSaving(),
         urgentPhraseProvider: SeedUrgentPhraseProvider(),
-        conversationRepository: PlaceholderConversationRepository()
+        conversationRepository: PlaceholderConversationRepository(),
+        speechInput: speechInput,
+        conversationReader: assistant.reader
       )
     }
     return AppEnvironment(
@@ -46,10 +54,12 @@ enum LiveComposition {
       ttsService: ttsService,
       ttsVoiceCatalog: ttsVoiceCatalog,
       historyRecording: HistoryRecorder(repository: repository),
-      expansionService: PlaceholderExpansionService(),
+      expansionService: assistant.expansion,
       candidateSaving: repository,
       urgentPhraseProvider: SeedUrgentPhraseProvider(),
-      conversationRepository: repository
+      conversationRepository: repository,
+      speechInput: speechInput,
+      conversationReader: assistant.reader
     )
   }
 }
@@ -231,18 +241,6 @@ struct PlaceholderSettingsRepository: SettingsRepository {
   func setProfileBasics(_ profile: ProfileBasics) async throws(RepositoryError) -> AppSettings {
     throw .storageFailure
   }
-}
-
-/// Expansion placeholder until a local model runtime is wired: every call
-/// reports the model as unavailable instead of pretending to expand.
-struct PlaceholderExpansionService: ExpansionService {
-  var origin: ServiceOrigin { .fake }
-
-  func expand(_ request: ExpansionRequest) async throws(ExpansionError) -> ExpansionResult {
-    throw .modelUnavailable
-  }
-
-  func cancel() async {}
 }
 
 /// Candidate-saving placeholder: fails closed when no store is available.

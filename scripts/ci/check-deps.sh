@@ -20,7 +20,7 @@ def dependency_of(name):
 expected = {
     "VocalisContracts": [],
     "VocalisDesignSystem": ["VocalisContracts"],
-    "VocalisFeatures": ["VocalisContracts", "VocalisDesignSystem"],
+    "VocalisFeatures": ["VocalisContracts", "VocalisDesignSystem", "VocalisConversation"],
     "VocalisPersistence": ["VocalisContracts"],
     "VocalisModelManager": ["VocalisContracts"],
     "VocalisSecurity": ["VocalisContracts"],
@@ -62,7 +62,7 @@ if "VocalisContracts" not in design_imports:
 features_imports = imports("VocalisFeatures")
 if not features_imports.issuperset({"VocalisContracts", "VocalisDesignSystem"}):
     raise SystemExit("VocalisFeatures must import VocalisContracts and VocalisDesignSystem")
-for prohibited in ["VocalisAI", "VocalisSpeech", "VocalisTTS", "VocalisConversation", "VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "MLX", "CoreML", "AVFoundation", "AVFAudio", "SwiftData"]:
+for prohibited in ["VocalisAI", "VocalisSpeech", "VocalisTTS", "VocalisPersistence", "VocalisModelManager", "VocalisSecurity", "VocalisExportImport", "MLX", "CoreML", "AVFoundation", "AVFAudio", "SwiftData"]:
     if prohibited in features_imports:
         raise SystemExit(f"VocalisFeatures must not import {prohibited}")
 
@@ -72,6 +72,13 @@ for service in ["VocalisPersistence", "VocalisModelManager", "VocalisSecurity", 
         raise SystemExit(f"{service} must import VocalisContracts")
     if "VocalisFeatures" in service_imports:
         raise SystemExit(f"{service} must not import VocalisFeatures")
+
+# Features may import the session logic, so it must stay pure: no platform
+# framework may reach a screen through it.
+conversation_imports = imports("VocalisConversation")
+if not conversation_imports.issubset({"VocalisContracts", "Foundation", "Observation", "Swift"}):
+    raise SystemExit(
+        "VocalisConversation may import only VocalisContracts, Foundation, Observation and Swift")
 
 test_support_imports = imports("VocalisTestSupport")
 if not test_support_imports.issubset({"VocalisContracts", "Foundation", "Swift", "os", "XCTest"}):

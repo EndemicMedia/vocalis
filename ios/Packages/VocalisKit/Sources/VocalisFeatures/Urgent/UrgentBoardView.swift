@@ -117,12 +117,14 @@ public struct UrgentBoardView: View {
 
   private var headerButtons: some View {
     HStack(spacing: VocalisSpacing.xs) {
-      if viewModel.speaker.isSpeaking {
-        VocalisButton(.stop, size: .large, action: { Task { await viewModel.stop() } }) {
-          Label(strings.stop, systemImage: "stop.fill")
-        }
-        .accessibilityIdentifier(UrgentAccessibilityID.stop)
+      // Always there: Stop is never something to look for.
+      VocalisButton(
+        .stop, size: .large, isStopActive: viewModel.speaker.isSpeaking,
+        action: { Task { await viewModel.stop() } }
+      ) {
+        Label(strings.stop, systemImage: "stop.fill")
       }
+      .accessibilityIdentifier(UrgentAccessibilityID.stop)
       VocalisButton(.outline, size: .large, action: close) {
         Label(strings.close, systemImage: "xmark")
       }

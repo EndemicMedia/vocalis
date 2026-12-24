@@ -20,12 +20,7 @@
       settings: ConversationSettings(answeringStyle: style),
       dependencies: TalkDependencies(
         rephraser: FixedTalkRephraser(rewrites: ["Could I have some water, please?"]),
-        tts: PreviewTTS(),
-        speechInput: ScriptedSpeechInput(transcripts: [TalkTranscript(text: "water want")]),
-        insight: FixedTalkInsight(readings: [
-          TalkReading(kind: .tone, value: .neutral, isProbable: true),
-          TalkReading(kind: .style, value: .casual),
-        ])))
+        tts: PreviewTTS()))
   }
 
   #Preview("Talk, first time") {

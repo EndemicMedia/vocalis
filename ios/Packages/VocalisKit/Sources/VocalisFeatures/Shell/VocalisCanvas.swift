@@ -205,7 +205,7 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
   }
 }
 
-extension VocalisCanvas where Banner == EmptyView, Urgent == UrgentBoard {
+extension VocalisCanvas where Banner == EmptyView, Urgent == UrgentUnavailableBoard {
   /// A canvas with no status banner and an Urgent board without services.
   public init(
     shell: any ShellViewModel,
@@ -215,7 +215,7 @@ extension VocalisCanvas where Banner == EmptyView, Urgent == UrgentBoard {
     self.init(
       shell: shell, strings: strings, content: content,
       statusBanner: { _ in EmptyView() },
-      urgentBoard: { UrgentBoard(strings: strings, onClose: $0) })
+      urgentBoard: { UrgentUnavailableBoard(onClose: $0) })
   }
 }
 

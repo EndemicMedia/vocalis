@@ -70,18 +70,19 @@ final class E2E04cCancelFallbackTests: XCTestCase {
 
     V4UITestSupport.assertMounted(in: app)
     V4UITestSupport.typeFragment(V4UITestExpansion.happyInput, in: app)
+    // Speak as typed is there before anything fails.
+    LocalDataUITest.element(ExpansionUIIdentifier.fallbackSpeak, in: app)
     V4UITestSupport.submit(in: app)
 
-    V4UITestSupport.assertError(containing: ExpansionUIText.errorUnavailable, in: app)
     V4UITestSupport.assertNoCandidates(in: app)
     V4UITestSupport.assertFallback(in: app)
 
     V4UITestSupport.speakTypedText(in: app)
     V4UITestSupport.assertSpeaking(in: app)
-    let manualID = V4UITestSupport.onlyCandidateID(in: app)
-    V4UITestSupport.assertAuthorship(
-      ExpansionUIText.authorshipEdited, candidateID: manualID, in: app)
-    V4UITestSupport.assertSingleCandidateNotice(in: app)
+    // Exactly the typed text is spoken, with no wording by the app.
+    V4UITestSupport.assertLabel(
+      V4UITestExpansion.happyInput, on: ExpansionUIIdentifier.outputText, in: app)
+    V4UITestSupport.assertNoCandidates(in: app)
     V4UITestSupport.stopSpeaking(in: app)
 
     // The manual path records the text that was actually spoken.

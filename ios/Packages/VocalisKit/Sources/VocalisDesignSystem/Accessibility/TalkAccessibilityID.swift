@@ -62,6 +62,13 @@ public enum TalkAccessibilityID {
   public static let largeCopy = "large-copy"
   public static let largeSaidIt = "large-said-it"
   public static let largeClose = "stage-close"
+  public static let partialWords = "talk-partial-words"
+  public static let permissionAsk = "talk-permission-ask"
+  public static let permissionDenied = "talk-permission-denied"
+  public static let recognizerMissing = "talk-recognizer-missing"
+  public static let permissionContinue = "talk-permission-continue"
+  public static let permissionSettings = "talk-permission-settings"
+  public static let permissionType = "talk-permission-type"
 
   public static func reword(_ kind: String) -> String { "talk-reword-\(kind)" }
   public static func line(_ id: Int) -> String { "talk-line-\(id)" }

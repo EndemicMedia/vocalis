@@ -6,6 +6,7 @@ import VocalisFeatures
 @main
 struct VocalisApp: App {
   private let environment: AppEnvironment
+  @State private var session: AppSession
 
   init() {
     let environment = AppComposition.makeEnvironment()
@@ -14,11 +15,12 @@ struct VocalisApp: App {
       UIView.setAnimationsEnabled(false)
     }
     self.environment = environment
+    _session = State(initialValue: AppSession(environment: environment))
   }
 
   var body: some Scene {
     WindowGroup {
-      ContentView()
+      ContentView(session: session)
         .environment(\.appEnvironment, environment)
     }
     .commands {

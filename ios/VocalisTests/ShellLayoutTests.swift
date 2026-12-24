@@ -192,7 +192,7 @@ final class ShellLayoutTests: XCTestCase {
         builds.recordBanner()
         return ShellStatusBar(presenter: presenter)
       },
-      urgentBoard: { UrgentBoard(onClose: $0) }
+      urgentBoard: { UrgentUnavailableBoard(onClose: $0) }
     )
     let host = UIHostingController(rootView: view)
     host.traitOverrides.horizontalSizeClass = windowSize.sizeClass

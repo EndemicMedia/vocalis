@@ -14,6 +14,12 @@ final class E2E00LaunchTests: XCTestCase {
     let app = XCUIApplication()
     app.launch()
 
+    // A live launch on a fresh simulator starts with first run.
+    let skipSetUp = app.buttons["firstrun-skip"]
+    if skipSetUp.waitForExistence(timeout: 3) {
+      skipSetUp.tap()
+    }
+
     let screen = app.descendants(matching: .any)[ShellTestDestination.home.screenIdentifier]
     XCTAssertTrue(
       ShellUITestSupport.ensureExists(screen, timeout: ShellUITestSupport.launchTimeout),

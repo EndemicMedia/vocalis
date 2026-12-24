@@ -41,6 +41,17 @@ enum ExpansionUIIdentifier {
 
   static let candidatePrefix = "expansion-candidate-"
 
+  // The Talk screen (`20`, section 12.2). Speaking uses the output identifiers
+  // and "no model" its own; the retired literals above stay pinned.
+  static let type = "talk-type"
+  static let outputStatus = "output-status"
+  static let outputText = "output-text"
+  static let outputStop = "output-stop"
+  static let outputReplay = "output-replay"
+  static let noModel = "talk-no-model"
+  static let saidCopy = "talk-said-copy"
+
+  static func candidateMore(_ id: String) -> String { candidate(id) + "-more" }
   static func candidate(_ id: String) -> String { candidatePrefix + id }
   static func candidateSpeak(_ id: String) -> String { candidate(id) + "-speak" }
   static func candidateText(_ id: String) -> String { candidate(id) + "-text" }
@@ -67,8 +78,8 @@ enum ExpansionUIIdentifier {
 /// Runs assert identifiers first; these literals make a changed label fail
 /// loudly instead of silently matching nothing.
 enum ExpansionUIText {
-  static let authorshipGenerated = "Suggested by AI"
-  static let authorshipEdited = "Edited by you"
+  static let authorshipGenerated = "Another way to say it, by Vocalis"
+  static let authorshipEdited = "Changed by you"
   static let speaking = "Speaking"
   static let emptyPromptTitle = "Nothing to expand yet"
   static let emptyResultTitle = "No suggestions"
@@ -76,9 +87,8 @@ enum ExpansionUIText {
   static let saveSaved = "Saved to your phrase bank."
   static let historySourceTyped = "Typed"
 
-  static let errorTimedOut = "This took too long. Try again."
-  static let errorMalformed = "The suggestions came back incomplete. Try again."
-  static let errorUnavailable = "The AI model is not available on this iPad."
+  static let errorTimedOut = "No other way was found this time."
+  static let errorMalformed = "No other way was found this time."
 }
 
 /// Launch-environment values that script the expansion fakes, pinned from
@@ -189,15 +199,20 @@ enum V4UITestSupport {
 
   // MARK: Screen and input
 
-  /// Asserts the expansion screen is mounted. The input and submit controls
-  /// are the stable anchors: the screen container is `expansion-screen` in a
-  /// bare host and `screen-communicate` once the shell sets its own identifier.
+  /// Asserts the Talk screen is mounted and opens its typing field. The input
+  /// and submit controls are the stable anchors.
   static func assertMounted(
     in app: XCUIApplication,
     timeout: TimeInterval = launchTimeout,
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
+    LocalDataUITest.element(
+      ExpansionUIIdentifier.type, in: app, timeout: timeout, file: file, line: line)
+    let input = app.descendants(matching: .any).matching(identifier: ExpansionUIIdentifier.input)
+    if !input.firstMatch.exists {
+      LocalDataUITest.tap(ExpansionUIIdentifier.type, in: app, file: file, line: line)
+    }
     LocalDataUITest.element(
       ExpansionUIIdentifier.input, in: app, timeout: timeout, file: file, line: line)
     LocalDataUITest.element(
@@ -381,13 +396,13 @@ enum V4UITestSupport {
 
   // MARK: Fallback
 
-  /// Asserts the manual fallback panel and its speak action are visible.
+  /// Asserts the "no model" state and the speak-as-typed action are visible.
   static func assertFallback(
     in app: XCUIApplication,
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
-    LocalDataUITest.element(ExpansionUIIdentifier.fallback, in: app, file: file, line: line)
+    LocalDataUITest.element(ExpansionUIIdentifier.noModel, in: app, file: file, line: line)
     LocalDataUITest.element(ExpansionUIIdentifier.fallbackSpeak, in: app, file: file, line: line)
     LocalDataUITest.assertText(ExpansionUIText.fallbackTitle, in: app, file: file, line: line)
   }
@@ -432,10 +447,12 @@ enum V4UITestSupport {
       )
       LocalDataUITest.element(
         ExpansionUIIdentifier.candidateSpeak(id), in: app, timeout: timeout, file: file, line: line)
+      openMore(id, in: app, file: file, line: line)
       LocalDataUITest.element(
         ExpansionUIIdentifier.candidateEdit(id), in: app, timeout: timeout, file: file, line: line)
       LocalDataUITest.element(
         ExpansionUIIdentifier.candidateSave(id), in: app, timeout: timeout, file: file, line: line)
+      closeMenu(in: app, waitingFor: ExpansionUIIdentifier.candidateEdit(id))
       LocalDataUITest.element(
         ExpansionUIIdentifier.candidateAuthorship(id), in: app, timeout: timeout, file: file,
         line: line)
@@ -505,6 +522,33 @@ enum V4UITestSupport {
     return String(identifier.dropFirst(ExpansionUIIdentifier.candidatePrefix.count))
   }
 
+  // MARK: Menus and scrolling
+
+  /// Swipes until `identifier` can be tapped: the answer zone scrolls.
+  static func scroll(to identifier: String, in app: XCUIApplication) {
+    let target = app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    guard target.waitForExistence(timeout: timeout) else { return }
+    for _ in 0..<3 where !target.isHittable { app.swipeUp() }
+    for _ in 0..<6 where !target.isHittable { app.swipeDown() }
+  }
+
+  static func openMore(
+    _ id: String,
+    in app: XCUIApplication,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    scroll(to: ExpansionUIIdentifier.candidateMore(id), in: app)
+    LocalDataUITest.tap(
+      ExpansionUIIdentifier.candidateMore(id), in: app, file: file, line: line)
+  }
+
+  /// Dismisses an open menu with a tap away from it.
+  static func closeMenu(in app: XCUIApplication, waitingFor item: String) {
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.02)).tap()
+    LocalDataUITest.assertAbsent(item, in: app)
+  }
+
   // MARK: Speaking
 
   /// Taps speak on `id`.
@@ -514,6 +558,7 @@ enum V4UITestSupport {
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
+    scroll(to: ExpansionUIIdentifier.candidateSpeak(id), in: app)
     LocalDataUITest.tap(
       ExpansionUIIdentifier.candidateSpeak(id), in: app, file: file, line: line)
   }
@@ -525,11 +570,11 @@ enum V4UITestSupport {
     line: UInt = #line
   ) {
     LocalDataUITest.element(
-      ExpansionUIIdentifier.speakingStatus, in: app, file: file, line: line)
+      ExpansionUIIdentifier.outputStatus, in: app, file: file, line: line)
     LocalDataUITest.assertHittable(
-      ExpansionUIIdentifier.stopSpeaking, in: app, file: file, line: line)
+      ExpansionUIIdentifier.outputStop, in: app, file: file, line: line)
     LocalDataUITest.element(
-      ExpansionUIIdentifier.replaySpeaking, in: app, file: file, line: line)
+      ExpansionUIIdentifier.outputReplay, in: app, file: file, line: line)
   }
 
   /// Taps stop and waits until the stop control is disabled again.
@@ -538,9 +583,9 @@ enum V4UITestSupport {
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
-    LocalDataUITest.tap(ExpansionUIIdentifier.stopSpeaking, in: app, file: file, line: line)
+    LocalDataUITest.tap(ExpansionUIIdentifier.outputStop, in: app, file: file, line: line)
     let stop = LocalDataUITest.element(
-      ExpansionUIIdentifier.stopSpeaking, in: app, file: file, line: line)
+      ExpansionUIIdentifier.outputStop, in: app, file: file, line: line)
     let expectation = XCTNSPredicateExpectation(
       predicate: NSPredicate(format: "isEnabled == false"), object: stop)
     XCTAssertEqual(
@@ -561,6 +606,7 @@ enum V4UITestSupport {
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
+    openMore(id, in: app, file: file, line: line)
     LocalDataUITest.tap(ExpansionUIIdentifier.candidateEdit(id), in: app, file: file, line: line)
     LocalDataUITest.element(ExpansionUIIdentifier.editor, in: app, file: file, line: line)
     LocalDataUITest.element(ExpansionUIIdentifier.editorText, in: app, file: file, line: line)
@@ -606,6 +652,8 @@ enum V4UITestSupport {
     line: UInt = #line
   ) {
     LocalDataUITest.open(.history, in: app)
+    // Sentences said outside a conversation are grouped by day.
+    LocalDataUITest.openSinglePhrases(in: app)
   }
 
   /// The single history row of a fresh-store run.

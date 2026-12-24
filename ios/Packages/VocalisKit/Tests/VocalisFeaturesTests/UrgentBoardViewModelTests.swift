@@ -37,4 +37,24 @@ struct UrgentBoardViewModelTests {
     #expect(viewModel.lastSpoken == phrase)
     #expect(viewModel.speaker.displayedText == phrase.text)
   }
+
+  @Test func withNoVoiceATapSaysSo() async throws {
+    let tts = FakeTTSService()
+    await tts.enqueueSpeakFailure(.audioUnavailable)
+    let viewModel = UrgentBoardViewModel(
+      provider: FakeUrgentPhraseProvider(), ttsService: tts,
+      voiceCatalog: FakeTTSVoiceCatalog())
+    await viewModel.load()
+
+    await viewModel.speak(try #require(viewModel.phrases.first))
+
+    #expect(viewModel.speaker.failure == .audioUnavailable)
+    #expect(!viewModel.speaker.isSpeaking)
+  }
+
+  @Test func followsThePreferredLanguage() {
+    #expect(UrgentBoardViewModel.language(preferred: ["pt-BR"]) == .brazilianPortuguese)
+    #expect(UrgentBoardViewModel.language(preferred: ["de-DE"]) == .english)
+    #expect(UrgentBoardViewModel.language(preferred: []) == .english)
+  }
 }

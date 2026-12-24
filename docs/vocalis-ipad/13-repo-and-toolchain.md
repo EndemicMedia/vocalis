@@ -95,7 +95,7 @@ Ownership stays per package target, so two agents never edit the same directory.
 ### Package dependency rules (enforced by L0 `scripts/ci/check-deps.sh`)
 
 - `VocalisContracts` depends on nothing but the Swift standard library and Foundation.
-- Every other target depends on `VocalisContracts`; `VocalisFeatures` additionally depends on `VocalisDesignSystem`.
+- Every other target depends on `VocalisContracts`; `VocalisFeatures` additionally depends on `VocalisDesignSystem` and on `VocalisConversation`, the pure session logic, which imports no platform framework.
 - `VocalisFeatures` imports no concrete service target (AI, Speech, TTS, Persistence, ModelManager, Security, ExportImport) and no MLX, CoreML or AVFAudio symbol. It sees only protocols.
 - Service targets never import `VocalisFeatures`.
 - `VocalisTestSupport` depends on `VocalisContracts` only.

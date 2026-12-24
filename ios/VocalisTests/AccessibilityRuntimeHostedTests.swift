@@ -270,7 +270,7 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
       statusBanner: { presenter in
         ShellStatusBar(presenter: presenter)
       },
-      urgentBoard: { UrgentBoard(onClose: $0) }
+      urgentBoard: { UrgentUnavailableBoard(onClose: $0) }
     )
     let host = try present(
       view,
