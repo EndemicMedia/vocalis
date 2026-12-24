@@ -106,12 +106,12 @@ public struct TalkScreen: View {
               answerZone
             }
             // The text is large: pinned, the dock would leave no room for the conversation.
-            if typeSize.isAccessibilitySize { controls(dock: dockWithoutStop) }
+            if dockScrolls { controls(dock: dockWithoutStop) }
           }
           .vocalisPadding(VocalisSpacing.m)
         }
         Group {
-          if typeSize.isAccessibilitySize { stopBar } else { controls(dock: dock) }
+          if dockScrolls { stopBar } else { controls(dock: dock) }
         }
         .vocalisPadding(VocalisSpacing.s)
       }
@@ -164,6 +164,10 @@ public struct TalkScreen: View {
       }
     }
   }
+
+  /// A pinned dock would cover the content at large text, or the sentence editor and its Save
+  /// button above the keyboard. Then it scrolls, and only Stop voice stays pinned.
+  private var dockScrolls: Bool { typeSize.isAccessibilitySize || editingIndex != nil }
 
   /// Shown for as long as Quick or Live is on, so that nobody is surprised by
   /// a voice: text and a symbol, not colour.
