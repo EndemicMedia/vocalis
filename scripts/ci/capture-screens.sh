@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Runs the screenshot harness (ios/VocalisUITests/Screenshot*.swift) on the
+# worktree's iPad simulator and exports one PNG per state to build/screens, named
+# <state>-<light|dark>-<portrait|landscape>[-large-<xl|xxl|xxxl>].png.
+#
+# Usage: capture-screens.sh [TestClass[/testMethod]]
+#   VOCALIS_SHOTS_LOOKS=standard  skips the three largest Dynamic Type sizes.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+ONLY="${1:-ScreenshotJourneyTests}"
+RESULT=build/screens.xcresult
+EXPORT=build/screens-export
+OUT=build/screens
+
+UDID="$(bash scripts/ci/sim-setup.sh)"
+xcodegen generate --spec ios/project.yml
+rm -rf "$RESULT" "$EXPORT" "$OUT"
+
+xcodebuild build-for-testing \
+  -project ios/Vocalis.xcodeproj \
+  -scheme VocalisScreens \
+  -destination "platform=iOS Simulator,id=$UDID" \
+  -derivedDataPath build/dd
+
+# Test-runner variables reach the test process without their prefix.
+set +e
+TEST_RUNNER_VOCALIS_SHOTS_LOOKS="${VOCALIS_SHOTS_LOOKS:-all}" \
+  xcodebuild test-without-building \
+  -project ios/Vocalis.xcodeproj \
+  -scheme VocalisScreens \
+  -destination "platform=iOS Simulator,id=$UDID" \
+  -derivedDataPath build/dd \
+  -only-testing:"VocalisScreenshots/$ONLY" \
+  -resultBundlePath "$RESULT"
+test_status=$?
+set -e
+
+xcrun xcresulttool export attachments --path "$RESULT" --output-path "$EXPORT"
+mkdir -p "$OUT"
+python3 - "$EXPORT" "$OUT" <<'PY'
+import json, shutil, sys
+from pathlib import Path
+
+export, out = Path(sys.argv[1]), Path(sys.argv[2])
+count = 0
+for test in json.loads((export / "manifest.json").read_text()):
+    for attachment in test["attachments"]:
+        name = attachment["suggestedHumanReadableName"]
+        # Xcode appends "_<index>_<UUID>.png" to the name given in the test.
+        stem = name.rsplit("_", 2)[0]
+        shutil.copy(export / attachment["exportedFileName"], out / f"{stem}.png")
+        count += 1
+print(f"{count} screenshots in {out}")
+PY
+exit "$test_status"
