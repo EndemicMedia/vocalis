@@ -81,7 +81,7 @@ private actor SlowPreferences: TTSVoicePreferencesStore {
 
   func load() async -> TTSVoicePreferences {
     isAsked = true
-    askedWaiters.forEach { $0.resume() }
+    for waiter in askedWaiters { waiter.resume() }
     askedWaiters = []
     if !isReleased { await withCheckedContinuation { held = $0 } }
     return TTSVoicePreferences()
