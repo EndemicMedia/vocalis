@@ -128,4 +128,7 @@ This section supersedes older statements above that say the new screens or speec
   reports a verified user voice yet (`17` section 7.2, check 5). The judge was tried on the system
   model on a Mac (`VOCALIS_REAL_MODEL=1 swift test --filter RealModelJudgeProbe`); that is nine
   pairs, not the 300-pair corpus of `17` section 7.5.
-- Known gaps: no Message mode.
+- Message mode (`MessageStore`, `MessageScreen`, `E2E13MessageTests`): paste with the system Paste
+  button, readings, other ways to say it, Copy, Share and Speak. Known gaps: Dictate is not built;
+  "Show all of it" with the keyboard open, "Your last answer" (GAP-15) and "They want an answer
+  today" are not built (`20` section 6.2.10).
