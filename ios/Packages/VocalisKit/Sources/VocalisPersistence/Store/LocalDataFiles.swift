@@ -5,8 +5,9 @@ import Foundation
 ///
 /// The store is a SwiftData/SQLite database: ``storeFileName`` plus the
 /// `-wal`, `-shm` and `-journal` sidecars SQLite creates next to it.
-/// ``seedStateFileName`` is the seed runner's record (V2-T05). V2 writes no
-/// other data files: model artifacts (V7) and export bundles are separate
+/// ``seedStateFileName`` is the seed runner's record (V2-T05) and
+/// ``preferencesFileName`` holds conversation and first-run choices. The app
+/// writes no other data files: model artifacts (V7) and export bundles are separate
 /// trees.
 ///
 /// The protection class is `.completeUntilFirstUserAuthentication`:
@@ -31,6 +32,9 @@ public enum LocalDataFiles {
   /// Name of the seed state file written next to the store.
   public static let seedStateFileName = SeedStateFile.fileName
 
+  /// Name of the preferences file written next to the store.
+  public static let preferencesFileName = "Preferences.json"
+
   /// Data-protection class for every app-written local data file.
   public static let protection: FileProtectionType = .completeUntilFirstUserAuthentication
 
@@ -43,6 +47,12 @@ public enum LocalDataFiles {
   public static func seedStateURL(forStoreAt storeURL: URL) -> URL {
     storeURL.deletingLastPathComponent()
       .appending(path: seedStateFileName, directoryHint: .notDirectory)
+  }
+
+  /// Preferences URL next to the store at `storeURL`.
+  public static func preferencesURL(forStoreAt storeURL: URL) -> URL {
+    storeURL.deletingLastPathComponent()
+      .appending(path: preferencesFileName, directoryHint: .notDirectory)
   }
 
   /// SQLite sidecar URLs for the store at `storeURL`.
@@ -58,7 +68,7 @@ public enum LocalDataFiles {
   /// Every file the app writes for the store at `storeURL`.
   public static func appWrittenURLs(forStoreAt storeURL: URL) -> [URL] {
     [storeURL] + sidecarURLs(forStoreAt: storeURL)
-      + [seedStateURL(forStoreAt: storeURL)]
+      + [seedStateURL(forStoreAt: storeURL), preferencesURL(forStoreAt: storeURL)]
   }
 
   /// Applies ``protection`` to the store directory and every app-written file

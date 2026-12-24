@@ -31,9 +31,62 @@ public protocol SettingsRepository: AppService {
   /// - Throws: validation errors of ``ProfileBasics/validate()``.
   @discardableResult
   func setProfileBasics(_ profile: ProfileBasics) async throws(RepositoryError) -> AppSettings
+
+  /// The user's conversation choices. `isHistoryEnabled` of the result is
+  /// always ``AppSettings/isHistoryEnabled``.
+  func conversationSettings() async throws(RepositoryError) -> ConversationSettings
+
+  /// Replaces the conversation choices. `isHistoryEnabled` is ignored: only
+  /// ``setHistoryEnabled(_:)`` changes it, so a stale copy can never turn
+  /// history back on.
+  func setConversationSettings(_ settings: ConversationSettings)
+    async throws(RepositoryError)
+
+  /// Style and instructions. Name and language stay in ``ProfileBasics``.
+  func personalizationBasics() async throws(RepositoryError) -> PersonalizationBasics
+
+  /// - Throws: validation errors of ``PersonalizationBasics/validate()``.
+  func setPersonalizationBasics(_ basics: PersonalizationBasics)
+    async throws(RepositoryError)
+
+  func firstRunProgress() async throws(RepositoryError) -> FirstRunProgress
+
+  func setFirstRunProgress(_ progress: FirstRunProgress) async throws(RepositoryError)
 }
 
 extension SettingsRepository {
+  // A conformer without storage for these fails closed, like a broken store.
+
+  public func conversationSettings() async throws(RepositoryError) -> ConversationSettings {
+    throw .storageFailure
+  }
+
+  public func setConversationSettings(_ settings: ConversationSettings)
+    async throws(RepositoryError)
+  {
+    throw .storageFailure
+  }
+
+  public func personalizationBasics() async throws(RepositoryError) -> PersonalizationBasics {
+    throw .storageFailure
+  }
+
+  public func setPersonalizationBasics(_ basics: PersonalizationBasics)
+    async throws(RepositoryError)
+  {
+    throw .storageFailure
+  }
+
+  public func firstRunProgress() async throws(RepositoryError) -> FirstRunProgress {
+    throw .storageFailure
+  }
+
+  public func setFirstRunProgress(_ progress: FirstRunProgress)
+    async throws(RepositoryError)
+  {
+    throw .storageFailure
+  }
+
   /// Whether history recording is on.
   public func isHistoryEnabled() async throws(RepositoryError) -> Bool {
     try await settings().isHistoryEnabled
