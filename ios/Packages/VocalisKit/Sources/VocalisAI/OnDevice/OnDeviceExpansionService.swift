@@ -12,7 +12,7 @@ public struct OnDeviceExpansionService: ExpansionService {
 
   public init(
     generator: any OnDeviceTextGenerating,
-    configuration: LocalExpansionService.Configuration = OnDeviceExpansionService.defaultConfiguration
+    configuration: LocalExpansionService.Configuration = Self.defaultConfiguration
   ) {
     self.generator = generator
     base = LocalExpansionService(
