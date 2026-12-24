@@ -178,4 +178,51 @@ struct MessageStoreTests {
     #expect(talk.message.received == nil)
     #expect(!talk.message.isOpen)
   }
+
+  @Test func stoppingAndSpeakingAgainKeepsTheStopControlWhileTheNewSentenceSpeaks() async throws {
+    let tts = FakeTTSService(speechDuration: .seconds(60))
+    let message = store(tts: tts)
+    message.draft = "yes saturday ok"
+    message.showOtherWays()
+    await message.settle()
+    message.speak(message.wordings[0])
+    await tts.waitUntilSpeaking()
+    message.stopVoice()
+    message.speak(message.wordings[1])
+    // The first sentence ends because it was stopped. That is not the end of
+    // the second, so Stop must still be there for it.
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(message.isSpeaking)
+    message.stopVoice()
+    await message.settle()
+    #expect(!message.isSpeaking)
+    #expect(await tts.speakingState == .idle)
+  }
+
+  @Test func theirMessageGoesWhenTheDeviceLocksButWhatTheUserWroteStays() async {
+    let talk = TalkStore(
+      settings: ConversationSettings(answeringStyle: .vocalisSpeaks),
+      dependencies: TalkDependencies(
+        rephraser: FixedTalkRephraser(rewrites: ["Yes, I can."]), tts: FakeTTSService(),
+        sleep: { _ in }))
+    talk.message.receive(Self.message)
+    talk.message.draft = "yes saturday ok"
+    talk.message.showOtherWays()
+    await talk.message.settle()
+    talk.send(.deviceLocked)
+    #expect(talk.message.received == nil)
+    #expect(talk.message.sentences.isEmpty)
+    #expect(talk.message.questions.isEmpty)
+    #expect(talk.message.reading == nil)
+    #expect(talk.message.wordings.first?.text == "yes saturday ok")
+  }
+
+  @Test func aToneReadingThatArrivesAfterTheLockIsDropped() async {
+    let message = store()
+    message.receive(Self.message)
+    message.forgetTheirMessage()
+    await message.settle()
+    #expect(message.reading == nil)
+    #expect(message.received == nil)
+  }
 }

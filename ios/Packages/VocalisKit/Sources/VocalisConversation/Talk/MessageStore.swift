@@ -52,6 +52,11 @@ public final class MessageStore {
   @ObservationIgnored private var generation = 0
   /// Changes whenever the reply is cleared, for the same reason.
   @ObservationIgnored private var replyGeneration = 0
+  /// Changes with every Speak and every Stop, so only the newest Speak may say
+  /// that speech is over; an older one that was stopped must not.
+  @ObservationIgnored private var speechID = 0
+  /// The newest Stop, which the next Speak waits for.
+  @ObservationIgnored private var pendingStop: Task<Void, Never>?
 
   public init(
     language: LanguageTag,
@@ -99,6 +104,16 @@ public final class MessageStore {
     clearReply()
   }
 
+  /// The other person's words go; what the user wrote stays. For a locked
+  /// device (`18` section 7.3).
+  public func forgetTheirMessage() {
+    generation += 1
+    received = nil
+    sentences = []
+    reading = nil
+    toneReason = nil
+  }
+
   /// A message from the Paste button. It replaces the last one and its reply.
   public func receive(_ message: String) {
     let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -143,18 +158,28 @@ public final class MessageStore {
   public func speak(_ wording: MessageWording) {
     guard !isSpeaking else { return }
     isSpeaking = true
+    speechID += 1
+    let id = speechID
     let utterance = TTSUtterance(text: wording.text, language: language)
-    let generation = replyGeneration
+    let stopping = pendingStop
     run { [weak self, tts] in
+      await stopping?.value
+      // Closed or replaced while waiting: nothing may start now.
+      guard !Task.isCancelled else { return }
       try? await tts.speak(utterance)
-      guard let self, self.replyGeneration == generation else { return }
+      guard let self, self.speechID == id else { return }
       self.isSpeaking = false
     }
   }
 
   public func stopVoice() {
+    speechID += 1
     isSpeaking = false
-    run { [tts] in await tts.stop() }
+    let previous = pendingStop
+    pendingStop = run { [tts] in
+      await previous?.value
+      await tts.stop()
+    }
   }
 
   /// Waits for what is running; for tests.
@@ -225,7 +250,10 @@ public final class MessageStore {
     }
   }
 
-  private func run(_ work: @escaping @MainActor () async -> Void) {
-    tasks.append(Task { await work() })
+  @discardableResult
+  private func run(_ work: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+    let task = Task { await work() }
+    tasks.append(task)
+    return task
   }
 }

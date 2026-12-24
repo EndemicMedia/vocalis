@@ -1,3 +1,4 @@
+import Synchronization
 import VocalisContracts
 
 /// Speaks with the voice, rate and pitch saved in Settings.
@@ -5,8 +6,12 @@ import VocalisContracts
 /// The saved choices are read for every utterance, so a change in Settings
 /// applies to the next sentence without a restart. A saved voice that is not
 /// installed for the language leaves the utterance's own voice.
+///
+/// Looking up the saved voice takes a moment. A Stop that arrives in that
+/// moment still stops the sentence: it is not started afterwards.
 public struct SavedVoiceTTSService: TTSService {
   private let base: any TTSService
+  private let stops = StopCount()
   private let preferences: any TTSVoicePreferencesStore
   private let voices: any TTSVoiceCatalog
   public var origin: ServiceOrigin { base.origin }
@@ -24,10 +29,14 @@ public struct SavedVoiceTTSService: TTSService {
   }
 
   public func speak(_ utterance: TTSUtterance) async throws(TTSError) {
-    try await base.speak(await applyingSavedVoice(to: utterance))
+    let stopsBefore = stops.count
+    let withSavedVoice = await applyingSavedVoice(to: utterance)
+    guard stops.count == stopsBefore else { return }
+    try await base.speak(withSavedVoice)
   }
 
   public func stop() async {
+    stops.increment()
     await base.stop()
   }
 
@@ -47,4 +56,13 @@ public struct SavedVoiceTTSService: TTSService {
     }
     return result
   }
+}
+
+/// How many times Stop was called.
+private final class StopCount: Sendable {
+  private let value = Mutex(0)
+
+  var count: Int { value.withLock { $0 } }
+
+  func increment() { value.withLock { $0 += 1 } }
 }

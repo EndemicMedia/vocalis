@@ -372,6 +372,12 @@ public final class TalkStore {
     }
   }
 
+  /// The Talk screen is no longer on show. A sentence waiting for its countdown
+  /// must not be spoken from somewhere else.
+  public func leftTalkScreen() {
+    if case .countdown = session.answer { send(.touched) }
+  }
+
   public func markCopied(_ id: String) {
     send(.touched)
     copiedID = id
@@ -477,6 +483,7 @@ public final class TalkStore {
     case .deviceLocked, .awayTooLong:
       lines.removeAll { $0.speaker == .them }
       clearReading()
+      message.forgetTheirMessage()
     default: break
     }
     if session.turn != turnBefore {

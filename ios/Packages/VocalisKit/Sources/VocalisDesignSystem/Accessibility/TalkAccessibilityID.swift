@@ -11,6 +11,8 @@ public enum TalkAccessibilityID {
   public static let clear = "talk-clear"
   public static let less = "talk-less"
   public static let options = "talk-options"
+  /// Says that Vocalis may speak without a tap (`17` section 7.2, check 1).
+  public static let modeIndicator = "talk-mode-indicator"
   public static let end = "talk-end"
   public static let endAsk = "talk-end-ask"
   public static let endConfirm = "talk-end-confirm"

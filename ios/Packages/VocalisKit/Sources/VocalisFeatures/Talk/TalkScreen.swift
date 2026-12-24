@@ -64,6 +64,7 @@ public struct TalkScreen: View {
       store.activate()
       store.setAssistiveTechnology(isRunning: accessibility.assistiveTechnologyRunning)
     }
+    .onDisappear { store.leftTalkScreen() }
     // Settings, first run or History may have changed the choices meanwhile.
     .task { await store.load() }
     .onChange(of: accessibility.assistiveTechnologyRunning) { _, running in
@@ -91,6 +92,7 @@ public struct TalkScreen: View {
               answeringStyleQuestion
             }
             status(isWide: isWide)
+            if store.session.mode != .choose { modeIndicator }
             if let problem = store.speechProblem { speechProblemCard(problem) }
             if panel == .howYouAnswer { howYouAnswerPanel }
             if panel == .why { whyPanel }
@@ -161,6 +163,26 @@ public struct TalkScreen: View {
         controls
       }
     }
+  }
+
+  /// Shown for as long as Quick or Live is on, so that nobody is surprised by
+  /// a voice: text and a symbol, not colour.
+  private var modeIndicator: some View {
+    HStack(alignment: .top, spacing: VocalisSpacing.xs) {
+      Image(systemName: "waveform.badge.mic").accessibilityHidden(true)
+      text(
+        store.session.mode == .live
+          ? strings(
+            "Live is on. Vocalis speaks when you stop talking.",
+            "Ao vivo está ligado. O Vocalis fala quando você para de falar.")
+          : strings(
+            "Quick is on. Vocalis speaks after a short wait, unless you touch the screen.",
+            "Rápido está ligado. O Vocalis fala depois de uma pequena espera, a não ser que você toque na tela."
+          ),
+        .callout)
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier(TalkAccessibilityID.modeIndicator)
   }
 
   /// Beside the status, never inside it. Only while a conversation runs.

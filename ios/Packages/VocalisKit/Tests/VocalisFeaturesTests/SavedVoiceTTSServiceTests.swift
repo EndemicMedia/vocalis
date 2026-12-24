@@ -53,4 +53,50 @@ struct SavedVoiceTTSServiceTests {
     }
     #expect(rates == [0.2, 0.9])
   }
+
+  @Test func aStopWhileTheSavedVoiceIsLookedUpStopsTheSentence() async {
+    let base = FakeTTSService()
+    let preferences = SlowPreferences()
+    let service = SavedVoiceTTSService(
+      base: base, preferences: preferences,
+      voices: FakeTTSVoiceCatalog(voices: TTSFixtures.allVoices))
+    let speaking = Task { try? await service.speak(TTSFixtures.englishUtterance) }
+    await preferences.waitUntilAsked()
+    await service.stop()
+    await preferences.release()
+    await speaking.value
+    let spoken = await base.events.filter {
+      if case .speak = $0 { true } else { false }
+    }
+    #expect(spoken.isEmpty, "a sentence that was stopped must not start")
+  }
+}
+
+/// Preferences that answer only when released, to hold a sentence in its lookup.
+private actor SlowPreferences: TTSVoicePreferencesStore {
+  private var isAsked = false
+  private var askedWaiters: [CheckedContinuation<Void, Never>] = []
+  private var held: CheckedContinuation<Void, Never>?
+  private var isReleased = false
+
+  func load() async -> TTSVoicePreferences {
+    isAsked = true
+    askedWaiters.forEach { $0.resume() }
+    askedWaiters = []
+    if !isReleased { await withCheckedContinuation { held = $0 } }
+    return TTSVoicePreferences()
+  }
+
+  func save(_ preferences: TTSVoicePreferences) async {}
+
+  func waitUntilAsked() async {
+    if isAsked { return }
+    await withCheckedContinuation { askedWaiters.append($0) }
+  }
+
+  func release() {
+    isReleased = true
+    held?.resume()
+    held = nil
+  }
 }

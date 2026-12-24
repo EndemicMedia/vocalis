@@ -258,4 +258,34 @@ struct QuickLiveStoreTests {
     #expect(await spoken(tts).isEmpty)
     #expect(talk.moment == .pick)
   }
+
+  @Test func aCountdownIsStoppedWhenTheTalkScreenIsLeft() async {
+    let expansion = FakeExpansionService(responses: [.candidates([Candidate(text: "Water.")])])
+    let tts = FakeTTSService()
+    let talk = TalkStore(
+      settings: settings(.showChoicesThenSpeak(after: 5)), availableModes: [.choose, .quick],
+      dependencies: TalkDependencies(
+        rephraser: ExpansionTalkRephraser(
+          service: expansion, judge: ScriptedFaithfulnessJudge([.faithful]),
+          guardrails: FakeGuardrailPolicy(defaultVerdict: lengthWarning)),
+        tts: tts,
+        speechInput: FakeSpeechInput(answers: [FakeSpeechInput.result("water", confidence: 0.95)]),
+        saving: FakeCandidateSaving(),
+        // A wait that ends only when it is cancelled.
+        sleep: { seconds in try await Task.sleep(for: .seconds(seconds * 1_000)) }))
+    talk.send(.answerByVoice)
+    talk.send(.turnClosed)
+    for _ in 0..<500 {
+      if case .countdown = talk.session.answer { break }
+      try? await Task.sleep(for: .milliseconds(2))
+    }
+    guard case .countdown = talk.session.answer else {
+      Issue.record("no countdown started")
+      return
+    }
+    talk.leftTalkScreen()
+    if case .countdown = talk.session.answer { Issue.record("the countdown kept running") }
+    #expect(talk.moment == .pick)
+    #expect(await spoken(tts).isEmpty)
+  }
 }
