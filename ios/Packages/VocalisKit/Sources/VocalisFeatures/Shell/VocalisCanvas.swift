@@ -12,7 +12,7 @@ import VocalisDesignSystem
 /// |---|---|---|
 /// | Wide, medium | Rail on the leading edge | Under the rail |
 /// | Compact | Capsule along the bottom | Top trailing corner |
-/// | Large text, tall | Two by two at the bottom | Top trailing corner |
+/// | Large text, tall | Two by two at the bottom | Top trailing corner; above the switcher when also short |
 /// | Large text, short landscape | Column on the leading edge | Top trailing corner |
 ///
 /// The hosted screens are pluggable: the canvas knows only the `content`,
@@ -65,9 +65,9 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
 
   public var body: some View {
     GeometryReader { proxy in
-      let layout = metrics(for: proxy).layout
+      let metrics = metrics(for: proxy)
       ZStack {
-        canvas(layout, height: proxy.size.height)
+        canvas(metrics, height: proxy.size.height)
           // Under a stage the canvas takes no touch, focus or VoiceOver.
           .disabled(isUrgentOpen)
           .accessibilityHidden(isUrgentOpen)
@@ -108,9 +108,12 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
     )
   }
 
-  private func canvas(_ layout: CanvasLayout, height: CGFloat) -> some View {
-    let style = Self.style(for: layout)
+  private func canvas(_ metrics: CanvasMetrics, height: CGFloat) -> some View {
+    let style = Self.style(for: metrics.layout)
     let isLeading = style == .rail || style == .side
+    // In a short window a row for Urgent above the two-by-two switcher would
+    // leave the place no room, so Urgent leads the switcher's own space.
+    let urgentWithSwitcher = style == .rail || (style == .grid && metrics.isShort)
     // Each `if` keeps its slot, so the content keeps its identity when the
     // switcher moves.
     return VStack(spacing: 0) {
@@ -119,10 +122,10 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
       }
       HStack(spacing: 0) {
         if isLeading {
-          leadingSwitcher(style)
+          leadingSwitcher(style, withUrgent: urgentWithSwitcher)
         }
         VStack(spacing: 0) {
-          if style != .rail {
+          if !urgentWithSwitcher {
             urgentRow
           }
           NavigationStack {
@@ -132,7 +135,11 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
           .id(selection.current)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
           if !isLeading {
-            bottomSwitcher(style, maxHeight: CGFloat(CanvasMetrics.bottomSwitcherMaximumHeight(height: Double(height))))
+            bottomSwitcher(
+              style,
+              withUrgent: urgentWithSwitcher,
+              maxHeight: CGFloat(
+                CanvasMetrics.bottomSwitcherMaximumHeight(height: Double(height))))
           }
         }
       }
@@ -148,7 +155,7 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
     }
   }
 
-  private func switcher(_ style: SwitcherStyle) -> some View {
+  private func switcher(_ style: SwitcherStyle, withUrgent: Bool) -> some View {
     PlaceSwitcher(
       items: PlaceItem.standard(strings: strings),
       selection: selection.current,
@@ -156,32 +163,34 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
       conversationRunning: conversationRunning,
       strings: strings,
       onSelect: { selection.select($0, in: shell) },
-      onUrgent: style == .rail ? { isUrgentOpen = true } : nil
+      onUrgent: withUrgent ? { isUrgentOpen = true } : nil
     )
   }
 
   /// The switcher, scrolling when the window is lower than it, so no place is
   /// ever clipped.
-  private func scrollingWhenNeeded(_ style: SwitcherStyle) -> some View {
+  private func scrollingWhenNeeded(_ style: SwitcherStyle, withUrgent: Bool) -> some View {
     ViewThatFits(in: .vertical) {
-      switcher(style)
+      switcher(style, withUrgent: withUrgent)
       ScrollView {
-        switcher(style)
+        switcher(style, withUrgent: withUrgent)
       }
       .scrollBounceBehavior(.basedOnSize)
     }
   }
 
-  private func leadingSwitcher(_ style: SwitcherStyle) -> some View {
-    scrollingWhenNeeded(style)
+  private func leadingSwitcher(_ style: SwitcherStyle, withUrgent: Bool) -> some View {
+    scrollingWhenNeeded(style, withUrgent: withUrgent)
       .fixedSize(horizontal: true, vertical: false)
       .frame(maxHeight: .infinity)
       .vocalisPadding(VocalisSpacing.m)
   }
 
-  private func bottomSwitcher(_ style: SwitcherStyle, maxHeight: CGFloat) -> some View {
+  private func bottomSwitcher(
+    _ style: SwitcherStyle, withUrgent: Bool, maxHeight: CGFloat
+  ) -> some View {
     HeightCap(maxHeight: maxHeight) {
-      scrollingWhenNeeded(style)
+      scrollingWhenNeeded(style, withUrgent: withUrgent)
     }
     .vocalisPadding(VocalisSpacing.xs)
   }

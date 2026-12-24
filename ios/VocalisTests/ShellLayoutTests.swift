@@ -257,7 +257,7 @@ final class ShellLayoutTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(
       below, VocalisTouchTarget.talk, "\(windowSize.name) \(frame)", line: line)
     XCTAssertGreaterThanOrEqual(
-      frame.height, windowSize.size.height * 0.4, "\(windowSize.name) \(frame)", line: line)
+      frame.height, windowSize.size.height * 0.5, "\(windowSize.name) \(frame)", line: line)
   }
 
   private func assertTitle(

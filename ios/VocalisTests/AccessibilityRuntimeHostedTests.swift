@@ -329,7 +329,7 @@ final class AccessibilityRuntimeHostedTests: XCTestCase {
         XCTAssertEqual(renderedTitle, strings.screenTitle(for: destination), name)
         let navFrame = nav.view.convert(nav.view.bounds, to: nil)
         // The bottom switcher scrolls beyond 40% of the height.
-        XCTAssertGreaterThanOrEqual(navFrame.height, size.height * 0.35, "\(name) \(navFrame)")
+        XCTAssertGreaterThanOrEqual(navFrame.height, size.height * 0.5, "\(name) \(navFrame)")
         XCTAssertGreaterThanOrEqual(navFrame.width, size.width * 0.5, "\(name) \(navFrame)")
       }
       attachScreenshot(of: host, name: "hosted-canvas-ax5-\(name)")
