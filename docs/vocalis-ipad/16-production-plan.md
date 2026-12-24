@@ -226,6 +226,59 @@ CA-steps carried by a step are named in brackets.
 | P5-4 | Live: whose-voice rule (touch-opened turns only until R0-6 says otherwise), partner fixtures never spoken, 30-minute two-speaker session [R3-3, R3-6, R3-8]. | E2E-11 set; zero partner turns spoken on device. | Mac, iPad | P5-3 | L |
 | P5-5 | Release gate for each mode: items 1 to 3 and 6 (Quick), 1 to 6 (Live) of section 7.5; H10 sign-off; then remove the mode from the `#if !DEBUG` exclusion of D32. | Report and sign-off under `evidence/`. | iPad, Human | P5-2 to P5-4 | M |
 
+### 3.6a Agent assignment after the merge (2026-12-24, `b1de999`)
+
+**State checked in the code at `b1de999`. Read-only check, nothing built.** All five branches are
+merged. They carry the screenshot harness, `ScreenAwakeController`, the saved voice used in Talk,
+Message mode (`MessageStore`, `MessageScreen`), the per-fixture known issues in
+`GuardrailFixtureTests`, and `OnDeviceFaithfulnessJudge` with `RewriteRuleChecker`. P0-3 is merged
+but not verified: the verify run started on this SHA stopped at L0 with exit 1
+(`build/verify.log`: swift-format `ReplaceForEachWithForLoop` in
+`SavedVoiceTTSServiceTests.swift:84`, a file that also has uncommitted edits). That means no level
+is green on `b1de999` yet. Still open in the code:
+
+- **D32 is not applied.** `AppSession.availableModes` (`AppSession.swift:82`) offers Quick and Live
+  whenever a judge is available, in every build configuration.
+- **P3-2 is partly done.** Only `MessageStore.swift:244` calls `impression`; Talk has no "how this
+  may land" note.
+- **Not started:** tips, ready-sentence sets, "Speaking now", `isExcludedFromBackup`, `#if DEBUG`
+  around the fakes, `*.xcprivacy` and `*.entitlements`, and a team id (`project.yml:78` is empty).
+- **Branches.** `main-3ms7dd` is 38 commits ahead of its remote and has not been pushed. Ten extra
+  worktrees remain (`git worktree list`).
+
+**How the agents share the checkout.** Everything happens on `main-3ms7dd` in this one checkout.
+No branches, no worktrees, one simulator ("Vocalis CI iPad"). Agents may edit in parallel because
+no two of them own the same file. **Only one build runs at a time.** That covers any `swift build`,
+`swift test`, `xcodebuild` or `verify.sh`, and Agent 1 holds the build token. Other agents queue a
+build request with Agent 1 (or build only when Agent 1 says the token is free). Agent 1 runs
+package-only checks as `verify.sh L0 L1`, and app or UI changes as `verify.sh L0 L1 L3 L4 L5` on
+one SHA (D2). Each agent commits only its own files, with short messages. Nobody pushes.
+
+| Agent | Owns (exclusive) | Tasks in order | Verifies by | Depends on |
+|---|---|---|---|---|
+| **A1 Gate and release** | `scripts/`, `.github/`, `ios/project.yml`, `ios/Vocalis/App/*`, `ios/VocalisTests/*`, `ios/VocalisUITests/*`, `SavedVoiceTTSServiceTests.swift`, `build/` | 1. Wait for the current verify run to end, then fix the L0 lint in `SavedVoiceTTSServiceTests.swift:84` (after asking who owns the uncommitted edit). 2. P0-2/P0-3 close: `verify.sh L0 L1 L3 L4 L5` on the head, plus the Talk idle contrast case. 3. P1-3 (D32 `#if !DEBUG` in `availableModes`, Quick delay per section 9 item 7). 4. P2-7 (fakes and test support out of Release). 5. P2-8, the parts that need no account: privacy manifest, entitlements, `ITSAppUsesNonExemptEncryption`, `MARKETING_VERSION 0.9.0`. 6. P0-5 CI split (edits only; first green run after the push). 7. P0-4 hygiene once the owner confirms. | Full verify log path and SHA in each commit. P1-3 needs a Release-config hosted test. P2-7 needs `nm` to show no `Fake*` in the Release binary. | none. The owner (H1) for the team and bundle id |
+| **A2 Safety rules** | `VocalisContracts/Conversation/RewriteRuleChecker.swift`, the guardrail sources under `VocalisAI` and `VocalisContracts`, `OnDeviceFaithfulnessJudge.swift`, `Tests/VocalisAITests/{Guardrail*,RewriteRule*,OnDeviceFaithfulnessJudge*}` | 1. P1-1 symmetric polarity and content-word trace (removes the known-issue flags it fixes). 2. P1-2 input-aware safety and pt-BR emergency terms. 3. P5-1 corpus format and loader, plus the first must-reject and must-pass pairs (labelling belongs to the owner). | L1 through A1's build token: must-reject pairs rejected, and no new golden false positives. | A1 step 2 (green baseline) |
+| **A3 Talk assistant** | `VocalisConversation/Talk/*` (`TalkStore`, `TalkAdapters`, `MessageStore`, `TalkServices`), `VocalisFeatures/Talk/*`, `ConversationSession.swift`, their tests | 1. P3-2 the note in Talk (the `MessageStore` path already exists): Speak stays enabled before the note arrives. 2. P2-10 tier D Talk states. 3. P3-3 ready sentences, en and pt-BR. 4. P3-4 `TipPolicy` and the tip library. 5. P3-5 "Speaking now" and "That was me". 6. P3-6 Message mode finish (E2E-13 identifiers). | L1 and L3 through A1. UI identifiers listed for A1 to add to the required-ID list. | A1 step 2. P3-4 after P3-3 |
+| **A4 Privacy, first run, Settings, storage** | `VocalisPersistence/*`, `VocalisFeatures/{Settings,Onboarding,History}/*`, `ConversationSettings.swift`, their tests | 1. P1-4 partner-data controls and backup exclusion (it calls `ConversationSession.clearOthers`; if a Talk button is needed, A3 adds it in A3's files). 2. P1-5 consent level. 3. P2-9 store-failure path. 4. P2-6 v1 and v2 store fixtures (A1 removes the rerun block in `verify.sh`). 5. P3-8 first run with 6 steps. 6. P3-9 Settings completed. | L1 and L3 through A1. A file-snapshot test shows no partner line on disk after End. | A1 step 2. P3-8 and P3-9 after P1-5 |
+| **A5 Docs, board, landing** | `docs/`, `tickets/`, `README.md`, `AGENTS.md`, `release/`, `index.html`, `translations.js`, `tests/landing.spec.js` | 1. P0-12 board and docs commit (section 6 edits, H9 to H12, `HANDOFF.md` reduced, `known-limitations.md` and `privacy-labels.md` rewritten against the verified SHA). 2. Prepare the landing-page conflict resolution with `origin/main`, using the copy the owner picks. 3. Keep this section current as steps close. | `tickets.py validate`; `npm test` (web only, no Xcode build). | Release docs wait for A1 step 2 (SHA) |
+
+**What can run when.** Editing can run in parallel across A1 to A5 at all times. Builds run one
+after another in this order: A1 steps 1-2 first, as the baseline for everyone. Then requests are
+served first come, first served, and each agent batches its request after a coherent change. A
+full L3 to L5 run happens at most once per merged batch. A1 steps 3-5 touch `project.yml` and
+`App/`, so A1 builds them alone. The device sessions (P2-11, P3-1, P3-13) and P3-7 E2E come after
+A3 and A4 finish their phase-1 and phase-3 rows. P3-7 goes to A1, which owns the UI tests. P3-10
+keyboard and focus and P3-12 dead-code deletion wait for A3 and A4 to finish, because they cross
+the owners' files. Assign them to A3 then.
+
+**Owner only (no agent can do these):** push `main-3ms7dd` and merge into `main` with branch
+protection (P0-1); pick the landing copy. D31 answer. H1/H7: team id, real bundle id, App Store
+Connect record, privacy policy URL, licence choice. Name H10 to H12 reviewers (O12). Decisions in
+section 9 items 5 to 11. Confirm worktree, branch and simulator deletion (P0-4; ten worktrees
+remain). Physical iPad sessions P2-11, P3-13 and the iPad half of P3-1, P5-2 and P5-4. Labellers
+for P3-11, P5-1 and P5-2. Manual archive and TestFlight upload (P2-12, P3-14), and CI secrets
+(P4-6).
+
 ### 3.7 Revision 2 steps that are done, dropped or deferred
 
 | Old ID | Status | Why |
