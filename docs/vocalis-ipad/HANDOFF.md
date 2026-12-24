@@ -105,6 +105,12 @@ This section supersedes older statements above that say the new screens or speec
 - Known red: 10 guardrail fixture issues; 3 AtomicDataStore issues on Linux only.
 - Awaiting owner: the 10 guardrail cases; the median-of-three cold-launch budget; the weaker macOS
   file-protection check; `VocalisFeatures` depending on `VocalisConversation`.
-- Known gaps: Quick and Live disabled (no faithfulness judge); no Message mode; screen not kept awake
-  while listening; saved voice settings not applied in Talk and Urgent; empty conversation saved if
-  listening never starts.
+- Known gaps: Quick and Live disabled (no faithfulness judge); no Message mode.
+- Closed after wave 2, built and tested on a Mac: the screen stays on while Talk listens and the
+  system setting is restored on pause, end and background (`ScreenAwakeController`); the saved voice,
+  rate and pitch are applied in Talk and Urgent (`SavedVoiceTTSService`, Settings still previews
+  through the plain speech); no conversation is saved before something is said or heard; all five
+  one-tap answers (Yes, No, I don't know, I need a moment, Say it another way) show when a question
+  is open. Tests: `TalkStoreListeningTests`, `SavedVoiceTTSServiceTests`,
+  `ScreenAwakeControllerTests`, hosted `TalkWiringHostedTests`, UI `E2E05TalkConversationTests`
+  (the idle timer and the voice cannot be seen from a UI test, so they are covered by the hosted tests).
