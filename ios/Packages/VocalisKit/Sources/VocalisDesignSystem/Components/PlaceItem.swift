@@ -27,11 +27,8 @@ public struct PlaceItem: Sendable, Equatable, Identifiable {
     self.symbolName = symbolName
   }
 
-  /// The four places, in order. ``AppDestination/personalize`` is not one of
-  /// them; it moves into Settings (UI0-4).
-  public static let destinations: [AppDestination] = [
-    .communicate, .phrases, .history, .settings,
-  ]
+  /// The four places, in order.
+  public static let destinations = AppDestination.allCases
 
   /// The four places with their names and symbols.
   public static func standard(strings: CanvasStrings = CanvasStrings()) -> [PlaceItem] {
@@ -48,7 +45,7 @@ public struct PlaceItem: Sendable, Equatable, Identifiable {
     case .communicate: "bubble.left"
     case .phrases: "square.grid.2x2"
     case .history: "clock"
-    case .personalize, .settings: "slider.horizontal.3"
+    case .settings: "slider.horizontal.3"
     }
   }
 }

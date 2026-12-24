@@ -69,7 +69,7 @@ struct PlaceholderScreenTests {
     #expect(
       AppDestination.allCases.map { PlaceholderContent(destination: $0).bodyIdentifier } == [
         "placeholder-communicate-body", "placeholder-phrases-body", "placeholder-history-body",
-        "placeholder-personalize-body", "placeholder-settings-body",
+        "placeholder-settings-body",
       ])
     #expect(
       PlaceholderContent(destination: .communicate).comingSoonIdentifier
@@ -101,7 +101,6 @@ struct PlaceholderScreenTests {
     _ = CommunicatePlaceholderView()
     _ = PhrasesPlaceholderView()
     _ = HistoryPlaceholderView()
-    _ = PersonalizePlaceholderView()
     _ = SettingsPlaceholderView()
   }
 }

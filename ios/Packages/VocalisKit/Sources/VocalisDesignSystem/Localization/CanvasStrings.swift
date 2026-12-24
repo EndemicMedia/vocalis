@@ -86,6 +86,12 @@ public enum CanvasStringKey {
   public static let placesLabel = "canvas.places.label"
   public static let conversationRunning = "canvas.place.conversationRunning"
   public static let urgent = "canvas.urgent"
+  public static let urgentNotice = "canvas.urgent.notice"
+  public static let urgentClose = "canvas.urgent.close"
+  public static let urgentStop = "canvas.urgent.stop"
+  public static let urgentEmpty = "canvas.urgent.empty"
+  public static let urgentFailed = "canvas.urgent.failed"
+  public static let menuGo = "canvas.menu.go"
   public static let statusTitle = "canvas.status.title"
   public static let statusSubtitle = "canvas.status.subtitle"
   public static let notEnoughWords = "canvas.status.notEnoughWords"
@@ -104,8 +110,7 @@ public enum CanvasStringKey {
   public static let moreOther = "canvas.sentence.input.more.other"
 
   public static func place(_ destination: AppDestination) -> String {
-    // Personalize moves into Settings (UI0-4); until then it borrows its name.
-    "canvas.place.\((destination == .personalize ? .settings : destination).rawValue)"
+    "canvas.place.\(destination.rawValue)"
   }
 
   public static func hearingTitle(_ state: HearingState) -> String {
@@ -132,7 +137,7 @@ public enum CanvasStringKey {
     var keys: [String] = [
       placesLabel, conversationRunning, urgent, statusTitle, statusSubtitle, notEnoughWords, why,
       probably, speak, showLarge, copy, copied, more, speakMine, speakOther, copyMine, copyOther,
-      moreMine, moreOther,
+      moreMine, moreOther, urgentNotice, urgentClose, urgentStop, urgentEmpty, urgentFailed, menuGo,
     ]
     keys += PlaceItem.destinations.map(place)
     keys += HearingState.allCases.map(hearingTitle)

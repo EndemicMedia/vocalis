@@ -4,24 +4,21 @@
    the same keys; no code change is needed. */
 
 /* Tab and sidebar titles */
-"shell.tab.communicate" = "Communicate";
+"shell.tab.communicate" = "Talk";
 "shell.tab.phrases" = "Phrases";
 "shell.tab.history" = "History";
-"shell.tab.personalize" = "Personalize";
 "shell.tab.settings" = "Settings";
 
 /* Accessibility hints for tab and sidebar items */
 "shell.tab.communicate.hint" = "Shows the screen where you write or say what you want to communicate.";
 "shell.tab.phrases.hint" = "Shows your saved phrases and favorites.";
 "shell.tab.history.hint" = "Shows what you recently said.";
-"shell.tab.personalize.hint" = "Shows your styles and vocabulary.";
 "shell.tab.settings.hint" = "Shows app settings.";
 
 /* Screen titles */
-"shell.screen.communicate.title" = "Communicate";
+"shell.screen.communicate.title" = "Talk";
 "shell.screen.phrases.title" = "Phrases";
 "shell.screen.history.title" = "History";
-"shell.screen.personalize.title" = "Personalize";
 "shell.screen.settings.title" = "Settings";
 
 /* Placeholder screen text */
@@ -29,7 +26,6 @@
 "shell.screen.communicate.placeholder" = "Writing and speaking will be available here in a future version.";
 "shell.screen.phrases.placeholder" = "Your saved phrases will be available here in a future version.";
 "shell.screen.history.placeholder" = "Your recent phrases will be available here in a future version.";
-"shell.screen.personalize.placeholder" = "Styles and vocabulary will be available here in a future version.";
 "shell.screen.settings.placeholder" = "Settings will be available here in a future version.";
 
 /* Navigation container */
@@ -349,3 +345,9 @@
 "canvas.sentence.input.copy.other" = "Copy the other one";
 "canvas.sentence.input.more.mine" = "More for my words";
 "canvas.sentence.input.more.other" = "More for the other one";
+"canvas.urgent.notice" = "Tap one and Vocalis says it out loud, here. It does not call anyone.";
+"canvas.urgent.close" = "Close";
+"canvas.urgent.stop" = "Stop";
+"canvas.urgent.empty" = "There are no urgent phrases to show.";
+"canvas.urgent.failed" = "Speech did not start. Show this screen to someone.";
+"canvas.menu.go" = "Go";

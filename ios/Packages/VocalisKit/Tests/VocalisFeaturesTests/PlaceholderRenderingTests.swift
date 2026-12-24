@@ -161,9 +161,9 @@ struct PlaceholderRenderingTests {
 
   @Test func largerTextDrawsMoreRowsInANarrowWindow() throws {
     let normal = try #require(
-      Self.render(Self.root(.personalize), width: 375, height: 2400, size: .large))
+      Self.render(Self.root(.settings), width: 375, height: 2400, size: .large))
     let large = try #require(
-      Self.render(Self.root(.personalize), width: 375, height: 2400, size: .accessibility5))
+      Self.render(Self.root(.settings), width: 375, height: 2400, size: .accessibility5))
     #expect(large.inkRows > normal.inkRows)
   }
 
@@ -198,9 +198,9 @@ struct PlaceholderRenderingTests {
     // Same width and text size: only the size class differs, so the extra ink
     // is the repeated title.
     let regular = try #require(
-      Self.render(Self.root(.personalize), width: 375, size: .xxLarge, sizeClass: .regular))
+      Self.render(Self.root(.settings), width: 375, size: .xxLarge, sizeClass: .regular))
     let compact = try #require(
-      Self.render(Self.root(.personalize), width: 375, size: .xxLarge, sizeClass: .compact))
+      Self.render(Self.root(.settings), width: 375, size: .xxLarge, sizeClass: .compact))
     #expect(compact.pixels != regular.pixels)
     #expect(compact.inkRows > regular.inkRows)
   }

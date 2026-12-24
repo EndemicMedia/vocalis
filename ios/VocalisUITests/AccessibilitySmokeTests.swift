@@ -5,7 +5,7 @@ import XCTest
 /// Runs under `scripts/ci/verify.sh L5`, `scripts/ci/verify.sh L4`, and
 /// `scripts/e2e/run-v1-e2e.sh`. Captures screenshots at default and largest Dynamic
 /// Type sizes for visual review and runs `performAccessibilityAudit()` across all
-/// five destinations and portrait/landscape orientations.
+/// four places and portrait/landscape orientations.
 ///
 /// Non-touch keyboard/Switch Control focus traversal (FR-094) and OS-level Reduce
 /// Motion (FR-095) are not exercised here because freshly erased headless iPad
@@ -38,7 +38,7 @@ final class AccessibilitySmokeTests: XCTestCase {
     try performAudit(of: app)
   }
 
-  /// Visits all five destinations (and returns home) checking VoiceOver labels,
+  /// Visits all four places (and returns home) checking VoiceOver labels,
   /// roles, unique `tab-*` and `screen-*` counts, >= 44 pt touch targets,
   /// clean launch status banner absence, and `performAccessibilityAudit()` on each screen.
   @MainActor
@@ -51,7 +51,6 @@ final class AccessibilitySmokeTests: XCTestCase {
       .communicate,
       .phrases,
       .history,
-      .personalize,
       .settings,
     ]
     for destination in tour {
@@ -70,7 +69,7 @@ final class AccessibilitySmokeTests: XCTestCase {
   }
 
   /// Launches at the largest Dynamic Type category (`AccessibilityXXXL`), proves text
-  /// actually scales beyond default size, and verifies all five destinations remain
+  /// actually scales beyond default size, and verifies all four places remain
   /// reachable, unclipped, uniquely identified, and clean under `performAccessibilityAudit()`.
   @MainActor
   func testDynamicTypeLargestSizeLayoutAndAuditAcrossAllDestinations() throws {
@@ -136,7 +135,7 @@ final class AccessibilitySmokeTests: XCTestCase {
     ShellUITestSupport.assertTabAccessibility(in: app, activeDestination: .home)
     ShellUITestSupport.assertScreenAccessibility(.home, in: app)
 
-    for destination: ShellTestDestination in [.phrases, .personalize, .settings] {
+    for destination: ShellTestDestination in [.phrases, .history, .settings] {
       ShellUITestSupport.tapTab(destination, in: app)
       ShellUITestSupport.assertTabAccessibility(in: app, activeDestination: destination)
       ShellUITestSupport.assertScreenAccessibility(destination, in: app)

@@ -125,6 +125,7 @@ public struct PlaceSwitcher: View {
     .accessibilityLabel(
       showsDot ? strings.conversationRunningLabel(item.title) : item.title
     )
+    .accessibilityHint(strings.string(ShellStringKey.tabHint(item.destination)))
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     .accessibilityIdentifier(ShellAccessibilityID.tab(item.destination))
   }

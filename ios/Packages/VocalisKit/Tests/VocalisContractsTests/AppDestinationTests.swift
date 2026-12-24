@@ -5,14 +5,14 @@ import VocalisContracts
 struct AppDestinationTests {
   @Test func casesAreFrozenInDisplayOrder() {
     #expect(
-      AppDestination.allCases == [.communicate, .phrases, .history, .personalize, .settings]
+      AppDestination.allCases == [.communicate, .phrases, .history, .settings]
     )
   }
 
   @Test func rawValuesAreStable() {
     #expect(
       AppDestination.allCases.map(\.rawValue) == [
-        "communicate", "phrases", "history", "personalize", "settings",
+        "communicate", "phrases", "history", "settings",
       ]
     )
   }
@@ -32,7 +32,7 @@ struct AppDestinationTests {
     #expect(Set(ids).count == ids.count)
   }
 
-  @Test(arguments: ["Communicate", "home", "phrase", "settings ", ""])
+  @Test(arguments: ["Communicate", "home", "phrase", "personalize", "settings ", ""])
   func unknownRawValuesAreRejected(rawValue: String) {
     #expect(AppDestination(rawValue: rawValue) == nil)
   }

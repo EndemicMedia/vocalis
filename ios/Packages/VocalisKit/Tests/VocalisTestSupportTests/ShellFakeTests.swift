@@ -68,7 +68,7 @@ struct ShellFakeTests {
     #expect(shell.selectedDestination == .home)
   }
 
-  @Test(arguments: [[AppDestination](), [.phrases], [.history, .settings], [.personalize]])
+  @Test(arguments: [[AppDestination](), [.phrases], [.history, .settings], [.settings]])
   func restrictedFakeRejectsListMissingHome(destinations: [AppDestination]) {
     // Regression (R on V1-T09): the contract requires destinations to
     // contain home; a missing-home list must be refused, not accepted.
