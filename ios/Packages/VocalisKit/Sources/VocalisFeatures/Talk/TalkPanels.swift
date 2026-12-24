@@ -217,6 +217,10 @@ extension TalkScreen {
     let fromSession: Bool
     if case .showingLarge = store.session.answer { fromSession = true } else { fromSession = false }
     return VStack(spacing: VocalisSpacing.l) {
+      // The status is covered, so the listening indicator comes with the stage.
+      if let notice = store.listeningNotice(talkStrings: strings) {
+        ListeningCapsule(notice: notice)
+      }
       ScrollView {
         Text(verbatim: sentence)
           .vocalisFont(.display)
@@ -246,6 +250,14 @@ extension TalkScreen {
       // Aloud on purpose, also for someone who usually says it themselves.
       store.send(.speakAloud(sentence))
     }
+    VocalisButton(
+      .stop, isStopActive: store.session.isVocalisSpeaking,
+      action: { store.send(.stopVoice) }
+    ) {
+      TalkLabel(title: strings("Stop voice", "Parar voz"), symbol: "stop.fill")
+    }
+    .disabled(!store.session.isVocalisSpeaking)
+    .accessibilityIdentifier("large-stop")
     button(
       store.copiedID == "large" ? strings("Copied", "Copiado") : strings("Copy", "Copiar"),
       store.copiedID == "large" ? "checkmark" : "doc.on.doc", id: TalkAccessibilityID.largeCopy

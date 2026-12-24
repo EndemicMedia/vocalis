@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import VocalisContracts
 import VocalisDesignSystem
 import VocalisFeatures
@@ -25,7 +26,18 @@ struct ContentView: View {
       }
       // Listening never goes on unseen, whichever place is on screen.
       .onChange(of: scenePhase) { _, phase in
-        if phase == .background { session.talkStore?.send(.leftForeground) }
+        switch phase {
+        case .background: session.talkStore?.enteredBackground()
+        case .active: session.talkStore?.becameActive()
+        default: break
+        }
+      }
+      // Posted when the iPad locks: other people's words go (`18` section 7.3).
+      .onReceive(
+        NotificationCenter.default.publisher(
+          for: UIApplication.protectedDataWillBecomeUnavailableNotification)
+      ) { _ in
+        session.talkStore?.send(.deviceLocked)
       }
   }
 
@@ -43,6 +55,7 @@ struct ContentView: View {
     return VocalisCanvas(
       shell: shell,
       conversationRunning: session.talkStore?.isConversationRunning ?? false,
+      listening: session.talkStore?.listeningNotice(),
       content: { destination in
         DestinationRootView(
           destination: destination,
@@ -58,7 +71,11 @@ struct ContentView: View {
           historyExporter: ConversationHistoryExporter(),
           onConversationSettingsChange: { session.talkStore?.send(.settingsChanged($0)) },
           onRunSetupAgain: session.firstRun.map { firstRun -> (@MainActor () -> Void) in
-            { _ = Task { await firstRun.restart() } }
+            {
+              // Set-up covers the canvas and its listening indicator.
+              session.talkStore?.pauseMicrophone()
+              _ = Task { await firstRun.restart() }
+            }
           }
         ) {
           EmptyView()

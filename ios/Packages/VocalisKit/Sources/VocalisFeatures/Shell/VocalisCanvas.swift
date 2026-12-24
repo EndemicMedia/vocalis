@@ -31,6 +31,7 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
   private let shell: any ShellViewModel
   private let strings: CanvasStrings
   private let conversationRunning: Bool
+  private let listening: ListeningNotice?
   private let content: (AppDestination) -> Content
   private let statusBanner: (any StatusPresenter) -> Banner
   private let urgentBoard: (@escaping @MainActor () -> Void) -> Urgent
@@ -42,6 +43,8 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
   ///   - shell: Selection and status state.
   ///   - strings: Switcher strings. Defaults to the system language.
   ///   - conversationRunning: Marks Talk while the user is elsewhere.
+  ///   - listening: While the microphone is on, shown on every other place and
+  ///     over Urgent.
   ///   - content: Root view of a place.
   ///   - statusBanner: Banner of the presenter's current message. Built only
   ///     while a message is shown.
@@ -50,6 +53,7 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
     shell: any ShellViewModel,
     strings: CanvasStrings = CanvasStrings(),
     conversationRunning: Bool = false,
+    listening: ListeningNotice? = nil,
     @ViewBuilder content: @escaping (AppDestination) -> Content,
     @ViewBuilder statusBanner: @escaping (any StatusPresenter) -> Banner,
     @ViewBuilder urgentBoard: @escaping (@escaping @MainActor () -> Void) -> Urgent
@@ -57,6 +61,7 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
     self.shell = shell
     self.strings = strings
     self.conversationRunning = conversationRunning
+    self.listening = listening
     self.content = content
     self.statusBanner = statusBanner
     self.urgentBoard = urgentBoard
@@ -74,6 +79,11 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
         if isUrgentOpen {
           urgentBoard { isUrgentOpen = false }
             .accessibilityAddTraits(.isModal)
+            .safeAreaInset(edge: .top) {
+              if let listening {
+                ListeningCapsule(notice: listening)
+              }
+            }
         }
       }
     }
@@ -127,6 +137,11 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
         VStack(spacing: 0) {
           if !urgentWithSwitcher {
             urgentRow
+          }
+          // Talk has its own status.
+          if let listening, selection.current != .communicate {
+            ListeningCapsule(notice: listening) { selection.select(.communicate, in: shell) }
+              .vocalisPadding(VocalisSpacing.xs)
           }
           NavigationStack {
             content(selection.current)
