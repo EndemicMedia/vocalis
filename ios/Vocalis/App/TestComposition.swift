@@ -57,7 +57,8 @@ enum TestComposition {
       // Completed, so existing UI flows never start in onboarding.
       onboardingStateStore: FakeOnboardingStateStore(state: FakeOnboardingStateStore.completed),
       conversationRepository: historyRepository,
-      speechInput: FakeSpeechInput(answers: [FakeSpeechInput.result("I need some water")]),
+      speechInput: UITestSpeechConfiguration.current.makeSpeechInput(
+        answers: [FakeSpeechInput.result("I need some water")]),
       conversationReader: FakeConversationReader()
     )
   }

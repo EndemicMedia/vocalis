@@ -110,6 +110,9 @@ public final class TalkStore {
   /// Called when the user changes a choice, so the app can keep it.
   public var onSettingsChange: (@MainActor (ConversationSettings) -> Void)?
 
+  /// Called when ``keepsScreenAwake`` changes, so the app can hold the screen on.
+  public var onKeepScreenAwakeChange: (@MainActor (Bool) -> Void)?
+
   public private(set) var language: LanguageTag
   public let canHear: Bool
 
@@ -141,6 +144,8 @@ public final class TalkStore {
   @ObservationIgnored private var turnSource = UtteranceSource.text
   @ObservationIgnored private var nextSource: UtteranceSource?
   @ObservationIgnored private var conversation: Conversation?
+  @ObservationIgnored private var isConversationSaved = false
+  @ObservationIgnored private var wasKeepingScreenAwake = false
 
   public init(
     language: LanguageTag = .english,
@@ -164,6 +169,10 @@ public final class TalkStore {
   public var isConversationRunning: Bool {
     phase == .listening || phase == .paused || phase == .askingEnd
   }
+
+  /// The screen must stay on while the conversation is listening: a locked
+  /// screen would stop it. Paused, ended and backgrounded all release it.
+  public var keepsScreenAwake: Bool { phase == .listening }
 
   /// Whether a turn of the user's voice is waiting for its words.
   public var isWaitingForTranscript: Bool { awaitingAnswer != nil }
@@ -271,7 +280,7 @@ public final class TalkStore {
     clearReading()
     cancelledWords = nil
     conversation = Conversation(id: id, startedAt: services.now())
-    saveConversation()
+    isConversationSaved = false
   }
 
   public func confirmEnd() {
@@ -468,12 +477,19 @@ public final class TalkStore {
       saveError = nil
     }
     for effect in effects { run(effect) }
+    announceScreenAwakeChange()
     if case .cancel = event, wasComposing, !ownWords.isEmpty {
       cancelledWords = ownWords
     } else if session.turn != turnBefore || session.answer != .idle {
       cancelledWords = nil
     }
     syncInput()
+  }
+
+  private func announceScreenAwakeChange() {
+    guard keepsScreenAwake != wasKeepingScreenAwake else { return }
+    wasKeepingScreenAwake = keepsScreenAwake
+    onKeepScreenAwakeChange?(keepsScreenAwake)
   }
 
   /// Waits until the started work is done. For tests.
@@ -718,6 +734,7 @@ public final class TalkStore {
     let selection = selection(candidate, speaker: speaker)
     nextSource = nil
     guard let saving = services.saving, settings.isHistoryEnabled else { return }
+    if !isConversationSaved { saveConversation() }
     let previous = recordTask
     recordTask = track(
       Task { [weak self] in
@@ -730,10 +747,13 @@ public final class TalkStore {
       })
   }
 
+  /// Nothing is saved before something was said or heard, so a conversation
+  /// whose listening never started leaves no empty entry.
   private func saveConversation() {
     guard let repository = services.conversations, let conversation,
-      settings.isHistoryEnabled
+      settings.isHistoryEnabled, session.hasContent
     else { return }
+    isConversationSaved = true
     let previous = recordTask
     recordTask = track(
       Task { [weak self] in

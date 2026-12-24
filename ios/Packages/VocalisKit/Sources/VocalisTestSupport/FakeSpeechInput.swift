@@ -29,15 +29,20 @@ public actor FakeSpeechInput: SpeechInput {
   private var answers: [STTResult]
   private var open: SpeechTurn?
   private var nextID = 0
+  private var linesHeardOnFirstListen: [String]
 
+  /// - Parameter heardWhenListeningStarts: Lines other people say as soon as
+  ///   listening first starts, for UI tests that need a question to answer.
   public init(
     readiness: SpeechReadiness = .ready,
     readinessAfterRequest: SpeechReadiness = .ready,
-    answers: [STTResult] = []
+    answers: [STTResult] = [],
+    heardWhenListeningStarts: [String] = []
   ) {
     state = readiness
     stateAfterRequest = readinessAfterRequest
     self.answers = answers
+    linesHeardOnFirstListen = heardWhenListeningStarts
     (events, output) = AsyncStream<SpeechInputEvent>.makeStream()
   }
 
@@ -75,6 +80,9 @@ public actor FakeSpeechInput: SpeechInput {
     calls.append(.startListening(language))
     guard state == .ready else { throw .notReady(state) }
     output.yield(.microphone(isOn: true))
+    let lines = linesHeardOnFirstListen
+    linesHeardOnFirstListen = []
+    for line in lines { hear(line) }
   }
 
   public func pauseListening() async {

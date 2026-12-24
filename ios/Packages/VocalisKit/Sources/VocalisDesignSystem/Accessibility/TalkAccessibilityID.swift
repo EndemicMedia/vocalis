@@ -28,6 +28,7 @@ public enum TalkAccessibilityID {
   public static let answerYes = "talk-answer-yes"
   public static let answerNo = "talk-answer-no"
   public static let answerDontKnow = "talk-answer-dontknow"
+  public static let answerMoment = "talk-answer-moment"
   public static let answerSayAgain = "talk-answer-sayagain"
   public static let moreWays = "talk-more-ways"
   public static let startOver = "talk-start-over"

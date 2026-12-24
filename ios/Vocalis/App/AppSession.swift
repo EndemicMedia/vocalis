@@ -15,6 +15,11 @@ final class AppSession {
   /// Speech output for every place. With a speech input it holds the
   /// microphone while it plays, so the app never hears itself.
   let ttsService: (any TTSService)?
+  /// ``ttsService`` with the voice and rate saved in Settings, for Talk and
+  /// Urgent. Settings itself previews through the plain one.
+  let savedVoiceTTSService: (any TTSService)?
+  /// Holds the screen on while Talk listens.
+  let screenAwake = ScreenAwakeController.system
   /// `nil` in an environment without the services Talk needs.
   let talkStore: TalkStore?
   /// `nil` without a settings repository.
@@ -30,9 +35,11 @@ final class AppSession {
       tts = environment.ttsService
     }
     ttsService = tts
+    let speaker = Self.withSavedVoice(tts, voices: environment.ttsVoiceCatalog)
+    savedVoiceTTSService = speaker
 
     var store: TalkStore?
-    if let expansion = environment.expansionService, let tts {
+    if let expansion = environment.expansionService, let tts = speaker {
       let settings = environment.settingsRepository
       let rephraser = ExpansionTalkRephraser(
         service: expansion, style: { await Self.style(from: settings) })
@@ -50,6 +57,7 @@ final class AppSession {
           conversations: environment.conversationRepository,
           settings: settings))
     }
+    store?.onKeepScreenAwakeChange = { [screenAwake] in screenAwake.keepAwake($0) }
     talkStore = store
 
     let talk = store
@@ -58,6 +66,14 @@ final class AppSession {
         settingsRepository: repository,
         onAnswer: { talk?.send(.settingsChanged($0)) })
     }
+  }
+
+  private static func withSavedVoice(
+    _ tts: (any TTSService)?, voices: (any TTSVoiceCatalog)?
+  ) -> (any TTSService)? {
+    guard let tts, let voices else { return tts }
+    return SavedVoiceTTSService(
+      base: tts, preferences: UserDefaultsTTSVoicePreferencesStore(), voices: voices)
   }
 
   /// The user's own style and instructions, for new wordings.
