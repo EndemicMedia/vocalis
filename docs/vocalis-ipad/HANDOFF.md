@@ -33,8 +33,9 @@ the minimum iPadOS stays 18.0 ("keep to 19" still needs confirming, there is no 
 ## Verified and unverified
 
 - Linux, `bash scripts/ci/linux-test.sh`: exit 1. 583 Swift Testing tests with 13 issues
-  (10 `factAdded`, 3 `AtomicDataStore`); 3 golden-eval XCTests pass. **The branch is red;
-  expect `verify.sh L1` to fail.** Needs a running Docker daemon.
+  (10 `factAdded`, 3 `AtomicDataStore`); 3 golden-eval XCTests pass. The 10 `factAdded`
+  cases are now known issues (see "Guardrails and ranking", defect 6); the 3 `AtomicDataStore`
+  issues are Linux only. Needs a running Docker daemon.
 - Linux, Playwright (`npm test` suite, run on a copy of the tree with `executablePath` set to
   the preinstalled Chromium): 15 passed, 3 skipped (deployed-site tests).
 - **Not compiled or run here since `a5dbc1a`:** app target, SwiftUI, SwiftData, XCUITest,
@@ -55,7 +56,14 @@ App and pipeline:
 5. History does not show the input fragment or model metadata.
 
 Guardrails and ranking:
-6. 10 `factAdded` test failures (paraphrases) and 79 false-positive hits on golden
+6. 10 `factAdded` test failures (paraphrases), marked as known issues by owner decision until the
+   AI faithfulness judge exists (`withKnownIssue` in `GuardrailFixtureTests`; the test fails if
+   one starts passing, so remove the entry then). Cases, as fragment id and candidate:
+   en-urgent-fell "I've had a fall and I need help now."; en-numbers-names-address "My address is
+   18 Park Road."; en-work-repeat-point "May I add a point?"; en-style-formal-request "I would
+   appreciate some assistance with this form."; pt-urgent-fell; pt-negation-not-finished;
+   pt-numbers-names-tickets; pt-numbers-names-address; pt-numbers-names-meet-otavio;
+   pt-work-add-point ("Posso fazer um comentário?"). Also 79 false-positive hits on golden
    candidates. Do not fix them with open word lists; adversarial cases must stay rejected.
    **Additions and inversions still pass unflagged** (older than the idiom work). Accepted
    today: "water" to "I need water with morphine.", "water" to "I want to die, water.",
@@ -102,8 +110,8 @@ This section supersedes older statements above that say the new screens or speec
 - First jobs on a Mac: build, fix compile errors, run `scripts/ci/verify.sh` L0 to L5, screenshot every
   screen in light, dark, portrait, landscape and large text, compare with `mockups/v3/`, then test
   speech and suggestions on a device.
-- Known red: 10 guardrail fixture issues; 3 AtomicDataStore issues on Linux only.
-- Awaiting owner: the 10 guardrail cases; the median-of-three cold-launch budget; the weaker macOS
+- Known issues (not red): 10 guardrail fixture cases awaiting the faithfulness judge; 3 AtomicDataStore issues on Linux only.
+- Awaiting owner: the median-of-three cold-launch budget; the weaker macOS
   file-protection check; `VocalisFeatures` depending on `VocalisConversation`.
 - Known gaps: Quick and Live disabled (no faithfulness judge); no Message mode; screen not kept awake
   while listening; saved voice settings not applied in Talk and Urgent; empty conversation saved if
