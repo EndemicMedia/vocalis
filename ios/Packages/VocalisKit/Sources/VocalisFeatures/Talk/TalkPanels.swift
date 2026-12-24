@@ -1,0 +1,271 @@
+import SwiftUI
+import VocalisContracts
+import VocalisConversation
+import VocalisDesignSystem
+
+/// Panels, the answering-style question, the end of a conversation and Show
+/// large. All in place: no sheet, alert or full-screen cover.
+extension TalkScreen {
+  private func panelBox(_ id: String, @ViewBuilder content: () -> some View) -> some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      content()
+    }
+    .vocalisPadding(VocalisSpacing.m)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .vocalisSurface(.panel, in: RoundedRectangle(cornerRadius: VocalisRadius.panel))
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(id)
+  }
+
+  private var closeButton: some View {
+    button(strings("Close", "Fechar"), "xmark", kind: .text, id: "panel-close") { panel = nil }
+  }
+
+  // MARK: How you answer
+
+  var answeringStyleQuestion: some View {
+    panelBox(TalkAccessibilityID.answerStyleQuestion) {
+      text(strings("How do you want to answer?", "Como você quer responder?"), .title)
+      button(
+        strings("Vocalis speaks for me", "O Vocalis fala por mim"), "speaker.wave.2",
+        size: .large, id: TalkAccessibilityID.answerSpeaks
+      ) { choose(.vocalisSpeaks) }
+      button(
+        strings("I say it myself", "Eu mesmo falo"), "person.wave.2", size: .large,
+        id: TalkAccessibilityID.answerMyself
+      ) { choose(.iSayIt) }
+    }
+  }
+
+  private func choose(_ style: AnsweringStyle) {
+    var settings = store.settings
+    settings.answeringStyle = style
+    store.apply(settings)
+  }
+
+  var howYouAnswerPanel: some View {
+    panelBox("talk-how-you-answer") {
+      text(strings("Who says it", "Quem fala"), .headline)
+      radio(
+        strings("Vocalis speaks for me", "O Vocalis fala por mim"),
+        isOn: store.settings.answeringStyle == .vocalisSpeaks,
+        id: TalkAccessibilityID.answerWay(AnsweringStyle.vocalisSpeaks.rawValue)
+      ) { choose(.vocalisSpeaks) }
+      radio(
+        strings("I say it myself", "Eu mesmo falo"),
+        isOn: store.settings.answeringStyle == .iSayIt,
+        id: TalkAccessibilityID.answerWay(AnsweringStyle.iSayIt.rawValue)
+      ) { choose(.iSayIt) }
+      radio(
+        strings("I can't talk now", "Não consigo falar agora"),
+        isOn: store.settings.cannotTalkNow, id: TalkAccessibilityID.cannotTalk
+      ) {
+        var settings = store.settings
+        settings.cannotTalkNow.toggle()
+        store.apply(settings)
+      }
+      if store.settings.cannotTalkNow {
+        button(
+          strings("Show \"I will type\"", "Mostrar \"Vou digitar\""),
+          "arrow.up.left.and.arrow.down.right", id: "talk-show-will-type"
+        ) { localLarge = strings.iWillType }
+      }
+      modeRows
+      closeButton
+    }
+  }
+
+  /// Only the modes this build offers. Choose is always one.
+  @ViewBuilder
+  private var modeRows: some View {
+    if store.session.availableModes.count > 1 {
+      text(strings("When Vocalis speaks", "Quando o Vocalis fala"), .headline)
+      ForEach(ConversationMode.allCases, id: \.self) { mode in
+        if store.session.availableModes.contains(mode) {
+          radio(
+            modeTitle(mode), isOn: store.session.mode == mode,
+            id: TalkAccessibilityID.modeOption(mode.rawValue)
+          ) {
+            // The row's sentence is the explanation; the tap turns it on.
+            var settings = store.settings
+            settings.mode = mode
+            if mode != .choose { settings.confirmedModes.insert(mode) }
+            store.apply(settings)
+          }
+        }
+      }
+    }
+  }
+
+  private func modeTitle(_ mode: ConversationMode) -> String {
+    switch mode {
+    case .choose:
+      return strings(
+        "When I tap. Vocalis shows ways to say it. You tap one.",
+        "Quando eu toco. O Vocalis mostra jeitos de dizer e você escolhe.")
+    case .quick:
+      let seconds = Int(store.settings.delay(for: .quick))
+      return strings(
+        "Turn on: After a short wait. Vocalis speaks after \(seconds) seconds, unless you touch the screen.",
+        "Ligar: Depois de uma pausa. O Vocalis fala após \(seconds) segundos, se você não tocar na tela."
+      )
+    case .live:
+      return strings(
+        "Turn on: As I talk. Vocalis listens all the time and speaks when you stop.",
+        "Ligar: Enquanto eu falo. O Vocalis ouve o tempo todo e fala quando você para.")
+    }
+  }
+
+  private func radio(
+    _ title: String, isOn: Bool, id: String, action: @escaping @MainActor () -> Void
+  ) -> some View {
+    button(title, isOn ? "largecircle.fill.circle" : "circle", id: id, action: action)
+      .accessibilityAddTraits(isOn ? .isSelected : [])
+  }
+
+  // MARK: Why and phrases
+
+  var whyPanel: some View {
+    panelBox(TalkAccessibilityID.why) {
+      ForEach(store.readings, id: \.kind) { reading in
+        if let reason = reading.reason { text(reason) }
+      }
+      text(
+        strings(
+          "Vocalis reads words, not feelings. It can be wrong. It says nothing about you.",
+          "O Vocalis lê palavras, não sentimentos. Pode errar. Não diz nada sobre você."))
+      closeButton
+    }
+  }
+
+  var phrasesPanel: some View {
+    panelBox("panel-phrases") {
+      ScrollView {
+        VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
+          ForEach(phrases) { phrase in
+            button(
+              phrase.text, "speaker.wave.2", size: .large,
+              id: TalkAccessibilityID.phrase(phrase.id)
+            ) {
+              panel = nil
+              store.quickReply(phrase.text, kind: .aside)
+            }
+          }
+          button(
+            strings("Show: Please give me time.", "Mostrar: Preciso de um tempo."),
+            "arrow.up.left.and.arrow.down.right", id: "talk-ready-show-notice"
+          ) {
+            panel = nil
+            localLarge = strings("Please give me time.", "Por favor, me dê um tempo.")
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .frame(maxHeight: 320)
+      closeButton
+    }
+  }
+
+  // MARK: End
+
+  var endAsk: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      text(strings("End this conversation?", "Encerrar esta conversa?"), .title)
+      text(
+        strings(
+          "What they said is deleted. Your sentences and a short summary are saved, unless History is off. To stop and read, use Pause.",
+          "O que os outros disseram é apagado. Suas frases e um resumo ficam salvos, se o Histórico estiver ligado. Para parar e ler, use Pausar."
+        ))
+      HStack(spacing: VocalisSpacing.s) {
+        button(
+          strings("End conversation", "Encerrar conversa"), "xmark", kind: .filled,
+          id: TalkAccessibilityID.endConfirm
+        ) { store.confirmEnd() }
+        button(
+          strings("Go back", "Voltar"), "arrow.uturn.backward", id: TalkAccessibilityID.endBack
+        ) { store.send(.goBack) }
+      }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(TalkAccessibilityID.endAsk)
+  }
+
+  var ended: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      text(strings("The conversation ended.", "A conversa terminou."), .title)
+      text(
+        store.settings.isHistoryEnabled
+          ? strings("Your sentences are in History.", "Suas frases estão no Histórico.")
+          : strings("History is off. Nothing was kept.", "O Histórico está desligado."))
+      button(
+        strings("Done", "Pronto"), "checkmark", kind: .filled, id: "talk-ended-done"
+      ) { store.send(.finish) }
+      button(
+        strings("Start another", "Começar outra"), "ear", id: TalkAccessibilityID.start
+      ) { store.start() }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(TalkAccessibilityID.ended)
+  }
+
+  // MARK: Show large
+
+  var largeText: String? {
+    if case .showingLarge(let sentence, _) = store.session.answer { return sentence }
+    return localLarge
+  }
+
+  func largeStage(_ sentence: String) -> some View {
+    let fromSession: Bool
+    if case .showingLarge = store.session.answer { fromSession = true } else { fromSession = false }
+    return VStack(spacing: VocalisSpacing.l) {
+      ScrollView {
+        Text(verbatim: sentence)
+          .vocalisFont(.display)
+          .foregroundStyle(VocalisColor.textPrimary.color)
+          .multilineTextAlignment(.center)
+          .frame(maxWidth: .infinity)
+          .accessibilityIdentifier(TalkAccessibilityID.largeText)
+      }
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: VocalisSpacing.s) { largeButtons(sentence, fromSession: fromSession) }
+        VStack(spacing: VocalisSpacing.xs) { largeButtons(sentence, fromSession: fromSession) }
+      }
+    }
+    .vocalisPadding(VocalisSpacing.xl)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(VocalisColor.background.color)
+    .accessibilityElement(children: .contain)
+    .accessibilityAddTraits(.isModal)
+    .accessibilityAction(.escape) { closeLarge() }
+    .accessibilityIdentifier(TalkAccessibilityID.largeStage)
+  }
+
+  @ViewBuilder
+  private func largeButtons(_ sentence: String, fromSession: Bool) -> some View {
+    button(strings("Speak", "Falar"), "speaker.wave.2", id: TalkAccessibilityID.largeSpeak) {
+      localLarge = nil
+      if fromSession { store.send(.closeLarge) }
+      // Aloud on purpose, also for someone who usually says it themselves.
+      store.quickReply(sentence, kind: .aside)
+    }
+    button(
+      store.copiedID == "large" ? strings("Copied", "Copiado") : strings("Copy", "Copiar"),
+      store.copiedID == "large" ? "checkmark" : "doc.on.doc", id: TalkAccessibilityID.largeCopy
+    ) { copy(sentence, id: "large") }
+    if fromSession && store.settings.primaryReplyAction == .showLarge {
+      button(
+        strings("I said it", "Já falei"), "checkmark", kind: .filled,
+        id: TalkAccessibilityID.largeSaidIt
+      ) { store.iSaidIt() }
+    }
+    button(strings("Close", "Fechar"), "xmark", id: TalkAccessibilityID.largeClose) {
+      closeLarge()
+    }
+  }
+
+  private func closeLarge() {
+    localLarge = nil
+    store.send(.closeLarge)
+  }
+}

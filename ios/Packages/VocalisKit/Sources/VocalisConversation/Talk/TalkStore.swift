@@ -295,7 +295,8 @@ public final class TalkStore {
     track(
       Task { [weak self] in
         do throws(ExpansionError) {
-          let result = try await rephraser.reword(first.candidate.text, as: kind, language: language)
+          let result = try await rephraser.reword(
+            first.candidate.text, as: kind, language: language)
           guard let self else { return }
           self.isRewording = false
           guard self.session.turn == turn, let replacement = result.first, !self.rewrites.isEmpty
@@ -332,6 +333,8 @@ public final class TalkStore {
   /// Sends one event to the session and runs what it asks for.
   public func send(_ event: SessionEvent) {
     let turnBefore = session.turn
+    // A phrase that was only shown leaves no mark on the next record.
+    if case .closeLarge = event { nextSource = nil }
     let effects = session.handle(event)
     if session.turn != turnBefore {
       rewrites = []
