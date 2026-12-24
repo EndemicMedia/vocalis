@@ -174,6 +174,8 @@ public struct PlaceSwitcher: View {
 
 /// Urgent: always named, never one of the places.
 public struct UrgentButton: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
+
   private let isCircle: Bool
   private let strings: CanvasStrings
   private let action: @MainActor () -> Void
@@ -190,8 +192,13 @@ public struct UrgentButton: View {
 
   public var body: some View {
     let shape = Capsule()
+    // Side by side at large text: stacked, the button takes the room the place needs.
+    let stack =
+      typeSize.isAccessibilitySize && !isCircle
+      ? AnyLayout(HStackLayout(spacing: VocalisSpacing.xs))
+      : AnyLayout(VStackLayout(spacing: VocalisSpacing.xxs))
     Button(action: action) {
-      VStack(spacing: VocalisSpacing.xxs) {
+      stack {
         Image(systemName: "exclamationmark.triangle")
           .vocalisFont(.title)
           .accessibilityHidden(true)
