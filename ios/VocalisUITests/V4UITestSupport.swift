@@ -543,9 +543,10 @@ enum V4UITestSupport {
       ExpansionUIIdentifier.candidateMore(id), in: app, file: file, line: line)
   }
 
-  /// Dismisses an open menu with a tap away from it.
+  /// Dismisses an open menu with a tap away from it, on the empty part of the title bar
+  /// (the status bar above it takes no touches).
   static func closeMenu(in app: XCUIApplication, waitingFor item: String) {
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.02)).tap()
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.06)).tap()
     LocalDataUITest.assertAbsent(item, in: app)
   }
 

@@ -76,13 +76,7 @@ final class AccessibilitySmokeTests: XCTestCase {
     let baselineApp = ShellUITestSupport.launchInTestMode()
     ShellUITestSupport.rotate(to: .portrait, app: baselineApp, testCase: self)
     ShellUITestSupport.assertActiveScreen(.home, in: baselineApp)
-    let defaultBodyHeight = baselineApp.descendants(matching: .any).matching(
-      identifier: ShellTestDestination.home.mountedContentIdentifier
-    ).element(boundBy: 0).frame.height
-    let defaultTabHeight = baselineApp.descendants(matching: .any)
-      .matching(identifier: ShellTestDestination.home.tabIdentifier)
-      .element(boundBy: 0)
-      .frame.height
+    let defaultTextAreas = Self.scalingTexts.map { textArea($0, in: baselineApp) }
     baselineApp.terminate()
 
     let app = ShellUITestSupport.launchInTestMode(
@@ -94,18 +88,15 @@ final class AccessibilitySmokeTests: XCTestCase {
     ShellUITestSupport.rotate(to: .portrait, app: app, testCase: self)
     ShellUITestSupport.assertActiveScreen(.home, in: app)
 
-    let ax5BodyHeight = app.descendants(matching: .any).matching(
-      identifier: ShellTestDestination.home.mountedContentIdentifier
-    ).element(boundBy: 0).frame.height
-    let ax5TabHeight = app.descendants(matching: .any)
-      .matching(identifier: ShellTestDestination.home.tabIdentifier)
-      .element(boundBy: 0)
-      .frame.height
-    XCTAssertTrue(
-      ax5BodyHeight > defaultBodyHeight || ax5TabHeight > defaultTabHeight,
-      "Expected AccessibilityXXXL Dynamic Type to scale text beyond default size "
-        + "(body: \(ax5BodyHeight) vs \(defaultBodyHeight), tab: \(ax5TabHeight) vs \(defaultTabHeight))"
-    )
+    // Measure the text itself: a tab or a container changes shape with the layout at this size.
+    for (text, defaultArea) in zip(Self.scalingTexts, defaultTextAreas) {
+      let largestArea = textArea(text, in: app)
+      XCTAssertGreaterThan(
+        largestArea, defaultArea * 1.5,
+        "Expected '\(text)' to scale with AccessibilityXXXL Dynamic Type "
+          + "(\(largestArea) vs \(defaultArea))"
+      )
+    }
 
     for destination in ShellTestDestination.allCases {
       if destination != .home {
@@ -183,4 +174,14 @@ final class AccessibilitySmokeTests: XCTestCase {
   }
 
   private static let dynamicTypeExemptIdentifier = "expansion-submit"
+
+  /// Texts on the first screen that must grow with the text size: a status heading and a dock button.
+  private static let scalingTexts = ["Not listening", "Say a phrase"]
+
+  /// Width times height: a single line inside a button grows in width, a wrapped one in height.
+  private func textArea(_ label: String, in app: XCUIApplication) -> CGFloat {
+    let text = app.staticTexts[label].firstMatch
+    XCTAssertTrue(text.waitForExistence(timeout: 5), "No text '\(label)' on the first screen")
+    return text.frame.width * text.frame.height
+  }
 }
