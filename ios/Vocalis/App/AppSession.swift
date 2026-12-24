@@ -58,6 +58,7 @@ final class AppSession {
           settings: settings))
     }
     store?.onKeepScreenAwakeChange = { [screenAwake] in screenAwake.keepAwake($0) }
+    store?.message.pasteStandIn = environment.pastedMessageStandIn
     talkStore = store
 
     let talk = store

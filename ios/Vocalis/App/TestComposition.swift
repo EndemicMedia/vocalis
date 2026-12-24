@@ -29,6 +29,7 @@ enum TestComposition {
       historyRecording: historyRecording,
       phraseRepository: phraseRepository
     )
+    let messageConfiguration = UITestMessageConfiguration.current
     let contextPresets = FakeContextPresetRepository()
     let vocabulary = FakeVocabularyRepository()
     let feedback = FakePersonalizationFeedbackStore()
@@ -60,8 +61,9 @@ enum TestComposition {
       conversationRepository: historyRepository,
       speechInput: UITestSpeechConfiguration.current.makeSpeechInput(
         answers: [FakeSpeechInput.result("I need some water")]),
-      conversationReader: FakeConversationReader(),
-      faithfulnessJudge: UITestJudgeConfiguration.current.makeJudge()
+      conversationReader: messageConfiguration.makeReader(),
+      faithfulnessJudge: UITestJudgeConfiguration.current.makeJudge(),
+      pastedMessageStandIn: messageConfiguration.pastedMessage
     )
   }
 }

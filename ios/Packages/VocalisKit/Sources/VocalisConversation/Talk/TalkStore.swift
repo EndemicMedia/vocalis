@@ -115,6 +115,8 @@ public final class TalkStore {
 
   public private(set) var language: LanguageTag
   public let canHear: Bool
+  /// Message mode: a message pasted from a chat app.
+  public let message: MessageStore
 
   @ObservationIgnored private let services: TalkDependencies
   @ObservationIgnored private var tasks: [Int: Task<Void, Never>] = [:]
@@ -156,6 +158,9 @@ public final class TalkStore {
     self.language = language
     self.services = dependencies
     self.canHear = dependencies.speechInput != nil
+    self.message = MessageStore(
+      language: language, rephraser: dependencies.rephraser, reader: dependencies.reader,
+      tts: dependencies.tts)
     self.session = ConversationSession(
       language: language, settings: settings, availableModes: availableModes)
   }
@@ -237,6 +242,7 @@ public final class TalkStore {
     }
     let isAssisted = session.isAssistiveTechnologyRunning
     language = new
+    message.language = new
     session = ConversationSession(
       language: new, settings: session.settings, availableModes: session.availableModes)
     _ = session.handle(.assistiveTechnology(isRunning: isAssisted))
@@ -291,6 +297,7 @@ public final class TalkStore {
     lines = []
     clearReading()
     cancelledWords = nil
+    message.close()
   }
 
   /// "Show other ways" on the typed text.
@@ -359,7 +366,10 @@ public final class TalkStore {
   public func becameActive() {
     guard let left = leftAt else { return }
     leftAt = nil
-    if services.now().timeIntervalSince(left) >= Self.clearAfterAway { send(.awayTooLong) }
+    if services.now().timeIntervalSince(left) >= Self.clearAfterAway {
+      send(.awayTooLong)
+      message.close()
+    }
   }
 
   public func markCopied(_ id: String) {

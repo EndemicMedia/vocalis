@@ -71,6 +71,27 @@ public enum TalkAccessibilityID {
   public static let permissionSettings = "talk-permission-settings"
   public static let permissionType = "talk-permission-type"
 
+  // Message mode (`20` section 6.2.10).
+  public static let chatOpen = "talk-chat-open"
+  public static let chatEmpty = "talk-chat-empty"
+  public static let chatPaste = "talk-chat-paste"
+  public static let chatMessage = "talk-chat-message"
+  public static let chatClose = "talk-chat-close"
+  public static let chatComposing = "talk-chat-composing"
+  public static let chatCopied = "talk-chat-copied"
+  public static let chatStatus = "talk-chat-status"
+  public static let chatWhy = "talk-chat-why"
+  public static let chatWhyText = "talk-chat-why-text"
+  public static let chatQuestions = "talk-chat-questions"
+  public static let chatField = "talk-chat-field"
+  public static let chatShowOtherWays = "talk-chat-other-ways"
+  public static let chatChangeWords = "talk-chat-change-words"
+  public static let chatNoOtherWays = "talk-chat-no-other-ways"
+  public static let chatStop = "talk-chat-stop"
+
+  public static func chatQuestion(_ index: Int) -> String { "talk-chat-question-\(index)" }
+  public static func chatWording(_ id: String) -> String { "talk-chat-wording-\(id)" }
+
   public static func reword(_ kind: String) -> String { "talk-reword-\(kind)" }
   public static func line(_ id: Int) -> String { "talk-line-\(id)" }
   public static func modeOption(_ mode: String) -> String { "talk-mode-option-\(mode)" }

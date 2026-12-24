@@ -184,6 +184,10 @@ extension TalkScreen {
           size: .large, id: TalkAccessibilityID.start
         ) { store.start() }
       }
+      button(
+        strings("Answer a message", "Responder a uma mensagem"), "text.bubble",
+        size: .large, id: TalkAccessibilityID.chatOpen
+      ) { store.message.open() }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(TalkAccessibilityID.idle)

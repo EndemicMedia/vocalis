@@ -52,6 +52,8 @@ public struct TalkScreen: View {
     Group {
       if let large = largeText {
         largeStage(large)
+      } else if store.message.isOpen {
+        MessageScreen(message: store.message, strings: strings)
       } else {
         content
       }
