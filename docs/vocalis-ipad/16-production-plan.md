@@ -5,6 +5,8 @@ Revision 3, 2026-12-24. Checked against local `main-3ms7dd` at `13dd14e` (8 comm
 reviews (product, engineering, design, safety, process), the repo, `build/*.log`, `gh run list`,
 and the owner direction of `17` section 14 and "Owner direction", which wins over older documents.
 Read-only pass: nothing was built, run or pushed to write this; test results are quoted from logs.
+Revision 3.1 (same day) is a challenge pass over revision 3: facts re-verified on the Mac, one
+blocker added (the disk is full), four contradictions fixed; details in section 10.
 
 **What changed in revision 3 (summary; details in section 10):**
 
