@@ -279,6 +279,60 @@ remain). Physical iPad sessions P2-11, P3-13 and the iPad half of P3-1, P5-2 and
 for P3-11, P5-1 and P5-2. Manual archive and TestFlight upload (P2-12, P3-14), and CI secrets
 (P4-6).
 
+### 3.6b Talk views: Full, Focus, Face to face (2026-12-24, after `85e867d`)
+
+The owner chose three of the four `mockups/v4/` directions as view modes of one Talk. The design is
+`20` section 6.2.15 (decisions and research in `20` section 19). This section is the work. It is
+Beta B scope: a layout change with no new AI, no new speech path and no new data, so it does not move
+the Beta A gate. Read-only pass, nothing built; the verify run of 3.6a was still writing
+`build/verify.log` and someone had an uncommitted edit in `PlaceSwitcher.swift` while this was written.
+
+**What exists and is reused** (read in the code): `ConversationSettings` for the persisted field;
+`TalkScreen` already picks wide or one-column by width and text size and owns Show less; the dock is
+one extension with Stop voice always present; Show large is rendered by Talk from `.showingLarge` or
+`localLarge`; `ShowLargeView` has the `ViewThatFits` from `display` down to `largeTitle`;
+`ScreenAwakeController`; `VocalisColorPair.audited` and `ColorTokenTests` for the two new colours;
+`VocalisAccessibilitySettings` and the screenshot harness (`ScreenshotJourneyTests`, `shoot.js`).
+
+**Ownership change.** A5 gains `VocalisDesignSystem/*` (tokens and model-free components), because no
+agent owned it and A3 already carries Talk. A4 keeps `ConversationSettings.swift`, so the one-line
+field is A4's. Nothing else in the 3.6a table changes. Builds still go through A1's token.
+
+| ID | What | Acceptance | Owner | Deps | Size |
+|---|---|---|---|---|---|
+| V-1 | `TalkView` enum (`full`, `focus`, `faceToFace`) and `talkView` field in `ConversationSettings`, default `full`, decoded with the same missing-key tolerance | Round-trip test; an old settings blob decodes to `full` | A4 | none | S |
+| V-2 | Colour roles `them` and `themSoft` in four appearances, added to `VocalisColorPair.audited` with the seven pairs of `20` section 3.2 | `ColorTokenTests` green for every pair (text 4.5, IC 7; outline 3, IC 4.5) | A5 | none | S |
+| V-3 | `PartnerPanelModel` (pure: phase, moment, committed sentence in, one of the closed strings out) and `PartnerPanel` view (solid, turned 180°, no hit testing, one VoiceOver element, `ViewThatFits` display to title2, never scrolls); strings en and pt-BR | Table test over every `ConversationPhase` by `AnswerMoment` by answer state: the output is one of the allowed strings or the committed sentence, and is never a wording, draft, countdown or reading. Hosted render at 400 and 590 pt tall, both appearances | A5 (view, model), A3 (the input types, if a new one is needed) | V-1 | M |
+| V-4 | Full view takes the colours: "They" label, leading line and question box use `them`/`themSoft` | Screenshot of Pick one in light, dark, IC; audit clean | A3 | V-2 | S |
+| V-5 | View panel beside Show less: button `talk-view`, three radio rows with one sentence each, Close with `.cancelAction`, Command-Option-1/2/3; a row disabled with its reason where Face to face does not fit; `TalkStore.view` read from and written to settings | UI test: open, pick Focus, the conversation, draft and question are unchanged; relaunch opens in Focus. Hosted: at 1100 by 520 and 375 wide the Face to face row is disabled with text | A3 | V-1 | M |
+| V-6 | Focus layout: zone 1 and 2 as one line each with "Show what was said" (a panel), zone 3 with one wording in `display` and the other wording with its own Speak below; ready-made answers as a row; countdown and Live as today | Layout tests at the eight sizes; one filled button per state; own words one tap from speech in every moment (D8 test); every `talk-*` identifier of the moment still present | A3 | V-5 | M |
+| V-7 | Face to face layout: canvas height split, `PartnerPanel` far, Focus near with the dock; Show large on a card renders on the partner half (no stage); Message opens Full; screen stays awake | UI test: start a scripted conversation, switch to Face to face, speak a wording: `talk-partner-text` equals the spoken sentence and never equals a wording while choosing; `talk-partner-panel` is not hittable; dock and Urgent hittable in both orientations and at AX5 | A3 | V-3, V-6 | M |
+| V-8 | Harness and audits: the three views in the screenshot harness (light, dark, IC, both orientations, AX5); `AccessibilitySmokeTests` audits one key state per view; E2E-16 (view switch keeps state) added to the required-ID list | L4 and L5 green on one SHA with the new states; pictures under `build/design/` | A1 | V-7 | S |
+| V-9 | Docs: `20` section 6.2.15 and this table kept current; `known-limitations.md` names Face to face as untested on a device until V-10; `HANDOFF.md` not used | `rg 'Face to face' release/known-limitations.md` finds the line | A5 | V-8 | S |
+| V-10 | Device session (owner): iPad flat on a table between two people, both orientations, in daylight and under a lamp; can the other person read the panel at arm's length; does the user's half stay usable; glare; the rotated panel with VoiceOver on | Checklist under `evidence/` with pass or fail per row; defects as tickets | Owner | V-8, a signed build | S |
+
+**Order.** V-1 and V-2 first (both S, no dependencies, different owners); V-3 and V-4 next in
+parallel; then V-5, V-6, V-7 in that order (all A3, one file family); V-8 as soon as V-7 is in; V-9 with
+it; V-10 at the next device session (P2-11 if it falls after V-8, else P3-13). Package-only steps (V-1,
+V-2, V-3) verify with `verify.sh L0 L1`; the rest need L3 to L5 on one SHA. One full run for V-5 to
+V-7 together, not three.
+
+**Tests that gate Done.** `ColorTokenTests` (V-2); the partner table test (V-3), which is the test for
+`20` principle 13 and is the one test no step may skip; the D8 one-tap test (V-6); E2E-16 and the
+audits (V-8). A hosted test with `VOCALIS_UITEST_A11Y=reduceMotion` shows the view change as a swap.
+
+**Cut or deferred.** Cut: the Tiles direction; buttons on the partner half; a view-specific dock;
+forced dark in Focus; switching views by rotating or shaking the iPad; a first-run step for the view.
+Deferred, with its question in `20` section 14: captions of the other person's words on the partner
+half (question 23, H11); the urgent sentence on the partner half (question 24, after V-10); a "Focus
+always dark" switch (question 25).
+
+**Owner only.** Answer `20` questions 22 to 26 (names, partner captions, Urgent on the partner half,
+dark Focus, panel versus cycling button); confirm A5 may own `VocalisDesignSystem/*`; say who holds the
+uncommitted `PlaceSwitcher.swift` edit; the wording of the partner footer with H11 (it must match the
+status notice); V-10 on a physical iPad; the Accessibility Nutrition Labels in App Store Connect at
+Beta A (`20` section 19.3).
+
 ### 3.7 Revision 2 steps that are done, dropped or deferred
 
 | Old ID | Status | Why |
@@ -439,6 +493,9 @@ In the order in which each one starts to block work. Each has a recommendation.
     not to lower the threshold.
 12. **Housekeeping:** confirm the 52 merged `swarm/*` branches and about 20 simulators may be deleted
     (P0-4); delete `main-3ms7dd` after P0-1; stale `codex/*` remote branches.
+13. **Talk views (section 3.6b):** `20` questions 22 to 26, above all the names (Full, Focus, Face to
+    face) and no partner captions in 1.0; A5 owning `VocalisDesignSystem/*`; who holds the uncommitted
+    `PlaceSwitcher.swift` edit; the partner footer wording with H11; the device session V-10.
 
 ## 10. Changed in revision 3
 

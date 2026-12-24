@@ -21,6 +21,11 @@ Talk was redesigned later the same day, after the owner saw it and after
 lists what changed. The other places keep their v2 mockups; their buttons take the look of
 principle 11 when they are next drawn.
 
+On 2026-12-24 the owner chose three of four `mockups/v4/` directions ("Two voices", "Stage",
+"Mirror") and asked for them as views of one Talk. Section 6.2.15 specifies the three views, section
+19 records the research, the decisions and what the mockups got wrong. The code at `85e867d` was read
+for this; nothing was built.
+
 The owner's direction for this document:
 
 > It feels very stiff, doesn't really feel like an iOS application for iPad, looks like a
@@ -119,6 +124,11 @@ Each is a rule a reviewer can check.
     reverse.
 12. **Words say whose they are.** Heard, the user's own, written by Vocalis, or ready-made: every
     sentence on Talk is labelled as one of these (section 6.2.1).
+13. **The other person sees only what was said.** Anything the app shows toward another person (the
+    Face to face view, Show large) holds the fixed notice and sentences the user has committed to: spoken,
+    shown large, or "I said it". Never a draft, a wording not yet picked, a countdown, a reading, a note
+    on how words may land, a tip, or history. A source test enumerates what the partner panel can show
+    (section 6.2.15).
 
 ## 3. Visual language
 
@@ -192,6 +202,8 @@ roles are added. "IC" is Increase Contrast.
 | **`statusFrame`** | The line around the status; decoration, never the only sign | `#AEB8C7` | `#4A5565` | `#4A5260` | `#B4BCC8` |
 | **`zoneYou`** | The ground of "Your answer" | `#E4EDFB` | `#16243B` | `#FFFFFF` | `#000000` |
 | **`zoneYouLine`** | The line around it | `#A9C3EC` | `#36558A` | `#0B3F94` | `#9CC2FF` |
+| **`them`** (v4) | The label "They", the leading line beside their words, "They asked you" | `#0B6660` | `#6FE0D2` | `#044A45` | `#9FF0E6` |
+| **`themSoft`** (v4) | The fill of the question box | `#DCF1EE` | `#0F2F37` | `#FFFFFF` | `#000000` |
 | **`atmosphereNeutral`** | Atmosphere, default and Neutral | `#DDE8FC` | `#172848` | none | none |
 | **`atmosphereWarm`** | Atmosphere, tone Negative | `#F6E4C8` | `#38290F` | none | none |
 | **`atmosphereCool`** | Atmosphere, tone Positive | `#CFEFE7` | `#0F2E2B` | none | none |
@@ -235,6 +247,20 @@ The four roles added with the second version of Talk, computed with the same for
 | `textSecondary` on `zoneYou` | 6.7 | 8.1 |
 | `border` on `zoneYou` (outlines of the answers) | 3.2 | 4.2 |
 | `textSecondary` on the user's line, dark (`#22375B`) | - | 6.2 |
+
+The two roles added with the third version of Talk (section 6.2.15), computed with the same formula
+on 2026-12-24. The Two voices mockup gives "They" a teal and "You" an indigo; here "You" stays
+`primary`, so only the teal is new. Red is still never a tone.
+
+| Pair | Light | Dark | Light IC | Dark IC |
+|---|---|---|---|---|
+| `them` on `background` | 6.3 | 11.8 | 10.1 | 16.1 |
+| `them` on `surface` | 6.8 | 10.2 | - | - |
+| `them` on the worst tint | 5.5 | 8.9 | - | - |
+| `them` on `themSoft` | 5.8 | 9.0 | 10.1 | 16.1 |
+| `textPrimary` on `themSoft` | 14.1 | 12.9 | 21.0 | 21.0 |
+| `textSecondary` on `themSoft` | 6.7 | 7.4 | 12.5 | 15.5 |
+| `border` on `themSoft` (outline of "Not for me") | 3.2 | 3.9 | 7.9 | 11.0 |
 
 `border` on `statusFill` passes with nothing to spare. `statusFrame` is 1.6 to 1 on its fill in
 light: the frame is told apart by its title, its fill and its place, not by the line alone. Increase
@@ -1113,6 +1139,118 @@ canvas is the same, and these parts are absent, not disabled:
 
 Say a phrase, I need a moment, Type, Stop voice, Urgent, Copy, Show large and History are unchanged.
 
+#### 6.2.15 Three views: Full, Focus, Face to face
+
+Mockups: `mockups/v4/talk.html` (Full, drawn as "Two voices"), `mockups/v4/alternatives.html#stage`
+(Focus, drawn as "Stage") and `#mirror` (Face to face, drawn as "Mirror"); screenshots in
+`build/design/`. The owner chose these three on 2026-12-24 and asked for them as view modes of one
+Talk. `#tiles` was not chosen. Section 19 has the research and the reasons; this section is the rule.
+
+**Two settings, two names, never mixed.** A *view* says how Talk is laid out. *When Vocalis speaks*
+(section 6.2.9: When I tap, After a short wait, As I talk; `choose`, `quick`, `live` in code) says
+whether a wording needs a tap. Any view works with any of the three. The view lives in "View", a
+panel beside the conversation controls; the speaking mode stays in "How you answer". Neither panel
+mentions the other.
+
+| View | Code | Owner's name | One sentence in the View panel | What it is |
+|---|---|---|---|---|
+| **Full** (default) | `full` | Two voices | "Everything: what was said, what they asked, your answer." | Section 6.2 as written, with the colours of this section |
+| **Focus** | `focus` | Stage | "One sentence at a time, very large." | Zones 1 and 2 shrink to one line each; zone 3 shows one wording in `display` |
+| **Face to face** | `faceToFace` | Mirror | "The iPad lies between you. The far half faces the other person." | The far half is a partner panel, turned 180°; the near half is Focus |
+
+Rules that hold for all three:
+
+- **The view is a layout, not a mode.** `TalkStore.view` changes nothing in `ConversationSession`:
+  the same phases, moments, wordings, checks and identifiers. Switching view keeps the conversation,
+  the draft, the open question and the readings. It is a `ConversationSettings` field, persisted, so
+  the app opens in the last view.
+- **The dock is the same five buttons in every view** (section 6.2.5), and Stop voice stays where it
+  is. Urgent and the place switcher are the canvas's and do not change. Only zones 1 to 3 change.
+- **Switching is a tap, not a gesture.** The View panel (`talk-view`) has three radio rows of at
+  least 88 with the sentence above, Close, and `keyboardShortcut(.cancelAction)`; Command-Option-1,
+  2, 3 pick a view directly (to be checked against iPadOS in UI1-6). No swipe, no shake, no
+  rotation of the device changes the view: WCAG 1.3.4 and the HIG both say layout follows the space,
+  not the orientation, and a person with the iPad on a stand cannot rotate it.
+- **Appearance follows the system.** The Stage mockup is black; Focus is not forced dark. Light,
+  dark and Increase Contrast come from the same tokens as every other screen. Question 25 asks
+  whether a "Focus is always dark" switch is wanted later.
+- **Every view works at every size and text size** of section 5, in both orientations. Where a view
+  cannot (Face to face in a short or narrow window), its row says "Needs a taller window" and is
+  disabled with the reason; the app never silently falls back.
+
+**Full.** Section 6.2 unchanged, with these colours from the Two voices mockup: the label "They", the
+4 pt leading line beside their words and the fill of the question box use `them` and `themSoft`
+(section 3.2); the user's lines keep `primary` and `accentSoft`. Side and label still carry who spoke;
+colour repeats it (principle 4). Nothing else of the mockup is adopted: its glows stay at the
+atmosphere's alpha and never under text, its outlined "quiet" buttons fail the outline minimum (2.3 to
+1 measured; section 19), and its buttons are system styles here.
+
+**Focus.** The same three zones in the same order, compressed:
+
+| Zone | In Focus |
+|---|---|
+| 1 | One line: the state and the notice ("Listening. No audio is kept."), the tone word if Standard, "Why?". Pause, Show less, View, How you answer, End stay as a row |
+| 2 | One line: the last question, "They asked: …", or the last line said; "Show what was said" opens zone 2 in place for as long as the user wants (a panel, section 4.3) |
+| 3 | The large line and second line of the moment (section 6.2.6) in `callout`; then **one wording** in `display`, shrinking by `ViewThatFits` to `largeTitle`, then `title`; its source and how it may land under it in `callout`; its Speak (filled), Copy, More. Below, in one row, the other wording in `communication` with its own Speak: so the user's own words are still one tap from speech (D8) when the wording shown large is the second one. "Change how it sounds" and "Clear answer" close the zone |
+
+- The wording shown large is the one that holds the filled button in section 6.2.7: the second if
+  it passed its check, else the user's own words. "Show the other one" swaps them; the swap is M4,
+  not a new state.
+- Ready-made answers in They ask are a row of four under the large line; in Compact they wrap.
+- Quick and Live render as in section 6.2.9, the sentence to be spoken in `display`, the ring beside
+  Cancel; nothing else differs.
+- Focus does not replace Show large. Show large is a stage for one committed sentence; Focus is a
+  layout for the whole conversation.
+
+**Face to face.** The canvas height is split: the far half (the top in the device's current
+orientation) is the **partner panel**, turned 180° with `rotationEffect(.degrees(180))` (sketch;
+UI9-3 confirms hit testing and VoiceOver on a rotated view); the near half is Focus, with the dock.
+Offered only when each half gets at least 300 pt and the width is Medium or Wide; otherwise the row
+is disabled with its reason. The split is by height in both orientations: in landscape each half is
+about 400 pt, in portrait about 590.
+
+| Partner panel | Rule |
+|---|---|
+| Surface | Solid `surface`, text `textPrimary`; no glass, no atmosphere colour, no teal block (the mockup's teal would make the app read the other person's words in colour) |
+| Fixed footer, always | "I use this iPad to speak. It listens while we talk; no audio is kept." in `caption`. The exact words wait for H11 (question 11) and must say the same as the status notice |
+| Large text | One sentence or one state line, `display` shrinking by `ViewThatFits` to `largeTitle`, `title`, `title2`; never scrolls (the panel is upside down to the user) |
+| Touch | None. `allowsHitTesting(false)`. No button faces the other person (Flip Writer lets the partner tap to speak; here a tap by the wrong person would speak for the user) |
+| VoiceOver | One static element, labelled "Shown to the other person: …", so a blind user knows what the panel says. It is last in the reading order |
+| Motion | Text cross-fades (M31). Nothing moves on the partner half |
+
+What the partner panel shows, by moment. The list is closed; `PartnerPanelModel` is built by a pure
+function from `ConversationPhase`, `AnswerMoment` and the committed sentence, and a table test
+enumerates every case (principle 13).
+
+| Moment or state | Partner panel says |
+|---|---|
+| No conversation; `talk-idle`, `talk-setup` | The footer only, and "This side is for you." |
+| Listening (`talk-listen`), They ask | "I am listening." |
+| You answer, Working, Pick one, Chosen, countdown, judging, `talk-not-sure`, `talk-nothing-heard`, `talk-low-confidence` | "Give me a moment. I am choosing my words." Never the words, never the countdown |
+| Speaking, After, `talk-said` | The sentence that is being or was spoken. It stays until the next moment that changes this row |
+| Show large, "I say it myself" | The sentence. In Face to face, Show large on a card means "put it on the partner panel": the near half shows the same sentence in a card with "I said it" and Speak (the `.showingLarge` session state, rendered differently; no stage opens) |
+| "I need a moment", a ready-made answer, a phrase from the Phrases panel | The sentence, as for Speaking |
+| Paused | "Listening is paused." |
+| Live on | The sentence being spoken; between sentences "I am listening." |
+| Message mode | Not available: opening a message shows Full; closing it returns to Face to face |
+| Urgent board open | The board covers the canvas as today (section 4.4). Showing the urgent sentence on the partner half is deferred (section 19) |
+| Ended | The footer only |
+
+- The "They" captions are not shown to the partner in 1.0: they are the partner's own words as the
+  recognizer heard them, often wrong, and legal review has not seen them (question 23).
+- The screen stays awake in Face to face as it does while listening (`keepsScreenAwake`).
+- First run does not ask for a view. The View panel carries the three sentences; that is the
+  explanation.
+
+Identifiers: `talk-view` (the button), `panel-view`, `talk-view-full`, `talk-view-focus`,
+`talk-view-facetoface`, `talk-focus-sentence`, `talk-focus-swap`, `talk-partner-panel`,
+`talk-partner-text`, `talk-partner-footer`. The existing `talk-*` and `expansion-*` identifiers stay
+on the same things in every view.
+
+pt-BR: "Vista" (View), "Completa", "Foco", "Frente a frente"; "Dê-me um momento. Estou escolhendo as
+palavras."; "Estou ouvindo."; "Uso este iPad para falar. Ele ouve enquanto conversamos; nenhum áudio
+é guardado." All for H3.
+
 ### 6.3 Urgent
 
 Mockup: `mockups/v3/urgent.html`. A stage that grows from the Urgent button (M12), over any place.
@@ -1402,6 +1540,7 @@ is that glass is solid.
 | M26 | Window resize, rotation, text size | No animation of ours. Parts keep their identity, so nothing reloads | - | - |
 | M27 | Focus ring | Appears on the focused control | `quick` | Appears |
 | M30 | A wording is picked (`flow-5-chosen.html`) | Its card grows toward the size of the Speaking moment while the other fades. Speech has already started and Stop voice is already red, so nothing waits for the motion | `standard` | The Speaking moment appears at once |
+| M31 | View changes (section 6.2.15), or the partner panel's text changes | Zones cross-fade in place; nothing slides, nothing rotates on screen (the partner half is drawn turned, it does not turn). Partner text cross-fades | `standard` | Swap |
 
 Hover on a pointer: `hoverEffect(.highlight)` **[V]** on every button and tile. No custom
 pointer shapes.
@@ -1668,6 +1807,8 @@ public final class TalkStore {
   public private(set) var tip: TipModel?
   public private(set) var availability: TalkAvailability // microphone, model, recognizer, voice
   public var mode: ReplyMode                             // choose, quick, live
+  public var view: TalkView                              // full, focus, faceToFace (6.2.15); layout only
+  public var partner: PartnerPanelModel { get }          // pure function of phase, moment, committed sentence
   public var detail: DetailLevel                         // simple, standard
   public var answering: AnswerWay                        // vocalisSpeaks, iSayIt; and cannotTalkNow
   public var draft: String
@@ -1950,6 +2091,7 @@ New families:
 | Talk, dock | `talk-dock`, `talk-ready`, `talk-moment`, `talk-type`, `talk-talk` (Answer by voice), `talk-dock-more`, `talk-ready-group-<name>`, `talk-ready-phrase-<id>`, `talk-ready-show-notice`, `talk-ready-show-support`, `talk-ready-contacts` |
 | Talk, states | `talk-idle`, `talk-start`, `talk-setup`, `talk-setup-start`, `talk-listening`, `talk-paused`, `talk-clear`, `talk-end-ask`, `talk-end-confirm`, `talk-end-back`, `talk-ended`, `talk-example`, `talk-example-next`, `talk-listen`, `talk-your-turn`, `talk-said`, `talk-nothing-heard`, `talk-low-confidence`, `talk-not-sure`, `talk-speech-failed`, `talk-stopped-midway`, `talk-chat-open`, `talk-chat-empty`, `talk-chat-paste`, `talk-chat-message`, `talk-chat-close`, `talk-capturing`, `talk-transcribing`, `talk-composing`, `talk-choosing`, `talk-countdown`, `talk-countdown-cancel`, `talk-live`, `talk-live-stop`, `talk-wrong-<id>`, `talk-input-too-long`, `talk-works-here`, and every identifier of section 6.2.13 |
 | Show large | `stage-showLarge`, `large-text`, `large-speak`, `large-copy`, `large-said-it` |
+| Talk, views (6.2.15) | `talk-view`, `panel-view`, `talk-view-full`, `talk-view-focus`, `talk-view-facetoface`, `talk-focus-sentence`, `talk-focus-swap`, `talk-partner-panel`, `talk-partner-text`, `talk-partner-footer` |
 | Phrases | `phrases-edit-mode`, `phrases-group-<tag>` |
 | History | `history-conversation-<uuid>`, `history-single-phrases-<day>`, `history-detail`, `history-detail-empty`, `history-title`, `history-summary`, `history-summary-edit`, `history-summary-delete`, `history-select`, `history-back`, `history-undo-bar`, `history-undo-action` |
 | Export | `history-export`, `export-format-pdf`, `export-format-markdown`, `export-include-own`, `-times`, `-summary`, `export-preview`, `export-share`, `export-back`, `export-building`, `export-failed` |
@@ -2098,11 +2240,45 @@ Each has a recommendation, and the mockups follow it.
     while paused, and Type and the phrases stay. The other person was told that listening is paused, so
     H11 should see this too.
 
+22. **The view names: Full, Focus, Face to face?** Recommended. "Stage" is already the word for Urgent,
+    Show large and first run in this document and in `CanvasStage`; "Mirror" says reflection, not the
+    other person. The owner's names stay in the mockup files and in section 19.
+23. **May the partner panel show captions of the other person's own words?** Recommended no in 1.0:
+    recognition is often wrong, it would show a stranger what the app made of them, and H11 has not
+    seen it. Revisit with H11 and H12; it would help a partner who is hard of hearing.
+24. **Face to face: keep Urgent covering the whole screen, or show the urgent sentence on the partner
+    half?** Recommended: whole screen in 1.0 (it is what exists and is tested); the partner half is the
+    first improvement after a device session, because an urgent sentence is for the other person.
+25. **Focus always dark?** Recommended no: the Stage mockup's black is its look, not its idea. Dark
+    mode gives it. If the owner wants it, it is a switch, off by default, never under Increase Contrast.
+26. **One tap to swap views instead of a panel?** Recommended the panel: a cycling button hides what
+    the other choices are, and three names with one sentence each is the explanation first run does
+    not give.
+
 Still open from `19` and assumed here as recommended there: the app asks about reading the
 conversation at first start (step 4); the summary is off in an export each time; the countdown
 waits while VoiceOver or Switch Control is on; copied text stays on this iPad.
 
 ## 15. Mockups
+
+### 15.0 Talk, third version: `mockups/v4/`
+
+Two hand-written HTML files, 1210 by 834, landscape only, no icons, not drawn at large text, looked
+at in Chromium (`build/design/*.png`, made by `build/design/*.js`). They are directions, not
+drawings to build from; section 6.2.15 is what to build.
+
+| File | Shows | Chosen |
+|---|---|---|
+| `talk.html` (`#dark`, `#contrast`) | "Two voices": the current layout; theirs teal, yours indigo; one bright action | Yes, as Full |
+| `alternatives.html#stage` | "Stage": one huge sentence, one Speak, black | Yes, as Focus (not black) |
+| `alternatives.html#mirror` | "Mirror": the iPad between two people, the top half turned toward the other | Yes, as Face to face |
+| `alternatives.html#tiles` | "Tiles": every action a big key | No |
+
+Found in them and corrected in section 6.2.15 (nothing was changed in the files): the "quiet"
+outlined buttons have a 2.3 to 1 outline (minimum 3); the Stage dock has four buttons where the
+dock has five, and no Stop voice; the Mirror's partner half has a button-like block and a coloured
+ground; the Mirror's near half has no status, no Pause and no End; Stage has no way back to what was
+said; none is drawn in portrait or at an accessibility size.
 
 ### 15.1 Talk, second version: `mockups/v3/`
 
@@ -2354,3 +2530,133 @@ Seen and not changed, to be asked in UI7-5: "Stop voice" beside "Answer by voice
 another way?" is for the other person and could be taken as an order to Vocalis; "Answer by voice" on
 the start screen and after the end, where nobody has asked anything; "Not for me" could mean "I do not
 like this".
+
+## 19. Changed in the third version of Talk (2026-12-24): three views
+
+Written against the code at `85e867d` (read, not built: a verify run was in progress). The owner
+chose three `mockups/v4/` directions as view modes. Section 6.2.15 is the result; this section says
+what was read, what was taken, what was refused, and why.
+
+### 19.1 What the code has that the views reuse
+
+Checked in the source, not in a build: `ConversationSettings` holds `mode`, `answeringStyle`,
+`cannotTalkNow` and `primaryReplyAction` (`VocalisContracts/Conversation/ConversationSettings.swift`),
+so the view is one more field there. `TalkScreen` already chooses a wide or one-column layout from
+`GeometryReader` and `dynamicTypeSize` and owns `showsReadings` (Show less) as view state
+(`VocalisFeatures/Talk/TalkScreen.swift:84-119, 214-220`); the View button goes beside Show less. The
+dock is one extension with Stop voice always present and solid, not glass, after the contrast audit
+(`Talk/TalkDock.swift`). Show large is rendered by Talk itself when `session.answer` is `.showingLarge`
+or `localLarge` is set (`Talk/TalkPanels.swift:217-240`); `ShowLargeView` in `Urgent/` has the
+`ViewThatFits` from `display` to `largeTitle` that Focus and the partner panel copy. `ScreenAwakeController`
+and `keepsScreenAwake` exist. `VocalisCanvas` hosts only the Urgent stage; stages of section 4.4 other
+than Urgent and Show large are not built. `AppSession.availableModes` (`ios/Vocalis/App/AppSession.swift:82`)
+still offers Quick and Live in every configuration (D32 not applied, `16` section 3.6a). Orientation is
+not restricted anywhere (`rg -i orientation ios/` finds nothing), so both orientations are already the
+app's.
+
+### 19.2 Research read on 2026-12-24
+
+Pages read in full (Apple serves the Human Interface Guidelines as Markdown at the `.md` address; the
+HTML pages are empty without a browser):
+
+- HIG, Materials: <https://developer.apple.com/design/human-interface-guidelines/materials.md>.
+  "Don't use Liquid Glass in the content layer"; "Limit these effects to the most important functional
+  elements"; clear glass only over "visually rich backgrounds" with a 35% dimming layer when the
+  content is bright; the variants "can differ in response to … accessibility settings that reduce
+  transparency or increase contrast".
+- Adopting Liquid Glass: <https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass.md>.
+  "Avoid overusing Liquid Glass effects"; "Ensure you test your app's custom elements, colors, and
+  animations with different configurations of these settings"; prefer `.glass` and `.glassProminent`
+  over custom effects; controls "feature an option for an extra-large size"; `ConcentricRectangle`;
+  "avoid overcrowding or layering Liquid Glass elements on top of each other".
+- HIG, Color: <https://developer.apple.com/design/human-interface-guidelines/color.md> (updated
+  2025-12-16). "Apply color sparingly to the Liquid Glass material"; "reserve it for … primary
+  actions"; "Refrain from adding color to the background of multiple controls"; "Avoid relying solely
+  on color"; "provide both light and dark colors to support Liquid Glass adaptivity"; with colourful
+  backgrounds "prefer a monochromatic appearance for toolbars".
+- HIG, Typography: <https://developer.apple.com/design/human-interface-guidelines/typography.md>.
+  iPadOS default 17 pt, minimum 11 pt; thin weights need larger sizes; test legibility in context.
+- HIG, Accessibility: <https://developer.apple.com/design/human-interface-guidelines/accessibility.md>.
+  Contrast table: up to 17 pt 4.5 to 1, 18 pt or bold 3 to 1; 44 by 44 pt controls with about 12 pt of
+  padding; "Minimize use of time-boxed interface elements"; "Prefer dismissing views with an explicit
+  action"; under Reduce Motion "Replacing transitions in x-, y-, and z-axes with fades"; Assistive
+  Access: "Break up multistep workflows so people can focus on a single interaction per screen";
+  Accessibility Nutrition Labels in App Store Connect.
+- HIG, Motion: <https://developer.apple.com/design/human-interface-guidelines/motion.md>. "Don't add
+  motion for the sake of adding motion"; "avoid using it as the only way to communicate important
+  information"; "Let people cancel motion"; glass motion is stronger on touch than on a trackpad.
+- HIG, Layout: <https://developer.apple.com/design/human-interface-guidelines/layout.md> (updated
+  2026-09-09). "Determine layout based on size classes, not device type or orientation"; "Keep
+  functionality the same as size classes change"; stack side-by-side views at large text; the warning
+  about controls at the bottom of a window is still in the macOS section only. One Apple precedent for
+  content turned toward another person, in the watchOS section: "Support autorotation in views people
+  might want to show others."
+- HIG, Designing for iPadOS: <https://developer.apple.com/design/human-interface-guidelines/designing-for-ipados.md>.
+  People "set it on a surface or place it on a stand … typically within about 3 feet"; "minimizing
+  modal interfaces and full-screen transitions"; adapt to "device orientation, multitasking modes, Dark
+  Mode, and Dynamic Type". Apple says nothing about apps used face to face.
+- Apple Newsroom, Liquid Glass introduction (2025-06):
+  <https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/>.
+  Controls "act as a distinct functional layer that sits above apps"; tab bars shrink on scroll.
+- MacRumors on iOS 27 (2026-06-10): <https://www.macrumors.com/2026/06/10/how-liquid-glass-is-changing-in-ios-27>.
+  A system slider from "ultra clear to fully tinted", a darkened edge on glass, a uniform bar when
+  content scrolls under. Second-hand **[R]**; it means the user, not the app, now picks how clear glass
+  is, which is one more reason the app never puts words on glass.
+- Apple Accessibility, Speech: <https://www.apple.com/accessibility/speech/>. Live Speech types to
+  speak "in-person conversations", with saved phrases; no partner-facing display is described.
+- WCAG 2.2, 1.4.3 Contrast: <https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html>;
+  1.3.4 Orientation: <https://www.w3.org/WAI/WCAG22/Understanding/orientation.html> ("Wheelchair users
+  and others may have devices mounted in a fixed orientation").
+- Kane, Morris, Wobbrock et al., "Exploring the Design Space of AAC Awareness Displays" (Microsoft
+  Research, PDF): <https://microsoft.com/en-us/research/wp-content/uploads/2017/01/aac_awareness-2.pdf>.
+  Partners want "clarity over abstractness"; casual partners "would not have time to learn how to
+  interpret" a display; displays can "mark users as 'other'"; prior partner displays (Lightwriter,
+  AACrobat) show typed text live or only "typing…" "depending on the AAC user's privacy preferences".
+- Flip Writer AAC (App Store listing, read through search, page not fetchable):
+  <https://apps.apple.com/us/app/flip-writer-aac-unique-supports-for-speech-hearing/id946640730>. A
+  flipped display for the partner with large text, tap-to-speak on the flipped side, speech-to-text of
+  the partner. **[R]**.
+
+Searched and not found: any Apple guidance on apps used between two people; 2025 or 2026 changes to
+Live Speech; research on "calm" design for neurodivergent adults beyond general cognitive accessibility.
+
+### 19.3 Trends: taken and refused
+
+| Trend | Decision | Reason |
+|---|---|---|
+| Liquid Glass on the control layer | Keep, as already specified (section 3.1) | Apple's own rule; the switcher and controls are the only glass |
+| Glass under text, clear glass, glass panels | Refuse | "Don't use Liquid Glass in the content layer"; iOS 27 lets the user make glass clearer, so contrast under it is not ours to know |
+| One tinted primary action, monochrome elsewhere | Keep (principle 5) | HIG Color: colour on "primary actions" only; "Refrain from adding color to the background of multiple controls" |
+| Two voices, two hues (teal theirs, indigo yours) | Take, as `them`/`themSoft` for labels, lines and the question box, measured 5.5 to 1 or better | Who spoke is the thing a reader most needs; colour repeats the label and side (principle 4) |
+| Very large type for one sentence (Focus) | Take, with `display` to `largeTitle` and 3 to 1 at 18 pt bold or more | HIG: viewing distance about 3 feet on a stand; this is what Show large already does |
+| Dark "cinematic" screen (Stage mockup) | Refuse as a forced look; dark mode gives it | Same tokens everywhere; Increase Contrast must still win |
+| Gradient glows behind content | Keep the still atmosphere only, never under text | Section 3.2 rules; HIG Color on colourful backgrounds |
+| Tab bar that shrinks on scroll, controls that recede | Refuse | Principle 6; Assistive Access and Switch Control users need controls that stay |
+| Morphing glass transitions | Keep for the lens and the dock on iPadOS 26 only (section 7), fades under Reduce Motion | HIG Motion: fades, not axis moves, under Reduce Motion |
+| Extra-large control size, concentric corners | Take (`controlSize(.extraLarge)`, `ConcentricRectangle` behind availability) | Apple's own API for the sizes this document asks for |
+| Toasts and banners that close on a timer | Refuse (already) | HIG Accessibility: "Minimize use of time-boxed interface elements" |
+| Partner display with live typing or drafts | Refuse (principle 13) | The AAC literature makes it a privacy preference; here the default is status only |
+| Partner-side buttons (Flip Writer) | Refuse | A tap by the other person would speak for the user |
+| Icons without words, emoji or colour codes toward the partner | Refuse | Casual partners "would not have time to learn"; plain words only |
+| Orientation lock, landscape-only layouts | Refuse | WCAG 1.3.4; HIG Layout; mounted iPads |
+| Accessibility Nutrition Labels | Take for the store listing | New in App Store Connect; an owner task at Beta A (`16`) |
+
+### 19.4 Decisions, one line each
+
+1. Three views of one Talk, chosen in a View panel; a view is a layout and changes nothing in the
+   session: the conversation, draft and checks survive a switch.
+2. View and When Vocalis speaks stay two settings with two names; any view with any mode.
+3. The dock is identical in every view, so Stop voice, Type and Urgent are where they always are.
+4. Full is the default; it is section 6.2 with the two-voices colours.
+5. Focus compresses zones 1 and 2 to a line each and shows one wording in `display`, with the other
+   wording one tap from speech below it (D8).
+6. Face to face splits by height in both orientations; the far half is a read-only partner panel.
+7. The partner panel shows a closed list: the notice, "I am listening", "Give me a moment", the
+   committed sentence, "Listening is paused". Never drafts, wordings, countdowns, readings, notes or
+   history. A table test enumerates it.
+8. Show large inside Face to face puts the sentence on the partner half; no stage opens.
+9. No partner captions, no partner buttons, no Urgent on the partner half in 1.0.
+10. Appearance follows the system in every view; no forced dark.
+11. Face to face is disabled with a reason where a half would be under 300 pt or the width Compact.
+12. Switching is by tap or keyboard, never by rotating the device.
+
