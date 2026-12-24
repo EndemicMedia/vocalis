@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocalis v4 Talk mockup</title>
+<style>
+  /* Two voices, two lights. Theirs is teal, yours is indigo; a word always says which. */
+  :root {
+    --bg: #eef1fb; --sf: #ffffff; --tx: #141a2e; --t2: #47506b;
+    --them: #0b6660; --them-soft: #dcf1ee; --you: #3f37c9; --you-soft: #e8e6fd;
+    --tonal: #e3e7f4; --edge: transparent; --on: #ffffff; --stop: #a8201a;
+    --glow-a: rgba(45, 190, 175, .28); --glow-b: rgba(105, 90, 255, .26);
+  }
+  :root.dark {
+    --bg: #0b1022; --sf: #151c34; --tx: #f1f3ff; --t2: #b7c0e0;
+    --them: #6fe0d2; --them-soft: #0f2f37; --you: #aaa4ff; --you-soft: #201f52;
+    --tonal: #222b4a; --on: #0b1022; --stop: #ff9a92;
+    --glow-a: rgba(45, 190, 175, .20); --glow-b: rgba(105, 90, 255, .34);
+  }
+  :root.contrast { --edge: currentColor; --glow-a: transparent; --glow-b: transparent; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1210px; height: 834px; overflow: hidden; color: var(--tx);
+    font: 17px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif;
+    /* Still light: it never drifts. */
+    background:
+      radial-gradient(60% 70% at 18% 62%, var(--glow-a), transparent 70%),
+      radial-gradient(65% 80% at 82% 55%, var(--glow-b), transparent 70%),
+      var(--bg);
+    display: grid; grid-template: 76px 1fr 84px / 96px 400px 1fr; gap: 18px; padding: 24px;
+  }
+  h1, h2, .reading { font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; }
+  button {
+    font-family: inherit; font-size: 18px; font-weight: 600; color: var(--tx); background: var(--tonal);
+    border: 1.5px solid var(--edge); border-radius: 18px; min-height: 56px; padding: 0 22px;
+  }
+  button:focus-visible { outline: 3px solid var(--you); outline-offset: 3px; }
+  .primary { background: var(--you); color: var(--on); }
+  .quiet { background: transparent; color: var(--t2); border-color: color-mix(in srgb, var(--t2) 45%, transparent); }
+
+  nav { grid-row: 1 / 4; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  nav button { min-height: 76px; padding: 0; background: transparent; color: var(--t2); }
+  nav [aria-current] { background: var(--sf); color: var(--you); }
+  nav .urgent { margin-top: 28px; color: var(--stop); border: 2px solid var(--stop); }
+
+  header { grid-column: 2 / 4; display: flex; align-items: center; gap: 36px; }
+  .reading b { display: block; font-size: 26px; line-height: 1.15; }
+  .reading span { color: var(--t2); font-size: 16px; }
+  .level { display: flex; gap: 4px; align-items: center; height: 36px; }
+  .level i { width: 6px; border-radius: 3px; background: var(--them); }
+  .listening { display: flex; gap: 14px; align-items: center; }
+  header .controls { margin-left: auto; display: flex; gap: 8px; }
+
+  .said { display: flex; flex-direction: column; gap: 20px; padding-top: 6px; }
+  h2 { font-size: 17px; color: var(--t2); font-weight: 600; }
+  .line { border-left: 4px solid var(--them); padding-left: 16px; font-size: 20px; }
+  .line small { display: block; font-size: 16px; font-weight: 600; color: var(--them); }
+  .line.mine { border: 0; border-right: 4px solid var(--you); padding: 0 16px 0 0; text-align: right; }
+  .line.mine small { color: var(--you); }
+  .ask { background: var(--them-soft); border-radius: 24px; padding: 20px; margin-top: auto; }
+  .ask p { font-size: 26px; line-height: 1.3; margin: 6px 0 14px; }
+  .ask small { font-size: 16px; font-weight: 600; color: var(--them); }
+
+  .answer { background: var(--you-soft); border-radius: 32px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: 30px; line-height: 1.2; }
+  .choice { background: var(--sf); border-radius: 24px; padding: 18px 22px; border: 1.5px solid var(--edge); }
+  .choice header { display: flex; justify-content: space-between; gap: 16px; font-size: 16px; color: var(--t2); }
+  .choice p { font-size: 24px; line-height: 1.3; margin: 10px 0 16px; }
+  .choice .row { display: flex; gap: 8px; }
+  .choice.best { border: 2.5px solid var(--you); }
+  .choice.best p { font-size: 30px; }
+  .answer .foot { margin-top: auto; display: flex; justify-content: space-between; }
+
+  footer { grid-column: 2 / 4; background: var(--sf); border-radius: 30px; padding: 12px; display: flex; gap: 10px; border: 1.5px solid var(--edge); }
+  footer button { flex: 1; }
+  footer .stop { color: var(--stop); }
+</style>
+</head>
+<body>
+<nav aria-label="Places">
+  <button aria-current="page">Talk</button><button>Phrases</button><button>History</button><button>Settings</button>
+  <button class="urgent">Urgent</button>
+</nav>
+<header>
+  <div class="listening">
+    <span class="level" aria-hidden="true"><i style="height:14px"></i><i style="height:30px"></i><i style="height:22px"></i><i style="height:36px"></i><i style="height:16px"></i></span>
+    <div class="reading"><b>Listening</b><span>No audio is kept</span></div>
+  </div>
+  <div class="reading"><b>Neutral</b><span>Tone, may be wrong</span></div>
+  <div class="reading"><b>Formal</b><span>Style</span></div>
+  <button class="quiet">Why?</button>
+  <div class="controls"><button>Pause</button><button>Show less</button><button>End</button></div>
+</header>
+<section class="said" aria-label="What was said">
+  <h2>What was said</h2>
+  <div class="line"><small>They</small>Good morning. Thanks for coming.</div>
+  <div class="line mine"><small>You, spoken by Vocalis</small>Good morning.</div>
+  <div class="line"><small>They</small>We need to move your appointment. The doctor is away on Monday.</div>
+  <div class="ask"><small>They asked you</small><p>“Can you come on Friday at ten instead?”</p><button>Not for me</button></div>
+</section>
+<main class="answer">
+  <h1>Pick one. Both say what you said.</h1>
+  <article class="choice">
+    <header><b>Your words</b><span>may sound sharp to them</span></header>
+    <p>No. Not Friday. I told you.</p>
+    <div class="row"><button>Speak</button><button class="quiet">Copy</button><button class="quiet">More</button></div>
+  </article>
+  <article class="choice best">
+    <header><b>By Vocalis</b><span>sounds clear and polite</span></header>
+    <p>Friday does not work for me. I did say that before.</p>
+    <div class="row"><button class="primary">Speak this</button><button class="quiet">Copy</button><button class="quiet">More</button></div>
+  </article>
+  <div class="foot"><button>Change how it sounds</button><button class="quiet">Clear answer</button></div>
+</main>
+<footer>
+  <button>Say a phrase</button><button>I need a moment</button><button>Type</button><button>Answer by voice</button><button class="stop" disabled>Stop voice</button>
+</footer>
+<script>
+  for (const name of location.hash.slice(1).split(",").filter(Boolean)) {
+    document.documentElement.classList.add(name);
+  }
+</script>
+</body>
+</html>
