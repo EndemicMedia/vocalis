@@ -426,7 +426,11 @@ final class V3TTSFlowHostedTests: XCTestCase {
     }
     XCTAssertTrue(found.isEmpty, "Model artifacts found in app bundle: \(found)")
 
-    let forbiddenTypeTokens = ["Model", "LLM", "Speech", "STT", "CoreML", "AI"]
+    // AI and speech services exist since V4 and V6 but must stay on device: they may only come
+    // from the on-device modules, and no cloud or network service type may be wired at all.
+    let onDeviceModules = ["VocalisAI.", "VocalisSpeech.", "VocalisTestSupport."]
+    let aiTypeTokens = ["Model", "LLM", "Speech", "STT", "CoreML", "AI"]
+    let forbiddenNetworkTokens = ["Cloud", "Remote", "Network", "HTTP", "URLSession", "Server"]
     for environment in [
       TestComposition.makeEnvironment(),
       MainActor.assumeIsolated { LiveComposition.makeEnvironment() },
@@ -434,10 +438,16 @@ final class V3TTSFlowHostedTests: XCTestCase {
       XCTAssertTrue(environment.wiresOnlyAllowedServices)
       for service in environment.services {
         let name = String(reflecting: type(of: service))
-        for token in forbiddenTypeTokens {
+        for token in forbiddenNetworkTokens {
           XCTAssertFalse(
             name.contains(token),
-            "Unexpected AI/model/STT service \(name) in \(environment.runMode)"
+            "Network or cloud service \(name) in \(environment.runMode)"
+          )
+        }
+        if aiTypeTokens.contains(where: { name.contains($0) }) {
+          XCTAssertTrue(
+            onDeviceModules.contains(where: { name.hasPrefix($0) }),
+            "AI/model/STT service \(name) is not from an on-device module in \(environment.runMode)"
           )
         }
       }
