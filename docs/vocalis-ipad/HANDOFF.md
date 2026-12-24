@@ -91,3 +91,20 @@ There is no Mac: CI of record is GitHub Actions (plan D1).
 
 Human gates H1 to H8 are pending: `evidence/human-queue.md`. Owner decisions:
 `16-production-plan.md` section 6.
+
+## Build wave 2 merged (2026-12-24)
+
+This section supersedes older statements above that say the new screens or speech input do not exist.
+
+- The app now uses the new canvas (switcher and Urgent), Talk (Choose mode only), grouped History with
+  export, Settings, first run, on-device `SFSpeechRecognizer` input and an Apple Foundation Models path
+  (iOS 26). None of the SwiftUI, SwiftData, AVFoundation or model code has been compiled or run.
+- First jobs on a Mac: build, fix compile errors, run `scripts/ci/verify.sh` L0 to L5, screenshot every
+  screen in light, dark, portrait, landscape and large text, compare with `mockups/v3/`, then test
+  speech and suggestions on a device.
+- Known red: 10 guardrail fixture issues; 3 AtomicDataStore issues on Linux only.
+- Awaiting owner: the 10 guardrail cases; the median-of-three cold-launch budget; the weaker macOS
+  file-protection check; `VocalisFeatures` depending on `VocalisConversation`.
+- Known gaps: Quick and Live disabled (no faithfulness judge); no Message mode; screen not kept awake
+  while listening; saved voice settings not applied in Talk and Urgent; empty conversation saved if
+  listening never starts.

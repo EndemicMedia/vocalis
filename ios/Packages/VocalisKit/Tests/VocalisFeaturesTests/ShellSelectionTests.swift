@@ -99,9 +99,9 @@ struct ShellSelectionTests {
     #expect(selection.current == .history)
     let oldHistory = oldShell.selectionHistory
     selection.optionalBinding(for: newShell).wrappedValue = .settings
-    selection.select(.personalize, in: newShell)
-    #expect(newShell.selectedDestination == .personalize)
-    #expect(newShell.selectionHistory == [.settings, .personalize])
+    selection.select(.phrases, in: newShell)
+    #expect(newShell.selectedDestination == .phrases)
+    #expect(newShell.selectionHistory == [.settings, .phrases])
     #expect(oldShell.selectionHistory == oldHistory)
     #expect(oldShell.selectedDestination == .phrases)
   }
@@ -114,23 +114,5 @@ struct ShellSelectionTests {
     binding.wrappedValue = .settings
     #expect(second.selectedDestination == .settings)
     #expect(first.selectedDestination == .communicate)
-  }
-}
-
-@Suite("ShellBottomBar")
-struct ShellBottomBarTests {
-  @Test func barNeverTakesMoreThanTheFractionOfTheWindow() {
-    #expect(ShellBottomBar.maxHeightFraction > 0)
-    #expect(ShellBottomBar.maxHeightFraction <= 0.5)
-    #expect(ShellBottomBar.maxHeightFraction == 0.4)
-    #expect(abs(ShellBottomBar.maxHeight(containerHeight: 600) - 240) < 0.001)
-  }
-
-  @Test func shortAndInvalidWindowsGiveSmallNonNegativeHeights() {
-    #expect(ShellBottomBar.maxHeight(containerHeight: 0) == 0)
-    #expect(ShellBottomBar.maxHeight(containerHeight: -10) == 0)
-    #expect(
-      ShellBottomBar.maxHeight(containerHeight: 300)
-        < ShellBottomBar.maxHeight(containerHeight: 600))
   }
 }

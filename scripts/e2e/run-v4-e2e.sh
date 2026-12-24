@@ -191,15 +191,16 @@ BLOCKERS=()
 
 collect_v4_blockers() {
   BLOCKERS=()
+  # The expansion flow lives on the Talk screen (20-ui-specification.md).
   local expansion_mounts
   expansion_mounts="$(
-    grep -R -l -E 'ExpansionView([^A-Za-z]|$)' \
+    grep -R -l -E 'TalkScreen\(' \
       ios/Packages/VocalisKit/Sources ios/Vocalis 2>/dev/null \
-      | grep -v '/Communicate/ExpansionView\.swift' || true
+      | grep -v -E '/Talk/(TalkScreen|TalkPreviews)\.swift' || true
   )"
   if [ -z "$expansion_mounts" ]; then
     BLOCKERS+=(
-      "expansion screen (V4-T08) is not mounted: no app or feature source references ExpansionView outside its own definition"
+      "expansion screen is not mounted: no app or feature source builds TalkScreen outside its own definition"
     )
   fi
 
@@ -245,7 +246,7 @@ write_blocked_report() {
     echo "A0 wiring request (V4-T12 handoff):"
     echo "  1. Merge V4-T08 (candidate UI) and V4-T09 (candidate/history persistence wiring)."
     echo "  2. Add expansionService and candidateSaving to AppEnvironment; build FakeExpansionService from UITestExpansionConfiguration in TestComposition."
-    echo "  3. Mount ExpansionView for .communicate in DestinationRootView over the frozen ExpansionService, CandidateSaving and TTSService."
+    echo "  3. Mount TalkScreen for .communicate in DestinationRootView over the frozen ExpansionService, CandidateSaving and TTSService."
     echo "  4. Keep the V3 TTS fakes wired; the V4 flows speak through them."
     echo "  5. Notify A4 so the E2E-04/04b/04c/04d UI tests can gate."
     echo "Artifacts: log=$LOG_PATH report=$REPORT_PATH"

@@ -14,7 +14,7 @@ import VocalisContracts
 /// | Shared "coming in a future version" line | `placeholder-coming-soon` | |
 ///
 /// `<destination>` is one of `communicate`, `phrases`, `history`,
-/// `personalize`, `settings`.
+/// `settings`.
 public enum ShellAccessibilityID {
   /// Prefix of tab and sidebar item identifiers.
   public static let tabPrefix = "tab-"

@@ -1,0 +1,238 @@
+import SwiftUI
+import VocalisContracts
+import VocalisConversation
+import VocalisDesignSystem
+
+/// What is open over or inside the screen. View state only.
+enum TalkPanel: Equatable {
+  case howYouAnswer
+  case why
+  case phrases
+}
+
+/// The Talk screen (`20` section 6.2): how it is going, what was said, what you
+/// can do now, and the dock.
+///
+/// The caller owns the ``TalkStore`` so a conversation survives a change of
+/// place.
+public struct TalkScreen: View {
+  @Bindable var store: TalkStore
+  let strings: TalkStrings
+  let phrases: [TalkPhrase]
+  private let screenIdentifier: String?
+
+  @State var panel: TalkPanel?
+  @State var showsReadings = true
+  /// Show large for a sentence the session is not itself showing.
+  @State var localLarge: String?
+  @State var editingIndex: Int?
+  @State var editDraft = ""
+  @State var editFailed = false
+  @State var showsRewording = false
+  @FocusState var isFieldFocused: Bool
+
+  @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.vocalisAccessibility) private var accessibility
+  @Environment(\.sentencePasteboard) var pasteboard
+  @Environment(\.openURL) var openURL
+
+  public init(
+    store: TalkStore,
+    phrases: [TalkPhrase]? = nil,
+    strings: TalkStrings = TalkStrings(),
+    screenIdentifier: String? = TalkAccessibilityID.screen
+  ) {
+    self.store = store
+    self.strings = strings
+    self.phrases = phrases ?? strings.defaultPhrases
+    self.screenIdentifier = screenIdentifier
+  }
+
+  public var body: some View {
+    Group {
+      if let large = largeText {
+        largeStage(large)
+      } else {
+        content
+      }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(screenIdentifier ?? "talk-screen")
+    .onAppear {
+      store.activate()
+      store.setAssistiveTechnology(isRunning: accessibility.assistiveTechnologyRunning)
+    }
+    // Settings, first run or History may have changed the choices meanwhile.
+    .task { await store.load() }
+    .onChange(of: accessibility.assistiveTechnologyRunning) { _, running in
+      store.setAssistiveTechnology(isRunning: running)
+    }
+    .onChange(of: store.session.turn) { _, _ in
+      editingIndex = nil
+      showsRewording = false
+    }
+    // Any touch stops a countdown.
+    .simultaneousGesture(
+      TapGesture().onEnded {
+        if case .countdown = store.session.answer { store.send(.touched) }
+      })
+  }
+
+  private var content: some View {
+    GeometryReader { proxy in
+      let isWide = proxy.size.width >= 900 && !typeSize.isAccessibilitySize
+      ScrollView {
+        VStack(alignment: .leading, spacing: VocalisSpacing.m) {
+          if store.settings.needsAnsweringStyleQuestion {
+            answeringStyleQuestion
+          }
+          status(isWide: isWide)
+          if let problem = store.speechProblem { speechProblemCard(problem) }
+          if panel == .howYouAnswer { howYouAnswerPanel }
+          if panel == .why { whyPanel }
+          if isWide && showsSaidZone {
+            HStack(alignment: .top, spacing: VocalisSpacing.m) {
+              saidZone
+              answerZone
+            }
+          } else {
+            if showsSaidZone { saidZone }
+            answerZone
+          }
+        }
+        .vocalisPadding(VocalisSpacing.m)
+      }
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        VStack(spacing: VocalisSpacing.s) {
+          if panel == .phrases { phrasesPanel }
+          dock
+        }
+        .vocalisPadding(VocalisSpacing.s)
+      }
+    }
+  }
+
+  private var showsSaidZone: Bool { store.isConversationRunning }
+
+  // MARK: Status and controls
+
+  private var hearingState: HearingState {
+    HearingState(rawValue: store.hearing.rawValue) ?? .notListening
+  }
+
+  /// Tone and style from the words only, so both are "probably".
+  private var readings: [Reading] {
+    guard let reading = store.reading else { return [] }
+    var result: [Reading] = []
+    if let tone = ReadingValue(rawValue: reading.tone.rawValue) {
+      result.append(Reading(kind: .tone, value: tone, isProbable: true))
+    }
+    if let style = ReadingValue(rawValue: reading.style.rawValue) {
+      result.append(Reading(kind: .style, value: style, isProbable: true))
+    }
+    return result
+  }
+
+  @ViewBuilder
+  private func status(isWide: Bool) -> some View {
+    let frame = ConversationStatus(
+      hearing: hearingState, readings: readings, showsReadings: showsReadings,
+      level: store.level, onWhy: { toggle(.why) })
+    if isWide {
+      HStack(alignment: .top, spacing: VocalisSpacing.m) {
+        frame
+        controls
+      }
+    } else {
+      VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+        frame
+        controls
+      }
+    }
+  }
+
+  /// Beside the status, never inside it. Only while a conversation runs.
+  @ViewBuilder
+  private var controls: some View {
+    if store.isConversationRunning {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: VocalisSpacing.xs) { controlButtons }
+        VStack(alignment: .leading, spacing: VocalisSpacing.xs) { controlButtons }
+      }
+    } else {
+      howYouAnswerButton
+    }
+  }
+
+  @ViewBuilder
+  private var controlButtons: some View {
+    if store.phase == .paused {
+      button(
+        strings("Resume listening", "Voltar a ouvir"), "play.fill",
+        id: TalkAccessibilityID.resume
+      ) { store.send(.resume) }
+    } else {
+      button(
+        strings("Pause listening", "Pausar a escuta"), "pause.fill",
+        id: TalkAccessibilityID.pause
+      ) { store.send(.pause) }
+    }
+    button(
+      showsReadings ? strings("Show less", "Mostrar menos") : strings("Show more", "Mostrar mais"),
+      showsReadings ? "eye.slash" : "eye", id: TalkAccessibilityID.less
+    ) {
+      showsReadings.toggle()
+      if panel == .why { panel = nil }
+    }
+    howYouAnswerButton
+    button(strings("End", "Encerrar"), "xmark", id: TalkAccessibilityID.end) {
+      panel = nil
+      store.send(.askEnd)
+    }
+  }
+
+  private var howYouAnswerButton: some View {
+    button(
+      strings("How you answer", "Como você responde"), "person.wave.2",
+      id: TalkAccessibilityID.options
+    ) { toggle(.howYouAnswer) }
+  }
+
+  func toggle(_ target: TalkPanel) {
+    panel = panel == target ? nil : target
+  }
+
+  /// A named button with its symbol.
+  func button(
+    _ title: String, _ symbol: String, kind: VocalisButton<TalkLabel>.Kind = .plain,
+    size: VocalisButton<TalkLabel>.Size = .regular, id: String,
+    action: @escaping @MainActor () -> Void
+  ) -> some View {
+    VocalisButton(kind, size: size, action: action) {
+      TalkLabel(title: title, symbol: symbol)
+    }
+    .accessibilityIdentifier(id)
+  }
+
+  func text(
+    _ value: String, _ font: VocalisTypography = .body, _ color: VocalisColor = .textPrimary
+  ) -> some View {
+    Text(verbatim: value)
+      .vocalisFont(font)
+      .foregroundStyle(color.color)
+      .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
+/// Symbol and name; the symbol is decorative.
+public struct TalkLabel: View {
+  let title: String
+  let symbol: String
+
+  public var body: some View {
+    HStack(spacing: VocalisSpacing.xs) {
+      Image(systemName: symbol).accessibilityHidden(true)
+      Text(verbatim: title).fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}

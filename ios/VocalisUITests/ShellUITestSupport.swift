@@ -10,13 +10,12 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
   case communicate
   case phrases
   case history
-  case personalize
   case settings
 
   /// Destination shown at launch and reached when returning home.
   static let home: Self = .communicate
 
-  /// Stable identifier of the sidebar row or compact bar button (`tab-<rawValue>`).
+  /// Stable identifier of the place switcher item (`tab-<rawValue>`).
   var tabIdentifier: String {
     "tab-\(rawValue)"
   }
@@ -31,28 +30,20 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
     "placeholder-\(rawValue)-body"
   }
 
-  /// Expected navigation-bar title. The Communicate destination hosts the
-  /// expansion screen, whose title differs from its tab label.
+  /// Expected navigation-bar title, or for Settings the screen's own heading.
   var expectedNavigationTitle: String {
-    switch self {
-    case .communicate:
-      return "Expand your text"
-    default:
-      return expectedTitle
-    }
+    expectedTitle
   }
 
   /// Expected English tab/screen title from `VocalisDesignSystem` `Localizable.strings`.
   var expectedTitle: String {
     switch self {
     case .communicate:
-      return "Communicate"
+      return "Talk"
     case .phrases:
       return "Phrases"
     case .history:
       return "History"
-    case .personalize:
-      return "Personalize"
     case .settings:
       return "Settings"
     }
@@ -60,10 +51,10 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
 
   /// Whether a real V2 screen replaced the V1 placeholder in this destination.
   ///
-  /// Phrases and history were mounted by the V2 integration commit; their
-  /// screens no longer show the placeholder body or the coming-soon copy.
+  /// Every place has its real screen; none shows the placeholder body or the
+  /// coming-soon copy.
   var hostsMountedLocalDataScreen: Bool {
-    self == .communicate || self == .phrases || self == .history
+    true
   }
 
   /// Identifier of the stable content state a mounted screen shows on a
@@ -71,13 +62,13 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
   var mountedContentIdentifier: String {
     switch self {
     case .communicate:
-      return "expansion-input"
+      return "talk-type"
     case .phrases:
       return "phrases-empty"
     case .history:
       return "history-empty"
-    default:
-      return ""
+    case .settings:
+      return "settings-section-conversation"
     }
   }
 
@@ -90,8 +81,6 @@ enum ShellTestDestination: String, CaseIterable, Sendable {
       return "Your saved phrases will be available here in a future version."
     case .history:
       return "Your recent phrases will be available here in a future version."
-    case .personalize:
-      return "Styles and vocabulary will be available here in a future version."
     case .settings:
       return "Settings will be available here in a future version."
     }
@@ -166,7 +155,7 @@ enum ShellUITestSupport {
     element.exists || element.waitForExistence(timeout: timeout)
   }
 
-  /// Asserts that all five top-level `tab-*` identifiers exist with exactly one match each.
+  /// Asserts that all four top-level `tab-*` identifiers exist with exactly one match each.
   ///
   /// Uses `.matching(identifier:)` and asserts `.count == 1` instead of `.firstMatch`
   /// so duplicate accessibility elements fail loudly.
@@ -576,13 +565,26 @@ enum ShellUITestSupport {
     }
 
     let appFrame = app.frame
-    let navBar = app.navigationBars[destination.expectedNavigationTitle]
-    XCTAssertTrue(
-      ensureExists(navBar, timeout: timeout),
-      "Expected navigation bar with title '\(destination.expectedNavigationTitle)' for '\(destination.rawValue)'",
-      file: file,
-      line: line
-    )
+    if destination == .settings {
+      // Settings draws its own large heading instead of a bar title.
+      let heading = app.staticTexts["screen-settings-title"]
+      XCTAssertTrue(
+        ensureExists(heading, timeout: timeout),
+        "Expected the Settings heading",
+        file: file,
+        line: line
+      )
+      XCTAssertEqual(
+        heading.label, destination.expectedNavigationTitle, file: file, line: line)
+    } else {
+      let navBar = app.navigationBars[destination.expectedNavigationTitle]
+      XCTAssertTrue(
+        ensureExists(navBar, timeout: timeout),
+        "Expected navigation bar with title '\(destination.expectedNavigationTitle)' for '\(destination.rawValue)'",
+        file: file,
+        line: line
+      )
+    }
 
     if destination.hostsMountedLocalDataScreen {
       let content = app.descendants(matching: .any).matching(
@@ -737,6 +739,28 @@ enum ShellUITestSupport {
       return
     }
 
+    // Large text in a tall window shows the places two by two, read row by row.
+    let isGrid =
+      abs(frames[0].1.midY - frames[1].1.midY) < 1
+      && frames[2].1.midY - frames[0].1.midY > 1
+    if isGrid {
+      let rows = [(frames[0], frames[1]), (frames[2], frames[3])]
+      for (leading, trailing) in rows {
+        XCTAssertEqual(
+          leading.1.midY, trailing.1.midY, accuracy: 1,
+          "Expected '\(leading.0.tabIdentifier)' and '\(trailing.0.tabIdentifier)' in one row",
+          file: file, line: line)
+        XCTAssertLessThanOrEqual(
+          leading.1.maxX - trailing.1.minX, 2,
+          "Expected '\(leading.0.tabIdentifier)' before '\(trailing.0.tabIdentifier)'",
+          file: file, line: line)
+      }
+      XCTAssertLessThanOrEqual(
+        max(frames[0].1.maxY, frames[1].1.maxY) - min(frames[2].1.minY, frames[3].1.minY), 2,
+        "Expected the second row below the first", file: file, line: line)
+      return
+    }
+
     let firstFrame = frames[0].1
     let lastFrame = frames[frames.count - 1].1
     let isVerticalList = (lastFrame.midY - firstFrame.midY) > (lastFrame.midX - firstFrame.midX)
@@ -748,7 +772,7 @@ enum ShellUITestSupport {
         XCTAssertLessThan(
           previousFrame.midY,
           currentFrame.midY,
-          "Expected '\(previousDest.tabIdentifier)' above '\(currentDest.tabIdentifier)' in sidebar display order "
+          "Expected '\(previousDest.tabIdentifier)' above '\(currentDest.tabIdentifier)' in column display order "
             + "(\(previousFrame) vs \(currentFrame))",
           file: file,
           line: line

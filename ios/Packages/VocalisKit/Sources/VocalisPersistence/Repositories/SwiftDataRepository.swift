@@ -50,6 +50,9 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   /// Deletions this instance can still undo, by token ID.
   var pendingDeletions: [UUID: PhraseDeletion] = [:]
 
+  /// Preferences of an in-memory store, which has no directory for a file.
+  var memoryPreferences = StoredPreferences()
+
   /// Opens the repository over `container`.
   ///
   /// - Parameters:

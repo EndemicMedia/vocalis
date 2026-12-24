@@ -17,6 +17,28 @@ public struct SentenceAction: Identifiable {
   }
 }
 
+/// Identifiers of a card that keeps the names an earlier screen pinned.
+public struct SentenceCardIdentifiers: Sendable {
+  public var container: String
+  public var source: String?
+  public var text: String
+  public var speak: String
+  public var copy: String
+  public var more: String
+
+  public init(
+    container: String, source: String? = nil, text: String, speak: String, copy: String,
+    more: String
+  ) {
+    self.container = container
+    self.source = source
+    self.text = text
+    self.speak = speak
+    self.copy = copy
+    self.more = more
+  }
+}
+
 /// A sentence with Speak (or Show large), Copy and More (section 6.2.7).
 ///
 /// Speak is enabled as soon as the card exists; a note may arrive later. Copy
@@ -28,6 +50,7 @@ public struct SentenceCard: View {
   private let onSpeak: @MainActor () -> Void
   private let onCopy: @MainActor () -> Void
   private let more: [SentenceAction]
+  private let identifiers: SentenceCardIdentifiers?
 
   /// - Parameter onSpeak: Speaks, or opens Show large when `primary` says so.
   public init(
@@ -35,6 +58,7 @@ public struct SentenceCard: View {
     primary: SentencePrimary = .speak,
     strings: CanvasStrings = CanvasStrings(),
     more: [SentenceAction] = [],
+    identifiers: SentenceCardIdentifiers? = nil,
     onSpeak: @escaping @MainActor () -> Void,
     onCopy: @escaping @MainActor () -> Void
   ) {
@@ -42,6 +66,7 @@ public struct SentenceCard: View {
     self.primary = primary
     self.strings = strings
     self.more = more
+    self.identifiers = identifiers
     self.onSpeak = onSpeak
     self.onCopy = onCopy
   }
@@ -67,7 +92,7 @@ public struct SentenceCard: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityAddTraits(model.isPicked ? .isSelected : [])
-    .accessibilityIdentifier(CanvasAccessibilityID.sentence(model.id))
+    .accessibilityIdentifier(identifiers?.container ?? CanvasAccessibilityID.sentence(model.id))
     .onChange(of: model.isCopied) { _, copied in
       if copied {
         AccessibilityNotification.Announcement(strings.string(CanvasStringKey.copied)).post()
@@ -75,27 +100,48 @@ public struct SentenceCard: View {
     }
   }
 
+  /// With pinned identifiers the source and the sentence stay two elements, so
+  /// each can be found by its own name.
+  @ViewBuilder
   private var words: some View {
-    VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .firstTextBaseline) {
-          sourceText
-          Spacer(minLength: VocalisSpacing.m)
-          noteText
-        }
-        VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
-          sourceText
-          noteText
-        }
+    if let identifiers {
+      VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
+        header
+          .accessibilityElement(children: .combine)
+          .accessibilityIdentifier(identifiers.source ?? "\(identifiers.container)-source")
+        sentenceText
+          .accessibilityIdentifier(identifiers.text)
       }
-      Text(model.text)
-        .vocalisFont(.communication)
-        .foregroundStyle(VocalisColor.textPrimary.color)
-        .fixedSize(horizontal: false, vertical: true)
+    } else {
+      VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
+        header
+        sentenceText
+      }
+      .accessibilityElement(children: .combine)
+      .accessibilityAction { onSpeak() }
+      .accessibilityAction(named: Text(strings.string(CanvasStringKey.copy))) { onCopy() }
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityAction { onSpeak() }
-    .accessibilityAction(named: Text(strings.string(CanvasStringKey.copy))) { onCopy() }
+  }
+
+  private var header: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .firstTextBaseline) {
+        sourceText
+        Spacer(minLength: VocalisSpacing.m)
+        noteText
+      }
+      VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
+        sourceText
+        noteText
+      }
+    }
+  }
+
+  private var sentenceText: some View {
+    Text(model.text)
+      .vocalisFont(.communication)
+      .foregroundStyle(VocalisColor.textPrimary.color)
+      .fixedSize(horizontal: false, vertical: true)
   }
 
   private var sourceText: some View {
@@ -126,7 +172,8 @@ public struct SentenceCard: View {
         ? [strings.speakInputLabel(isOwn: isOwn), strings.string(CanvasStringKey.speak)]
         : [strings.string(CanvasStringKey.showLarge)]
     )
-    .accessibilityIdentifier(CanvasAccessibilityID.sentenceSpeak(model.id))
+    .accessibilityIdentifier(
+      identifiers?.speak ?? CanvasAccessibilityID.sentenceSpeak(model.id))
 
     VocalisButton(.plain, action: onCopy) {
       label(
@@ -136,7 +183,8 @@ public struct SentenceCard: View {
     .accessibilityInputLabels([
       strings.copyInputLabel(isOwn: isOwn), strings.string(CanvasStringKey.copy),
     ])
-    .accessibilityIdentifier(CanvasAccessibilityID.sentenceCopy(model.id))
+    .accessibilityIdentifier(
+      identifiers?.copy ?? CanvasAccessibilityID.sentenceCopy(model.id))
 
     if !more.isEmpty {
       Menu {
@@ -144,6 +192,7 @@ public struct SentenceCard: View {
           Button(action: item.action) {
             Label(item.title, systemImage: item.symbolName)
           }
+          .accessibilityIdentifier(item.id)
         }
       } label: {
         label(strings.string(CanvasStringKey.more), "ellipsis")
@@ -156,7 +205,8 @@ public struct SentenceCard: View {
       .accessibilityInputLabels([
         strings.moreInputLabel(isOwn: isOwn), strings.string(CanvasStringKey.more),
       ])
-      .accessibilityIdentifier(CanvasAccessibilityID.sentenceMore(model.id))
+      .accessibilityIdentifier(
+        identifiers?.more ?? CanvasAccessibilityID.sentenceMore(model.id))
     }
   }
 

@@ -359,6 +359,7 @@ enum V3UITestSupport {
     file: StaticString = #filePath,
     line: UInt = #line
   ) {
+    LocalDataUITest.openSinglePhrases(in: app)
     let rows = app.descendants(matching: .any).matching(
       NSPredicate(format: "identifier MATCHES %@", "history-row-[0-9A-Fa-f-]{36}")
     )

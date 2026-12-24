@@ -1,0 +1,72 @@
+import Observation
+import VocalisContracts
+import VocalisConversation
+import VocalisFeatures
+
+/// What lives as long as the app, above the places and windows: the Talk
+/// store, first run, and the one speech output.
+///
+/// One per process, because the speech input has a single event consumer and a
+/// conversation must survive a change of place.
+@MainActor
+@Observable
+final class AppSession {
+  let environment: AppEnvironment
+  /// Speech output for every place. With a speech input it holds the
+  /// microphone while it plays, so the app never hears itself.
+  let ttsService: (any TTSService)?
+  /// `nil` in an environment without the services Talk needs.
+  let talkStore: TalkStore?
+  /// `nil` without a settings repository.
+  let firstRun: FirstRunViewModel?
+
+  init(environment: AppEnvironment) {
+    self.environment = environment
+
+    let tts: (any TTSService)?
+    if let base = environment.ttsService, let input = environment.speechInput {
+      tts = HalfDuplexTTSService(base: base, input: input)
+    } else {
+      tts = environment.ttsService
+    }
+    ttsService = tts
+
+    var store: TalkStore?
+    if let expansion = environment.expansionService, let tts {
+      let settings = environment.settingsRepository
+      let rephraser = ExpansionTalkRephraser(
+        service: expansion, style: { await Self.style(from: settings) })
+      store = TalkStore(
+        language: UrgentBoardViewModel.language(),
+        // Quick and Live need the faithfulness checks, which do not exist yet.
+        availableModes: [.choose],
+        dependencies: TalkDependencies(
+          rephraser: rephraser,
+          tts: tts,
+          speechInput: environment.speechInput,
+          reader: environment.conversationReader,
+          summarizer: environment.conversationReader,
+          saving: environment.candidateSaving,
+          conversations: environment.conversationRepository,
+          settings: settings))
+    }
+    talkStore = store
+
+    let talk = store
+    firstRun = environment.settingsRepository.map { repository in
+      FirstRunViewModel(
+        settingsRepository: repository,
+        onAnswer: { talk?.send(.settingsChanged($0)) })
+    }
+  }
+
+  /// The user's own style and instructions, for new wordings.
+  private nonisolated static func style(from repository: (any SettingsRepository)?) async
+    -> ExpansionStyle?
+  {
+    guard let basics = try? await repository?.personalizationBasics() else { return nil }
+    let instructions = basics.instructions.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard basics.style != nil || !instructions.isEmpty else { return nil }
+    return ExpansionStyle(name: basics.style?.rawValue ?? "custom", summary: instructions)
+  }
+}

@@ -57,6 +57,7 @@ targets:
           - VocalisExportImport
           - VocalisAI
           - VocalisSpeech
+          - VocalisConversation
           - VocalisTTS
           - VocalisTestSupport
     settings:

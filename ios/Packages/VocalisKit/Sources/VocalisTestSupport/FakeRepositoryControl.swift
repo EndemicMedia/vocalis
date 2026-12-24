@@ -45,6 +45,9 @@ public enum FakeRepositoryOperation: String, Sendable, Hashable, CaseIterable {
 
   /// `SettingsRepository/setProfileBasics(_:)`
   case settingsSetProfile
+  case settingsSetConversation
+  case settingsSetPersonalization
+  case settingsSetFirstRun
 }
 
 /// Scriptable delay and error injection shared by the repository fakes

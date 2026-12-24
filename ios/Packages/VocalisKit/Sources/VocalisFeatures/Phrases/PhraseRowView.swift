@@ -5,7 +5,7 @@ import VocalisDesignSystem
 /// One phrase in the list: verbatim text, tags, and speak, favorite, edit
 /// and delete actions (V2-T08, speak since V3-T05).
 ///
-/// Actions are plain buttons with icon and visible text labels, at least
+/// Actions are design-system buttons with icon and visible text labels, at least
 /// 44 pt tall, in logical order after the text: VoiceOver reads the phrase
 /// first, then reaches speak, favorite, edit and delete. The phrase summary
 /// itself is the speak button when the host wires the speak pipeline, so a
@@ -16,10 +16,12 @@ public struct PhraseRowView: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   private let content: PhraseRowContent
-  private let onToggleFavorite: () -> Void
-  private let onEdit: () -> Void
-  private let onDelete: () -> Void
-  private let onSpeak: (() -> Void)?
+  private let canvasStrings = CanvasStrings()
+  private let onToggleFavorite: @MainActor () -> Void
+  private let onEdit: @MainActor () -> Void
+  private let onDelete: @MainActor () -> Void
+  private let onSpeak: (@MainActor () -> Void)?
+  private let onShowLarge: (@MainActor () -> Void)?
 
   /// Creates the row.
   ///
@@ -31,34 +33,39 @@ public struct PhraseRowView: View {
   ///   - onDelete: Called when the delete action is activated.
   ///   - onSpeak: Called when the phrase summary is tapped, or `nil` to keep
   ///     the summary as plain text (V3-T05).
+  ///   - onShowLarge: Opens Show large, or `nil` to leave the action out.
   public init(
     phrase: PhraseItem,
     strings: PhrasesStrings = PhrasesStrings(),
-    onToggleFavorite: @escaping () -> Void,
-    onEdit: @escaping () -> Void,
-    onDelete: @escaping () -> Void,
-    onSpeak: (() -> Void)? = nil
+    onToggleFavorite: @escaping @MainActor () -> Void,
+    onEdit: @escaping @MainActor () -> Void,
+    onDelete: @escaping @MainActor () -> Void,
+    onSpeak: (@MainActor () -> Void)? = nil,
+    onShowLarge: (@MainActor () -> Void)? = nil
   ) {
     self.content = PhraseRowContent(phrase: phrase, strings: strings)
     self.onToggleFavorite = onToggleFavorite
     self.onEdit = onEdit
     self.onDelete = onDelete
     self.onSpeak = onSpeak
+    self.onShowLarge = onShowLarge
   }
 
   /// Creates the row from prebuilt content.
   public init(
     content: PhraseRowContent,
-    onToggleFavorite: @escaping () -> Void,
-    onEdit: @escaping () -> Void,
-    onDelete: @escaping () -> Void,
-    onSpeak: (() -> Void)? = nil
+    onToggleFavorite: @escaping @MainActor () -> Void,
+    onEdit: @escaping @MainActor () -> Void,
+    onDelete: @escaping @MainActor () -> Void,
+    onSpeak: (@MainActor () -> Void)? = nil,
+    onShowLarge: (@MainActor () -> Void)? = nil
   ) {
     self.content = content
     self.onToggleFavorite = onToggleFavorite
     self.onEdit = onEdit
     self.onDelete = onDelete
     self.onSpeak = onSpeak
+    self.onShowLarge = onShowLarge
   }
 
   public var body: some View {
@@ -72,6 +79,7 @@ public struct PhraseRowView: View {
       } else {
         ViewThatFits(in: .horizontal) {
           HStack(spacing: VocalisSpacing.s) {
+            showLargeButton
             copyButton
             favoriteButton
             editButton
@@ -81,13 +89,14 @@ public struct PhraseRowView: View {
         }
       }
     }
-    .vocalisPadding(VocalisSpacing.s)
+    .vocalisPadding(VocalisSpacing.m)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(content.rowIdentifier)
   }
 
   private var stackedActions: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      showLargeButton
       copyButton
       favoriteButton
       editButton
@@ -97,8 +106,32 @@ public struct PhraseRowView: View {
 
   private var copyButton: some View {
     CopySentenceButton(text: content.text, identifier: content.rowIdentifier + "-copy")
-      .buttonStyle(.plain)
+      .buttonStyle(.bordered)
+      .buttonBorderShape(.capsule)
+      .tint(VocalisColor.secondary.color)
       .vocalisForeground(.textPrimary)
+  }
+
+  @ViewBuilder
+  private var showLargeButton: some View {
+    if let onShowLarge {
+      VocalisButton(.plain, size: .small, action: onShowLarge) {
+        actionLabel(
+          canvasStrings.string(CanvasStringKey.showLarge),
+          systemImage: "arrow.up.left.and.arrow.down.right")
+      }
+      .accessibilityIdentifier(content.rowIdentifier + "-showlarge")
+    }
+  }
+
+  private func actionLabel(_ title: String, systemImage: String) -> some View {
+    Label {
+      Text(verbatim: title)
+        .fixedSize(horizontal: false, vertical: true)
+    } icon: {
+      Image(systemName: systemImage)
+        .accessibilityHidden(true)
+    }
   }
 
   // MARK: Summary
@@ -109,7 +142,14 @@ public struct PhraseRowView: View {
   private var phraseSummary: some View {
     if let onSpeak {
       Button(action: onSpeak) {
-        summaryText
+        HStack(alignment: .top, spacing: VocalisSpacing.s) {
+          summaryText
+          Image(systemName: "speaker.wave.2")
+            .vocalisFont(.communication)
+            .vocalisForeground(.primary)
+            .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
       .vocalisTouchTarget()
@@ -177,22 +217,11 @@ public struct PhraseRowView: View {
     systemImage: String,
     identifier: String,
     isSelected: Bool,
-    action: @escaping () -> Void
+    action: @escaping @MainActor () -> Void
   ) -> some View {
-    Button(action: action) {
-      Label {
-        Text(verbatim: label)
-          .vocalisFont(.bodyEmphasized)
-          .fixedSize(horizontal: false, vertical: true)
-      } icon: {
-        Image(systemName: systemImage)
-          .accessibilityHidden(true)
-      }
-      .vocalisTouchTarget()
-      .vocalisPadding(VocalisSpacing.xs)
+    VocalisButton(.plain, size: .small, action: action) {
+      actionLabel(label, systemImage: systemImage)
     }
-    .buttonStyle(.plain)
-    .vocalisForeground(.textPrimary)
     .accessibilityLabel(Text(verbatim: label))
     .accessibilityHint(Text(verbatim: hint))
     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)

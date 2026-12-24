@@ -28,7 +28,7 @@ struct ShellAccessibilityIdentifierTests {
 
   @Test func allIdentifiersAreUniqueAndComplete() {
     let all = ShellAccessibilityIdentifiers.all
-    #expect(all.count == 16)
+    #expect(all.count == 14)
     #expect(Set(all).count == all.count)
     for destination in AppDestination.allCases {
       #expect(all.contains(ShellAccessibilityIdentifiers.tab(destination)))

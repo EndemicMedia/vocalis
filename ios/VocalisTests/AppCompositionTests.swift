@@ -71,16 +71,19 @@ final class AppCompositionTests: XCTestCase {
         "VocalisTTS.SystemTTSService",
         "VocalisTTS.SystemVoiceCatalog",
         "VocalisPersistence.HistoryRecorder",
-        "Vocalis.PlaceholderExpansionService",
+        "VocalisAI.OnDeviceExpansionService",
         "VocalisPersistence.SwiftDataRepository",
+        "VocalisPersistence.SeedUrgentPhraseProvider",
         "VocalisPersistence.SwiftDataRepository",
+        "VocalisSpeech.SpeechInputController",
+        "VocalisAI.OnDeviceConversationReader",
       ])
     XCTAssertTrue(environment.phraseRepository is SwiftDataRepository)
     XCTAssertTrue(environment.historyRepository is SwiftDataRepository)
     XCTAssertTrue(environment.settingsRepository is SwiftDataRepository)
     XCTAssertEqual(
       environment.services.map(\.origin),
-      [.fake, .live, .live, .live, .live, .live, .live, .fake, .live, .live])
+      [.fake, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live])
   }
 
   func testLiveRepositoriesReadTheSharedStore() async throws {
@@ -161,6 +164,8 @@ final class AppCompositionTests: XCTestCase {
         "VocalisTestSupport.FakeUrgentPhraseProvider",
         "VocalisTestSupport.FakeOnboardingStateStore",
         "VocalisTestSupport.FakeHistoryRepository",
+        "VocalisTestSupport.FakeSpeechInput",
+        "VocalisTestSupport.FakeConversationReader",
       ])
     XCTAssertTrue(environment.phraseRepository is VocalisTestSupport.FakePhraseRepository)
     XCTAssertTrue(environment.historyRepository is VocalisTestSupport.FakeHistoryRepository)

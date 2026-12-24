@@ -56,7 +56,6 @@ public struct ShellNavigationItem: Equatable, Identifiable, Sendable {
     case .communicate: "text.bubble"
     case .phrases: "text.quote"
     case .history: "clock.arrow.circlepath"
-    case .personalize: "slider.horizontal.3"
     case .settings: "gearshape"
     }
   }

@@ -100,6 +100,8 @@ public enum SessionEvent: Hashable, Sendable {
   case awayTooLong
   // Other people
   case partnerLine(String, isQuestion: Bool)
+  /// The reading found that an earlier line, not marked then, asked something.
+  case partnerAsked(String)
   case notForMe
   case summaryReady(String?, generation: Int)
   // The user's turn
@@ -111,11 +113,16 @@ public enum SessionEvent: Hashable, Sendable {
   case transcript(turn: TurnID, text: String, recognition: RecognitionTrust)
   case showOtherWays(String)
   case speakAsTyped(String)
+  /// The user tapped Speak on a sentence: aloud, whatever the answering style.
+  case speakAloud(String)
   case wordings(turn: TurnID, rewrites: [String], ruleIssues: Set<RewriteRuleIssue>)
   case verdict(turn: TurnID, FaithfulnessVerdict)
   case countdownElapsed(turn: TurnID)
   /// Any touch, key or switch press that is not one of the other events.
   case touched
+  /// An app wording now reads differently on screen (edited or reworded), so
+  /// Speak and Show large must use what is shown.
+  case replaceWording(rewrite: Int, text: String)
   case speak(rewrite: Int?)
   case showLarge(rewrite: Int?)
   case closeLarge
@@ -245,7 +252,9 @@ public struct ConversationSession: Hashable, Sendable {
       mode = allowedMode(settings)
       partner.begin(conversationID: id)
     case .pause:
-      guard phase == .listening else { break }
+      // The end question keeps listening, so it can be paused too.
+      guard phase == .listening || (phase == .askingEnd && phaseBeforeEndAsk == .listening)
+      else { break }
       pauseListening(&effects)
       // A pause is a chance to catch the summary up before anything is cleared.
       refreshSummary(&effects)
@@ -306,6 +315,11 @@ public struct ConversationSession: Hashable, Sendable {
         nextQuestionID += 1
         questions.append(AskedQuestion(id: nextQuestionID, text: text))
       }
+    case .partnerAsked(let text):
+      guard phase == .listening, answer == .idle, !questions.contains(where: { $0.text == text })
+      else { break }
+      nextQuestionID += 1
+      questions = [AskedQuestion(id: nextQuestionID, text: text)]
     case .notForMe:
       if !isVocalisSpeaking { questions = [] }
     case .summaryReady(let text, let generation):
@@ -358,6 +372,10 @@ public struct ConversationSession: Hashable, Sendable {
       guard !text.allSatisfy(\.isWhitespace) else { break }
       abandonTurn(&effects)
       deliver(text, &effects)
+    case .speakAloud(let text):
+      guard !text.allSatisfy(\.isWhitespace) else { break }
+      abandonTurn(&effects)
+      deliver(text, &effects, forceAloud: true)
     case .wordings(let id, let rewrites, let ruleIssues):
       guard id == turn, answer == .composing, var wordings = pendingWordings else { break }
       wordings.rewrites = rewrites
@@ -385,6 +403,17 @@ public struct ConversationSession: Hashable, Sendable {
     case .touched:
       break
 
+    case .replaceWording(let index, let text):
+      guard !text.allSatisfy(\.isWhitespace) else { break }
+      switch answer {
+      case .choosing(var wordings) where wordings.rewrites.indices.contains(index):
+        wordings.rewrites[index] = text
+        answer = .choosing(wordings)
+      case .showingLarge(let shown, var wordings?) where wordings.rewrites.indices.contains(index):
+        wordings.rewrites[index] = text
+        answer = .showingLarge(shown, wordings)
+      default: break
+      }
     case .speak(let index):
       guard let text = chosenText(index) else { break }
       deliver(text, &effects, forceAloud: true)
@@ -457,7 +486,8 @@ public struct ConversationSession: Hashable, Sendable {
 
   private static func isUserAction(_ event: SessionEvent) -> Bool {
     switch event {
-    case .partnerLine, .summaryReady, .userSpeechStarted, .turnClosed, .transcript, .wordings,
+    case .partnerLine, .partnerAsked, .summaryReady, .userSpeechStarted, .turnClosed, .transcript,
+      .wordings,
       .verdict, .countdownElapsed, .speechFinished, .assistiveTechnology:
       false
     default: true

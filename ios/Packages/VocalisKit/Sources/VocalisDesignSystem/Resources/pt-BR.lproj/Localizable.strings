@@ -2,24 +2,21 @@
    As chaves devem ser idênticas às do arquivo en.lproj. */
 
 /* Títulos das abas e da barra lateral */
-"shell.tab.communicate" = "Comunicar";
+"shell.tab.communicate" = "Conversa";
 "shell.tab.phrases" = "Frases";
 "shell.tab.history" = "Histórico";
-"shell.tab.personalize" = "Personalizar";
 "shell.tab.settings" = "Ajustes";
 
 /* Dicas de acessibilidade das abas e da barra lateral */
 "shell.tab.communicate.hint" = "Mostra a tela em que você escreve ou fala o que quer comunicar.";
 "shell.tab.phrases.hint" = "Mostra suas frases salvas e favoritas.";
 "shell.tab.history.hint" = "Mostra o que você disse recentemente.";
-"shell.tab.personalize.hint" = "Mostra seus estilos e seu vocabulário.";
 "shell.tab.settings.hint" = "Mostra os ajustes do app.";
 
 /* Títulos das telas */
-"shell.screen.communicate.title" = "Comunicar";
+"shell.screen.communicate.title" = "Conversa";
 "shell.screen.phrases.title" = "Frases";
 "shell.screen.history.title" = "Histórico";
-"shell.screen.personalize.title" = "Personalizar";
 "shell.screen.settings.title" = "Ajustes";
 
 /* Texto das telas provisórias */
@@ -27,7 +24,6 @@
 "shell.screen.communicate.placeholder" = "Escrever e falar estará disponível aqui em uma versão futura.";
 "shell.screen.phrases.placeholder" = "Suas frases salvas estarão disponíveis aqui em uma versão futura.";
 "shell.screen.history.placeholder" = "Suas frases recentes estarão disponíveis aqui em uma versão futura.";
-"shell.screen.personalize.placeholder" = "Estilos e vocabulário estarão disponíveis aqui em uma versão futura.";
 "shell.screen.settings.placeholder" = "Os ajustes estarão disponíveis aqui em uma versão futura.";
 
 /* Contêiner de navegação */
@@ -154,6 +150,45 @@
 "history.error.notFound" = "Esta entrada não está mais disponível.";
 "history.error.unavailable" = "Esta ação não está mais disponível.";
 "history.error.storage" = "Não foi possível acessar seu histórico. Tente novamente.";
+
+/* Grouped history and export */
+"history.group.conversation" = "Conversa";
+"history.group.conversationWith" = "Conversa com %@";
+"history.group.singlePhrases" = "Frases soltas";
+"history.day.today" = "Hoje";
+"history.day.yesterday" = "Ontem";
+"history.meta.minutes.one" = "%d minuto";
+"history.meta.minutes.many" = "%d minutos";
+"history.meta.said.one" = "você disse %d coisa";
+"history.meta.said.many" = "você disse %d coisas";
+"history.detail.choose" = "Escolha uma conversa.";
+"history.detail.back" = "Voltar";
+"history.detail.deleteConversation" = "Apagar conversa";
+"history.detail.deleteGroup" = "Apagar estas frases";
+"history.summary.title" = "Resumo feito pelo Vocalis neste iPad. Pode conter erros.";
+"history.summary.delete" = "Apagar resumo";
+"history.summary.topic" = "Sobre o que foi";
+"history.summary.agreed" = "O que foi combinado";
+"history.summary.promised" = "O que você disse que faria";
+"history.summary.open" = "Ainda em aberto";
+"history.detail.said" = "O que você disse. As palavras das outras pessoas não são guardadas.";
+"history.row.ownWords" = "Minhas palavras: %@";
+"history.undo.deleted" = "Apagado.";
+"history.undo.action" = "Desfazer";
+"history.export.action" = "Exportar";
+"history.export.title" = "Exportar esta conversa";
+"history.export.fileType" = "Tipo de arquivo";
+"history.export.pdf" = "Documento PDF";
+"history.export.markdown" = "Texto simples (Markdown)";
+"history.export.spoken" = "O que foi falado: sempre incluído";
+"history.export.ownWords" = "Minhas próprias palavras";
+"history.export.times" = "Horários";
+"history.export.summary" = "Resumo";
+"history.export.preview" = "Prévia do arquivo";
+"history.export.share" = "Compartilhar ou salvar…";
+"history.export.shareNote" = "Nada sai deste iPad até você escolher para onde enviar.";
+"history.export.failed" = "Não consegui criar o arquivo.";
+"history.export.retry" = "Tentar de novo";
 
 /* Cartão de saída (V3-T04) */
 "output.title" = "Saída";
@@ -347,3 +382,4 @@
 "canvas.sentence.input.copy.other" = "Copiar a outra";
 "canvas.sentence.input.more.mine" = "Mais para minhas palavras";
 "canvas.sentence.input.more.other" = "Mais para a outra";
+"canvas.menu.go" = "Ir";
