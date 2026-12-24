@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocalis v4 alternative directions</title>
+<style>
+  /* One file, three directions: open with #stage, #mirror or #tiles. */
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1210px; height: 834px; overflow: hidden; font: 18px/1.35 -apple-system, system-ui, sans-serif; }
+  button { font-family: inherit; font-size: 18px; font-weight: 600; min-height: 60px; padding: 0 24px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  main { display: none; height: 834px; }
+  main:target { display: grid; }
+
+  /* Stage: one thing at a time, huge. */
+  #stage { background: #05070f; color: #f4f6ff; grid-template-rows: auto 1fr auto; padding: 32px 64px; }
+  #stage header, #stage footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #stage header { color: #9fe8dc; }
+  #stage .focus { align-self: center; }
+  #stage .them { font-size: 26px; color: #9fe8dc; margin-bottom: 40px; }
+  #stage .say { font-size: 72px; line-height: 1.12; font-weight: 700; letter-spacing: -.02em; max-width: 1000px; }
+  #stage .how { margin-top: 24px; color: #b9c0dd; }
+  #stage button { background: #171c30; color: inherit; border: 0; border-radius: 999px; }
+  #stage .go { background: #b7b0ff; color: #0a0c18; font-size: 30px; min-height: 96px; padding: 0 72px; }
+  #stage .urgent { color: #ff9a92; border: 2px solid; background: none; }
+
+  /* Mirror: the iPad lies between two people; the top half faces the other one. */
+  #mirror { grid-template-rows: 360px 1fr; }
+  #mirror .theirs { transform: rotate(180deg); background: #06423e; color: #f2fffc; padding: 36px 56px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  #mirror .theirs p { font-size: 46px; line-height: 1.2; font-weight: 700; }
+  #mirror .yours { background: #f4f2ff; color: #16133a; padding: 24px 40px; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; }
+  #mirror .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  #mirror .card { border-radius: 28px; padding: 24px; background: #fff; border: 2px solid #c9c4f5; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; font-size: 28px; }
+  #mirror .card small { font-size: 16px; color: #4b4870; }
+  #mirror .card.best { border: 3px solid #3f37c9; }
+  #mirror button { border-radius: 999px; border: 1.5px solid #6d69a0; background: #fff; color: #16133a; }
+  #mirror .card.best button, #mirror button.go { background: #3f37c9; color: #fff; border-color: #3f37c9; }
+  #mirror nav { display: flex; gap: 10px; }
+  #mirror nav button { flex: 1; }
+  #mirror .urgent { color: #a8201a; border: 2px solid; }
+
+  /* Tiles: every action is a big key that never moves, like a communication board. */
+  #tiles { background: #f7f7f2; color: #111; grid-template-columns: repeat(6, 1fr); grid-template-rows: 150px 190px 190px 1fr 1fr; gap: 12px; padding: 16px; }
+  #tiles > div { border: 3px solid #111; border-radius: 14px; padding: 16px 20px; }
+  #tiles .heard { grid-column: 1 / 6; background: #c9f2ea; font-size: 34px; font-weight: 700; }
+  #tiles .heard small, #tiles .mood small, #tiles .opt small { display: block; font-size: 16px; font-weight: 600; }
+  #tiles .mood { background: #fff; font-size: 26px; font-weight: 700; }
+  #tiles button { border: 3px solid #111; border-radius: 14px; background: #fff; color: #111; font-size: 26px; box-shadow: 0 6px 0 #111; margin-bottom: 6px; }
+  #tiles .opt { grid-column: span 3; grid-row: span 2; background: #e4e0ff; display: flex; flex-direction: column; justify-content: space-between; font-size: 38px; line-height: 1.2; font-weight: 700; }
+  #tiles .opt button { width: 100%; min-height: 88px; }
+  #tiles .opt button.go { background: #3f37c9; color: #fff; }
+  #tiles .yes { background: #d5f0c8; } #tiles .no { background: #ffd9d3; }
+  #tiles .urgent { background: #a8201a; color: #fff; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <header><span>Listening. No audio is kept. Tone: neutral, may be wrong.</span><button>Pause</button></header>
+  <div class="focus">
+    <p class="them">They asked: “Can you come on Friday at ten instead?”</p>
+    <p class="say">Friday does not work for me. I did say that before.</p>
+    <p class="how">By Vocalis. Sounds clear and polite.</p>
+  </div>
+  <footer>
+    <button class="urgent">Urgent</button><button>Your own words</button>
+    <button class="go">Speak</button>
+    <button>Other way</button><button>Menu</button>
+  </footer>
+</main>
+
+<main id="mirror">
+  <section class="theirs" aria-label="Facing the other person">
+    <span>This side is for you, the person opposite. I use this iPad to speak.</span>
+    <p>Give me a moment. I am choosing my words.</p>
+  </section>
+  <section class="yours">
+    <span><b>They asked:</b> “Can you come on Friday at ten instead?”</span>
+    <div class="pair">
+      <article class="card"><small>Your words. May sound sharp to them.</small>No. Not Friday. I told you.<button>Speak</button></article>
+      <article class="card best"><small>By Vocalis. Sounds clear and polite.</small>Friday does not work for me. I did say that before.<button>Speak this</button></article>
+    </div>
+    <nav><button>Talk</button><button>Phrases</button><button>Type</button><button>Turn off mirror</button><button class="urgent">Urgent</button></nav>
+  </section>
+</main>
+
+<main id="tiles">
+  <div class="heard"><small>They asked you</small>“Can you come on Friday at ten instead?”</div>
+  <div class="mood"><small>Tone, may be wrong</small>Neutral</div>
+  <div class="opt" style="grid-column: 1 / 4"><span><small>Your words. May sound sharp.</small>No. Not Friday. I told you.</span><button>Speak</button></div>
+  <div class="opt" style="grid-column: 4 / 7"><span><small>By Vocalis. Clear and polite.</small>Friday does not work for me. I did say that before.</span><button class="go">Speak this</button></div>
+  <button class="yes">Yes</button><button class="no">No</button><button>Wait</button><button>Say again?</button><button>Type</button><button>Voice</button>
+  <button style="grid-column: span 1">Phrases</button><button>History</button><button>Settings</button><button style="grid-column: span 2">Stop voice</button><button class="urgent">Urgent</button>
+</main>
+<script>if (!location.hash) location.hash = "stage";</script>
+</body>
+</html>
