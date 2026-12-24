@@ -40,7 +40,11 @@ final class E2E01NavigationTests: XCTestCase {
     let app = ShellUITestSupport.launchInTestMode()
     ShellUITestSupport.rotate(to: .portrait, app: app, testCase: self)
 
-    for destination in ShellTestDestination.allCases {
+    // History first: an urgent sentence is recorded there, so History has its
+    // empty content only until the first tile is tapped.
+    let places: [ShellTestDestination] = [.history, .communicate, .phrases, .settings]
+    XCTAssertEqual(Set(places), Set(ShellTestDestination.allCases))
+    for destination in places {
       ShellUITestSupport.tapTab(destination, in: app)
       let urgent = app.buttons["urgent-button"]
       XCTAssertTrue(ShellUITestSupport.ensureExists(urgent))

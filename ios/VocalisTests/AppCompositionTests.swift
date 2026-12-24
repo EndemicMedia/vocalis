@@ -73,6 +73,7 @@ final class AppCompositionTests: XCTestCase {
         "VocalisPersistence.HistoryRecorder",
         "VocalisAI.OnDeviceExpansionService",
         "VocalisPersistence.SwiftDataRepository",
+        "VocalisPersistence.SeedUrgentPhraseProvider",
         "VocalisPersistence.SwiftDataRepository",
         "VocalisSpeech.SpeechInputController",
         "VocalisAI.OnDeviceConversationReader",
@@ -82,7 +83,7 @@ final class AppCompositionTests: XCTestCase {
     XCTAssertTrue(environment.settingsRepository is SwiftDataRepository)
     XCTAssertEqual(
       environment.services.map(\.origin),
-      [.fake, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live])
+      [.fake, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live])
   }
 
   func testLiveRepositoriesReadTheSharedStore() async throws {
