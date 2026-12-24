@@ -96,6 +96,14 @@ struct TalkStoreTests {
     #expect(p.store.lines.map(\.speaker) == [.you])
   }
 
+  @Test func speakOnShowLargeIsAloudForSomeoneWhoUsuallySaysIt() async {
+    let p = parts(settings: ConversationSettings(answeringStyle: .iSayIt))
+    p.store.quickReply("Yes.", kind: .answer)
+    p.store.send(.speakAloud("Yes."))
+    await p.store.settle()
+    #expect(await spoken(p.tts) == ["Yes."])
+  }
+
   @Test func quickSpeaksAfterTheDelayOnlyWhenChecksPass() async {
     let settings = ConversationSettings(
       answeringStyle: .vocalisSpeaks, mode: .quick, confirmedModes: [.quick])

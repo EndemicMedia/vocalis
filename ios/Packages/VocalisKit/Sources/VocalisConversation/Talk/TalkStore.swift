@@ -278,7 +278,7 @@ public final class TalkStore {
     guard rewrites.indices.contains(index) else { return }
     let candidate = rewrites[index].candidate
     if candidate.isEdited {
-      send(.speakAsTyped(candidate.text))
+      send(.speakAloud(candidate.text))
     } else {
       speakWording(index)
     }

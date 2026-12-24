@@ -245,9 +245,8 @@ extension TalkScreen {
   private func largeButtons(_ sentence: String, fromSession: Bool) -> some View {
     button(strings("Speak", "Falar"), "speaker.wave.2", id: TalkAccessibilityID.largeSpeak) {
       localLarge = nil
-      if fromSession { store.send(.closeLarge) }
       // Aloud on purpose, also for someone who usually says it themselves.
-      store.quickReply(sentence, kind: .aside)
+      store.send(.speakAloud(sentence))
     }
     button(
       store.copiedID == "large" ? strings("Copied", "Copiado") : strings("Copy", "Copiar"),
