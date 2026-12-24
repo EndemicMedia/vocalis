@@ -14,6 +14,8 @@ struct VocalisApp: App {
       // UI tests wait on accessibility identifiers; no animations keeps them deterministic.
       UIView.setAnimationsEnabled(false)
     }
+    // A share that was cut off must not leave its file behind.
+    HistoryExportTemporaryFiles.removeAll()
     self.environment = environment
     _session = State(initialValue: AppSession(environment: environment))
   }
