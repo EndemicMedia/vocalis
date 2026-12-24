@@ -1,5 +1,3 @@
-import VocalisContracts
-
 /// The rule check of `17` section 7.2, check 3, over the app's guardrails.
 ///
 /// The strict profile: any finding at all, a warning included, is an issue, so
