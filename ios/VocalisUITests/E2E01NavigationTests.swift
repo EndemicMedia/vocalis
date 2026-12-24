@@ -54,7 +54,7 @@ final class E2E01NavigationTests: XCTestCase {
       let board = app.descendants(matching: .any)["urgent-board"]
       XCTAssertTrue(ShellUITestSupport.ensureExists(board))
       // The canvas under the stage is hidden from assistive technology.
-      XCTAssertFalse(app.buttons[destination.tabIdentifier].exists)
+      LocalDataUITest.assertAbsent(destination.tabIdentifier, in: app)
       let tile = app.buttons.matching(
         NSPredicate(format: "identifier BEGINSWITH %@", "urgent-phrase-")
       ).firstMatch
