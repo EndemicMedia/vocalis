@@ -90,8 +90,7 @@ public final class MessageStore {
   /// "Close message": nothing stays in memory.
   public func close() {
     generation += 1
-    tasks.forEach { $0.cancel() }
-    tasks = []
+    cancelWork()
     isOpen = false
     received = nil
     sentences = []
@@ -105,8 +104,7 @@ public final class MessageStore {
     let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !text.isEmpty else { return }
     generation += 1
-    tasks.forEach { $0.cancel() }
-    tasks = []
+    cancelWork()
     isOpen = true
     received = text
     sentences = MessageSentences.split(text)
@@ -170,6 +168,11 @@ public final class MessageStore {
 
   // MARK: Work
 
+  private func cancelWork() {
+    for task in tasks { task.cancel() }
+    tasks = []
+  }
+
   private func clearReply(keepingDraft: Bool = false) {
     if isSpeaking { stopVoice() }
     replyGeneration += 1
@@ -201,7 +204,9 @@ public final class MessageStore {
       guard let self, self.generation == generation else { return }
       guard result.hasEnoughWords, result != .unclear else { return }
       self.reading = result
-      self.toneReason = result.toneLineIndex.flatMap { lines.indices.contains($0) ? lines[$0] : nil }
+      self.toneReason = result.toneLineIndex.flatMap {
+        lines.indices.contains($0) ? lines[$0] : nil
+      }
     }
   }
 

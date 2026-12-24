@@ -30,7 +30,8 @@ public struct UITestMessageConfiguration: Sendable {
   public func makeReader() -> FakeConversationReader {
     guard pastedMessage != nil else { return FakeConversationReader() }
     return FakeConversationReader(
-      reading: ConversationReading(tone: .positive, style: .casual, askedIndex: 1, toneLineIndex: 0),
+      reading: ConversationReading(
+        tone: .positive, style: .casual, askedIndex: 1, toneLineIndex: 0),
       impression: .clearPolite)
   }
 }

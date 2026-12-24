@@ -31,11 +31,15 @@ struct MessageScreen: View {
           }
         }
         .vocalisPadding(VocalisSpacing.m)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(stateIdentifier)
       }
       .safeAreaInset(edge: .bottom, spacing: 0) { dock.vocalisPadding(VocalisSpacing.s) }
     }
-    .accessibilityElement(children: .contain)
-    .accessibilityIdentifier(message.hasMessage ? TalkAccessibilityID.chatMessage : TalkAccessibilityID.chatEmpty)
+  }
+
+  private var stateIdentifier: String {
+    message.hasMessage ? TalkAccessibilityID.chatMessage : TalkAccessibilityID.chatEmpty
   }
 
   // MARK: How their message sounds
@@ -79,7 +83,8 @@ struct MessageScreen: View {
       text(
         message.hasMessage
           ? strings("Not enough to read.", "Não há o bastante para ler.")
-          : strings("Paste a message to see how it sounds.", "Cole uma mensagem para ver como soa."),
+          : strings(
+            "Paste a message to see how it sounds.", "Cole uma mensagem para ver como soa."),
         .body, .textSecondary)
     } else {
       let words = CanvasStrings()
@@ -149,7 +154,8 @@ struct MessageScreen: View {
         text(
           asked.count == 1
             ? strings("They asked you one thing", "Perguntaram uma coisa a você")
-            : strings("They asked you \(asked.count) things", "Perguntaram \(asked.count) coisas a você"),
+            : strings(
+              "They asked you \(asked.count) things", "Perguntaram \(asked.count) coisas a você"),
           .headline)
         ForEach(Array(asked.enumerated()), id: \.offset) { index, question in
           text("\(index + 1). “\(question)”", .caption)
@@ -165,7 +171,8 @@ struct MessageScreen: View {
   /// cannot press it, so a launch key stands in for it.
   @ViewBuilder
   private func pasteControl(next: Bool) -> some View {
-    let title = next ? strings("Paste next message", "Colar a próxima mensagem") : strings("Paste", "Colar")
+    let title =
+      next ? strings("Paste next message", "Colar a próxima mensagem") : strings("Paste", "Colar")
     if let standIn = message.pasteStandIn {
       button(title, "doc.on.clipboard", kind: .filled, id: TalkAccessibilityID.chatPaste) {
         message.receive(standIn)
@@ -190,7 +197,8 @@ struct MessageScreen: View {
         text(
           strings(
             "Write your answer in a few words. Vocalis can show other ways to say it.",
-            "Escreva sua resposta em poucas palavras. O Vocalis pode mostrar outros jeitos de dizer."),
+            "Escreva sua resposta em poucas palavras. O Vocalis pode mostrar outros jeitos de dizer."
+          ),
           .body, .textSecondary
         )
         .accessibilityIdentifier(TalkAccessibilityID.chatComposing)
@@ -207,7 +215,9 @@ struct MessageScreen: View {
       if message.copiedID != nil {
         VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
           text(
-            strings("Copied. Now paste it in your chat app.", "Copiado. Agora cole no seu app de conversa."),
+            strings(
+              "Copied. Now paste it in your chat app.",
+              "Copiado. Agora cole no seu app de conversa."),
             .bodyEmphasized)
           text(
             strings(
@@ -278,7 +288,8 @@ struct MessageScreen: View {
   private func authorship(_ author: MessageWording.Author) -> String {
     switch author {
     case .you: strings("Your words", "Suas palavras")
-    case .vocalis: strings("Another way to say it, by Vocalis", "Outro jeito de dizer, pelo Vocalis")
+    case .vocalis:
+      strings("Another way to say it, by Vocalis", "Outro jeito de dizer, pelo Vocalis")
     }
   }
 
