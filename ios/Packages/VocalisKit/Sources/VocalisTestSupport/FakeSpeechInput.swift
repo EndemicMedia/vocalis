@@ -5,7 +5,8 @@ import VocalisContracts
 ///
 /// An answer turn opens with ``startAnswer(language:profile:)``; ``done()``
 /// closes it and delivers the next scripted answer, or "nothing heard" when
-/// none is left. ``hear(_:)`` delivers a line of another person.
+/// none is left. ``hear(_:)`` delivers a line of another person; the lines of
+/// `heardOnListening` are heard each time listening starts.
 public actor FakeSpeechInput: SpeechInput {
   public enum Call: Hashable, Sendable {
     case requestAccess
@@ -27,17 +28,20 @@ public actor FakeSpeechInput: SpeechInput {
   private var state: SpeechReadiness
   private let stateAfterRequest: SpeechReadiness
   private var answers: [STTResult]
+  private let heardOnListening: [String]
   private var open: SpeechTurn?
   private var nextID = 0
 
   public init(
     readiness: SpeechReadiness = .ready,
     readinessAfterRequest: SpeechReadiness = .ready,
-    answers: [STTResult] = []
+    answers: [STTResult] = [],
+    heardOnListening: [String] = []
   ) {
     state = readiness
     stateAfterRequest = readinessAfterRequest
     self.answers = answers
+    self.heardOnListening = heardOnListening
     (events, output) = AsyncStream<SpeechInputEvent>.makeStream()
   }
 
@@ -75,6 +79,7 @@ public actor FakeSpeechInput: SpeechInput {
     calls.append(.startListening(language))
     guard state == .ready else { throw .notReady(state) }
     output.yield(.microphone(isOn: true))
+    for line in heardOnListening { hear(line) }
   }
 
   public func pauseListening() async {
