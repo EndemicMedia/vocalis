@@ -5,10 +5,13 @@ public struct OnDeviceAssistant: Sendable {
   public let expansion: OnDeviceExpansionService
   /// Reading, partner summaries and availability.
   public let reader: OnDeviceConversationReader
+  /// The second look at a rewrite, for Quick and Live.
+  public let faithfulnessJudge: OnDeviceFaithfulnessJudge
 
   public init(generator: any OnDeviceTextGenerating) {
     expansion = OnDeviceExpansionService(generator: generator)
     reader = OnDeviceConversationReader(generator: generator)
+    faithfulnessJudge = OnDeviceFaithfulnessJudge(generator: generator)
   }
 
   /// The system model on iOS 26 or later; otherwise every service reports

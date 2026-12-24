@@ -35,11 +35,11 @@ final class AppSession {
     if let expansion = environment.expansionService, let tts {
       let settings = environment.settingsRepository
       let rephraser = ExpansionTalkRephraser(
-        service: expansion, style: { await Self.style(from: settings) })
+        service: expansion, judge: environment.faithfulnessJudge,
+        guardrails: environment.guardrailPolicy, style: { await Self.style(from: settings) })
       store = TalkStore(
         language: UrgentBoardViewModel.language(),
-        // Quick and Live need the faithfulness checks, which do not exist yet.
-        availableModes: [.choose],
+        availableModes: Self.availableModes(for: environment),
         dependencies: TalkDependencies(
           rephraser: rephraser,
           tts: tts,
@@ -58,6 +58,14 @@ final class AppSession {
         settingsRepository: repository,
         onAnswer: { talk?.send(.settingsChanged($0)) })
     }
+  }
+
+  /// Quick and Live speak without a tap, so they are offered only when both
+  /// checks can run on this device: the rules and the faithfulness judge.
+  static func availableModes(for environment: AppEnvironment) -> Set<ConversationMode> {
+    guard environment.guardrailPolicy != nil, environment.faithfulnessJudge?.isAvailable == true
+    else { return [.choose] }
+    return [.choose, .quick, .live]
   }
 
   /// The user's own style and instructions, for new wordings.
