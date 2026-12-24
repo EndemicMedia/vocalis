@@ -470,7 +470,8 @@ public struct ConversationSession: Hashable, Sendable {
 
   private static func isUserAction(_ event: SessionEvent) -> Bool {
     switch event {
-    case .partnerLine, .partnerAsked, .summaryReady, .userSpeechStarted, .turnClosed, .transcript, .wordings,
+    case .partnerLine, .partnerAsked, .summaryReady, .userSpeechStarted, .turnClosed, .transcript,
+      .wordings,
       .verdict, .countdownElapsed, .speechFinished, .assistiveTechnology:
       false
     default: true

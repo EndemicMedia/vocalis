@@ -235,7 +235,8 @@ struct TalkStoreTests {
 
   @Test func theReaderGivesReadingsAndFindsAQuestion() async {
     let reader = FakeConversationReader(
-      reading: ConversationReading(tone: .negative, style: .casual, askedIndex: 0, toneLineIndex: 0))
+      reading: ConversationReading(tone: .negative, style: .casual, askedIndex: 0, toneLineIndex: 0)
+    )
     let p = parts(reader: reader)
     p.store.start()
     await p.input.hear("Tell me where you were")

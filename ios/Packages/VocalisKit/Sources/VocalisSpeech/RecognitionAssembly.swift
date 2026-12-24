@@ -44,8 +44,11 @@ public final class RecognitionAssembly: @unchecked Sendable {
   public func receive(
     _ text: String, segmentConfidences: [Double], endsStretch: Bool, isFinal: Bool
   ) {
-    let resumed: (CheckedContinuation<Result<STTResult, STTError>, Never>,
-      Result<STTResult, STTError>)? = lock.withLock {
+    let resumed:
+      (
+        CheckedContinuation<Result<STTResult, STTError>, Never>,
+        Result<STTResult, STTError>
+      )? = lock.withLock {
         guard outcome == nil else { return nil }
         // The final result may repeat the stretch just committed, or be empty.
         let isRepeat = current.isEmpty && committed.last == text
@@ -63,8 +66,11 @@ public final class RecognitionAssembly: @unchecked Sendable {
   /// The recognizer failed. Text already heard is kept when it says it heard no
   /// more speech.
   public func fail(_ error: STTError) {
-    let resumed: (CheckedContinuation<Result<STTResult, STTError>, Never>,
-      Result<STTResult, STTError>)? = lock.withLock {
+    let resumed:
+      (
+        CheckedContinuation<Result<STTResult, STTError>, Never>,
+        Result<STTResult, STTError>
+      )? = lock.withLock {
         guard outcome == nil else { return nil }
         if error == .noSpeech, !joined.isEmpty {
           commit()

@@ -740,7 +740,8 @@ enum ShellUITestSupport {
     }
 
     // Large text in a tall window shows the places two by two, read row by row.
-    let isGrid = abs(frames[0].1.midY - frames[1].1.midY) < 1
+    let isGrid =
+      abs(frames[0].1.midY - frames[1].1.midY) < 1
       && frames[2].1.midY - frames[0].1.midY > 1
     if isGrid {
       let rows = [(frames[0], frames[1]), (frames[2], frames[3])]
