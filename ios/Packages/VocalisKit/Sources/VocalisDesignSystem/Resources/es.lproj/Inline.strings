@@ -1,0 +1,198 @@
+/* Sentences written inline in code, keyed by the exact English text.
+   Translate the value only. Keep %ld and \" as they are. */
+
+/* CopySentenceButton */
+"Copy" = "Copiar";
+"Copied" = "Copiado";
+"Copies this sentence so you can paste it into another app." = "Copia esta frase para que puedas pegarla en otra app.";
+
+/* ShareSentenceButton */
+"Share" = "Compartir";
+"Sends this sentence to another app that you choose." = "Envía esta frase a otra app que tú elijas.";
+
+/* ListeningCapsule */
+"Pause listening" = "Pausar escucha";
+
+/* MessageScreen */
+"How their message sounds" = "Cómo suena su mensaje";
+"Read from the words. It can be wrong." = "Leído a partir de las palabras. Puede fallar.";
+"Microphone off. Nothing is sent." = "Micrófono apagado. No se envía nada.";
+"Not enough to read." = "No hay suficiente para leer.";
+"Paste a message to see how it sounds." = "Pega un mensaje para ver cómo suena.";
+"Why?" = "¿Por qué?";
+"Close message" = "Cerrar mensaje";
+"Their message" = "Su mensaje";
+"Not kept." = "No se guarda.";
+"Copy a message in your chat app, then tap Paste." = "Copia un mensaje en tu app de chat y toca Pegar.";
+"They asked you one thing" = "Te han preguntado una cosa";
+"They asked you %ld things" = "Te han preguntado %ld cosas";
+"Paste next message" = "Pegar siguiente";
+"Paste" = "Pegar";
+"Your answer" = "Tu respuesta";
+"Write your answer in a few words. Vocalis can show other ways to say it." = "Escribe tu respuesta en pocas palabras. Vocalis puede mostrar otras formas de decirlo.";
+"Copied. Now paste it in your chat app." = "Copiado. Ahora pégalo en tu app de chat.";
+"It stays on this iPad. Vocalis sends nothing." = "Se queda en este iPad. Vocalis no envía nada.";
+"Tap Copy, then paste it in your chat app. Vocalis sends nothing." = "Toca Copiar y pégalo en tu app de chat. Vocalis no envía nada.";
+"Working" = "Trabajando";
+"No other way was found this time. Your own words are still here." = "Esta vez no se ha encontrado otra forma. Tus palabras siguen aquí.";
+"Speak" = "Decir";
+"Your words" = "Tus palabras";
+"Another way to say it, by Vocalis" = "Otra forma de decirlo, por Vocalis";
+"Sounds clear and polite" = "Suena claro y amable";
+"Sounds direct" = "Suena directo";
+"Sounds warm" = "Suena cercano";
+"Sounds short" = "Suena breve";
+"May sound sharp" = "Puede sonar seco";
+"Write it your way" = "Escríbelo a tu manera";
+"Show other ways" = "Ver otras formas";
+"Change your words" = "Cambiar tus palabras";
+"Stop voice" = "Parar voz";
+
+/* TalkAnswerZone */
+"Try again" = "Reintentar";
+"Vocalis needs the microphone and speech recognition to hear. Sound stays on this iPad and is not kept." = "Vocalis necesita el micrófono y el reconocimiento de voz para oír. El sonido se queda en este iPad y no se guarda.";
+"Vocalis may not use the microphone or speech recognition. You can allow it in iPad Settings, or type." = "Vocalis no tiene permiso para usar el micrófono o el reconocimiento de voz. Puedes permitirlo en Ajustes del iPad, o escribir.";
+"This iPad cannot recognize speech in this language right now. You can still type and speak." = "Este iPad no puede reconocer voz en este idioma ahora. Aún puedes escribir y usar la voz.";
+"Continue" = "Continuar";
+"Open iPad Settings" = "Abrir Ajustes del iPad";
+"Type instead" = "Mejor escribir";
+"Listening is paused." = "La escucha está en pausa.";
+"You can still answer." = "Aún puedes responder.";
+"Clear what was said" = "Borrar lo dicho";
+"Nothing to answer right now." = "Ahora no hay nada que responder.";
+"You can just listen. To say something, tap Answer by voice or Type." = "Puedes solo escuchar. Para decir algo, toca Responder con voz o Escribir.";
+"To say something, tap Type." = "Para decir algo, toca Escribir.";
+"What do you need?" = "¿Qué necesitas?";
+"Type and Vocalis says it, or say a phrase." = "Escribe y Vocalis lo dice, o di una frase.";
+"The mic is off until you ask." = "El micro está apagado hasta que lo pidas.";
+"The microphone turns on only when you start a conversation or tap Answer by voice." = "El micrófono solo se enciende cuando inicias una conversación o tocas Responder con voz.";
+"Start a conversation" = "Iniciar conversación";
+"Answer a message" = "Responder un mensaje";
+"You do not have to answer now." = "No tienes que responder ahora.";
+"Words to slow it down" = "Frases para ir más despacio";
+"They asked you a question." = "Te han hecho una pregunta.";
+"Tap Show large on one, and read it out. Vocalis stays silent." = "Toca Ver en grande en una y léela en voz alta. Vocalis no habla.";
+"Take your time. Tap an answer and Vocalis says it out loud." = "Tómate tu tiempo. Toca una respuesta y Vocalis la dice en voz alta.";
+"Or use your own words: Type, below." = "O usa tus palabras: Escribir, abajo.";
+"Or use your own words, below." = "O usa tus palabras, abajo.";
+"Ready-made answers" = "Respuestas preparadas";
+"Vocalis is hearing you." = "Vocalis te está oyendo.";
+"The people near you can hear you too. After Done, you pick what Vocalis says." = "Las personas cercanas también te oyen. Después de Listo, eliges qué dice Vocalis.";
+"Your words so far" = "Tus palabras hasta ahora";
+"Done" = "Listo";
+"Cancel" = "Cancelar";
+"Your words are ready." = "Tus palabras están listas.";
+"Vocalis is finding another way to say it." = "Vocalis está buscando otra forma de decirlo.";
+"Say it like this?" = "¿Decirlo así?";
+"Pick one. Both say what you just said." = "Elige una. Las dos dicen lo que acabas de decir.";
+"Pick one. They all say what you just said." = "Elige una. Todas dicen lo que acabas de decir.";
+"Tap Show large and read it out." = "Toca Ver en grande y léelo en voz alta.";
+"Tap Speak on the one you want. Vocalis says it out loud." = "Toca Decir en la que quieras. Vocalis la dice en voz alta.";
+"Vocalis did not speak. Check the words and pick one." = "Vocalis no ha hablado. Revisa las palabras y elige una.";
+"Vocalis is not sure it heard you right." = "Vocalis no sabe si te ha oído bien.";
+"Some suggestions could not be read." = "No se han podido leer algunas sugerencias.";
+"Only one other way was found." = "Solo se ha encontrado otra forma.";
+"Change how it sounds" = "Cambiar cómo suena";
+"Clear answer" = "Borrar respuesta";
+"Softer" = "Más suave";
+"Firmer" = "Más firme";
+"Shorter" = "Más corto";
+"Clearer" = "Más claro";
+"Edit" = "Editar";
+"Save as phrase" = "Guardar como frase";
+"Show large" = "Ver en grande";
+"Your sentence" = "Tu frase";
+"Write something shorter than 1000 characters." = "Escribe algo de menos de 1000 caracteres.";
+"Save" = "Guardar";
+"Vocalis is saying this out loud." = "Vocalis está diciendo esto en voz alta.";
+"To stop it, tap Stop voice, below." = "Para detenerlo, toca Parar voz, abajo.";
+"Speaking" = "Hablando";
+"Say it again" = "Repetir";
+"Vocalis could not speak that." = "Vocalis no ha podido decirlo.";
+"Done." = "Listo.";
+"To say more, tap Answer by voice or Type." = "Para decir más, toca Responder con voz o Escribir.";
+"Vocalis did not catch that." = "Vocalis no lo ha captado.";
+"This happens. It says nothing about your voice." = "A veces pasa. No dice nada sobre tu voz.";
+"No other way was found this time." = "Esta vez no se ha encontrado otra forma.";
+"The AI is not available" = "La IA no está disponible";
+"Vocalis can still speak your words." = "Vocalis aún puede decir tus palabras.";
+"This is too long to find other ways. Vocalis can still speak it." = "Es demasiado largo para buscar otras formas. Vocalis aún puede decirlo.";
+"Could not save your choice." = "No se ha podido guardar tu elección.";
+"Saved to your phrase bank." = "Guardado en tu banco de frases.";
+"Could not save the phrase." = "No se ha podido guardar la frase.";
+"Could not save to history." = "No se ha podido guardar en el historial.";
+"Dismiss" = "Descartar";
+"Vocalis will say this in %ld seconds." = "Vocalis dirá esto en %ld segundos.";
+
+/* TalkDock */
+"Speak as typed" = "Decir tal cual";
+"Say a phrase" = "Decir una frase";
+"I need a moment" = "Necesito un momento";
+"Type" = "Escribir";
+"Answer by voice" = "Responder con voz";
+
+/* TalkPanels */
+"Close" = "Cerrar";
+"How do you want to answer?" = "¿Cómo quieres responder?";
+"Vocalis speaks for me" = "Vocalis habla por mí";
+"I say it myself" = "Lo digo yo";
+"Who says it" = "Quién lo dice";
+"I can't talk now" = "Ahora no puedo hablar";
+"Show \"I will type\"" = "Mostrar \"Voy a escribir\"";
+"When Vocalis speaks" = "Cuándo habla Vocalis";
+"When I tap. Vocalis shows ways to say it. You tap one." = "Cuando toco. Vocalis muestra formas de decirlo. Tú tocas una.";
+"Turn on: After a short wait. Vocalis speaks after %ld seconds, unless you touch the screen." = "Activar: Tras una breve espera. Vocalis habla después de %ld segundos, salvo que toques la pantalla.";
+"Turn on: As I talk. Vocalis listens all the time and speaks when you stop." = "Activar: Mientras hablo. Vocalis escucha todo el tiempo y habla cuando tú paras.";
+"Vocalis reads words, not feelings. It can be wrong. It says nothing about you." = "Vocalis lee palabras, no sentimientos. Puede fallar. No dice nada sobre ti.";
+"Show: Please give me time." = "Mostrar: Dame tiempo, por favor.";
+"Please give me time." = "Dame tiempo, por favor.";
+"End this conversation?" = "¿Terminar esta conversación?";
+"What they said is deleted. Your sentences and a short summary are saved, unless History is off. To stop and read, use Pause." = "Lo que dijeron se borra. Tus frases y un breve resumen se guardan, salvo que el Historial esté desactivado. Para parar y leer, usa Pausa.";
+"End conversation" = "Terminar conversación";
+"Go back" = "Volver";
+"The conversation ended." = "La conversación ha terminado.";
+"Your sentences are in History." = "Tus frases están en el Historial.";
+"History is off. Nothing was kept." = "El historial está desactivado. No se ha guardado nada.";
+"Start another" = "Iniciar otra";
+"I said it" = "Ya lo he dicho";
+
+/* TalkSaidZone */
+"What was said" = "Lo que se dijo";
+"May be inaccurate. Their words are not kept." = "Puede no ser exacto. Sus palabras no se guardan.";
+"What people say will appear here." = "Aquí aparecerá lo que diga la gente.";
+"They" = "Otra persona";
+"You, spoken by Vocalis" = "Tú, con la voz de Vocalis";
+"You" = "Tú";
+"They asked you" = "Te preguntan";
+"Not for me" = "No es para mí";
+
+/* TalkScreen */
+"Live is on. Vocalis speaks when you stop talking." = "El modo en directo está activado. Vocalis habla cuando dejas de hablar.";
+"Quick is on. Vocalis speaks after a short wait, unless you touch the screen." = "El modo rápido está activado. Vocalis habla tras una breve espera, salvo que toques la pantalla.";
+"Resume listening" = "Reanudar escucha";
+"Show less" = "Ver menos";
+"Show more" = "Ver más";
+"End" = "Terminar";
+"How you answer" = "Cómo respondes";
+
+/* TalkStrings */
+"Yes." = "Sí.";
+"No." = "No.";
+"I don't know." = "No lo sé.";
+"Can you say that another way?" = "¿Puedes decirlo de otra forma?";
+"I need a moment." = "Necesito un momento.";
+"I can hear you. I will type." = "Te oigo. Voy a escribir.";
+"Can we slow down, please?" = "¿Podemos ir más despacio, por favor?";
+"I am not comfortable with that." = "Eso me incomoda.";
+"I have to go now." = "Ahora tengo que irme.";
+"That came out wrong." = "Eso no me ha salido bien.";
+"I need help, please." = "Necesito ayuda, por favor.";
+
+/* UrgentStrings */
+"Tap one and Vocalis says it out loud, here. It does not call anyone." = "Toca una y Vocalis la dice en voz alta, aquí. No llama a nadie.";
+"Stop" = "Parar";
+"Show it large" = "Verlo en grande";
+"Change these phrases" = "Cambiar estas frases";
+"Says this sentence out loud." = "Dice esta frase en voz alta.";
+"No urgent phrases" = "No hay frases urgentes";
+"Could not open the urgent phrases." = "No se han podido abrir las frases urgentes.";

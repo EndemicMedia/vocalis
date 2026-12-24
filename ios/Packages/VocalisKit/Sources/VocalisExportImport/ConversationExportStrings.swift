@@ -1,3 +1,4 @@
+import Foundation
 import VocalisContracts
 
 /// The fixed words of an exported file, in the language of the export.
@@ -50,8 +51,29 @@ public struct ConversationExportStrings: Hashable, Sendable {
     fileNameStem: "Conversa Vocalis"
   )
 
-  /// Portuguese for any `pt` tag, English otherwise.
+  /// Portuguese for any `pt` tag. Other languages come from the
+  /// `ConversationExport` table, keyed by the English text, and fall back to
+  /// English.
   public static func strings(for language: LanguageTag) -> ConversationExportStrings {
-    language.rawValue.split(separator: "-").first == "pt" ? .brazilianPortuguese : .english
+    let code = String(language.rawValue.prefix { $0 != "-" })
+    return code == "pt" ? .brazilianPortuguese : english.translated(into: code)
+  }
+
+  private func translated(into code: String) -> ConversationExportStrings {
+    guard let path = Bundle.module.path(forResource: code, ofType: "lproj"),
+      let bundle = Bundle(path: path)
+    else { return self }
+    let fields: [WritableKeyPath<ConversationExportStrings, String>] = [
+      \.conversationTitle, \.singlePhrasesTitle, \.summaryHeading, \.summaryNote,
+      \.topicHeading, \.agreedHeading, \.promisedHeading, \.openHeading, \.saidHeading,
+      \.othersNotKept, \.ownWordsLabel, \.ownVoiceLabel, \.fileNameStem,
+    ]
+    var result = self
+    for field in fields {
+      let text = self[keyPath: field]
+      result[keyPath: field] = bundle.localizedString(
+        forKey: text, value: text, table: "ConversationExport")
+    }
+    return result
   }
 }

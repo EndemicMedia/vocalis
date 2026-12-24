@@ -6,12 +6,12 @@ import VocalisDesignSystem
 struct ShareSentenceButton: View {
   let text: String
   let identifier: String
-  let isPortuguese: Bool
+  let strings: TalkStrings
 
   var body: some View {
     ShareLink(item: text) {
       Label {
-        Text(verbatim: isPortuguese ? "Compartilhar" : "Share")
+        Text(verbatim: strings("Share", "Compartilhar"))
           .fixedSize(horizontal: false, vertical: true)
       } icon: {
         Image(systemName: "square.and.arrow.up").accessibilityHidden(true)
@@ -21,9 +21,9 @@ struct ShareSentenceButton: View {
     }
     .accessibilityHint(
       Text(
-        verbatim: isPortuguese
-          ? "Envia esta frase para outro app que você escolher."
-          : "Sends this sentence to another app that you choose."
+        verbatim: strings(
+          "Sends this sentence to another app that you choose.",
+          "Envia esta frase para outro app que você escolher.")
       )
     )
     .accessibilityIdentifier(identifier)

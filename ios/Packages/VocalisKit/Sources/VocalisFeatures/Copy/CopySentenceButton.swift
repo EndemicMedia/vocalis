@@ -1,10 +1,7 @@
 import SwiftUI
 import VocalisDesignSystem
 
-/// Strings of the Copy action, in the shipped locales (en and pt-BR).
-///
-/// They live here until they move to the shared string tables of
-/// `VocalisDesignSystem`.
+/// Strings of the Copy action, in the shipped locales.
 public struct CopySentenceStrings: Sendable {
   public let copyAction: String
   public let copiedLabel: String
@@ -13,16 +10,12 @@ public struct CopySentenceStrings: Sendable {
   /// Creates the strings for `localeIdentifier`. `nil` follows the system's
   /// preferred languages.
   public init(localeIdentifier: String? = nil) {
-    let identifier = localeIdentifier ?? Locale.preferredLanguages.first ?? "en"
-    if identifier.lowercased().hasPrefix("pt") {
-      copyAction = "Copiar"
-      copiedLabel = "Copiado"
-      copyHint = "Copia esta frase para você colar em outro app."
-    } else {
-      copyAction = "Copy"
-      copiedLabel = "Copied"
-      copyHint = "Copies this sentence so you can paste it into another app."
-    }
+    let text = TalkStrings(localeIdentifier: localeIdentifier)
+    copyAction = text("Copy", "Copiar")
+    copiedLabel = text("Copied", "Copiado")
+    copyHint = text(
+      "Copies this sentence so you can paste it into another app.",
+      "Copia esta frase para você colar em outro app.")
   }
 }
 

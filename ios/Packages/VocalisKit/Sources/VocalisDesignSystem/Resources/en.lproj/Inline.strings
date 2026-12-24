@@ -1,0 +1,198 @@
+/* Sentences written inline in code, keyed by the exact English text.
+   Translate the value only. Keep %ld and \" as they are. */
+
+/* CopySentenceButton */
+"Copy" = "Copy";
+"Copied" = "Copied";
+"Copies this sentence so you can paste it into another app." = "Copies this sentence so you can paste it into another app.";
+
+/* ShareSentenceButton */
+"Share" = "Share";
+"Sends this sentence to another app that you choose." = "Sends this sentence to another app that you choose.";
+
+/* ListeningCapsule */
+"Pause listening" = "Pause listening";
+
+/* MessageScreen */
+"How their message sounds" = "How their message sounds";
+"Read from the words. It can be wrong." = "Read from the words. It can be wrong.";
+"Microphone off. Nothing is sent." = "Microphone off. Nothing is sent.";
+"Not enough to read." = "Not enough to read.";
+"Paste a message to see how it sounds." = "Paste a message to see how it sounds.";
+"Why?" = "Why?";
+"Close message" = "Close message";
+"Their message" = "Their message";
+"Not kept." = "Not kept.";
+"Copy a message in your chat app, then tap Paste." = "Copy a message in your chat app, then tap Paste.";
+"They asked you one thing" = "They asked you one thing";
+"They asked you %ld things" = "They asked you %ld things";
+"Paste next message" = "Paste next message";
+"Paste" = "Paste";
+"Your answer" = "Your answer";
+"Write your answer in a few words. Vocalis can show other ways to say it." = "Write your answer in a few words. Vocalis can show other ways to say it.";
+"Copied. Now paste it in your chat app." = "Copied. Now paste it in your chat app.";
+"It stays on this iPad. Vocalis sends nothing." = "It stays on this iPad. Vocalis sends nothing.";
+"Tap Copy, then paste it in your chat app. Vocalis sends nothing." = "Tap Copy, then paste it in your chat app. Vocalis sends nothing.";
+"Working" = "Working";
+"No other way was found this time. Your own words are still here." = "No other way was found this time. Your own words are still here.";
+"Speak" = "Speak";
+"Your words" = "Your words";
+"Another way to say it, by Vocalis" = "Another way to say it, by Vocalis";
+"Sounds clear and polite" = "Sounds clear and polite";
+"Sounds direct" = "Sounds direct";
+"Sounds warm" = "Sounds warm";
+"Sounds short" = "Sounds short";
+"May sound sharp" = "May sound sharp";
+"Write it your way" = "Write it your way";
+"Show other ways" = "Show other ways";
+"Change your words" = "Change your words";
+"Stop voice" = "Stop voice";
+
+/* TalkAnswerZone */
+"Try again" = "Try again";
+"Vocalis needs the microphone and speech recognition to hear. Sound stays on this iPad and is not kept." = "Vocalis needs the microphone and speech recognition to hear. Sound stays on this iPad and is not kept.";
+"Vocalis may not use the microphone or speech recognition. You can allow it in iPad Settings, or type." = "Vocalis may not use the microphone or speech recognition. You can allow it in iPad Settings, or type.";
+"This iPad cannot recognize speech in this language right now. You can still type and speak." = "This iPad cannot recognize speech in this language right now. You can still type and speak.";
+"Continue" = "Continue";
+"Open iPad Settings" = "Open iPad Settings";
+"Type instead" = "Type instead";
+"Listening is paused." = "Listening is paused.";
+"You can still answer." = "You can still answer.";
+"Clear what was said" = "Clear what was said";
+"Nothing to answer right now." = "Nothing to answer right now.";
+"You can just listen. To say something, tap Answer by voice or Type." = "You can just listen. To say something, tap Answer by voice or Type.";
+"To say something, tap Type." = "To say something, tap Type.";
+"What do you need?" = "What do you need?";
+"Type and Vocalis says it, or say a phrase." = "Type and Vocalis says it, or say a phrase.";
+"The mic is off until you ask." = "The mic is off until you ask.";
+"The microphone turns on only when you start a conversation or tap Answer by voice." = "The microphone turns on only when you start a conversation or tap Answer by voice.";
+"Start a conversation" = "Start a conversation";
+"Answer a message" = "Answer a message";
+"You do not have to answer now." = "You do not have to answer now.";
+"Words to slow it down" = "Words to slow it down";
+"They asked you a question." = "They asked you a question.";
+"Tap Show large on one, and read it out. Vocalis stays silent." = "Tap Show large on one, and read it out. Vocalis stays silent.";
+"Take your time. Tap an answer and Vocalis says it out loud." = "Take your time. Tap an answer and Vocalis says it out loud.";
+"Or use your own words: Type, below." = "Or use your own words: Type, below.";
+"Or use your own words, below." = "Or use your own words, below.";
+"Ready-made answers" = "Ready-made answers";
+"Vocalis is hearing you." = "Vocalis is hearing you.";
+"The people near you can hear you too. After Done, you pick what Vocalis says." = "The people near you can hear you too. After Done, you pick what Vocalis says.";
+"Your words so far" = "Your words so far";
+"Done" = "Done";
+"Cancel" = "Cancel";
+"Your words are ready." = "Your words are ready.";
+"Vocalis is finding another way to say it." = "Vocalis is finding another way to say it.";
+"Say it like this?" = "Say it like this?";
+"Pick one. Both say what you just said." = "Pick one. Both say what you just said.";
+"Pick one. They all say what you just said." = "Pick one. They all say what you just said.";
+"Tap Show large and read it out." = "Tap Show large and read it out.";
+"Tap Speak on the one you want. Vocalis says it out loud." = "Tap Speak on the one you want. Vocalis says it out loud.";
+"Vocalis did not speak. Check the words and pick one." = "Vocalis did not speak. Check the words and pick one.";
+"Vocalis is not sure it heard you right." = "Vocalis is not sure it heard you right.";
+"Some suggestions could not be read." = "Some suggestions could not be read.";
+"Only one other way was found." = "Only one other way was found.";
+"Change how it sounds" = "Change how it sounds";
+"Clear answer" = "Clear answer";
+"Softer" = "Softer";
+"Firmer" = "Firmer";
+"Shorter" = "Shorter";
+"Clearer" = "Clearer";
+"Edit" = "Edit";
+"Save as phrase" = "Save as phrase";
+"Show large" = "Show large";
+"Your sentence" = "Your sentence";
+"Write something shorter than 1000 characters." = "Write something shorter than 1000 characters.";
+"Save" = "Save";
+"Vocalis is saying this out loud." = "Vocalis is saying this out loud.";
+"To stop it, tap Stop voice, below." = "To stop it, tap Stop voice, below.";
+"Speaking" = "Speaking";
+"Say it again" = "Say it again";
+"Vocalis could not speak that." = "Vocalis could not speak that.";
+"Done." = "Done.";
+"To say more, tap Answer by voice or Type." = "To say more, tap Answer by voice or Type.";
+"Vocalis did not catch that." = "Vocalis did not catch that.";
+"This happens. It says nothing about your voice." = "This happens. It says nothing about your voice.";
+"No other way was found this time." = "No other way was found this time.";
+"The AI is not available" = "The AI is not available";
+"Vocalis can still speak your words." = "Vocalis can still speak your words.";
+"This is too long to find other ways. Vocalis can still speak it." = "This is too long to find other ways. Vocalis can still speak it.";
+"Could not save your choice." = "Could not save your choice.";
+"Saved to your phrase bank." = "Saved to your phrase bank.";
+"Could not save the phrase." = "Could not save the phrase.";
+"Could not save to history." = "Could not save to history.";
+"Dismiss" = "Dismiss";
+"Vocalis will say this in %ld seconds." = "Vocalis will say this in %ld seconds.";
+
+/* TalkDock */
+"Speak as typed" = "Speak as typed";
+"Say a phrase" = "Say a phrase";
+"I need a moment" = "I need a moment";
+"Type" = "Type";
+"Answer by voice" = "Answer by voice";
+
+/* TalkPanels */
+"Close" = "Close";
+"How do you want to answer?" = "How do you want to answer?";
+"Vocalis speaks for me" = "Vocalis speaks for me";
+"I say it myself" = "I say it myself";
+"Who says it" = "Who says it";
+"I can't talk now" = "I can't talk now";
+"Show \"I will type\"" = "Show \"I will type\"";
+"When Vocalis speaks" = "When Vocalis speaks";
+"When I tap. Vocalis shows ways to say it. You tap one." = "When I tap. Vocalis shows ways to say it. You tap one.";
+"Turn on: After a short wait. Vocalis speaks after %ld seconds, unless you touch the screen." = "Turn on: After a short wait. Vocalis speaks after %ld seconds, unless you touch the screen.";
+"Turn on: As I talk. Vocalis listens all the time and speaks when you stop." = "Turn on: As I talk. Vocalis listens all the time and speaks when you stop.";
+"Vocalis reads words, not feelings. It can be wrong. It says nothing about you." = "Vocalis reads words, not feelings. It can be wrong. It says nothing about you.";
+"Show: Please give me time." = "Show: Please give me time.";
+"Please give me time." = "Please give me time.";
+"End this conversation?" = "End this conversation?";
+"What they said is deleted. Your sentences and a short summary are saved, unless History is off. To stop and read, use Pause." = "What they said is deleted. Your sentences and a short summary are saved, unless History is off. To stop and read, use Pause.";
+"End conversation" = "End conversation";
+"Go back" = "Go back";
+"The conversation ended." = "The conversation ended.";
+"Your sentences are in History." = "Your sentences are in History.";
+"History is off. Nothing was kept." = "History is off. Nothing was kept.";
+"Start another" = "Start another";
+"I said it" = "I said it";
+
+/* TalkSaidZone */
+"What was said" = "What was said";
+"May be inaccurate. Their words are not kept." = "May be inaccurate. Their words are not kept.";
+"What people say will appear here." = "What people say will appear here.";
+"They" = "They";
+"You, spoken by Vocalis" = "You, spoken by Vocalis";
+"You" = "You";
+"They asked you" = "They asked you";
+"Not for me" = "Not for me";
+
+/* TalkScreen */
+"Live is on. Vocalis speaks when you stop talking." = "Live is on. Vocalis speaks when you stop talking.";
+"Quick is on. Vocalis speaks after a short wait, unless you touch the screen." = "Quick is on. Vocalis speaks after a short wait, unless you touch the screen.";
+"Resume listening" = "Resume listening";
+"Show less" = "Show less";
+"Show more" = "Show more";
+"End" = "End";
+"How you answer" = "How you answer";
+
+/* TalkStrings */
+"Yes." = "Yes.";
+"No." = "No.";
+"I don't know." = "I don't know.";
+"Can you say that another way?" = "Can you say that another way?";
+"I need a moment." = "I need a moment.";
+"I can hear you. I will type." = "I can hear you. I will type.";
+"Can we slow down, please?" = "Can we slow down, please?";
+"I am not comfortable with that." = "I am not comfortable with that.";
+"I have to go now." = "I have to go now.";
+"That came out wrong." = "That came out wrong.";
+"I need help, please." = "I need help, please.";
+
+/* UrgentStrings */
+"Tap one and Vocalis says it out loud, here. It does not call anyone." = "Tap one and Vocalis says it out loud, here. It does not call anyone.";
+"Stop" = "Stop";
+"Show it large" = "Show it large";
+"Change these phrases" = "Change these phrases";
+"Says this sentence out loud." = "Says this sentence out loud.";
+"No urgent phrases" = "No urgent phrases";
+"Could not open the urgent phrases." = "Could not open the urgent phrases.";

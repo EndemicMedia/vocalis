@@ -174,10 +174,13 @@ extension TalkScreen {
       )
       .accessibilityIdentifier(ExpansionAccessibilityID.emptyPrompt)
       if store.canHear {
+        // Short at large text: the long sentence ended half under the Stop bar.
         text(
-          strings(
-            "The microphone turns on only when you start a conversation or tap Answer by voice.",
-            "O microfone só liga quando você começa uma conversa ou toca em Responder falando."),
+          typeSize.isAccessibilitySize
+            ? strings("The mic is off until you ask.", "Microfone desligado até você pedir.")
+            : strings(
+              "The microphone turns on only when you start a conversation or tap Answer by voice.",
+              "O microfone só liga quando você começa uma conversa ou toca em Responder falando."),
           .callout, .textSecondary)
         button(
           strings("Start a conversation", "Começar uma conversa"), "ear", kind: .filled,
@@ -718,8 +721,8 @@ struct TalkCountdownNumber: View {
     TimelineView(.periodic(from: start, by: 1)) { context in
       let left = max(0, Int((seconds - context.date.timeIntervalSince(start)).rounded(.up)))
       Text(
-        verbatim: strings(
-          "Vocalis will say this in \(left) seconds.", "O Vocalis vai falar em \(left) segundos.")
+        verbatim: strings.format(
+          "Vocalis will say this in %ld seconds.", "O Vocalis vai falar em %ld segundos.", left)
       )
       .vocalisFont(.title)
       .fixedSize(horizontal: false, vertical: true)

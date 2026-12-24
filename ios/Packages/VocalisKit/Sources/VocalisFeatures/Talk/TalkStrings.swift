@@ -1,4 +1,5 @@
 import Foundation
+import VocalisDesignSystem
 
 /// A fixed sentence offered in "Say a phrase".
 public struct TalkPhrase: Identifiable, Hashable, Sendable {
@@ -11,19 +12,28 @@ public struct TalkPhrase: Identifiable, Hashable, Sendable {
   }
 }
 
-/// Words of the Talk screen, in the shipped locales (en and pt-BR). Each call
-/// site gives both, so neither can be forgotten.
+/// Words written inline at the call site. Each one gives English and pt-BR, so
+/// neither can be forgotten. Other languages come from the `Inline` table,
+/// keyed by the English text, and fall back to English.
 public struct TalkStrings: Sendable {
-  public let isPortuguese: Bool
+  private let isPortuguese: Bool
+  private let translations: ShellStrings
 
   /// `nil` follows the system's preferred languages.
   public init(localeIdentifier: String? = nil) {
     let identifier = localeIdentifier ?? Locale.preferredLanguages.first ?? "en"
     isPortuguese = identifier.lowercased().hasPrefix("pt")
+    translations = ShellStrings(localeIdentifier: identifier)
   }
 
   public func callAsFunction(_ english: String, _ portuguese: String) -> String {
-    isPortuguese ? portuguese : english
+    isPortuguese ? portuguese : translations.translation(ofEnglish: english)
+  }
+
+  /// A format string filled with `arguments`.
+  public func format(_ english: String, _ portuguese: String, _ arguments: any CVarArg...) -> String
+  {
+    String(format: self(english, portuguese), arguments: arguments)
   }
 
   var yes: String { self("Yes.", "Sim.") }

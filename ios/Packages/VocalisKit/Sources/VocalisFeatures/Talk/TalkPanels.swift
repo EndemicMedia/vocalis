@@ -111,10 +111,10 @@ extension TalkScreen {
         "Quando eu toco. O Vocalis mostra jeitos de dizer e você escolhe.")
     case .quick:
       let seconds = Int(store.settings.delay(for: .quick))
-      return strings(
-        "Turn on: After a short wait. Vocalis speaks after \(seconds) seconds, unless you touch the screen.",
-        "Ligar: Depois de uma pausa. O Vocalis fala após \(seconds) segundos, se você não tocar na tela."
-      )
+      return strings.format(
+        "Turn on: After a short wait. Vocalis speaks after %ld seconds, unless you touch the screen.",
+        "Ligar: Depois de uma pausa. O Vocalis fala após %ld segundos, se você não tocar na tela.",
+        seconds)
     case .live:
       return strings(
         "Turn on: As I talk. Vocalis listens all the time and speaks when you stop.",

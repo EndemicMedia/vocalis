@@ -154,8 +154,8 @@ struct MessageScreen: View {
         text(
           asked.count == 1
             ? strings("They asked you one thing", "Perguntaram uma coisa a você")
-            : strings(
-              "They asked you \(asked.count) things", "Perguntaram \(asked.count) coisas a você"),
+            : strings.format(
+              "They asked you %ld things", "Perguntaram %ld coisas a você", asked.count),
           .headline)
         ForEach(Array(asked.enumerated()), id: \.offset) { index, question in
           text("\(index + 1). “\(question)”", .caption)
@@ -276,10 +276,8 @@ struct MessageScreen: View {
       onCopy: { message.markCopied(wording.id) }
     )
     .buttonStyle(.bordered)
-    ShareSentenceButton(
-      text: wording.text, identifier: id + "-share", isPortuguese: strings.isPortuguese
-    )
-    .buttonStyle(.bordered)
+    ShareSentenceButton(text: wording.text, identifier: id + "-share", strings: strings)
+      .buttonStyle(.bordered)
     button(strings("Speak", "Falar"), "speaker.wave.2", id: id + "-speak") {
       message.speak(wording)
     }

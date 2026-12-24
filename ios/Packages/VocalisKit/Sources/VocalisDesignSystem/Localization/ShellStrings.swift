@@ -23,6 +23,10 @@ public struct ShellStrings: Sendable {
   /// Language of the fallback table.
   public static let baseLocalization = "en"
 
+  /// Table of the sentences written inline in code as English and Portuguese,
+  /// keyed by the English text.
+  public static let inlineTableName = "Inline"
+
   /// Strings in the user's preferred language, resolved by the system.
   public static let current = ShellStrings()
 
@@ -59,6 +63,12 @@ public struct ShellStrings: Sendable {
       return false
     }
     return !text.isEmpty
+  }
+
+  /// Translation of an inline sentence from the `Inline` table, or `english`
+  /// itself when the selected locale has none.
+  public func translation(ofEnglish english: String) -> String {
+    lookup(english, in: primaryBundle, table: Self.inlineTableName) ?? english
   }
 
   // MARK: Tabs and screens
@@ -108,12 +118,14 @@ public struct ShellStrings: Sendable {
     return nil
   }
 
-  private func lookup(_ key: String, in bundle: Bundle?) -> String? {
+  private func lookup(_ key: String, in bundle: Bundle?, table: String = ShellStrings.tableName)
+    -> String?
+  {
     guard let bundle else {
       return nil
     }
     let marker = "\u{0}missing"
-    let value = bundle.localizedString(forKey: key, value: marker, table: Self.tableName)
+    let value = bundle.localizedString(forKey: key, value: marker, table: table)
     return value == marker ? nil : value
   }
 

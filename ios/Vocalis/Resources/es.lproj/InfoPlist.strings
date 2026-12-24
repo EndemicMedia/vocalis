@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Vocalis usa el micrófono solo durante una conversación o una respuesta que tú inicias. El sonido se queda en este iPad y no se guarda.";
+"NSSpeechRecognitionUsageDescription" = "Vocalis convierte la voz en texto en este iPad. No se envía nada a ningún servidor.";
