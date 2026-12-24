@@ -58,6 +58,7 @@ final class E2E02bHistoryTests: XCTestCase {
     let app = LocalDataUITest.launch(
       store: store, resetting: true, historySeed: historySeed())
     LocalDataUITest.open(.history, in: app)
+    LocalDataUITest.openSinglePhrases(in: app)
 
     // Both entries are stored and listed newest first.
     let newest = LocalDataUITest.element(newestRow, in: app)
@@ -77,15 +78,22 @@ final class E2E02bHistoryTests: XCTestCase {
     LocalDataUITest.tap("history-search-clear", in: app)
     LocalDataUITest.element(olderRow, in: app)
 
-    // Single-entry delete asks for confirmation.
+    // Single-entry delete leaves at once and can be undone.
     LocalDataUITest.tap("\(olderRow)-delete", in: app)
-    LocalDataUITest.tapAction("history-delete-confirm", label: "Delete entry", in: app)
+    LocalDataUITest.assertAbsent(olderRow, in: app)
+    LocalDataUITest.tap("history-undo-action", in: app)
+    LocalDataUITest.element(olderRow, in: app)
+    LocalDataUITest.tap("\(olderRow)-delete", in: app)
     LocalDataUITest.assertAbsent(olderRow, in: app)
     LocalDataUITest.element(newestRow, in: app)
 
-    // Relaunch: the remaining entry and the deletion both persisted.
+    // Leaving the place writes the deletion. Relaunch: the remaining entry and
+    // the deletion both persisted.
+    LocalDataUITest.open(.phrases, in: app)
+    LocalDataUITest.open(.history, in: app)
     LocalDataUITest.relaunch(app, store: store)
     LocalDataUITest.open(.history, in: app)
+    LocalDataUITest.openSinglePhrases(in: app)
     LocalDataUITest.element(newestRow, in: app)
     LocalDataUITest.assertAbsent(olderRow, in: app)
 
@@ -112,6 +120,7 @@ final class E2E02bHistoryTests: XCTestCase {
     )
     LocalDataUITest.open(.history, in: app)
 
+    LocalDataUITest.openSinglePhrases(in: app)
     // Off with entries recorded earlier: banner plus deletable entries.
     LocalDataUITest.element("history-disabled-banner", in: app)
     LocalDataUITest.element(newestRow, in: app)
@@ -120,10 +129,8 @@ final class E2E02bHistoryTests: XCTestCase {
 
     // Deleting every stored entry leaves the disabled state.
     LocalDataUITest.tap("\(newestRow)-delete", in: app)
-    LocalDataUITest.tapAction("history-delete-confirm", label: "Delete entry", in: app)
     LocalDataUITest.assertAbsent(newestRow, in: app)
     LocalDataUITest.tap("\(olderRow)-delete", in: app)
-    LocalDataUITest.tapAction("history-delete-confirm", label: "Delete entry", in: app)
     LocalDataUITest.assertAbsent(olderRow, in: app)
     LocalDataUITest.element("history-disabled", in: app)
 
@@ -132,6 +139,10 @@ final class E2E02bHistoryTests: XCTestCase {
     LocalDataUITest.element("history-disabled", in: app)
     LocalDataUITest.assertAbsent(newestRow, in: app)
     LocalDataUITest.tap("history-search-clear", in: app)
+
+    // Leaving the place writes the last deletion.
+    LocalDataUITest.open(.phrases, in: app)
+    LocalDataUITest.open(.history, in: app)
 
     // Relaunch: the off setting persisted and no entry text came back.
     LocalDataUITest.relaunch(app, store: store)

@@ -105,6 +105,21 @@ enum LocalDataUITest {
     ShellUITestSupport.tapTab(destination, in: app)
   }
 
+  /// Shows the sentences of "Single phrases". Wide windows show the newest
+  /// group by themselves; narrow ones need a tap.
+  static func openSinglePhrases(in app: XCUIApplication) {
+    let all = app.descendants(matching: .any)
+    let rows = all.matching(NSPredicate(format: "identifier BEGINSWITH 'history-row-'"))
+    if rows.firstMatch.waitForExistence(timeout: 2) {
+      return
+    }
+    let group = all.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'history-single-phrases-'"))
+    if group.firstMatch.waitForExistence(timeout: timeout) {
+      group.firstMatch.tap()
+    }
+  }
+
   // MARK: Element helpers
 
   /// Returns the unique element `identifier`, asserting it exists exactly once.

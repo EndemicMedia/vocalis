@@ -151,6 +151,45 @@
 "history.error.unavailable" = "Esta ação não está mais disponível.";
 "history.error.storage" = "Não foi possível acessar seu histórico. Tente novamente.";
 
+/* Grouped history and export */
+"history.group.conversation" = "Conversa";
+"history.group.conversationWith" = "Conversa com %@";
+"history.group.singlePhrases" = "Frases soltas";
+"history.day.today" = "Hoje";
+"history.day.yesterday" = "Ontem";
+"history.meta.minutes.one" = "%d minuto";
+"history.meta.minutes.many" = "%d minutos";
+"history.meta.said.one" = "você disse %d coisa";
+"history.meta.said.many" = "você disse %d coisas";
+"history.detail.choose" = "Escolha uma conversa.";
+"history.detail.back" = "Voltar";
+"history.detail.deleteConversation" = "Apagar conversa";
+"history.detail.deleteGroup" = "Apagar estas frases";
+"history.summary.title" = "Resumo feito pelo Vocalis neste iPad. Pode conter erros.";
+"history.summary.delete" = "Apagar resumo";
+"history.summary.topic" = "Sobre o que foi";
+"history.summary.agreed" = "O que foi combinado";
+"history.summary.promised" = "O que você disse que faria";
+"history.summary.open" = "Ainda em aberto";
+"history.detail.said" = "O que você disse. As palavras das outras pessoas não são guardadas.";
+"history.row.ownWords" = "Minhas palavras: %@";
+"history.undo.deleted" = "Apagado.";
+"history.undo.action" = "Desfazer";
+"history.export.action" = "Exportar";
+"history.export.title" = "Exportar esta conversa";
+"history.export.fileType" = "Tipo de arquivo";
+"history.export.pdf" = "Documento PDF";
+"history.export.markdown" = "Texto simples (Markdown)";
+"history.export.spoken" = "O que foi falado: sempre incluído";
+"history.export.ownWords" = "Minhas próprias palavras";
+"history.export.times" = "Horários";
+"history.export.summary" = "Resumo";
+"history.export.preview" = "Prévia do arquivo";
+"history.export.share" = "Compartilhar ou salvar…";
+"history.export.shareNote" = "Nada sai deste iPad até você escolher para onde enviar.";
+"history.export.failed" = "Não consegui criar o arquivo.";
+"history.export.retry" = "Tentar de novo";
+
 /* Cartão de saída (V3-T04) */
 "output.title" = "Saída";
 "output.card.label" = "Saída falada";
