@@ -48,6 +48,7 @@ final class E2E03bHistoryPhraseTests: XCTestCase {
     let newestRow = V3UITestSupport.historyRow(newestEntryID)
     let olderRow = V3UITestSupport.historyRow(olderEntryID)
     LocalDataUITest.open(.history, in: app)
+    LocalDataUITest.openSinglePhrases(in: app)
     LocalDataUITest.element(newestRow, in: app)
     LocalDataUITest.element(olderRow, in: app)
 
@@ -63,9 +64,10 @@ final class E2E03bHistoryPhraseTests: XCTestCase {
 
     // Delete one entry, then clear the rest.
     LocalDataUITest.open(.history, in: app)
+    LocalDataUITest.openSinglePhrases(in: app)
     LocalDataUITest.tap(
       V3UITestSupport.historyRowAction(HistoryRowActionUI.delete, entryID: olderEntryID), in: app)
-    LocalDataUITest.tapAction("history-delete-confirm", label: "Delete entry", in: app)
+    LocalDataUITest.element("history-undo-bar", in: app)
     LocalDataUITest.assertAbsent(olderRow, in: app)
     LocalDataUITest.element(newestRow, in: app)
 
