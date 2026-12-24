@@ -32,7 +32,9 @@ public final class UrgentBoardModel {
   }
 
   /// The content language that follows the user's preferred language.
-  public nonisolated static func language(preferred: [String] = Locale.preferredLanguages) -> LanguageTag {
+  public nonisolated static func language(
+    preferred: [String] = Locale.preferredLanguages
+  ) -> LanguageTag {
     preferred.first?.lowercased().hasPrefix("pt") == true ? .brazilianPortuguese : .english
   }
 

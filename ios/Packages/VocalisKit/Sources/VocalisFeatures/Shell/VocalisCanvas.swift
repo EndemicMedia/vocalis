@@ -12,7 +12,7 @@ import VocalisDesignSystem
 /// |---|---|---|
 /// | Wide, medium | Rail on the leading edge | Under the rail |
 /// | Compact | Capsule along the bottom | Top trailing corner |
-/// | Large text, tall | Two by two at the bottom | Top trailing corner; above the switcher when also short |
+/// | Large text, tall | Two by two at the bottom | Top corner, or above the switcher if short |
 /// | Large text, short landscape | Column on the leading edge | Top trailing corner |
 ///
 /// The hosted screens are pluggable: the canvas knows only the `content`,
