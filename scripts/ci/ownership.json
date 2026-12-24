@@ -38,6 +38,11 @@
       "docs/vocalis-ipad/**",
       ".github/workflows/**",
       ".swift-format",
+      "index.html",
+      "translations.js",
+      "assets/**",
+      "tests/**",
+      "docs/*.md",
       "ios/VocalisTests/ShellTestSupportHostedTests.swift"
     ]
   },
