@@ -118,7 +118,8 @@ public actor SpeechInputController: SpeechInput {
   /// already closed still arrive.
   public func pauseListening() async {
     isListening = false
-    isHeld = false
+    // A hold belongs to whoever is speaking and stays, so resuming during app
+    // speech does not open the microphone on it.
     discardOpenTurn()
     await stopCapture()
   }

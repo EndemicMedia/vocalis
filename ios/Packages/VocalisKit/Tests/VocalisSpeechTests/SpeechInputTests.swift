@@ -187,6 +187,18 @@ struct SpeechInputTests {
     await stack.controller.stop()
   }
 
+  @Test func pausingAndResumingDuringAppSpeechKeepsTheMicrophoneOff() async throws {
+    let stack = Stack()
+    try await stack.controller.startListening(language: .english)
+    try await stack.controller.setHeld(true)
+    await stack.controller.pauseListening()
+    try await stack.controller.startListening(language: .english)
+    #expect(await !stack.source.isCapturing)
+    try await stack.controller.setHeld(false)
+    #expect(await stack.source.isCapturing)
+    await stack.controller.stop()
+  }
+
   @Test func interruptionStopsListeningAndSaysSo() async throws {
     let stack = Stack()
     try await stack.controller.startListening(language: .english)
