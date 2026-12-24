@@ -4,7 +4,8 @@
 # <state>-<light|dark>-<portrait|landscape>[-large-<xl|xxl|xxxl>].png.
 #
 # Usage: capture-screens.sh [TestClass[/testMethod]]
-#   VOCALIS_SHOTS_LOOKS=standard  skips the three largest Dynamic Type sizes.
+#   VOCALIS_SHOTS_LOOKS=standard  only the default text size;
+#   VOCALIS_SHOTS_LOOKS=large     only the three largest Dynamic Type sizes.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

@@ -6,9 +6,19 @@ extension TalkScreen {
   var dock: some View {
     VStack(spacing: VocalisSpacing.s) {
       if store.isTyping { field }
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: VocalisSpacing.s) { dockButtons }
-        VStack(spacing: VocalisSpacing.xs) { dockButtons }
+      if typeSize.isAccessibilitySize {
+        largeTextButtons
+      } else {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: VocalisSpacing.s) {
+            dockActions
+            stopVoiceButton
+          }
+          VStack(spacing: VocalisSpacing.xs) {
+            dockActions
+            stopVoiceButton
+          }
+        }
       }
     }
     .vocalisPadding(VocalisSpacing.s)
@@ -49,8 +59,20 @@ extension TalkScreen {
     }
   }
 
+  /// At large text a stacked dock would cover the screen and the sentences
+  /// under it could not be reached: the actions scroll sideways in one row, and
+  /// Stop voice stays beside them.
+  private var largeTextButtons: some View {
+    HStack(spacing: VocalisSpacing.s) {
+      ScrollView(.horizontal, showsIndicators: false) {
+        HStack(spacing: VocalisSpacing.s) { dockActions }
+      }
+      stopVoiceButton
+    }
+  }
+
   @ViewBuilder
-  private var dockButtons: some View {
+  private var dockActions: some View {
     button(
       strings("Say a phrase", "Frases prontas"), "square.grid.2x2", size: .large,
       id: TalkAccessibilityID.ready
@@ -69,6 +91,9 @@ extension TalkScreen {
       ) { store.send(.answerByVoice) }
       .accessibilityAddTraits(store.moment == .hearing ? .isSelected : [])
     }
+  }
+
+  private var stopVoiceButton: some View {
     VocalisButton(
       .stop, size: .large, isStopActive: store.session.isVocalisSpeaking,
       action: { store.send(.stopVoice) }

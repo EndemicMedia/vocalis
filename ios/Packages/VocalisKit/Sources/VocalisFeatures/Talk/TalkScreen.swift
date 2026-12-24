@@ -31,7 +31,7 @@ public struct TalkScreen: View {
   @State var showsRewording = false
   @FocusState var isFieldFocused: Bool
 
-  @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.dynamicTypeSize) var typeSize
   @Environment(\.vocalisAccessibility) private var accessibility
   @Environment(\.sentencePasteboard) var pasteboard
   @Environment(\.openURL) var openURL

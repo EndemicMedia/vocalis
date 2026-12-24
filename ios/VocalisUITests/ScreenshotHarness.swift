@@ -30,12 +30,16 @@ struct ScreenLook: CustomStringConvertible {
   }
 
   /// Every look the harness covers. `VOCALIS_SHOTS_LOOKS=standard` limits a
-  /// run to the default text size, for quick iterations.
+  /// run to the default text size and `large` to the three largest, for quick
+  /// iterations.
   @MainActor
   static var all: [ScreenLook] {
-    let sizes =
-      ProcessInfo.processInfo.environment["VOCALIS_SHOTS_LOOKS"] == "standard"
-      ? [Size.standard] : Size.allCases
+    let sizes: [Size]
+    switch ProcessInfo.processInfo.environment["VOCALIS_SHOTS_LOOKS"] {
+    case "standard": sizes = [.standard]
+    case "large": sizes = Size.allCases.filter { $0 != .standard }
+    default: sizes = Size.allCases
+    }
     return sizes.flatMap { size in
       [false, true].flatMap { dark in
         [false, true].map { ScreenLook(isDark: dark, isLandscape: $0, size: size) }
