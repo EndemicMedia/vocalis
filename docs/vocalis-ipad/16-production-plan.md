@@ -1,290 +1,430 @@
 # Vocalis: plan to production
 
-Revision 2, 2026-12-22 21:00 UTC. Revision 1 was written against `a5dbc1a` plus an uncommitted
-tree. This revision is the result of an adversarial pass and is checked against local
-`main-3ms7dd` at `0f4641d`. Section 7 lists what changed and why.
-Inputs: five reviews (architecture, safety, quality, docs, product), the repo, the one CI run,
-and two public pages fetched today (GitHub `actions/runner-images` README, `mlx-swift` docs).
-Read-only: nothing in the repo was edited, run, pushed or triggered to write this.
+Revision 3, 2026-12-24. Checked against local `main-3ms7dd` at `13dd14e` (8 commits ahead of
+`origin/main-3ms7dd`, tree clean) on the owner's Mac (Xcode 27.3). Inputs: five fresh-context
+reviews (product, engineering, design, safety, process), the repo, `build/*.log`, `gh run list`,
+and the owner direction of `17` section 14 and "Owner direction", which wins over older documents.
+Read-only pass: nothing was built, run or pushed to write this; test results are quoted from logs.
+Revision 3.1 (same day) is a challenge pass over revision 3: facts re-verified on the Mac, one
+blocker added (the disk is full), four contradictions fixed; details in section 10.
 
-## Owner answers (2026-12-22)
+**What changed in revision 3 (summary; details in section 10):**
 
-These override anything below that disagrees. Sections 1 and 7 describe the tree before them.
+- The product is the conversation assistant (`17` "Owner direction"). Revision 2 planned an AAC app
+  with a downloaded MLX model; the code now has Talk (Choose mode), on-device speech input, an Apple
+  Foundation Models path, history export and first run. The plan is rewritten around that.
+- A Mac exists. The gate of record moves from GitHub Actions to `scripts/ci/verify.sh` on this Mac
+  (D1 replaced). GitHub CI has never been green and becomes a mirror until it is.
+- Releases redefined: **Beta A** is a TestFlight build of what exists (Choose only, Apple's model
+  where available, no Quick/Live). **Beta B** is the assistant build (notes, tips, ready sentences,
+  Chat mode, measured tone reading). **1.0** follows the CA6 gates and H10 to H12. Quick and Live join
+  only when `17` section 7.5 is measured (O15).
+- MLX, model manager, Parakeet STT, profile export/import and app lock leave the path to 1.0 unless
+  the owner reverses D31 (section 9, item 2).
+- Steps that are done, dropped or deferred are listed in section 3.7 so they do not vanish silently.
 
-- Agents may merge into `main`.
-- The only landing page is the GitHub Pages one (https://endemicmedia.github.io/vocalis/).
-- The minimum iPadOS is **not** raised to 26. The owner said "keep to 19". No iPadOS 19 was
-  released (18 was followed by 26), so the target stays 18.0 pending confirmation.
+## Owner answers already recorded
 
-## 1. Where the product
+These override anything below that disagrees (`17` section 14 and "Owner direction", 2026-12-23;
+`16` revision 2, 2026-12-22):
 
-Checked today (file:line at `0f4641d`; other workflows are still committing to this branch):
+- The conversation assistant is the product; rephrase-and-speak is second; Choose, Quick and Live are
+  all in scope (timing of Quick and Live: O15, open).
+- Minimum iPadOS 18, newer APIs behind availability checks with a working path on 18.
+- Partner speech is summarised on device and only the summary is stored; no audio kept.
+- Answering style ("Vocalis speaks for me" / "I say it myself") asked at first run.
+- Export of a conversation as PDF or Markdown through the share sheet.
+- Countdown after a failed check speaks the rewrite only for wording-only doubt; otherwise the user's
+  own words. "Wording only" is defined by the rule table and tested before it ships.
+- The owner has a paid Developer Program account, an Apple Silicon Mac and an M1-or-newer iPad (or
+  will get one). Model downloads are approved for testing after each licence is recorded.
+- Agents may merge into `main`. The only landing page is GitHub Pages. PayPal link stays.
 
-- **Nothing after `a5dbc1a` has been on CI, and CI has never been green.** The only iOS run
-  (51120613883, `a5dbc1a`): L0 passed, L1 failed with
-  `NSUnknownKeyException ... HistoryRecord ... "inputText"`, L3 and L4 were skipped. It waited
-  about 10 minutes in the queue and ran for 3.
-- **Local `main-3ms7dd` is 13 first-parent commits ahead of the remote and unpushed.** They are: a web fetch
-  fix, the audit narrowing and duplicate-title fix, a guardrail name fix, the 100 + 100 corpus,
-  the CI repair (`80e19ba`), `linux-test.sh`, V5 seeds, release-doc drafts, and the V5-T01,
-  V5-T03, V5-T10, V6-T01 (provisional) and V7-T01 merges. `origin/main` and
-  `origin/main-3ms7dd` are both `a5dbc1a`. No pull request is open. `state.json` still lists
-  every V5 to V8 ticket as Todo.
-- **A push now starts CI only because of the repair**: `.github/workflows/ios.yml:5` lists
-  `main-3ms7dd`. The workflow has no V3 E2E step (`ios.yml:57-71`, `verify.sh:175-185` call the
-  V1, V2 and V4 runners). `scripts/ci/run-e2e.sh:27-33` already runs every UI test in one call.
-- **The landing page is live from `main`** through GitHub Pages (run 51120608226). The claims
-  below are public now and stay public until a fix is merged into `main`.
-- **The live app has no AI and does not save Communicate output.**
-  `ios/Vocalis/App/LiveComposition.swift:34-35,47-48` wire `PlaceholderExpansionService` and
-  `PlaceholderCandidateSaving`. `Package.swift` has no external dependency (no MLX).
-  `scripts/models/fetch.sh` is a stub that exits 0. `verify.sh:79-81` skips L2 and returns 0.
-- **Settings and Personalize are placeholders** (`Placeholders/DestinationRootView.swift:108,111`).
-  `TTSSettingsSection` and `HistorySettingsSection` are used only by tests.
-- **Guardrails accept meaning inversions.** The only negation rule is `negationLost`
-  (`RuleBasedGuardrailPolicy.swift:100`); bare "no" is not a marker
-  (`GuardrailLexicon.swift:75-82`); `hasUnsafeContent` ignores the input (`GuardrailText.swift:247`).
-- **Speak-as-typed appears only after a failure** (`ExpansionViewModel.swift:265-267`).
-- **Test fakes ship in Release** (`ios/project.yml:61`; `LaunchOptions.swift:32-38` has no
-  `#if DEBUG`).
-- **The public page makes unsupported claims.** `index.html:653` advisory board, `:661` HIPAA,
-  `:775` PayPal link, `:996` waitlist only logs to console. It calls Pollinations with key
-  `pk_...` (`:33,45,64,1233`). That key is a publishable client-side key by the provider's design
-  (`docs/POLLINATIONS_API.md:68,214`), not a leaked secret; the calls return 401 and fail
-  `npm test`. No `LICENSE`, no `PrivacyInfo.xcprivacy`, no entitlements file, `.claude/` not ignored.
-- **Golden eval:** 100 en + 100 pt-BR fragments; pinned retention 642/829 = 77.4%
-  (`GoldenEvalHarnessTests.swift:55-56`), below the 90% oracle. The fake LLM is scripted.
-- **The ticket tool blocks risk-based ordering.** `tickets.py:136` (run by L0) fails when a Done
-  ticket has an open dependency, and V5-T01 depends on V4-T13 (`V5-personalization-ptbr.md:13`;
-  V6, V7, V8 chain the same way). `tickets.py:186` refuses Done without an evidence file.
-  V4-T02 is Done although no MLX runtime exists.
-- **Runner facts** (runner-images README, image 20261215): `macos-26` is macOS 26.7.3 with
-  Xcode 26.0.1 to 26.6 and iOS 26.2, 26.4 and 26.5 simulators. It has no iOS 18 simulator, and
-  the deployment target is 18.0 (`project.yml:6`). A second label, `xcode-27`, is macOS 27.0.1
-  with Xcode 27.0 to 27.3 and iOS 27 simulators. Every earlier local "pass" came from a Mac on
-  macOS 27.3 and Xcode 27.3 (`13-repo-and-toolchain.md:9-11`), a toolchain CI has never used.
-- **Tool pins break by themselves.** `ios.yml:34` installs whatever Homebrew has;
-  `check-toolchain.sh:5-6` demands xcodegen 2.49.1 and xcbeautify 3.2.1 exactly.
-- **MLX limits** (`mlx-swift` README and `running-on-ios` article): it does not run in the iOS
-  Simulator; command-line SwiftPM cannot build its Metal shaders (also `13`, section 4); large
-  models need the Increased Memory Limit entitlement.
-- **Linux can run some Swift.** No `swift` binary, but Docker has `swift:6.2-noble`, which
-  `scripts/ci/linux-test.sh` uses for the Apple-independent targets. Not gate evidence.
+## 1. Where the project stands (2026-12-24)
+
+Verified on this Mac unless marked (review).
+
+**Code.** A four-place canvas (Talk, Phrases, History, Settings) plus Urgent and Show large. Talk runs
+Choose mode only (`ios/Vocalis/App/AppSession.swift:42` `availableModes: [.choose]`) with on-device
+`SFSpeechRecognizer` input, Apple Foundation Models for suggestions, tone/style reading and the partner
+summary, behind `#available(iOS 26.0)` (`VocalisAI/OnDevice/OnDeviceAssistant.swift:18`); below that
+the generator is `UnavailableTextGenerator`, so iPadOS 18 has no AI. Grouped History with PDF and
+Markdown export (summary off by default). First run has two steps (notice, answering style). Settings
+has conversation, voice, personalization and history sections.
+
+**Missing from the core of `18` section 10.1:** the "how this may land" note has a contract and a
+reader method but no caller in the features (`rg '\.impression\('` finds only the reader itself);
+no tip library; no clarify/pause/exit/repair set beyond "I need a moment"; no "Speaking now" mark;
+Chat mode exists only on the in-flight branch `msg-mode-3`. First run has 2 of the 6 steps of `20`
+section 6.1 and no consent step for reading the conversation (design review). Settings has 4 of 7
+sections (design review). The rule profile for the auto-speak gate is hard-coded to wording-only
+(`VocalisConversation/Talk/TalkAdapters.swift:55` `ruleIssues: [.wording]`); the in-flight judge
+branch replaces it with `RewriteRuleChecker` over the guardrails.
+
+**Tests, from `build/`:**
+
+| Level | Result | Log | Code |
+|---|---|---|---|
+| L1 (packages, host) | 139 tests, 10 issues: the known `GuardrailFixtureTests` factAdded cases | `verify-L1.log:3375` | 01:20 |
+| L3 (hosted app tests) | 70 passed | `verify-L3.log:4227` | 01:30 |
+| L4 (UI) + L5 (audits) | 32 + 4 passed | `verify-L4-L5.log:6330,7911` | 01:57, wave-1 code (before `7b1a632..13dd14e`) |
+| Latest UI rerun | 7 run, 1 failure: `AccessibilitySmokeTests.swift:163` Contrast failed, largest text, portrait, Talk idle text under the Stop bar | `nav-test.log:472,1501` | 09:19 |
+
+No full L3 to L5 run exists on `13dd14e`. GitHub CI: the last six runs on `main-3ms7dd` (94edf5a and
+earlier) failed or were cancelled; the pinned toolchain is macos-26 with Xcode 26.6
+(`.github/workflows/ios.yml:17,38`) while every local pass is Xcode 27.3.
+
+**Release readiness: none.** `ios/project.yml:78` `DEVELOPMENT_TEAM: ""`, `:66` bundle id
+`com.vocalis.app`, `:75` `MARKETING_VERSION 0.1.0`, `:62` links `VocalisTestSupport` into the app in
+every configuration and `ios/Vocalis/App/` has no `#if DEBUG`. No `*.xcprivacy`, `*.entitlements` or
+`LICENSE` anywhere in the tree. No archive or upload workflow. `release/known-limitations.md:3`
+describes `a5dbc1a` and says "No speech input", which is false now. `README.md:5,54,76` still sells the
+old AAC pitch (conditions, hospitals, analytics roadmap).
+
+**Branches.** `main-3ms7dd` is 8 commits ahead of its remote and 117 ahead of `origin/main`; merging
+into `origin/main` conflicts in `index.html`, `translations.js` and `tests/landing.spec.js` (landing
+page redesign `7fa0cbf` on `main` versus the truth pass on this branch). Five in-flight worktrees under
+`.claude/worktrees/`, each 3 to 4 commits ahead and 5 behind `main-3ms7dd`:
+
+| Branch | Head | Carries | Merge into `13dd14e` |
+|---|---|---|---|
+| `shots-harness` | `399017c` | screenshot harness, dock fix at large text | conflicts in `Talk/TalkDock.swift` |
+| `wave3-gaps` | `493bf9e` | `ScreenAwakeController`, saved voice applied in Talk, listening tests, E2E05 Talk | clean |
+| `msg-mode-3` | `3641cda` | Message (Chat) mode, `MessageStore`, E2E13 | clean |
+| `wf-guardrail-ki` | `1e5476a` | marks the 10 factAdded fixtures as known issues | clean |
+| `feat/judge-quick-live` | `a791b4d` | `OnDeviceFaithfulnessJudge`, `RewriteRuleChecker`, Quick/Live offered when a judge exists, E2E05 Quick | clean |
+
+52 merged `swarm/*` worktrees (about 6 GB) and about 20 per-ticket simulators remain (process review).
+
+**Board and docs.** `tickets/state.json` has 57 entries (51 Done, 5 Done-Pending-Human, V4-T13 In
+Progress) and nothing for V5 to V8, although V5-T01/T03 evidence exists and V5, V6, V7 and V8 code is
+on the branch; `tickets.json` has 115 tickets in V0 to V8 only. `14-human-gates.md:17-24` registers H1
+to H8; H10 to H12, which `17` and `18` cite about 47 times, are registered nowhere. The document
+changes listed in `17` section 10 and `18` section 11 were not applied (`02` has no FR-115 to FR-130;
+`tickets/` has no V9+). `docs/vocalis-ipad/HANDOFF.md:95-110` is the only record of wave 2.
 
 ## 2. Decisions
 
+Kept from revision 2 unless marked. "Superseded" rows stay so the history reads.
+
 | # | Decision | Reason |
 |---|---|---|
-| D1 | CI of record is GitHub Actions on `macos-26` with Xcode 26.6. A second, non-blocking leg on `xcode-27` starts in P0-2. The Linux Docker run is a pre-check only. | No Mac. The pinned toolchain is 26.6; the release build will need whatever Xcode Apple requires at upload time. |
-| D2 | Gate by what a change touches. Package-only changes need L0 and L1 green on CI. App, UI and project changes wait for one run with L0, L1, L3, every UI test and L5 green on one SHA. Web-only changes need the web workflow. The 13 unpushed commits form the baseline run. If L4 or L5 is still red after five iterations, each remaining failure becomes a filed defect with its xcresult and the rule becomes "no new failures". | A single all-or-nothing gate would block guardrail and web fixes on simulator problems, and could deadlock. |
-| D3 | The integration branch is `main-3ms7dd`, which other workflows already commit to. Work is merged into it one ticket at a time and pushed; CI runs on each push. One standing PR goes from it to `main`, and `main` only moves to a SHA with green required checks. Drop `integration/**` and `swarm/**`. If agents turn out to have rights to push other branches and merge, use one PR per ticket instead. | It matches what is happening. Per-ticket PRs assume rights nobody has tested. |
-| D4 | Evidence is the CI run on the SHA. `tickets.py set` takes a run ID in place of an evidence file. `tickets.json` and `state.json` stay the only status source; steps here with no ticket become tickets (P0-12). Drop ownership lists and time budgets. | Hand-written evidence has already been false, and two status lists drift. |
-| D5 | Order by risk, not version number. This needs the `Depends on` lines in the V5 to V8 ticket files changed first (P0-12). Tags still need the full gate. | Four versions tagged, zero real inference; the tool rejects the order otherwise. |
-| D6 | A build with no model must be a complete, honest AAC app (phrase bank, type-to-speak, urgent phrases, settings, history). It is Beta A: internal TestFlight first, external once the owner supplies the app record and privacy policy URL. | It needs no model approval and exercises signing and release early. |
-| D7 | Guardrail fixes land before any real model reaches the live composition. | The stub runtime hides inversions such as "no pain" becoming "I am in pain". |
-| D8 | Speak-as-typed is always one tap away, and the typed fragment is always the first card. | The emergency path must never depend on generation. |
-| D9 | MLX lives in its own local package, `ios/Packages/VocalisMLX`, behind `LocalModelRuntime`, linked only by the app and tested with `xcodebuild`. One LLM, pinned by revision and SHA-256, licence allowlist, fail closed. | A target inside VocalisKit would pull MLX into L0, L1 and the Linux pre-check, where its shaders cannot be built. |
-| D10 | Revise the LLM contract once, before MLX, and only as far as needed: role-tagged messages and one deadline across attempts. Streamed candidates, timing metadata and prefix caching wait until device numbers miss NFR-001 (2 to 3 candidates in 2.5 s). | Chat templates need roles. The rest optimises a path nobody has measured. |
-| D11 | L2 and `fetch.sh` exit 3 (blocked) when nothing real runs. | A green L2 currently proves nothing. |
-| D12 | Split the golden eval: pipeline regression (fake LLM) and quality eval (real model). The fake-LLM report is not V4 quality evidence. | The fake is scripted with the expected answers. |
-| D13 | Thresholds stay (retention at least 90%, 0 adversarial violations, format at least 99%, pt-BR at least 98%, at least 100 items per language) and are judged on the real-model run. On the fake run the 77.4% is a ratchet that may not fall. Metric bugs are fixed with one test each; scripted answers are not rewritten to raise the score. A real-model miss after two prompt iterations goes to the owner. | Tuning fixtures until a scripted fake passes would manufacture evidence. Lowering a safety threshold is not mine to do. |
-| D14 | Model lifecycle (lazy load, unload on memory warning, device ceiling) and the Increased Memory Limit entitlement ship with the first runtime, not in V8. | A 1 to 2 GB model with no unload policy will be killed on 8 GB iPads. |
-| D15 | Test support leaves Release by being compiled out: `#if DEBUG` around the fakes, the test composition and the test-mode flag. The corpus stays as Swift literals inside that guard. | A package product cannot be linked per configuration in the XcodeGen spec without a second app target. |
-| D16 | Engineering default for backup (OQ-009/010): user data stays in device backup, disclosed, with an opt-out toggle. | Losing a phrase bank is a real harm to an AAC user. |
-| D17 | Landing page states only what the app does. Unsupported claims are removed now; they return only with owner proof. Page locales shrink to en and pt-BR. | False compliance claims beside a donation link are the largest legal exposure, and they are live. |
-| D18 | Page images become repo-authored SVG and CSS. Remove the Pollinations calls and key. Use a system font stack. Add SRI to the remaining pinned CDN files. | Removes a dead third-party dependency, the 401 test failure, visitor IP disclosure and any image-licence question, with no new files to host. |
-| D19 | Replace the fake-success waitlist with a plain link until the owner picks an endpoint. | It tells people they signed up and discards the address. |
-| D20 | V6 speech input stays in v1.0.0-mvp but narrows to two STT artifacts (pt-BR Parakeet, base Parakeet), and comes after the model manager. Whisper Turbo, Moonshine and Fluid Speech Mini adapters are deferred. | Each adapter adds a licence, a memory profile and a device gate; STT models are downloads. |
-| D21 | Deferred past 1.0, unchanged: dysarthric models, es/de/it in the app, pictograms, sync, care-team sharing. | Already post-MVP in the docs. |
-| D22 | L4 on CI is one call that runs every UI test (`scripts/ci/run-e2e.sh`), plus a list of required test IDs. The per-version runners stay only for their network and log audits until those move over. | CI skips the V3 suites today, and four runners each rebuild the app. |
-| D23 | Performance budgets are recorded on CI and enforced on device (Lane B2). | Wall-clock asserts on shared runners flake. |
-| D24 | Existing tags `v0.1.0` to `v0.3.0` are left alone. `v0.4.0` waits for a real-model run. V4-T02 stays Done; the MLX runtime is a new ticket that V4-T13 depends on. | Rewriting tags is irreversible; reopening V4-T02 would fail `tickets.py validate` for V4-T06. |
-| D25 | Human gates H1 to H8 stand. A short VoiceOver and Switch Control pass is added at Beta A, in addition to H5 at V8. | For an AAC app this is the core path, not polish. |
-| D26 | The deployment target stays 18.0 (ADR-014) and is not raised to 26.0, pending the owner confirming what "keep to 19" meant (there is no iPadOS 19). | Owner answer, 2026-12-22. Cost: no hosted image has an iOS 18 simulator, so the declared minimum is not tested on CI. |
-| D27 | Before Beta A the schema history is squashed to one baseline. After Beta A every schema change ships with a migration test from a stored fixture. | No store older than Beta A exists outside development, and the V1 to V2 test is what crashes L1. |
-| D28 | Real inference inside the app is verified only on a physical iPad. CI covers the no-model path in the simulator and the runtime on the macOS host. | MLX does not run in the simulator. |
-| D29 | Three releases: Beta A (no model), Beta B (first AI build: runtime, model download, V4 gate), 1.0. The model manager is built before the V5 remainder and V6. | No tester can get a model onto an iPad without the download path. |
-| D30 | TestFlight uploads come from a CI workflow that signs with an App Store Connect API key held in repository secrets. | There is no Mac to archive and upload from. |
+| D1 (replaced) | **The gate of record is `scripts/ci/verify.sh` on the owner's Mac (Xcode 27.3), with the log and SHA recorded in the ticket note.** GitHub Actions is a mirror and non-blocking until P0-5 makes one run green on the same SHA; then the fast job (L0, L1) becomes a required check on `main`. | A Mac exists; CI has never been green; the toolchains differ. Waiting for a runner has cost a day of signal. |
+| D2 | Gate by what a change touches: package-only changes need L0 and L1; app, UI and project changes need L0, L1, L3, every UI test and L5 on one SHA; web-only changes need `npm test`. A UI extreme case that stays red after two attempts becomes a filed defect with its xcresult, and the rule is "no new failures". | Unchanged in substance. |
+| D3 (amended) | `main-3ms7dd` stays the integration branch until P0-1 merges it into `main`; after that `main` is the only long-lived branch and is protected. In-flight branches rebase onto the head before merging, one at a time. | The landing page conflict and 117 unmerged commits say the two-branch model is already failing. |
+| D4 (amended) | `tickets.json` and `state.json` stay the only status source. Evidence for Done is a verify.sh level list with the log path and SHA in the ticket note, or a CI run ID; the per-ticket evidence file becomes optional. | Hand-written evidence files drifted; the logs are the evidence. |
+| D5 | Order by risk, not version number; `Depends on` lines change first (P0-12). | Unchanged. |
+| D6 (replaced) | **Beta A is a TestFlight build of what exists:** Choose mode with speech input, captions, tone/style strip labelled "probably", phrases, Urgent, History with export, Settings, first run; Apple's model where available, tier D elsewhere; Quick and Live not offered. | "No model" no longer describes anything: Apple's model needs no download. Shipping what exists tests signing, review text and the device path early. |
+| D7 | Guardrail fixes (P1-1, P1-2) land before any build where a rewrite can be spoken without a tap. | Unchanged; now the precondition for Quick and Live, not for Choose. |
+| D8 | The user's own words are always the first card and always one tap from speech. | Unchanged. |
+| D9 (deferred) | MLX package. **Not on the path to 1.0.** | See D31. |
+| D10 (deferred) | LLM contract revision for chat templates. Not needed for Apple's model. | See D31. |
+| D11 | L2 and `fetch.sh` exit 3 when nothing real runs. | Unchanged; now S and low priority (P0-6). |
+| D12, D13 | Golden eval split; thresholds judged on the real model only; no fixture tuning. | Unchanged. The "real model" is now Apple's, measured on the owner's Mac or iPad. |
+| D14 (deferred) | Model lifecycle coordinator and memory entitlement ship with the first in-app runtime. | No in-app runtime on the 1.0 path; Apple's model runs out of process. |
+| D15 | Test support leaves Release by `#if DEBUG` around fakes, `TestComposition` and the test-mode flag. | Unchanged; still not done (P2-7). |
+| D16 | User data (phrases, own history) stays in device backup with an opt-out. **Summaries of other people's words are excluded from backup until H11 answers** (O9). | The two kinds of data carry different risk. |
+| D17, D18, D19 | Landing page states only what the app does; no third-party calls; no fake-success waitlist. | Unchanged; the truth pass is on the branch and not yet on `main`. |
+| D20 (superseded) | STT is on-device `SFSpeechRecognizer` (built). Parakeet, Whisper, Moonshine and Fluid adapters leave 1.0. | The code chose Apple's recognizer; each adapter is a licence, a download and a memory profile. |
+| D21 | Deferred past 1.0: dysarthric models, es/de/it in the app, pictograms, sync, care-team sharing. | Unchanged. |
+| D22 | One UI run with a required-ID list. | Unchanged; the list now includes E2E-12 to E2E-15 (P3-7). |
+| D23 | Performance budgets recorded, enforced on device only. | Unchanged. |
+| D24 (amended) | Tags `v0.1.0` to `v0.3.0` stay. No further `v0.x` version tags; milestone tags `beta-a`, `beta-b`, `v1.0.0` carry the gates. | V-tags no longer match how the app is delivered. |
+| D25 | H1 to H8 stand; a VoiceOver and Switch Control pass is part of the Beta A device checklist. | Unchanged. |
+| D26 | Deployment target 18.0. iPadOS 18 and non-Apple-Intelligence iPads are **tier D**: phrases, typing, history, speech output, captions; the Talk screen says so with no dead control. | Owner decision 10. |
+| D27 (amended) | Schema history is not squashed; V1 to V3 lightweight migrations stay, with a stored v1 and v2 fixture opened in a hosted test (P2-6). | The migrations exist and pass in isolation; squashing now risks more than it saves. |
+| D28 (amended) | Real inference and real speech recognition are verified only on a physical iPad. The simulator covers tier D and the fake-driven paths. | Apple's model and on-device recognition are not available in the simulator. |
+| D29 (replaced) | Three releases: **Beta A** (D6), **Beta B** (the assistant on text and in Choose: notes, tips, ready sentences, Chat mode, measured tone reading, privacy controls), **1.0** (CA6 gates, H10 to H12, hardening). Quick and Live ship in 1.0 only if `17` section 7.5 items 1 to 3 and 6 are measured and H10 signs by then; otherwise in the first update (O15). | Matches `18` section 10.2 with the model path of D31. |
+| D30 (amended) | The first TestFlight upload is a manual Xcode archive from the owner's Mac. A signed upload workflow (API key in secrets) comes when CI is green (P4-6). | There is a Mac; the workflow is no longer the only way. |
+| **D31 (new)** | **Apple Foundation Models is the single model path for 1.0.** No MLX runtime, no model manager, no weight download on the 1.0 path. Owner confirmation required (section 9, item 2); until then nothing MLX is started. | It is the only path with code and the only one testable on the owner's iPad now. MLX is L work plus licence (H2), memory and a second set of gates. Cost: no AI on iPadOS 18 or pre-Apple-Intelligence iPads (tier D). This changes the recommendation of `18` O16. |
+| **D32 (new)** | **Quick and Live are not offered in Release builds** until section 7.5 is measured: `availableModes` excludes them under `#if !DEBUG`, independent of whether a judge is available. Debug and TestFlight-internal builds may offer them behind the existing "Turn on" confirmation for measurement only. | The judge branch offers both modes whenever the system judge exists; a judge that exists is not a judge that passed. |
+| **D33 (new)** | The 10 factAdded fixtures are marked known issues per fixture (a flag on the fixture, not a blanket `withKnownIssue` around the loop), and the same change adds the must-reject pairs of `HANDOFF.md` item 6 as failing-if-passed tests. L1 goes green with the hole tracked, not hidden. | A permanently red L1 hides regressions; a blanket mark would hide the real misses next to the false positives. |
+| **D34 (new)** | `16` is the plan of record. `17` to `21` stay as design references; their step tables are mapped into section 3 here and not maintained separately. | Five documents with their own step IDs cannot all be current. |
+| **D35 (new)** | Before any outside tester: the stored summary has a visible notice, one-tap delete, delete-all, and is excluded from backup; the first-run text says the microphone is on while listening and that listening stops when the app leaves the front. App lock waits for the first update unless H11 says otherwise. | `17` section 7.6 and `18` section 7.3 promised these; the code stores the summary without them. |
 
 ## 3. Steps
 
-Where: **Linux** (edit and static checks, plus Docker pre-check for Apple-independent targets),
-**CI** (hosted macOS run), **Device** (a physical iPad), **Human**. Size: S under half a day,
-M one to two days, L three to five days. Steps in different lanes of one phase can run in
-parallel once their dependencies are met.
+Where: **Mac** (owner's Mac: edit, `verify.sh`, simulator), **iPad** (physical device), **Human**
+(owner or an outside person), **CI** (GitHub Actions). Size: S under half a day, M one to two days,
+L three to five days. Steps in different lanes of one phase can run in parallel once their
+dependencies are met. IDs from revision 2 are kept where the step survives; `17` R-steps and `18`
+CA-steps carried by a step are named in brackets.
 
-### Phase 0: stabilise
-
-| ID | What | Acceptance | Where | Deps | Size | Lane |
-|---|---|---|---|---|---|---|
-| P0-1 | Read the 13 unpushed commits for weakened assertions, then push `main-3ms7dd` in three fast-forward stages (`80e19ba`, `fdd09d7`, head) and open the standing PR into `main`. | Three macos-26 runs, each reporting every level, pass or fail. | Linux, CI | none | S | A |
-| P0-2 | Iterate to green: legacy-store test isolation, simulator device type (`sim-setup.sh:7`), E2E00 5 s budget becomes a metric, L4 runs every UI test (D22), non-blocking `xcode-27` leg. | One run with L0, L1, L3, all UI tests and L5 green on one SHA (D2). If the L1 crash survives isolation, do D27 now. | CI | P0-1 | M | A |
-| P0-3 | Close out the in-flight work: remove merged worktrees and branches once their workflows end; record V6-T01 as provisional. | `git worktree list` shows one entry. | Linux | P0-1 | S | A |
-| P0-5 | Workflow hygiene: `concurrency` and one run per SHA (push and pull_request both fire once the PR is open), `permissions: contents: read`, actions pinned to SHAs, refs through `env`, path filters so web-only pushes skip macOS, fast job (L0, L1) apart from the simulator job, L4 reuses the L3 build, SwiftPM cache, xcodegen and xcbeautify installed at pinned versions. | `actionlint` clean; unit failures report without waiting for the simulator; a Homebrew update cannot fail the run. | Linux, CI | P0-1 | M | B |
-| P0-6 | L2 and `fetch.sh` fail closed. | `verify.sh L2` exits 3 on today's tree. | Linux | none | S | C |
-| P0-7 | Hygiene: ignore `.claude/worktrees/`, trim `.gitignore`, drop graft lines from `.ignore`. | `git status` clean with worktrees present. | Linux | none | S | C |
-| P0-8 | Web workflow on ubuntu: `npm ci`, Playwright, `npm test`. | Green on the SHA that carries P1-4 and P1-5. | Linux, CI | P1-4, P1-5 | S | D |
-| P0-9 | Rewrite process docs: `12`, `13` sections 1, 4, 5, 8, HANDOFF notes; ticket status generated by `tickets.py`. | No doc names a local Mac as CI of record; toolchain versions match `ios.yml`. | Linux | P0-2 | M | E |
-| P0-10 | `tickets.py set <gate ticket> Done` requires a run ID and checks through the GitHub API that the run succeeded on the tagged SHA. | The command refuses a failed run and a run on another SHA. | Linux | P0-12 | S | B |
-| P0-11 | MLX runner spike: a workflow that builds `mlx-swift` at a pinned tag and runs its own tests with `xcodebuild` on `macos-26`. No weights. Removed afterwards. | Yes or no, with the run link. If no, Lane B1 needs a real Mac; tell the owner at once. | CI | P0-1 | S | F |
-| P0-12 | Ticket graph follows D4 and D5: edit the `Depends on` lines, rebuild `tickets.json`, add tickets for steps here that have none (MLX runtime, Beta gates, web), mark the merged V5, V6, V7 tickets. | `tickets.py validate` passes with V5-T01 Done and V4-T13 open. | Linux | none | S | C |
-
-### Phase 1: safety and honesty
+### 3.1 Phase 0: push, merge, go green (this week)
 
 | ID | What | Acceptance | Where | Deps | Size | Lane |
 |---|---|---|---|---|---|---|
-| P1-4 | **Start now.** Landing page truth pass: remove HIPAA, advisory board, SLP audit, outcome figure, insurance, encrypted sync, end-to-end encryption, eye-tracking; say local-only, pre-release, not a medical device; en and pt-BR; privacy notice; no fake-success form. Update `tests/landing.spec.js:143,150`. | `rg` finds none of those terms in `index.html` or `translations.js`; `npm test` and axe green on Linux. Live only after the merge into `main`. | Linux | none | M | C |
-| P1-5 | **Start now.** Remove third-party runtime calls and the key (D18); delete `docs/POLLINATIONS_API.md`; update `tests/landing.spec.js:48`. | No `pk_` anywhere in the tree; a Playwright test sees no request outside the origin and pinned CDN. | Linux | with P1-4 | S | C |
-| P1-1 | Symmetric polarity: `negationAdded` rule, count or scope comparison, English "no" before a content word (language passed into the policy), protected polarity, quantity and time words. | Must-reject inversion pairs for en and pt-BR all rejected; 0 violations on the adversarial set; no new golden false positives. | Linux, CI | P0-1 (L0, L1 green) | M | A |
-| P1-2 | Input-aware safety rules; pt-BR emergency terms (192, 190, 193, SAMU); narrower diagnosis frames; a safety block never dead-ends. | Disclosure fixtures (self-harm, abuse, pain) give a faithful candidate or a specific message with speak-as-typed first. No copy implies the app contacts emergency services. | Linux, CI, Human | P1-1 | M | A |
-| P1-3 | Speak-as-typed in every state; fragment as first card; neutral "AI model not installed" state. | Unit tests per state; one live-mode UI test shows no error on first use without a model. | Linux, CI | P0-2 | M | B |
-| P1-6 | LLM-free urgent phrase sheet, en and pt-BR (V5-T04, V5-T06). | E2E-05b green; reachable in two taps; works in live mode without a model. | Linux, CI, Human | P0-2 | M | D |
+| P0-1 | Push `main-3ms7dd` now (8 commits). Then resolve the landing-page conflict with `origin/main` as its own small merge (keep the truth rules of D17 over the `7fa0cbf` redesign where they differ), merge into `main`, enable branch protection on `main`. | `origin/main-3ms7dd == 13dd14e` or later; `origin/main` carries the branch; protection on. | Mac, Human (owner picks the landing copy) | none | S | A |
+| P0-2 | Fix the last audit failure: Talk idle secondary text at accessibility sizes in portrait; present the pinned bar with `safeAreaInset(edge: .bottom)` so content never sits under it (design review). Then run `verify.sh L3 L4 L5` once on the head SHA. | `nav-test` case green; L3, L4, L5 green on one SHA; log paths in the commit message. | Mac | none | S | A |
+| P0-3 | Merge the in-flight branches in the order of section 5, each rebased onto the head, each followed by L1 and L3 (L4 after the last). | Five branches merged; one L0 to L5 pass on the merged SHA; `git worktree list` shows the main tree only. | Mac | P0-1, P0-2 | M | A |
+| P0-4 | Hygiene after P0-3: remove the 52 merged `swarm/*` worktrees and branches, `integration/*`, old `worktree-wf_*`; delete all but one "Vocalis CI iPad" simulator and one iOS 18 simulator if installed; prune `build/*.xcresult` older than the last run; ignore `.claude/worktrees/`. | `git worktree list` one entry; `simctl list` two Vocalis devices; `du build/` under 300 MB. | Mac | P0-3 | S | B |
+| P0-5 | GitHub CI as a mirror: split `ios.yml` into a fast job (L0, L1 on `macos-26` without a simulator, or `linux-test.sh` on ubuntu) and a simulator job (L3 to L5, `workflow_dispatch` and nightly, non-blocking); pin Xcode to one version and state it in `ios/README.md` and `13`; `permissions: contents: read`; actions pinned to SHAs; drop `swarm/**` and `integration/**` triggers; add a web job (`npm ci`, Playwright). | One green fast run on the head SHA; the fast job required on `main`. | Mac, CI | P0-1 | M | B |
+| P0-6 | L2 and `fetch.sh` exit 3 (D11) or are deleted with D31. | `verify.sh L2` exits 3 or L2 is gone. | Mac | D31 answer | S | C |
+| P0-12 | Ticket board and docs in one commit: the edits of section 6; H9 to H12 added to `14` and `evidence/human-queue.md`; `HANDOFF.md` reduced to the current open defects (or deleted, its known gaps moved to tickets); `release/known-limitations.md` and `privacy-labels.md` rewritten against the merged SHA; `README.md` and `AGENTS.md` rewritten (iOS section, current pitch, no analytics roadmap); `tickets/README.md` status table generated by `tickets.py report`; open owner decisions moved into `09` with IDs. | `tickets.py validate` passes; no doc says "there is no Mac" or "plan only"; `rg -i` for hospital, analytics and Mailchimp in `README.md` finds nothing. | Mac | P0-3 | M | C |
 
-### Phase 2: complete app without a model (Beta A)
-
-| ID | What | Acceptance | Where | Deps | Size | Lane |
-|---|---|---|---|---|---|---|
-| P2-1 | Pass the repository as `candidateSaving` in live composition. | Hosted test: live origins are not fake or placeholder when the store opens. | CI | P0-2 | S | A |
-| P2-2 | Real Settings screen (speech, history, language, about and privacy); stored voice, rate and pitch applied to every speak path; hide Personalize until V5-T05. | Test fails if any live destination renders a placeholder; history-off stores no text. | CI | P2-1 | M | A |
-| P2-3 | Resolve working language once (profile, else device locale); pass it to Communicate and Phrases; filter the seed bank. | pt-BR launch speaks and records pt-BR in the fake TTS log; every string on a live screen has a pt-BR value. | CI | P2-2 | S | A |
-| P2-4 | Minimal first run: what it does and local-only, language, phrase bank. | E2E: shown once, skipped after relaunch. | CI, Human | P2-3 | M | A |
-| P2-5 | One `SpeakAndRecord` use case for Communicate and Phrases; speech starts before the history write. | Ordering unit test; E2E-03 and E2E-04 stay green. | CI | P1-3 | M | B |
-| P2-6 | Store work: schema baseline (D27), two-phase startup, trim by count, fetch limits, retention cap on activity and feedback rows, clear-history removes them. | Unit tests; a stored Beta A fixture opens in a migration test; launch metric recorded. | CI | P2-1 | M | C |
-| P2-7 | Release hygiene (D15) plus a Release simulator build in CI. | Release binary has no `Fake*` symbols; test-mode flag ignored in Release. | CI | P0-2 | M | D |
-| P2-8 | `PrivacyInfo.xcprivacy` (UserDefaults reason), `ITSAppUsesNonExemptEncryption`, backup default (D16), entitlements file. | Source-audit test; manifest present in the built bundle. | CI | P0-2 | S | E |
-| P2-9 | Store-failure screen: typed text still speaks; reset offered. | Hosted test with a corrupt store. | CI | P1-3 | M | B |
-| P2-10 | TTS interruption and route-change handling; largest Dynamic Type test for Communicate; disabled-button screenshot. | Unit and L5 tests green; screenshot in the CI artifact. | CI | P0-2 | S | F |
-| P2-11 | Unsigned Release archive job; version from tag and run number. | Archive artifact on every `main` run. | CI | P2-7 | S | D |
-| P2-13 | Keep deployment target 18.0 (D26); the simulator job also runs L3 on the lowest installed runtime (iOS 26.2). Record that iPadOS 18 is untested. | `project.yml` still says 18.0; both runtimes green; known limitations say 18.x is untested. | CI | P0-2 | S | E |
-| P2-14 | Signed upload workflow (D30), manual trigger, on `main` only. | Without secrets it stops with a clear message; with them the build appears in TestFlight. | CI, Human | P2-11, H1 | S | D |
-| P2-12 | Beta A gate: all of the above green; device checklist (mute switch, call interruption, Bluetooth route, largest text, VoiceOver, Switch Control, pt-BR); internal TestFlight build. | Checklist signed by the owner. | Device, Human | all P2 | S | - |
-
-### Phase 3: real model, close V4
+### 3.2 Phase 1: safety that Beta A needs
 
 | ID | What | Acceptance | Where | Deps | Size | Lane |
 |---|---|---|---|---|---|---|
-| P3-1 | Contract revision (D10); retry changes seed or temperature; drop `tone` if the UI does not use it. | Contract tests and fakes updated; Docker pre-check and CI green. | Linux, CI | P1-2 | M | A |
-| P3-2 | ADR and model manifest schema with licence allowlist. | Validator rejects a non-commercial licence fixture. ADR marked pending H2. | Linux | none | S | B |
-| P3-3 | Real `fetch.sh`: pinned revision, SHA-256 check, fail closed, cache path from an environment variable. | Passes against a local fixture server. No real download before H2. | Linux | P3-2 | S | B |
-| P3-4 | `VocalisMLX` package and `MLXModelRuntime` (D9), loading from a local path only; chat template with the model's reasoning output switched off. | CI builds the app for device (unsigned) and simulator with the package linked; L3 to L5 unchanged; L0, L1 and the Linux pre-check do not resolve MLX; the zero-network test passes with the tokenizer library linked. | CI | P3-1, P0-11 | L | A |
-| P3-5 | Weights on a hosted runner: fetch once, keep in the Actions cache, run one generation. | A run that generates text from cached weights, or a written reason why not. | CI | P3-4, P3-3, H2 | S | A |
-| P3-6 | `RealModel` suite and quality eval over the 100 + 100 corpus, as a manual or nightly workflow. | L2 exits 0 with tests executed; every oracle verdict passes (D13). | CI, or a real Mac if P0-11 or P3-5 says no | P3-5 | M | A |
-| P3-7 | Golden eval split and ratchet (D12, D13); the script fails on any FAIL verdict in the quality eval and on any drop in the regression run. | A lowered baseline fails CI; each metric fix has its own test. | CI (the harness is a hosted test) | P0-2 | M | C |
-| P3-8 | `ModelLifecycleCoordinator`, a "loading model" UI state, and the Increased Memory Limit entitlement. | Fake-driven tests for load, memory warning, background, over-ceiling refusal. | CI, Human (capability on the App ID) | P3-1, P2-8 | M | D |
-| P3-9 | Live wiring: real services when a verified artifact is on disk, else the no-model state. Gate rule added to `11-version-map.md`: no placeholder for a feature of the version. | CI: runtime selection tested with a fixture directory; the simulator always takes the no-model path. Device: one real generation, offline. | CI, Device | P3-4, P3-8, P1-1 to P1-3, H1 | M | A |
-| P3-10 | Close V4: full ladder, all UI tests, golden regression and L2 green on one SHA; R review of V4-T04 and V4-T13; tag `v0.4.0-text-expand`. | `tickets.py set` accepts the run ID (P0-10); tag points at that SHA. | CI, Human | all P3 | S | - |
+| P1-1 | Symmetric polarity and added-content rules: `negationAdded`, content-word trace (every output content word maps to a transcript word or the closed add-list; catches prepositional additions such as "water" to "water with morphine"), count and quantity comparison, en and pt-BR [R1-5 part]. | Must-reject pairs of `HANDOFF.md` item 6 and the new preposition and relative-clause pairs all rejected; 0 violations on the adversarial set; no new golden false positives; `RewriteRuleChecker` yields `.addedContent` for an unmapped candidate. | Mac | P0-3 (judge branch merged) | M | A |
+| P1-2 | Input-aware safety rules; pt-BR emergency terms; a safety block never dead-ends; no copy implies the app contacts emergency services. | Disclosure fixtures give a faithful candidate or a specific message with the user's own words first. | Mac, Human (H10 later) | P1-1 | M | A |
+| P1-3 | Release gating of modes (D32): `availableModes` excludes Quick and Live under `#if !DEBUG`; Quick delay default aligned with `17` section 7.4 or the doc changed (`ConversationSettings.swift:39` says 3 s, the doc 1 s). | Hosted test on a Release-configuration build: only Choose is offered; decision-table test unchanged. | Mac | P0-3 | S | B |
+| P1-4 | Partner-data controls (D35): visible "Clear what was said" reachable without a menu (`ConversationSession.clearOthers` already exists, `ConversationSession.swift:563`); one-tap spoken notice; first-run and Settings text per `17` section 7.6; summary store excluded from backup; delete one conversation and delete-all. | UI test for each control; file-snapshot test: no partner line on disk after End (CA6-2 part); `isExcludedFromBackup` set on the summary store; delete-all leaves no conversation file. | Mac, Human (wording: owner, H3; H11 reviews later) | P0-3 | M | B |
+| P1-5 | Consent step at first run: Simple/Standard level (Standard is the yes to reading the conversation, `19` question 1), persisted in `ConversationSettings`, shared with Show less/Show more and Settings; readings default off until chosen. | E2E: level chosen once, survives relaunch; `showsReadings` no longer view state. | Mac | P0-3 | M | C |
 
-### Phase 4: breadth
+### 3.3 Phase 2: Beta A, the first TestFlight build
 
 | ID | What | Acceptance | Where | Deps | Size | Lane |
 |---|---|---|---|---|---|---|
-| P4-1 | Required-ID list for the single UI run; move the network and log audits out of `run-v1..v4` and delete those runners. | L4 fails when any required V1 to V4 ID is missing. | Linux, CI | P0-2 | S | A |
-| P4-2 | Test depth: package tests on the iPad simulator; minimum executed-test count per target; one logged retry. | UIKit-gated tests show as executed; a target that runs zero tests fails. | CI | P0-5 | S | B |
-| P4-4 | V7 model manager, built first: registry, resumable download, quarantine and last-known-good, storage, modes, UI, E2E-07 on a local fixture server; download consent step in first run; privacy text and manifest name the download host and the disk-space API. | V7 gate green. | CI, Human | P0-12, P3-2, P3-3 | L | D |
-| P4-7 | Beta B gate: a tester installs from TestFlight, downloads the model, gets candidates offline on an 8 GB iPad. | Device report with latency and peak memory; owner sign-off. | Device, Human | P3-10, P4-4, P2-14 | S | - |
-| P4-3 | V5 remainder: persistence, Personalize hub, pt-BR prompt variants and eval, E2E-05 suite, review sheet. | V5 gate green; `v0.5.0` tagged only after P3-10. | CI, Human | P0-12, P3-1, P3-6 for the pt-BR eval | L | C |
-| P4-5 | V6 speech, narrowed (D20): permission and localized usage text, capture, VAD, router, two CoreML adapters, transcript edit, temp audio TTL, E2E-06. | V6 gate green; WER on fixtures within `13` section 5 limits; microphone path checked on a device. | CI, Device, Human | P4-4, H2 | L | E |
-| P4-6 | Organise code: split `ExpansionView` (677 lines), name test support by feature, one typed launch-config builder. | No behaviour change; all UI tests green. | CI | P2-5 | M | F |
+| P2-7 | Release hygiene (D15): `TestComposition`, fakes and `LaunchOptions` test mode behind `#if DEBUG`; `VocalisTestSupport` linked only in Debug (xcodegen per-configuration dependency or a UITest-only scheme); audit test on a Release simulator build. | `nm` of the Release binary shows no `Fake*` symbol; `--vocalis-test-mode` ignored in Release. | Mac | P0-3 | M | A |
+| P2-8 | `PrivacyInfo.xcprivacy` (UserDefaults reason CA92.1, audit other required-reason APIs), entitlements file, `ITSAppUsesNonExemptEncryption`, `LICENSE`, real bundle id and team id in `project.yml`, `MARKETING_VERSION 0.9.0`. | Source-audit test; manifest in the built bundle; `xcodebuild archive` succeeds signed. | Mac, Human (team id, bundle id, licence choice) | H1 | S | B |
+| P2-9 | Store-failure path: distinct `RepositoryError` cases instead of everything as `storeCorrupted`; a screen where typed text still speaks and reset is offered; two-phase startup (open the store after first frame). | Hosted test with a corrupt store and with a schema-too-new store; launch metric recorded. | Mac | P0-3 | M | C |
+| P2-6 | Migration evidence: commit a v1 and a v2 store fixture and open them in a hosted L3 test; delete the `--skip`/isolated-rerun block in `verify.sh` for those tests. | Both fixtures open; `verify.sh L1` has no per-test rerun for migrations. | Mac | P0-3 | M | C |
+| P2-10 | Tier D screen: Talk with the Unavailable generator shows the no-model states of `20` section 6.2.14 and no dead control; iPadOS 18 wording. | Hosted test runs Talk with `UnavailableTextGenerator`; audit clean. | Mac | P0-3 | S | D |
+| P2-13 | Record that iPadOS 18 is untested unless an iOS 18 runtime is installed on this Mac; if one is, run L3 on it once. | `known-limitations.md` states which runtimes were tested. | Mac | P0-12 | S | D |
+| P2-11 | Device session 1 on the owner's iPad (first ever): signed development build; Apple Intelligence on; speech input en and pt-BR; suggestions; tone reading; summary on End; export; share sheet from a sheet (design review flags the presentation); mute switch; call interruption; Bluetooth route; largest text; VoiceOver; Switch Control [CA0-1 part, CA0-6 part]. | One-page checklist filled in `evidence/device-2026-xx.md` with pass/fail per row; defects filed as tickets. | iPad, Human | P2-8 | S | - |
+| P2-12 | Beta A gate: P0 to P2 done except P2-6 (may follow); L0 to L5 green on the SHA; `known-limitations.md` and `privacy-labels.md` match the SHA; manual Xcode archive and upload; internal TestFlight to the owner and named testers only (CA2-8 bars outside testers before CA0-8). Tag `beta-a`. | Build visible in TestFlight; the owner installs from it. | Mac, Human (H1, H7 app record) | all above | S | - |
 
-### Phase 5: hardening and release
+### 3.4 Phase 3: Beta B, the assistant build
 
 | ID | What | Acceptance | Where | Deps | Size | Lane |
 |---|---|---|---|---|---|---|
-| P5-1 | Export and import (V8-T02, T03). | E2E-08b and 08c green. | CI | P4-3 | L | A |
-| P5-2 | Delete-all, app lock, file and backup protection (V8-T04, T05). | E2E-08d and 08e green; device audit done. | CI, Device | P2-6 | M | B |
-| P5-3 | Diagnostics buffer, content-free logging, log audits for every version in CI. | A leaked fragment in logs fails CI. | CI | P4-1 | M | C |
-| P5-4 | Thermal, memory and battery fallback tuned on device numbers (V8-T07). | NFR budgets met on an 8 GB iPad. | Device, Human | P3-8, P4-4 | M | D |
-| P5-5 | Accessibility remediation; error, empty and offline states (V8-T08, T09). | E2E-08f green; 0 audit issues. | CI | P4-3 to P4-5 | L | E |
-| P5-6 | `release.yml` on `v*` tags: reruns the ladder at that SHA with the Xcode Apple requires for upload, and refuses if the gate ticket is open. | A manual dry run is refused while the ticket is open. | CI | P0-10 | S | F |
-| P5-7 | Docs: root README as front door, AGENTS.md iOS section, as-built architecture, privacy summary, known limitations, third-party notices, recovery runbook. | A new reader can build, test and find the status from the README. | Linux | P4 | M | G |
-| P5-8 | RC: E2E-08 and 08g, all automated gates on one SHA. | Green run ID recorded. | CI | all P5 | S | - |
-| P5-9 | Human gates H1 to H6, then tag `v1.0.0-mvp`. | Every "required for MVP tag" row in `14-human-gates.md` closed. | Human | P5-8 | - | - |
-| P5-10 | App Store submission (H7), then public launch after the H8 pilot. | Owner sign-off. | Human | P5-9 | - | - |
+| P3-1 | Measure before building more: CA0-1 capability probe (memory with and without entitlement, `supportsLocale` pt-BR, recognizer past 60 s) and CA0-2 text bench (60 messages per language including anger, sarcasm, medical content; count refusals) on the owner's Mac and iPad. | Tables under `evidence/`; a written yes or no that Apple's model carries the assistant in en and pt-BR. If no, section 9 item 2 reopens. | Mac, iPad | P2-11 | M | A |
+| P3-2 | "How this may land" note: call `reader.impression` per reply option after compose, async, Speak enabled before the note arrives; render as the trailing note on the card; closed vocabulary per `18` section 7.2 [CA1-5, part of CA2-2]. | Event-order test shows Speak enabled before any note; UI test shows the note; wording test against the closed list. | Mac | P0-3 | S | A |
+| P3-3 | Ready sentences with no model: clarify, pause, exit, repair and de-escalation sets, en and pt-BR, grouped in the Talk phrases panel (Favourites first, then groups); the help line opens the "Slow it down" group [CA2-6]. | Work with the Unavailable generator; reviewed by H3 and H10. | Mac, Human | P0-3 | S | B |
+| P3-4 | `TipPolicy` and tip library (one tip at a time, none while composing, none in Simple, "Not helpful" lowers a kind, no tip from Sound), en and pt-BR [CA1-3]. | Decision-table tests; reviewed by H3 and H10. | Mac, Human | P3-3 | M | B |
+| P3-5 | "Speaking now" mark from the sound level; who-spoke rules of `18` section 6.5 as far as the recognizer allows; "That was me" [CA3-2 part]. | Fixture audio gives the expected marks; the app's own speech is never captioned as another person. | Mac, iPad | P0-3 | S | C |
+| P3-6 | Chat mode from `msg-mode-3`: Paste, what was asked, tone and style, a reply with notes, copy; "Paste next message" [CA2-3]. | E2E-13 green; identifiers of `20` section 6.2.10 present. | Mac | P0-3, P3-2 | S | C |
+| P3-7 | E2E for the assistant: E2E-12 (scripted conversation with fakes: captions, what was asked, tone/style, reply, copy), E2E-14 (End stores a summary; no partner line on disk), E2E-15 (indicator in every listening state; nothing restarts; stops in background); add them to the required-ID list; key-state audits in dark mode and AX5 both orientations. | All three green; L4 fails if one is missing. | Mac | P3-2, P3-5, P1-4 | M | D |
+| P3-8 | First run completed to the 6 steps of `20` section 6.1 (welcome, privacy, language, how to answer, Simple/Standard from P1-5, what works on this iPad); "See an example" scripted conversation marked Example, saving nothing [CA2-2 demo part]. | E2E: shown once, skipped after relaunch; the example writes nothing to the store. | Mac | P1-5 | M | E |
+| P3-9 | Settings completed: "What I show you" (per-reading switches), "AI on this iPad" (model status), Accessibility (tap or hold to talk, sounds, run set-up again). | Each section renders; settings round-trip. | Mac | P1-5 | M | E |
+| P3-10 | Keyboard, Escape, focus and Switch Control order per `20` section 9: shortcut table, `.cancelAction` on every panel Close, `AccessibilityFocusState` on panel and stage titles, Stop first while speaking. | Hosted and UI tests; device pass in P3-13. | Mac | P0-3 | M | F |
+| P3-11 | Tone and style corpus and gate: CA1-9 (150 snippets per language, three labellers) then CA4-2 (agreement within 10 points of the labellers' mean; opposite tone in no more than 3 of 150; Unclear for no more than half). | Report under `evidence/`; pass, or the owner is asked (O7). | Mac, Human (labellers, H3, H12) | P3-1 | L plus labellers' time | G |
+| P3-12 | Delete dead code: `ExpansionView`, `ExpansionSessionStore`, `HistoryView` and their tests; `Placeholder.swift` files in targets with real sources; `TalkFakes` moved to `VocalisTestSupport` with `TalkRephrasing` in Contracts; raw animation durations through `VocalisMotion`. | No behaviour change; L0 to L5 green. | Mac | P0-3 | M | H |
+| P3-13 | Device session 2: assistant on the owner's iPad with Apple Intelligence; VoiceOver, Switch Control and a keyboard on Talk; VoiceOver voice into the microphone risk; battery over 30 minutes listening [CA0-5 part]. | Checklist under `evidence/`; defects filed. | iPad, Human | P3-2 to P3-10 | S | - |
+| P3-14 | Beta B gate: all of phase 3 except P3-11 may be open only if the strip says "probably" and the owner accepts (O7); L0 to L5 green; release docs match; CA0-8 adviser findings answered before any outside tester. Tag `beta-b`. | TestFlight build; owner and, if CA0-8 is done, named outside testers. | Mac, Human | all P3 | S | - |
 
-## 4. What runs in parallel now
+### 3.5 Phase 4: to 1.0
 
-- At once, no dependency: P0-1, P0-6, P0-7, P0-12, P1-4 with P1-5, P3-2.
-- As soon as the branch is pushed: P0-5, P0-11. As soon as L0 and L1 are green on CI: P1-1.
-- After the first fully green run: P1-3, P1-6, P2-1, P2-7, P2-8, P2-10, P2-13, P3-7, P4-1 together.
-- Single-writer files, one merge at a time: `AppEnvironment.swift`, `LiveComposition.swift`,
-  `DestinationRootView.swift`, `ExpansionView.swift` and its view model, the guardrail files,
-  `ios/project.yml`, `verify.sh`, `ios.yml`, `tickets.py`, `index.html` with `translations.js`.
-- Critical path to Beta A: P0-1, P0-2, P1-3, P2-1 to P2-4, P2-12. It needs the owner only for
-  H1 and the upload key.
-- Critical path to Beta B: P3-1, P3-4, H2, P3-5, P3-6, P3-9, P3-10 alongside P4-4.
+| ID | What | Acceptance | Where | Deps | Size | Lane |
+|---|---|---|---|---|---|---|
+| P4-1 | CA6-1 assist quality on the real model per language over CA1-9: zero must-not outputs in 150; parses for 148 of 150; right "what was asked" for 90%; no summary states something absent. | Report under `evidence/`; two reviewers. | Mac, Human | P3-11 | L plus reviewers | A |
+| P4-2 | CA6-2 privacy: file snapshot and ten-minute network audit of a live session; logs hold no content. | Zero requests; no partner words on disk. | Mac | P3-7 | S | B |
+| P4-3 | Human gates: H10 safety review of tips, ready sentences and the rules; H11 legal (`17` section 13.7, `18` section 7.4: EU AI Act emotion-recognition question, recording consent, GDPR/LGPD, medical-device boundary, donation wording, "school"/"work"); H12 advisers (five neurodivergent adults and one speech-language professional) [CA0-7, CA0-8, CA6-3, CA6-4]. | Written answers recorded in `18` section 7.4 and `09`; notice and first-run text approved. | Human | owner names them (O12) | weeks of waiting | C |
+| P4-4 | Hardening: diagnostics buffer and content-free logging with a log audit in L5; TTS interruption and route handling; thermal and memory fallback measured on device; accessibility remediation to zero audit issues at the twelve key states eight ways (`20` section 9.8). | L5 green with the log audit; device numbers under `evidence/`. | Mac, iPad | P3-14 | L | D |
+| P4-5 | Phrases screen rework to `20` section 6.5/6.8 (tiles, Edit mode, capsule, Undo; no sheets); `ShareLink` for export; Talk strings moved to `Localizable.strings` before the H3 review. | UI tests; H3 review of the string table. | Mac, Human | P3-14 | L | E |
+| P4-6 | Signed upload workflow from CI with an App Store Connect API key, on `main` only, manual trigger; `release.yml` on `v*` tags refuses while a gate ticket is open. | Dry run refused while open; a real run appears in TestFlight. | CI, Human (secrets) | P0-5 green | S | F |
+| P4-7 | 1.0 gate: CA6-5 device gate (reply figures of `17` section 6 met; no termination on 8 GB; owner's signature, H9); every "required for 1.0" row in `14` closed; `known-limitations.md` is the App Store review text; store listing (H7). Tag `v1.0.0`. | Submission accepted; public launch after the H8 pilot. | iPad, Human | all P4 | S | - |
 
-## 5. Not checked
+### 3.6 Phase 5: Quick and Live (parallel; ships when measured)
 
-- Nothing was built or run: no Swift tests, no `npm test`, no Docker run, no CI trigger.
-- Whether the 13 unpushed commits pass anything. They merged contracts for V5, V6 and V7 before
-  any CI run, so the first run tests all of it at once.
-- Whether the repair fixes the L1 crash, and whether Xcode 26.6 has the
-  `iPad-Pro-11-inch-M4-16GB` device type (`sim-setup.sh:7`). The iOS 26.4 runtime is listed.
-- Whether this session may push branches other than `main-3ms7dd`, merge into `main`, or use the
-  `xcode-27` label. Only the repository-level push check was run. Branch protection and Pages
-  settings could not be read.
-- Whether a hosted runner can run MLX (P0-11 exists to find out), and whether MLX links for the
-  simulator without changes.
-- Which Xcode Apple will require for uploads in 2027.
-- Persistence code. D27 rests on the crash report and on the fact that nothing has shipped.
-- Whether every live screen already has pt-BR strings; only the shell strings were seen.
-- Model licences, the domain, the PayPal handle, App Store rules as currently enforced.
-- Most review details on parser, ranker and TTS internals were taken as given. I confirmed the
-  items in section 1, that history is recorded before speech (`ExpansionViewModel.swift:449`),
-  and that speech uses the `.playback` audio category (`SystemSpeechEngine.swift:122`).
+| ID | What | Acceptance | Where | Deps | Size |
+|---|---|---|---|---|---|
+| P5-1 | Faithfulness corpus: 300 must-reject and 300 must-pass pairs per language, history and preferences attached, each must-reject names its code [R1-10]. | Loads and validates; pt-BR reviewed by H3. | Mac, Human | P1-1 | L |
+| P5-2 | Judge measurement on the real model (`OnDeviceFaithfulnessJudge` from the merged branch): items 1 to 3 of `17` section 7.5; same-model versus separate judge compared [R0-8, R3-7]. | Zero must-reject pairs reach "speak the rewrite"; at least 80% must-pass do; 1,000 labelled auto-spoken sentences per language with zero unfaithful. | Mac, Human (two labellers) | P5-1, P3-1 | L |
+| P5-3 | Quick: "that was wrong" counter and switch to Choose after three; acceptance-rate display; recognition-doubt rule [R3-1, R3-2]. | Decision-table tests; E2E-10 set. | Mac | P1-3 | M |
+| P5-4 | Live: whose-voice rule (touch-opened turns only until R0-6 says otherwise), partner fixtures never spoken, 30-minute two-speaker session [R3-3, R3-6, R3-8]. | E2E-11 set; zero partner turns spoken on device. | Mac, iPad | P5-3 | L |
+| P5-5 | Release gate for each mode: items 1 to 3 and 6 (Quick), 1 to 6 (Live) of section 7.5; H10 sign-off; then remove the mode from the `#if !DEBUG` exclusion of D32. | Report and sign-off under `evidence/`. | iPad, Human | P5-2 to P5-4 | M |
 
-## 6. Needs the owner
+### 3.7 Revision 2 steps that are done, dropped or deferred
 
-In the order in which each one starts to block work.
+| Old ID | Status | Why |
+|---|---|---|
+| P0-1 to P0-3 (push in stages, iterate to green, close out) | Replaced by new P0-1 to P0-4 | A Mac exists; the push is one step. |
+| P0-7, P0-8, P0-9, P0-10, P0-11 | Folded into P0-4, P0-5, P0-12; P0-11 (MLX runner spike) dropped under D31 | |
+| P1-4, P1-5 (landing page truth pass, remove Pollinations) | Done on the branch, not yet on `main` (P0-1) | Review of `index.html` confirms the key is gone (safety review). |
+| P1-3 (speak-as-typed in every state), P1-6 (urgent sheet) | Done: Talk type path and `UrgentBoardView` exist and are UI-tested | |
+| P2-1 to P2-5 (candidate saving, Settings, language, first run, SpeakAndRecord) | Done in substance on the branch (`LiveComposition.swift` wires the repository and `OnDeviceAssistant`) | First run and Settings are completed further in P3-8, P3-9. |
+| P2-14 (signed upload workflow) | Deferred to P4-6 | D30 amended. |
+| P3-1 to P3-10 of revision 2 (contract revision, manifest, fetch, MLX, weights on runner, RealModel suite, lifecycle, V4 close) | Deferred under D31; P3-7 (golden split and ratchet) stays as a low-priority task | Reopens only if the owner reverses D31. |
+| P4-1 (required-ID list), P4-2 (test depth) | Kept inside P3-7 and P0-5 | |
+| P4-4 (model manager), P4-5 (V6 Parakeet speech), P4-7 (Beta B with download) | Deferred (D31, D20) | |
+| P4-3 (V5 remainder), P4-6 (split ExpansionView) | Personalization beyond language/name/style/instructions deferred to the first update; P4-6 becomes P3-12 (delete, not split) | |
+| P5-1 (profile export/import), P5-2 app lock | Deferred to the first update; delete-all and backup exclusion moved up into P1-4 | Conversation export exists; profile export does not block 1.0. |
+| P5-3 to P5-10 | Carried by P4-4, P4-6, P4-7 | |
 
-1. **Merging into `main`: answered.** Agents may merge. Still recommended: protect `main`
-   with the iOS and web checks required.
-2. **Landing page facts and money.** Answered: the only landing page is the GitHub Pages one, so
-   `vocalis.app` and its email address are not used. Still needed: confirm you own
-   `paypal.me/vocalisapp`; say whether any removed claim can be proven; get legal review of the
-   donation wording; choose a waitlist endpoint if you want a waitlist; approve the privacy
-   notice text.
-3. **Apple account and hardware (H1).** Paid Developer Program membership, team ID, bundle ID,
-   an App Store Connect app record, an App Store Connect API key added to the repository
-   secrets, the Increased Memory Limit capability on the App ID, and a physical iPad M1 or M2
-   with 8 GB. Beta A cannot ship without these.
-4. **Model approval and downloads (H2).** Approve one LLM (the docs' default is a
-   `mlx-community/Qwen3-1.7B-4bit` class model, licence unverified) and the two STT artifacts,
-   and allow weight downloads (size, host, where they are cached). Nothing is fetched before this.
-5. **A real Mac, only if P0-11 or P3-5 says hosted runners cannot run MLX.** One you own, rent
-   or register as a runner. Standard hosted runners cost nothing for a public repository.
-6. **Minimum iPadOS (D26).** You said "keep to 19"; there is no iPadOS 19, so it stays 18.0.
-   Confirm that, and accept that 18.x is not tested on CI, or name another version. Confirm the
-   8 GB M1 baseline (OQ-002). Both end up in public statements.
-7. **Quality thresholds.** If the real model misses the 90% retention or zero-violation
-   thresholds after two prompt iterations, choose: another model, a changed threshold with
-   written reasons, or 1.0 without AI expansion.
-8. **Repository licence.** Choose it; the public repo has none.
-9. **Human reviews.** Native pt-BR review (H3); manual VoiceOver and Switch Control audit (H5);
-   a speech-language or safeguarding reviewer for urgent phrases and disclosure handling; the
-   user and SLP pilot before public launch (H8).
-10. **Release identity (H6, H7).** Model hosting, app name, icon, privacy policy and support
-    URLs, App Store age-rating and AI answers. The app record and privacy policy URL are needed
-    earlier, for an external Beta A.
-11. **Privacy position.** Confirm or overrule the backup default (D16).
-12. **Housekeeping, optional.** Delete the unused Pollinations key in your account; decide on
-    the stale remote branches (`codex/*`) and whether `main-3ms7dd` is deleted after the merge.
+## 4. Immediate next 10 actions
 
-## 7. Changed in revision 2
+1. `git push origin main-3ms7dd` (P0-1 first half). Nothing else waits on anything but this.
+2. Fix the Talk idle contrast case and run `verify.sh L3 L4 L5` on the head (P0-2).
+3. Merge `wf-guardrail-ki` with the D33 per-fixture flag and the item-6 must-reject tests; L1 green.
+4. Merge `wave3-gaps` (clean; closes three known gaps of `HANDOFF.md:108-110`).
+5. Merge `shots-harness` after rebasing onto the head and resolving `TalkDock.swift` against `7f33e8f`.
+6. Merge `msg-mode-3`, then `feat/judge-quick-live` with the D32 Release exclusion added in the same
+   merge commit; one L0 to L5 run on the merged SHA (P0-3).
+7. Resolve the landing-page conflict and merge into `main`; protect `main` (P0-1 second half).
+8. Owner steps that take weeks, started today: App Store Connect record and bundle id (H7), team id
+   in `project.yml` (H1), name the lawyer, safety reviewer and advisers (O12), answer D31 (section 9).
+9. P2-7 and P2-8 together: fakes out of Release, privacy manifest, entitlements, licence, version.
+10. P0-12 docs and board commit, then the first device session (P2-11) as soon as the signed build runs.
 
-- Facts corrected: the working-tree changes and the V5, V6, V7 contracts are now merged locally
-  and unpushed; the Pollinations key is publishable, not a leak; the iOS 26.4 runtime is on the
-  runner; macOS minutes are free here; a hosted `xcode-27` image exists.
-- Ordering fixed: push and PR first (P0-1 rewritten; old P0-3 and P0-4 are done locally and
-  replaced by a cleanup step); landing page fix
-  starts now; ticket graph fixed before any V5 to V8 status change (P0-12); MLX runner question
-  answered in Phase 0 without weights (P0-11); model manager before V5 remainder and V6;
-  Phase 4 builds no longer wait for the V4 tag.
-- Blockers added: merge path to `main`, tool pin fragility, V3 E2E missing from CI, untested
-  minimum OS (D26, P2-13), schema baseline (D27), MLX simulator limit (D28), memory
-  entitlement, signing from CI (D30, P2-14), Beta B (D29, P4-7), device checklist at Beta A.
-- Verification moved to where it can happen: real generation in the app is Device, not CI;
-  the 90% oracle is judged on the real model, not on the scripted fake.
-- Cut: gate-summary file format, JSON corpus conversion, self-hosted font, moving web docs,
-  coverage report and requirement matrix, streamed candidates and prefix caching, the
-  per-version E2E manifest. D2 no longer blocks package and web fixes on the simulator.
+## 5. Merging the in-flight work, and when to push
+
+- **Push first, merge second.** The 8 commits are pushed before any merge so the in-flight branches
+  rebase onto a published head and CI (even red) runs on the same SHAs the Mac tested.
+- **Order:** `wf-guardrail-ki` (smallest, makes L1 green, D33 conditions), `wave3-gaps` (clean, fixes
+  known gaps), `shots-harness` (the only conflict, in `TalkDock.swift`; take the head's dock layout
+  from `7f33e8f`/`3dc3a82` and re-apply the harness's cover fix on top), `msg-mode-3` (clean, adds
+  Chat mode), `feat/judge-quick-live` last (touches `AppSession.swift`, `LiveComposition.swift`,
+  `TalkAdapters.swift`; add the D32 `#if !DEBUG` exclusion in the merge commit so no Release build
+  offers Quick or Live).
+- **Single-writer files, one merge at a time:** `AppSession.swift`, `LiveComposition.swift`,
+  `TestComposition.swift`, `TalkStore.swift`, `TalkScreen.swift`, `TalkDock.swift`, `TalkAnswerZone.swift`,
+  `project.yml`, `verify.sh`, `ios.yml`, `HANDOFF.md`.
+- **After each merge:** `verify.sh L1 L3`; after the last, `verify.sh L0 L1 L3 L4 L5`; push after each
+  green pair so the remote never lags by more than one merge. Delete each worktree once merged.
+- **Do not** merge the judge branch's mode offering without D32, and do not start P1-1 until it is
+  merged (it replaces `TalkAdapters.swift:55`).
+
+## 6. Ticket board changes (proposed, not applied)
+
+`tickets.py` builds `tickets.json` from the markdown files in `tickets/`, refuses Done without
+`evidence/<id>.md`, and defaults missing `state.json` keys to Todo (`scripts/swarm/tickets.py:79-80,
+185-186`). Proposed edits, all in one commit (P0-12):
+
+**`tickets/V5-personalization-ptbr.md`, `V6-speech-stt.md`, `V7-model-manager-offline.md`:**
+
+- V5-T01 `Depends on: V4-T13` becomes `Depends on: none`; V6-T01 `V5-T13` becomes `none`; V7-T01
+  `V6-T15` becomes `none` (D5). Rebuild `tickets.json`.
+- V6 tickets for Parakeet, Whisper, Moonshine, Fluid adapters, and V7 download, registry, quarantine
+  and storage tickets: add `Status note: deferred past 1.0 (D31, D20)` in the file so the board shows
+  why they are Todo; do not delete them.
+
+**`state.json` (via `tickets.py set`, each with a note naming the log and SHA):**
+
+- `V4-T13` In Progress stays until P0-2's L3 to L5 pass on the merged SHA, then `Done-Pending-Human`
+  with note "L3 70, L4 32, L5 4 on <SHA>; real-model run is P3-1" (`needs_human` applies).
+- `V5-T01`, `V5-T03` to `Done` (evidence files exist); `V5-T04`, `V5-T08` to `Done` after an evidence
+  line is added to `evidence/V5-T04-T08-seed-content.md` per ticket or the file is split (the tool
+  wants one file per id).
+- `V6-T01`, `V7-T01` to `Done` with notes "contracts merged; provisional, see D20/D31"; this needs
+  `evidence/V6-T01.md` and `evidence/V7-T01.md` (one paragraph each, log path and SHA).
+- `V8-T02` (export) to `In Progress` with note "conversation export built (`VocalisExportImport`);
+  profile export deferred".
+
+**New ticket file `tickets/V9-conversation-assistant.md`** (one file, not the five of `18` section
+11): one ticket per step of sections 3.1 to 3.5 that has no V0-V8 ticket, with the step id in the
+title (for example "V9-T02 P3-2 how this may land note"), `Depends on` as the Deps column, `Needs
+human` for the Human rows. Phase 5 steps go in as `V10-quick-live.md`, which needs the file glob in
+`scripts/swarm/tickets.py:36` widened from `V[0-9]-*.md` to two-digit versions. `POST-MVP-backlog.md` gains
+profile export/import, app lock, learned preferences, MLX path, Parakeet STT, Sound strip, tier C.
+
+**`tickets/README.md`:** replace the hand-written "Version Status" table (`:50-60`, all Todo) with the
+output of `tickets.py report`, and add the milestone tags of D24.
+
+**`14-human-gates.md` and `evidence/human-queue.md`:** add H9 (owner's signature on a device gate),
+H10 (safety or speech-language reviewer: tips, ready sentences, rule table), H11 (lawyer), H12
+(advisers and user review), with "Required for 1.0: yes" for H10 to H12 and "Needed when: before any
+outside tester" for H10 and H11.
+
+## 7. Process simplifications
+
+- One plan (`16`), one board (`tickets.json` + `state.json`), one log folder (`build/`), one gate
+  (`verify.sh` on the Mac). `17` to `21` are references; their step IDs are mapped in section 3 and
+  not updated separately (D34).
+- `12-swarm-operating-protocol.md` shrinks to one page for a solo owner driving workflow jobs: keep the
+  verify.sh levels as Definition of Done, a fresh-context review before every merge, `state.json`
+  via `tickets.py` as the only status, the human gates and the tag policy. Drop `ownership.json`,
+  `check-ownership.sh` (already skipped on every non-swarm branch, `ios.yml:49`), the writer cap,
+  per-ticket worktrees and simulators, time budgets, and the mandatory per-ticket evidence file (D4).
+- No status snapshot files: `HANDOFF.md` is reduced to open defects or deleted (P0-12); the
+  transcripts and `state.json` are the archive.
+- Release documents are dated by SHA and rewritten in place at each milestone tag, never duplicated.
+- In-flight build work runs in at most two worktrees at a time, each rebased before merge, each merged
+  within a day of finishing; the five-at-once pattern produced one conflict and five stale bases.
+- GitHub CI is advisory until it is green on the same SHA the Mac passed; nobody waits for a runner.
+
+## 8. Risks
+
+| Risk | Likelihood | Impact | Mitigation | Owner of the risk |
+|---|---|---|---|---|
+| Apple's model refuses or misreads tense content, or `supportsLocale` is false for pt-BR, so the tone reading and summary fail CA4-2 | Medium | High: the owner's main item; O7 says do not ship without it | P3-1 measures it first (60 messages per language); if it fails, D31 reopens with the MLX path as the alternative | Owner (D31), engineering |
+| No AI at all on iPadOS 18 and pre-Apple-Intelligence iPads | Certain under D31 | Medium: tier D is the owner's recorded minimum | Tier D screen with no dead control (P2-10); public statements say which iPads get the assistant | Owner |
+| A rewrite with added or inverted meaning reaches automatic speech | Low while Choose only; high if Quick/Live are offered before P1-1 and the section 7.5 gate | Severe | D32 Release exclusion; D7; P5-5 gate with H10 | Engineering |
+| Legal exposure: tone reading of other people's words (EU AI Act, recording consent, GDPR/LGPD), stored summaries, donation wording | Medium | High | H11 before any outside tester; D35 controls; no "school"/"work" and no feeling-from-voice claims until answered | Owner (O12) |
+| TestFlight review or App Store review rejects the build (privacy manifest, usage strings, medical claims, test fakes in the binary) | Medium | Medium: delay | P2-7, P2-8; `known-limitations.md` as review text; README and page copy aligned (P0-12) | Engineering |
+| The reviewers (H10 to H12) take months to find | High | High: they are the critical path to 1.0 | Owner names them this week; internal TestFlight proceeds meanwhile | Owner |
+| In-flight merges regress the UI at accessibility sizes | Medium | Low | One L4/L5 run after the last merge; the AX5 states added to the audit (P3-7) | Engineering |
+| L1 stays red and hides a regression | High if D33 is not done | Medium | D33 in the first merge | Engineering |
+| Memory or thermal failure on 8 GB iPads with recognizer, model and judge | Low under D31 (model out of process); medium if MLX returns | High | CA0-1 and CA0-5 numbers in P3-1 and P3-13 | Engineering |
+| Labellers for CA1-9 and the 1,000-sentence sets are never found | Medium | High for Quick/Live; medium for tone (CA4-2 needs 150 per language) | Start with the owner plus one native speaker for the 60-item slice; expand only for the gates | Owner |
+| GitHub CI never matches the Mac | High | Low under D1 | P0-5 splits and pins; CI stays advisory | Engineering |
+
+## 9. Needs the owner
+
+In the order in which each one starts to block work. Each has a recommendation.
+
+1. **Push and merge into `main` now.** Recommendation: yes today; protect `main` with the fast job
+   once P0-5 is green. Pick the landing copy: the truth pass on this branch wins over the `7fa0cbf`
+   redesign where they differ; the redesign's layout may be kept.
+2. **D31: Apple Foundation Models as the only model path for 1.0, MLX and the model manager deferred.**
+   Recommendation: yes. It is built, testable on your iPad now, and costs no download, licence or memory
+   work. Cost: no AI on iPadOS 18 or on iPads without Apple Intelligence (tier D). Revisit only if
+   P3-1 shows the model fails tone/style or pt-BR. This reverses the recommendation of `18` O16.
+3. **Apple account steps (H1, H7):** team id and real bundle id into `project.yml`, App Store Connect
+   app record, privacy policy URL, the Increased Memory Limit capability is not needed under D31.
+   Recommendation: do the record and team id this week; they are the longest external wait.
+4. **Name the reviewers (O12): lawyer (H11), safety or speech-language reviewer (H10), five
+   neurodivergent adults and one speech-language professional (H12).** Recommendation: start now; they
+   gate every outside tester and 1.0. Until H11 answers: no "school"/"work" copy, no feeling words
+   from the voice, summaries out of backup.
+5. **O15: 1.0 timing.** Recommendation: ship 1.0 when the core passes (CA6, H10 to H12); Quick and
+   Live join when section 7.5 is measured, otherwise in the first update. This keeps decision 1 and
+   changes only timing.
+6. **The 10 guardrail fixtures (D33).** Recommendation: accept them as dated known false positives
+   with the must-reject tests added in the same change; the true fix is P1-1.
+7. **Quick delay default:** code says 3 s, `17` section 7.4 says 1 s. Recommendation: keep 3 s and
+   change the doc; a longer window is the safer default for a countdown that can speak.
+8. **Repository licence.** Recommendation: pick one before the first TestFlight build (the repo is
+   public).
+9. **Place name: "Talk" (en) versus "Conversa" (pt-BR), `21` question 2.** Recommendation:
+   "Conversation"/"Conversa" in both, once, before the H3 review.
+10. **O9 versus D16: backup of summaries.** Recommendation: summaries excluded from backup until H11
+    answers; phrases and own history stay in backup.
+11. **Quality thresholds (D13, CA4-2, CA6-1).** If the model misses after two prompt iterations:
+    recommendation is to ship tone/style as "Unclear" more often (higher confidence bar) and ask again,
+    not to lower the threshold.
+12. **Housekeeping:** confirm the 52 merged `swarm/*` branches and about 20 simulators may be deleted
+    (P0-4); delete `main-3ms7dd` after P0-1; stale `codex/*` remote branches.
+
+## 10. Changed in revision 3
+
+- **Facts replaced:** there is a Mac; the live app has speech input, an Apple model path, Talk,
+  canvas, History export and first run; 8 (not 13) commits are unpushed; five in-flight branches exist;
+  the landing-page truth pass is done on the branch but conflicts with `main`; L1 red only on the 10
+  fixtures; L3 to L5 green on wave-1 code with one audit case open on wave-2 code.
+- **Product re-centred** on the conversation assistant per `17` "Owner direction"; the core of `18`
+  section 10.1 is the content of Beta B and the gates of 1.0; the CA and R step tables are mapped
+  into sections 3.3 to 3.6 (D34).
+- **Decisions replaced:** D1 (Mac as gate of record), D6 and D29 (releases), D30 (manual archive
+  first); amended D3, D4, D16, D24, D27, D28; superseded D20; deferred D9, D10, D14; new D31 to D35.
+- **Cut from the 1.0 path:** MLX runtime, model manager and downloads, Parakeet/Whisper STT, profile
+  export/import, app lock, learned preferences, thermal policy tuning for an in-app model, Sound
+  strip, Quick and Live as release-blocking.
+- **Added:** D32 Release exclusion of Quick/Live, D33 per-fixture known-issue rule, D35 partner-data
+  controls before any outside tester, the consent step, tier D screen, CA0-1/CA0-2 measurement before
+  more assistant code, E2E-12/14/15, H9 to H12 registration, the ticket-board edit list, the
+  risks table, the merge order for the five worktrees.
+- **Verification moved to where it can happen:** the Mac simulator for everything fake-driven and
+  tier D; the owner's iPad for real recognition, Apple's model, battery and assistive technologies;
+  GitHub CI advisory.
+
+## 11. Not checked
+
+- Nothing was built or run; every test result is read from `build/*.log` (01:17 to 09:19 today) and
+  `gh run list`. The `.xcresult` bundles were not opened.
+- The in-flight branches were inspected by `git diff --name-only`, `git merge-tree` and a read of
+  `RewriteRuleChecker.swift` and the judge branch's `TalkAdapters.swift` and `AppSession.swift`; their
+  tests were not run and the rest of their code was not read.
+- Device behaviour of any kind: no physical iPad has run this app (human-queue H1 pending). Whether
+  Apple Foundation Models is available, supports pt-BR or refuses tense content on the owner's iPad is
+  unknown until P3-1.
+- The guardrail logic itself (P1-1 claims rest on the safety review and `HANDOFF.md` item 6), the
+  persistence migrations against a real on-disk store, pt-BR string quality, the mockups in a browser,
+  the deployed GitHub Pages site, the PayPal link, and legal texts (the docs' own reading, marked
+  secondary there).
+- Docs 00 to 15 and 19 to 21 were read in outline and cited sections only; the five reviews' claims
+  about them were checked where quoted here (`14` H1-H8, `17` sections 7.5, 8, 14 and the direction,
+  `18` sections 9 to 11 and 13, `HANDOFF.md:95-110`, `known-limitations.md:1-20`, `README.md`).
+- Whether `tickets.py` parses a `V9` file correctly beyond matching its glob (`tickets.py:36`); the
+  ticket body format of the existing files was not compared with the parser.
