@@ -3,17 +3,32 @@ import VocalisDesignSystem
 
 /// The dock: the same actions in every moment, with Stop voice always there.
 extension TalkScreen {
-  var dock: some View {
+  /// The dock with Stop voice among its buttons.
+  var dock: some View { dockCard(includingStop: true) }
+
+  /// The dock for accessibility text sizes, where Stop voice is pinned apart (see ``stopBar``).
+  var dockWithoutStop: some View { dockCard(includingStop: false) }
+
+  /// Stop voice on its own, so it stays in reach while the dock scrolls with the content.
+  var stopBar: some View {
+    HStack { stopButton }
+      .vocalisPadding(VocalisSpacing.s)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .vocalisSurface(.card, in: RoundedRectangle(cornerRadius: VocalisRadius.panel))
+  }
+
+  private func dockCard(includingStop: Bool) -> some View {
     VStack(spacing: VocalisSpacing.s) {
       if store.isTyping { field }
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: VocalisSpacing.s) { dockButtons }
-        VStack(spacing: VocalisSpacing.xs) { dockButtons }
+      VocalisFlowLayout(spacing: VocalisSpacing.s) {
+        dockActions
+        if includingStop { stopButton }
       }
     }
     .vocalisPadding(VocalisSpacing.s)
     .frame(maxWidth: .infinity)
-    .vocalisSurface(.control, in: RoundedRectangle(cornerRadius: VocalisRadius.panel))
+    // Solid, not glass: its buttons carry text, and text over glass failed the contrast audit.
+    .vocalisSurface(.card, in: RoundedRectangle(cornerRadius: VocalisRadius.panel))
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(TalkAccessibilityID.dock)
   }
@@ -50,7 +65,7 @@ extension TalkScreen {
   }
 
   @ViewBuilder
-  private var dockButtons: some View {
+  private var dockActions: some View {
     button(
       strings("Say a phrase", "Frases prontas"), "square.grid.2x2", size: .large,
       id: TalkAccessibilityID.ready
@@ -69,6 +84,9 @@ extension TalkScreen {
       ) { store.send(.answerByVoice) }
       .accessibilityAddTraits(store.moment == .hearing ? .isSelected : [])
     }
+  }
+
+  private var stopButton: some View {
     VocalisButton(
       .stop, size: .large, isStopActive: store.session.isVocalisSpeaking,
       action: { store.send(.stopVoice) }

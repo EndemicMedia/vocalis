@@ -81,31 +81,33 @@ public struct TalkScreen: View {
   private var content: some View {
     GeometryReader { proxy in
       let isWide = proxy.size.width >= 900 && !typeSize.isAccessibilitySize
-      ScrollView {
-        VStack(alignment: .leading, spacing: VocalisSpacing.m) {
-          if store.settings.needsAnsweringStyleQuestion {
-            answeringStyleQuestion
-          }
-          status(isWide: isWide)
-          if let problem = store.speechProblem { speechProblemCard(problem) }
-          if panel == .howYouAnswer { howYouAnswerPanel }
-          if panel == .why { whyPanel }
-          if isWide && showsSaidZone {
-            HStack(alignment: .top, spacing: VocalisSpacing.m) {
-              saidZone
+      // The controls sit below the scrolling content, never over it.
+      VStack(spacing: 0) {
+        ScrollView {
+          VStack(alignment: .leading, spacing: VocalisSpacing.m) {
+            if store.settings.needsAnsweringStyleQuestion {
+              answeringStyleQuestion
+            }
+            status(isWide: isWide)
+            if let problem = store.speechProblem { speechProblemCard(problem) }
+            if panel == .howYouAnswer { howYouAnswerPanel }
+            if panel == .why { whyPanel }
+            if isWide && showsSaidZone {
+              HStack(alignment: .top, spacing: VocalisSpacing.m) {
+                saidZone
+                answerZone
+              }
+            } else {
+              if showsSaidZone { saidZone }
               answerZone
             }
-          } else {
-            if showsSaidZone { saidZone }
-            answerZone
+            // The text is large: pinned, the dock would leave no room for the conversation.
+            if typeSize.isAccessibilitySize { controls(dock: dockWithoutStop) }
           }
+          .vocalisPadding(VocalisSpacing.m)
         }
-        .vocalisPadding(VocalisSpacing.m)
-      }
-      .safeAreaInset(edge: .bottom, spacing: 0) {
-        VStack(spacing: VocalisSpacing.s) {
-          if panel == .phrases { phrasesPanel }
-          dock
+        Group {
+          if typeSize.isAccessibilitySize { stopBar } else { controls(dock: dock) }
         }
         .vocalisPadding(VocalisSpacing.s)
       }
@@ -113,6 +115,14 @@ public struct TalkScreen: View {
   }
 
   private var showsSaidZone: Bool { store.isConversationRunning }
+
+  /// The phrases panel, when open, above the dock.
+  private func controls(dock: some View) -> some View {
+    VStack(spacing: VocalisSpacing.s) {
+      if panel == .phrases { phrasesPanel }
+      dock
+    }
+  }
 
   // MARK: Status and controls
 
