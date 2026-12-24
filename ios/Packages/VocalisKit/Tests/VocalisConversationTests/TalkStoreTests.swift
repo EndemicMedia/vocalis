@@ -287,4 +287,110 @@ struct TalkStoreTests {
     }
     #expect(await input.calls.last == .setHeld(false))
   }
+
+  @Test func aRewordedWordingIsWhatGetsSpokenAndShown() async {
+    let p = parts()
+    p.store.draft = "water"
+    p.store.showOtherWays()
+    await p.store.settle()
+    p.store.reword(.softer)
+    await p.store.settle()
+    let shown = "softer: Could I have some water?"
+    #expect(p.store.wordingText(0) == shown)
+    p.store.showLarge(0)
+    guard case .showingLarge(let large, _) = p.store.session.answer else {
+      Issue.record("not shown large")
+      return
+    }
+    #expect(large == shown)
+    p.store.send(.closeLarge)
+    p.store.speakShown(0)
+    await p.store.settle()
+    #expect(await spoken(p.tts) == [shown])
+  }
+
+  @Test func anEditedWordingIsWhatGetsShownLarge() async {
+    let p = parts(settings: ConversationSettings(answeringStyle: .iSayIt))
+    p.store.draft = "water"
+    p.store.showOtherWays()
+    await p.store.settle()
+    #expect(p.store.edit(0, to: "Water, please."))
+    p.store.showLarge(0)
+    guard case .showingLarge(let large, _) = p.store.session.answer else {
+      Issue.record("not shown large")
+      return
+    }
+    #expect(large == "Water, please.")
+    #expect(await spoken(p.tts).isEmpty)
+  }
+
+  @Test func anInterruptionDuringTheEndQuestionDoesNotRestart() async {
+    let p = parts()
+    p.store.activate()
+    p.store.start()
+    await p.input.hear("Do you want water?")
+    await wait(p.store) { p.store.moment == .theyAsk }
+    p.store.send(.askEnd)
+    p.input.send(.interrupted)
+    await wait(p.store) { p.store.session.microphone == .off }
+    #expect(p.store.session.microphone == .off)
+    p.store.send(.goBack)
+    await p.store.settle()
+    #expect(p.store.phase == .paused)
+    #expect(await p.input.calls == [.startListening(.english)])
+  }
+
+  @Test func allowingAccessForAnAnswerDoesNotResumeListening() async {
+    let p = parts(readiness: .needsPermission)
+    p.store.start()
+    await p.store.settle()
+    p.store.dismissSpeechProblem()
+    p.store.send(.answerByVoice)
+    await p.store.settle()
+    #expect(p.store.speechProblem == .needsPermission)
+    p.store.allowSpeech()
+    await wait(p.store) { p.store.moment == .hearing }
+    #expect(p.store.moment == .hearing)
+    #expect(p.store.phase == .paused)
+    #expect(await p.input.calls.filter { $0 == .startListening(.english) }.count == 1)
+  }
+
+  private final class TestClock: @unchecked Sendable {
+    var date = Date(timeIntervalSince1970: 0)
+  }
+
+  @Test func lockingOrALongAbsenceClearsWhatOthersSaid() async {
+    let input = FakeSpeechInput()
+    let clock = TestClock()
+    let store = TalkStore(
+      settings: ConversationSettings(answeringStyle: .vocalisSpeaks),
+      dependencies: TalkDependencies(
+        rephraser: FixedTalkRephraser(), tts: FakeTTSService(), speechInput: input,
+        now: { clock.date }))
+    store.activate()
+    store.start()
+    await input.hear("Do you want water?")
+    await wait(store) { !store.lines.isEmpty }
+    store.quickReply("Yes.", kind: .answer)
+    await store.settle()
+
+    store.enteredBackground()
+    clock.date += 60
+    store.becameActive()
+    #expect(store.lines.map(\.text) == ["Do you want water?", "Yes."])
+    #expect(store.phase == .paused)
+
+    store.enteredBackground()
+    clock.date += TalkStore.clearAfterAway
+    store.becameActive()
+    #expect(store.lines.map(\.text) == ["Yes."])
+
+    store.send(.resume)
+    await input.hear("Are you there?")
+    await wait(store) { store.lines.count == 2 }
+    store.send(.deviceLocked)
+    await store.settle()
+    #expect(store.lines.map(\.text) == ["Yes."])
+    #expect(store.session.microphone == .off)
+  }
 }

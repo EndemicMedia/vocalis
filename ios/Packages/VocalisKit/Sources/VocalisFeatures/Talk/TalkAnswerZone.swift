@@ -470,15 +470,7 @@ extension TalkScreen {
         text: ExpansionAccessibilityID.candidateText(id: candidate.id),
         speak: ExpansionAccessibilityID.candidateSpeak(id: candidate.id),
         copy: prefix + "-copy", more: prefix + "-more"),
-      onSpeak: {
-        if !saysItThemselves {
-          store.speakShown(index)
-        } else if candidate.isEdited {
-          localLarge = candidate.text
-        } else {
-          store.showLarge(index)
-        }
-      },
+      onSpeak: { saysItThemselves ? store.showLarge(index) : store.speakShown(index) },
       onCopy: { copy(candidate.text, id: id) })
   }
 

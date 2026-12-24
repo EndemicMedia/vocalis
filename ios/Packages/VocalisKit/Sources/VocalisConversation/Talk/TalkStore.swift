@@ -71,6 +71,10 @@ public struct TalkDependencies: Sendable {
 @MainActor
 @Observable
 public final class TalkStore {
+  /// After this long away, other people's words are cleared (`18` section 7.3;
+  /// the time is a proposal).
+  public static let clearAfterAway: TimeInterval = 5 * 60
+
   public private(set) var session: ConversationSession
   public private(set) var lines: [TalkLine] = []
   /// The last reading of the others' words, or `nil` while there is none.
@@ -131,6 +135,7 @@ public final class TalkStore {
   @ObservationIgnored private var awaitingAnswer: TurnID?
   @ObservationIgnored private var isClosedByInput = false
   @ObservationIgnored private var retryAnswerAfterAccess = false
+  @ObservationIgnored private var leftAt: Date?
   @ObservationIgnored private var nextLine = 0
   @ObservationIgnored private var ownWords = ""
   @ObservationIgnored private var turnSource = UtteranceSource.text
@@ -242,12 +247,14 @@ public final class TalkStore {
           return
         }
         self.speechProblem = nil
-        if self.phase == .paused {
-          self.send(.resume)
-        } else if self.retryAnswerAfterAccess {
+        // An answer the user asked for stays an answer: it never resumes
+        // listening to everyone.
+        if self.retryAnswerAfterAccess {
+          self.retryAnswerAfterAccess = false
           self.send(.answerByVoice)
+        } else if self.phase == .paused {
+          self.send(.resume)
         }
-        self.retryAnswerAfterAccess = false
       })
   }
 
@@ -327,6 +334,25 @@ public final class TalkStore {
     record(text, speaker: .ownVoice)
   }
 
+  // MARK: Leaving
+
+  /// Turns the microphone off, whatever is using it. Nothing turns it on again
+  /// by itself.
+  public func pauseMicrophone() {
+    send(.leftForeground)
+  }
+
+  public func enteredBackground() {
+    pauseMicrophone()
+    leftAt = services.now()
+  }
+
+  public func becameActive() {
+    guard let left = leftAt else { return }
+    leftAt = nil
+    if services.now().timeIntervalSince(left) >= Self.clearAfterAway { send(.awayTooLong) }
+  }
+
   public func markCopied(_ id: String) {
     send(.touched)
     copiedID = id
@@ -352,7 +378,7 @@ public final class TalkStore {
     do { try edited.validate() } catch { return false }
     rewrites[index] = TalkRewrite(candidate: edited)
     copiedID = nil
-    send(.touched)
+    send(.replaceWording(rewrite: index, text: edited.text))
     return true
   }
 
@@ -361,15 +387,10 @@ public final class TalkStore {
     rewrites.indices.contains(index) ? rewrites[index].candidate.text : nil
   }
 
-  /// Speaks or shows the wording as shown, edited or not.
+  /// Speaks the wording as shown, edited or not.
   public func speakShown(_ index: Int) {
     guard rewrites.indices.contains(index) else { return }
-    let candidate = rewrites[index].candidate
-    if candidate.isEdited {
-      send(.speakAloud(candidate.text))
-    } else {
-      speakWording(index)
-    }
+    speakWording(index)
   }
 
   /// "Change how it sounds": replaces the first wording of the app.
@@ -387,10 +408,13 @@ public final class TalkStore {
             first.candidate.text, as: kind, language: language)
           guard let self else { return }
           self.isRewording = false
-          guard self.session.turn == turn, let replacement = result.first, !self.rewrites.isEmpty
+          // Not over an edit the user made while this was on its way.
+          guard self.session.turn == turn, let replacement = result.first,
+            self.rewrites.first?.candidate == first.candidate
           else { return }
           self.rewrites[0] = replacement
           self.copiedID = nil
+          self.send(.replaceWording(rewrite: 0, text: replacement.candidate.text))
         } catch {
           self?.isRewording = false
         }
@@ -430,6 +454,12 @@ public final class TalkStore {
     // A phrase that was only shown leaves no mark on the next record.
     if case .closeLarge = event { nextSource = nil }
     let effects = session.handle(event)
+    switch event {
+    case .deviceLocked, .awayTooLong:
+      lines.removeAll { $0.speaker == .them }
+      clearReading()
+    default: break
+    }
     if session.turn != turnBefore {
       rewrites = []
       compositionError = nil
@@ -759,6 +789,7 @@ public final class TalkStore {
       isClosedByInput = false
       partialWords = ""
       speechProblem = nil
+      retryAnswerAfterAccess = false
       queueInput { [weak self] in
         do throws(SpeechInputError) {
           try await input.startAnswer(language: language, profile: .standard)
@@ -792,6 +823,7 @@ public final class TalkStore {
   private func listeningFailed(_ error: SpeechInputError) {
     isListeningRequested = false
     speechProblem = Self.problem(error)
+    retryAnswerAfterAccess = false
     send(.pause)
   }
 

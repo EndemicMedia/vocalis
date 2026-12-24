@@ -120,6 +120,9 @@ public enum SessionEvent: Hashable, Sendable {
   case countdownElapsed(turn: TurnID)
   /// Any touch, key or switch press that is not one of the other events.
   case touched
+  /// An app wording now reads differently on screen (edited or reworded), so
+  /// Speak and Show large must use what is shown.
+  case replaceWording(rewrite: Int, text: String)
   case speak(rewrite: Int?)
   case showLarge(rewrite: Int?)
   case closeLarge
@@ -249,7 +252,9 @@ public struct ConversationSession: Hashable, Sendable {
       mode = allowedMode(settings)
       partner.begin(conversationID: id)
     case .pause:
-      guard phase == .listening else { break }
+      // The end question keeps listening, so it can be paused too.
+      guard phase == .listening || (phase == .askingEnd && phaseBeforeEndAsk == .listening)
+      else { break }
       pauseListening(&effects)
       // A pause is a chance to catch the summary up before anything is cleared.
       refreshSummary(&effects)
@@ -398,6 +403,17 @@ public struct ConversationSession: Hashable, Sendable {
     case .touched:
       break
 
+    case .replaceWording(let index, let text):
+      guard !text.allSatisfy(\.isWhitespace) else { break }
+      switch answer {
+      case .choosing(var wordings) where wordings.rewrites.indices.contains(index):
+        wordings.rewrites[index] = text
+        answer = .choosing(wordings)
+      case .showingLarge(let shown, var wordings?) where wordings.rewrites.indices.contains(index):
+        wordings.rewrites[index] = text
+        answer = .showingLarge(shown, wordings)
+      default: break
+      }
     case .speak(let index):
       guard let text = chosenText(index) else { break }
       deliver(text, &effects, forceAloud: true)
