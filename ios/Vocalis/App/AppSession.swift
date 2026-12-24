@@ -50,6 +50,7 @@ final class AppSession {
           conversations: environment.conversationRepository,
           settings: settings))
     }
+    store?.message.pasteStandIn = environment.pastedMessageStandIn
     talkStore = store
 
     let talk = store

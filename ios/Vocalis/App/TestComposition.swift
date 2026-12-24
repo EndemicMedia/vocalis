@@ -29,6 +29,7 @@ enum TestComposition {
       historyRecording: historyRecording,
       phraseRepository: phraseRepository
     )
+    let messageConfiguration = UITestMessageConfiguration.current
     let contextPresets = FakeContextPresetRepository()
     let vocabulary = FakeVocabularyRepository()
     let feedback = FakePersonalizationFeedbackStore()
@@ -58,7 +59,8 @@ enum TestComposition {
       onboardingStateStore: FakeOnboardingStateStore(state: FakeOnboardingStateStore.completed),
       conversationRepository: historyRepository,
       speechInput: FakeSpeechInput(answers: [FakeSpeechInput.result("I need some water")]),
-      conversationReader: FakeConversationReader()
+      conversationReader: messageConfiguration.makeReader(),
+      pastedMessageStandIn: messageConfiguration.pastedMessage
     )
   }
 }

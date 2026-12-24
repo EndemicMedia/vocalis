@@ -127,6 +127,10 @@ public struct AppEnvironment: Sendable {
   /// Readings and summaries of what others say, or `nil`.
   public let conversationReader: (any ConversationReader & PartnerSummarizing)?
 
+  /// Message mode only: the text a UI test pastes. Stands in for the system
+  /// Paste button, which a test cannot press. `nil` in the live app.
+  public let pastedMessageStandIn: String?
+
   /// Creates an environment for `runMode` that wires `services` plus any
   /// repositories passed here.
   ///
@@ -154,7 +158,8 @@ public struct AppEnvironment: Sendable {
     modelManager: (any ModelManager)? = nil,
     conversationRepository: (any ConversationRepository)? = nil,
     speechInput: (any SpeechInput)? = nil,
-    conversationReader: (any ConversationReader & PartnerSummarizing)? = nil
+    conversationReader: (any ConversationReader & PartnerSummarizing)? = nil,
+    pastedMessageStandIn: String? = nil
   ) {
     self.runMode = runMode
     var wired = services
@@ -239,6 +244,7 @@ public struct AppEnvironment: Sendable {
     self.conversationRepository = conversationRepository
     self.speechInput = speechInput
     self.conversationReader = conversationReader
+    self.pastedMessageStandIn = pastedMessageStandIn
   }
 
   /// `true` when every service is a fake and the app must not touch real
