@@ -35,7 +35,9 @@ final class E2E05QuickModeTests: XCTestCase {
   @MainActor
   private func turnOnQuick(in app: XCUIApplication) {
     LocalDataUITest.tap(Self.optionsID, in: app)
+    V4UITestSupport.scroll(to: Self.quickOptionID, in: app)
     LocalDataUITest.tap(Self.quickOptionID, in: app)
+    V4UITestSupport.scroll(to: "panel-close", in: app)
     LocalDataUITest.tap("panel-close", in: app)
   }
 
@@ -66,11 +68,14 @@ final class E2E05QuickModeTests: XCTestCase {
     turnOnQuick(in: app)
     answerTyped(in: app)
 
-    // The sentence is on screen, with a way to stop it, before any audio.
+    // The sentence is on screen, with a way to stop it, before any audio:
+    // while the countdown card is there, nothing is speaking yet.
     LocalDataUITest.element(Self.countdownID, in: app, timeout: 10)
     XCTAssertTrue(app.staticTexts[Self.firstWording].exists, "sentence shown before it is spoken")
-    assertStaysAbsent(ExpansionUIIdentifier.outputStatus, in: app, for: 1)
-    LocalDataUITest.element("talk-countdown-cancel", in: app)
+    XCTAssertTrue(
+      app.buttons["talk-countdown-cancel"].exists
+        || app.descendants(matching: .any)["talk-countdown-cancel"].exists)
+    XCTAssertFalse(app.descendants(matching: .any)[ExpansionUIIdentifier.outputStatus].exists)
 
     // Nobody touches the screen: it is spoken after the wait.
     V4UITestSupport.assertSpeaking(in: app)
