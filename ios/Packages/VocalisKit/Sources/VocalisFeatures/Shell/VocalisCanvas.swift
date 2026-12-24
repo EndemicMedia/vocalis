@@ -165,7 +165,8 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
     switch layout {
     case .wide, .medium: .rail
     case .compact: .capsule
-    case .largeTall: .grid
+    // One compact row: a grid would fill the screen and leave no room for the conversation.
+    case .largeTall: .capsule
     case .largeShort: .side
     }
   }
@@ -196,6 +197,7 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
 
   private func leadingSwitcher(_ style: SwitcherStyle, withUrgent: Bool) -> some View {
     scrollingWhenNeeded(style, withUrgent: withUrgent)
+      .hiddenWhileUrgentIsOpen(isUrgentOpen)
       .fixedSize(horizontal: true, vertical: false)
       .frame(maxHeight: .infinity)
       .vocalisPadding(VocalisSpacing.m)
@@ -206,6 +208,7 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
   ) -> some View {
     HeightCap(maxHeight: maxHeight) {
       scrollingWhenNeeded(style, withUrgent: withUrgent)
+        .hiddenWhileUrgentIsOpen(isUrgentOpen)
     }
     .vocalisPadding(VocalisSpacing.xs)
   }
@@ -217,6 +220,17 @@ public struct VocalisCanvas<Content: View, Banner: View, Urgent: View>: View {
     }
     .padding(.horizontal, VocalisSpacing.m)
     .padding(.top, VocalisSpacing.xs)
+    .hiddenWhileUrgentIsOpen(isUrgentOpen)
+  }
+}
+
+extension View {
+  /// Under the Urgent board the places must not be reachable by anyone, including assistive
+  /// technology. `hidden()` removes the view from the accessibility tree and keeps its space,
+  /// so nothing moves when the board closes.
+  @ViewBuilder
+  fileprivate func hiddenWhileUrgentIsOpen(_ isOpen: Bool) -> some View {
+    if isOpen { hidden() } else { self }
   }
 }
 

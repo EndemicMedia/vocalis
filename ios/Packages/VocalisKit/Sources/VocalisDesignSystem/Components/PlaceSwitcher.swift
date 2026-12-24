@@ -51,6 +51,10 @@ public struct PlaceSwitcher: View {
       .accessibilityLabel(strings.string(CanvasStringKey.placesLabel))
       if style == .rail { urgent }
     }
+    // The bar along the bottom stays one small row at every text size; names are always shown.
+    .dynamicTypeSize(
+      style == .capsule ? ...DynamicTypeSize.xxxLarge : ...DynamicTypeSize.accessibility5
+    )
     .vocalisAnimation(.morph, value: selection)
   }
 
