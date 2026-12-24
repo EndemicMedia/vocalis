@@ -9,7 +9,9 @@ import PackageDescription
 let libraries: [(name: String, dependencies: [String])] = [
   ("VocalisContracts", []),
   ("VocalisDesignSystem", ["VocalisContracts"]),
-  ("VocalisFeatures", ["VocalisContracts", "VocalisDesignSystem"]),
+  (
+    "VocalisFeatures", ["VocalisContracts", "VocalisDesignSystem", "VocalisConversation"]
+  ),
   ("VocalisPersistence", ["VocalisContracts"]),
   ("VocalisModelManager", ["VocalisContracts"]),
   ("VocalisSecurity", ["VocalisContracts"]),
