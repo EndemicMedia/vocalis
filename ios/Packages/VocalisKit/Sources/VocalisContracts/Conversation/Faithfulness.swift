@@ -5,6 +5,11 @@ import Foundation
 /// Conformers never throw: a failure, timeout or unreadable answer is
 /// ``FaithfulnessVerdict/unsure(_:)``.
 public protocol FaithfulnessJudging: AppService {
+  /// Whether a verdict can be expected on this device now. Quick and Live are
+  /// offered only when `true`; a judge that is not available still answers
+  /// ``FaithfulnessVerdict/unsure(_:)``.
+  nonisolated var isAvailable: Bool { get }
+
   func judge(_ request: FaithfulnessRequest) async -> FaithfulnessVerdict
 }
 

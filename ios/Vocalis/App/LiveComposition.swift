@@ -38,11 +38,13 @@ enum LiveComposition {
         ttsVoiceCatalog: ttsVoiceCatalog,
         historyRecording: HistoryRecorder(repository: PlaceholderHistoryRepository()),
         expansionService: assistant.expansion,
+        guardrailPolicy: RuleBasedGuardrailPolicy(),
         candidateSaving: PlaceholderCandidateSaving(),
         urgentPhraseProvider: SeedUrgentPhraseProvider(),
         conversationRepository: PlaceholderConversationRepository(),
         speechInput: speechInput,
-        conversationReader: assistant.reader
+        conversationReader: assistant.reader,
+        faithfulnessJudge: assistant.faithfulnessJudge
       )
     }
     return AppEnvironment(
@@ -55,11 +57,13 @@ enum LiveComposition {
       ttsVoiceCatalog: ttsVoiceCatalog,
       historyRecording: HistoryRecorder(repository: repository),
       expansionService: assistant.expansion,
+      guardrailPolicy: RuleBasedGuardrailPolicy(),
       candidateSaving: repository,
       urgentPhraseProvider: SeedUrgentPhraseProvider(),
       conversationRepository: repository,
       speechInput: speechInput,
-      conversationReader: assistant.reader
+      conversationReader: assistant.reader,
+      faithfulnessJudge: assistant.faithfulnessJudge
     )
   }
 }

@@ -99,7 +99,7 @@ private struct UrgentStage: View {
   var body: some View {
     let environment = session.environment
     Group {
-      if let provider = environment.urgentPhraseProvider, let tts = session.ttsService,
+      if let provider = environment.urgentPhraseProvider, let tts = session.savedVoiceTTSService,
         let voices = environment.ttsVoiceCatalog
       {
         UrgentBoardView(

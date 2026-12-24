@@ -184,6 +184,10 @@ extension TalkScreen {
           size: .large, id: TalkAccessibilityID.start
         ) { store.start() }
       }
+      button(
+        strings("Answer a message", "Responder a uma mensagem"), "text.bubble",
+        size: .large, id: TalkAccessibilityID.chatOpen
+      ) { store.message.open() }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(TalkAccessibilityID.idle)
@@ -234,6 +238,7 @@ extension TalkScreen {
       answer(strings.yes, .answer, TalkAccessibilityID.answerYes)
       answer(strings.no, .answer, TalkAccessibilityID.answerNo)
       answer(strings.dontKnow, .answer, TalkAccessibilityID.answerDontKnow)
+      answer(strings.needAMoment, .aside, TalkAccessibilityID.answerMoment)
       answer(strings.sayItAnotherWay, .aside, TalkAccessibilityID.answerSayAgain)
     }
   }

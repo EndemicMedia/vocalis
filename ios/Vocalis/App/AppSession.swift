@@ -15,6 +15,11 @@ final class AppSession {
   /// Speech output for every place. With a speech input it holds the
   /// microphone while it plays, so the app never hears itself.
   let ttsService: (any TTSService)?
+  /// ``ttsService`` with the voice and rate saved in Settings, for Talk and
+  /// Urgent. Settings itself previews through the plain one.
+  let savedVoiceTTSService: (any TTSService)?
+  /// Holds the screen on while Talk listens.
+  let screenAwake = ScreenAwakeController.system
   /// `nil` in an environment without the services Talk needs.
   let talkStore: TalkStore?
   /// `nil` without a settings repository.
@@ -30,16 +35,18 @@ final class AppSession {
       tts = environment.ttsService
     }
     ttsService = tts
+    let speaker = Self.withSavedVoice(tts, voices: environment.ttsVoiceCatalog)
+    savedVoiceTTSService = speaker
 
     var store: TalkStore?
-    if let expansion = environment.expansionService, let tts {
+    if let expansion = environment.expansionService, let tts = speaker {
       let settings = environment.settingsRepository
       let rephraser = ExpansionTalkRephraser(
-        service: expansion, style: { await Self.style(from: settings) })
+        service: expansion, judge: environment.faithfulnessJudge,
+        guardrails: environment.guardrailPolicy, style: { await Self.style(from: settings) })
       store = TalkStore(
         language: UrgentBoardViewModel.language(),
-        // Quick and Live need the faithfulness checks, which do not exist yet.
-        availableModes: [.choose],
+        availableModes: Self.availableModes(for: environment),
         dependencies: TalkDependencies(
           rephraser: rephraser,
           tts: tts,
@@ -50,6 +57,8 @@ final class AppSession {
           conversations: environment.conversationRepository,
           settings: settings))
     }
+    store?.onKeepScreenAwakeChange = { [screenAwake] in screenAwake.keepAwake($0) }
+    store?.message.pasteStandIn = environment.pastedMessageStandIn
     talkStore = store
 
     let talk = store
@@ -58,6 +67,22 @@ final class AppSession {
         settingsRepository: repository,
         onAnswer: { talk?.send(.settingsChanged($0)) })
     }
+  }
+
+  private static func withSavedVoice(
+    _ tts: (any TTSService)?, voices: (any TTSVoiceCatalog)?
+  ) -> (any TTSService)? {
+    guard let tts, let voices else { return tts }
+    return SavedVoiceTTSService(
+      base: tts, preferences: UserDefaultsTTSVoicePreferencesStore(), voices: voices)
+  }
+
+  /// Quick and Live speak without a tap, so they are offered only when both
+  /// checks can run on this device: the rules and the faithfulness judge.
+  static func availableModes(for environment: AppEnvironment) -> Set<ConversationMode> {
+    guard environment.guardrailPolicy != nil, environment.faithfulnessJudge?.isAvailable == true
+    else { return [.choose] }
+    return [.choose, .quick, .live]
   }
 
   /// The user's own style and instructions, for new wordings.

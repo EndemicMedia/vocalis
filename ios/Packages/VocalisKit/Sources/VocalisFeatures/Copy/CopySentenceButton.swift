@@ -39,13 +39,16 @@ struct CopySentenceButton: View {
   private let identifier: String
   private let strings: CopySentenceStrings
   private let isPrimarySize: Bool
+  private let onCopy: @MainActor () -> Void
 
   init(
     text: String,
     identifier: String,
     strings: CopySentenceStrings = CopySentenceStrings(),
-    isPrimarySize: Bool = false
+    isPrimarySize: Bool = false,
+    onCopy: @escaping @MainActor () -> Void = {}
   ) {
+    self.onCopy = onCopy
     self.text = text
     self.identifier = identifier
     self.strings = strings
@@ -55,6 +58,7 @@ struct CopySentenceButton: View {
   var body: some View {
     Button {
       pasteboard.write(text)
+      onCopy()
       copyCount += 1
       isShowingCopied = true
       AccessibilityNotification.Announcement(strings.copiedLabel).post()

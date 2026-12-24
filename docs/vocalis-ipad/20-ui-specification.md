@@ -1032,6 +1032,11 @@ Dictate runs.
 - "Close message" clears the message from memory. Only the user's answer is saved.
 - States keep their identifiers: `talk-chat-empty`, `talk-chat-message`, `talk-chat-composing`,
   `talk-chat-copied`.
+- Built (UI2-6): `MessageStore` and `MessageScreen`, opened from `talk-idle` by "Answer a message"
+  (`talk-chat-open`). Questions are the sentences ending in "?" plus the one the reader points to;
+  tone and style come from `ConversationReader`; each wording shows Copy, Share and Speak. Not built
+  yet: Dictate, "Show all of it" with the keyboard open, "Your last answer" (GAP-15), and the
+  "They want an answer today" line.
 
 #### 6.2.11 Phrases panel
 

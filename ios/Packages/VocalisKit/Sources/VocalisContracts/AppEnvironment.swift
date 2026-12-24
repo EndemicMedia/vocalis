@@ -47,7 +47,7 @@ public struct AppEnvironment: Sendable {
   /// order (phrase, history, settings, TTS, voice catalog, history recording,
   /// LLM, expansion, guardrail, candidate saving, profile, context preset,
   /// vocabulary, feedback, urgent phrase, onboarding, model manager,
-  /// conversation, speech input, conversation reader).
+  /// conversation, speech input, conversation reader, faithfulness judge).
   ///
   /// The composition root and tests audit this list against ``runMode``; see
   /// ``disallowedServices``.
@@ -127,6 +127,14 @@ public struct AppEnvironment: Sendable {
   /// Readings and summaries of what others say, or `nil`.
   public let conversationReader: (any ConversationReader & PartnerSummarizing)?
 
+  /// The second look at a rewrite for Quick and Live, or `nil` when there is
+  /// none; those modes are then not offered.
+  public let faithfulnessJudge: (any FaithfulnessJudging)?
+
+  /// Message mode only: the text a UI test pastes. Stands in for the system
+  /// Paste button, which a test cannot press. `nil` in the live app.
+  public let pastedMessageStandIn: String?
+
   /// Creates an environment for `runMode` that wires `services` plus any
   /// repositories passed here.
   ///
@@ -154,7 +162,9 @@ public struct AppEnvironment: Sendable {
     modelManager: (any ModelManager)? = nil,
     conversationRepository: (any ConversationRepository)? = nil,
     speechInput: (any SpeechInput)? = nil,
-    conversationReader: (any ConversationReader & PartnerSummarizing)? = nil
+    conversationReader: (any ConversationReader & PartnerSummarizing)? = nil,
+    faithfulnessJudge: (any FaithfulnessJudging)? = nil,
+    pastedMessageStandIn: String? = nil
   ) {
     self.runMode = runMode
     var wired = services
@@ -218,6 +228,9 @@ public struct AppEnvironment: Sendable {
     if let conversationReader {
       wired.append(conversationReader)
     }
+    if let faithfulnessJudge {
+      wired.append(faithfulnessJudge)
+    }
     self.services = wired
     self.phraseRepository = phraseRepository
     self.historyRepository = historyRepository
@@ -239,6 +252,8 @@ public struct AppEnvironment: Sendable {
     self.conversationRepository = conversationRepository
     self.speechInput = speechInput
     self.conversationReader = conversationReader
+    self.faithfulnessJudge = faithfulnessJudge
+    self.pastedMessageStandIn = pastedMessageStandIn
   }
 
   /// `true` when every service is a fake and the app must not touch real
