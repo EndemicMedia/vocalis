@@ -1,0 +1,203 @@
+import SwiftUI
+import VocalisContracts
+import VocalisDesignSystem
+
+/// Sections of Settings, in order.
+public enum SettingsSectionID: String, Sendable, CaseIterable {
+  case conversation
+  case voice
+  case you
+  case history
+}
+
+/// Settings on one screen: the list of sections and the open one, side by side
+/// where there is room and one at a time where there is not. No sheets and no
+/// pushed screens.
+public struct SettingsView: View {
+  @State private var viewModel: SettingsViewModel
+  @State private var voiceViewModel: TTSSettingsViewModel?
+  @State private var historyViewModel: HistorySettingsViewModel?
+  @State private var selection: SettingsSectionID?
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  private let strings: SettingsStrings
+  private let screenIdentifier: String?
+  private let onRunSetupAgain: (@MainActor () -> Void)?
+
+  /// - Parameters:
+  ///   - availableModes: Modes this build offers, as given to
+  ///     ``ConversationSession``.
+  ///   - ttsVoiceCatalog: `nil` hides the Voice section.
+  ///   - historyRepository: `nil` hides the History section.
+  ///   - screenIdentifier: `nil` when the host already sets `screen-settings`.
+  ///   - onConversationSettingsChange: For a running conversation.
+  ///   - onRunSetupAgain: `nil` hides "Run set-up again".
+  public init(
+    settingsRepository: any SettingsRepository,
+    availableModes: Set<ConversationMode>,
+    historyRepository: (any HistoryRepository)? = nil,
+    ttsService: (any TTSService)? = nil,
+    ttsVoiceCatalog: (any TTSVoiceCatalog)? = nil,
+    strings: SettingsStrings = SettingsStrings(),
+    screenIdentifier: String? = nil,
+    onConversationSettingsChange: (@MainActor (ConversationSettings) -> Void)? = nil,
+    onRunSetupAgain: (@MainActor () -> Void)? = nil
+  ) {
+    _viewModel = State(
+      initialValue: SettingsViewModel(
+        settingsRepository: settingsRepository,
+        availableModes: availableModes,
+        onChange: onConversationSettingsChange))
+    _voiceViewModel = State(
+      initialValue: ttsVoiceCatalog.map {
+        TTSSettingsViewModel(
+          voiceCatalog: $0, ttsService: ttsService, settingsRepository: settingsRepository)
+      })
+    _historyViewModel = State(
+      initialValue: historyRepository.map {
+        HistorySettingsViewModel(
+          settingsRepository: settingsRepository, historyRepository: $0)
+      })
+    self.strings = strings
+    self.screenIdentifier = screenIdentifier
+    self.onRunSetupAgain = onRunSetupAgain
+  }
+
+  private var isTwoColumn: Bool {
+    horizontalSizeClass != .compact && !dynamicTypeSize.isAccessibilitySize
+  }
+
+  private var sections: [SettingsSectionID] {
+    SettingsSectionID.allCases.filter {
+      switch $0 {
+      case .voice: voiceViewModel != nil
+      case .history: historyViewModel != nil
+      case .conversation, .you: true
+      }
+    }
+  }
+
+  private var openSection: SettingsSectionID? {
+    selection ?? (isTwoColumn ? .conversation : nil)
+  }
+
+  public var body: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.m) {
+      Text(verbatim: strings(.title))
+        .vocalisFont(.largeTitle)
+        .vocalisForeground(.textPrimary)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier(SettingsAccessibilityID.title)
+      if viewModel.error != nil {
+        errorRow
+      }
+      if isTwoColumn {
+        HStack(alignment: .top, spacing: VocalisSpacing.l) {
+          ScrollView { sectionList }
+            .frame(width: VocalisSidebarWidth.minimum)
+          if let openSection { detail(openSection) }
+        }
+      } else if let openSection {
+        VocalisButton(.plain, size: .small) {
+          open(nil)
+        } label: {
+          Label(strings(.back), systemImage: "chevron.backward")
+        }
+        .accessibilityIdentifier(SettingsAccessibilityID.back)
+        detail(openSection)
+      } else {
+        ScrollView { sectionList }
+      }
+    }
+    .vocalisPadding(VocalisSpacing.m)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(screenIdentifier ?? SettingsAccessibilityID.root)
+    .task { await viewModel.load() }
+  }
+
+  private var errorRow: some View {
+    HStack(spacing: VocalisSpacing.s) {
+      Label(strings(.errorRead), systemImage: "exclamationmark.triangle")
+        .vocalisFont(.callout)
+        .vocalisForeground(.statusError)
+        .accessibilityIdentifier(SettingsAccessibilityID.error)
+      VocalisButton(.plain, size: .small) {
+        Task { await viewModel.load() }
+      } label: {
+        Text(verbatim: strings(.retry))
+      }
+      .accessibilityIdentifier(SettingsAccessibilityID.retry)
+    }
+  }
+
+  private var sectionList: some View {
+    VStack(spacing: VocalisSpacing.s) {
+      ForEach(sections, id: \.self) { section in
+        SettingsChoiceRow(
+          title: title(section),
+          detail: summary(section),
+          isSelected: openSection == section,
+          identifier: SettingsAccessibilityID.section(section.rawValue)
+        ) {
+          open(section)
+        }
+      }
+      if let onRunSetupAgain {
+        VocalisButton(.outline) {
+          onRunSetupAgain()
+        } label: {
+          Text(verbatim: strings(.setupAgain))
+        }
+        .accessibilityIdentifier(SettingsAccessibilityID.setupAgain)
+      }
+    }
+  }
+
+  private func detail(_ section: SettingsSectionID) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: VocalisSpacing.m) {
+        switch section {
+        case .conversation:
+          ConversationSettingsSection(viewModel: viewModel, strings: strings)
+        case .voice:
+          if let voiceViewModel { TTSSettingsSection(viewModel: voiceViewModel) }
+        case .you:
+          PersonalizationSettingsSection(viewModel: viewModel, strings: strings)
+        case .history:
+          if let historyViewModel { HistorySettingsSection(viewModel: historyViewModel) }
+        }
+      }
+      .frame(maxWidth: VocalisContentWidth.readable, alignment: .leading)
+      .disabled(!viewModel.hasLoaded)
+    }
+    .frame(maxWidth: .infinity)
+    .id(section)
+    .transition(.opacity)
+  }
+
+  private func open(_ section: SettingsSectionID?) {
+    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+      selection = section
+    }
+  }
+
+  private func title(_ section: SettingsSectionID) -> String {
+    switch section {
+    case .conversation: strings(.sectionConversation)
+    case .voice: strings(.sectionVoice)
+    case .you: strings(.sectionYou)
+    case .history: strings(.sectionHistory)
+    }
+  }
+
+  /// The current value in a few words, where one says it.
+  private func summary(_ section: SettingsSectionID) -> String? {
+    guard section == .conversation, let style = viewModel.conversation.answeringStyle else {
+      return nil
+    }
+    return strings(style == .vocalisSpeaks ? .answerVocalis : .answerMe)
+  }
+}
