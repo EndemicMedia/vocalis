@@ -14,9 +14,11 @@ enum TestComposition {
   /// history switch through `settingsRepository` is exactly what the history
   /// fake reads on its next append (the V2-T01 contract rule).
   static func makeEnvironment() -> AppEnvironment {
+    let talk = UITestTalkConfiguration.current
     // Answered, like first run, so existing UI flows never stop at the question.
     let settingsRepository = FakeSettingsRepository(
-      conversation: ConversationSettings(answeringStyle: .vocalisSpeaks))
+      conversation: ConversationSettings(answeringStyle: talk.answeringStyle),
+      firstRun: talk.showsFirstRun ? FirstRunProgress() : .finished)
     let historyRepository = FakeHistoryRepository(settings: settingsRepository)
     let phraseRepository = FakePhraseRepository()
     let ttsConfiguration = UITestTTSConfiguration.current
@@ -60,8 +62,8 @@ enum TestComposition {
       onboardingStateStore: FakeOnboardingStateStore(state: FakeOnboardingStateStore.completed),
       conversationRepository: historyRepository,
       speechInput: UITestSpeechConfiguration.current.makeSpeechInput(
-        answers: [FakeSpeechInput.result("I need some water")]),
-      conversationReader: messageConfiguration.makeReader(),
+        answers: [FakeSpeechInput.result("I need some water")], alsoHeard: talk.heardLines),
+      conversationReader: messageConfiguration.makeReader(readingWithoutMessage: talk.reading),
       faithfulnessJudge: UITestJudgeConfiguration.current.makeJudge(),
       pastedMessageStandIn: messageConfiguration.pastedMessage
     )

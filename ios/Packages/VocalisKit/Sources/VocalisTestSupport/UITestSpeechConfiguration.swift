@@ -30,8 +30,10 @@ public struct UITestSpeechConfiguration: Sendable {
     (environment[Self.partnerSaysKey] ?? "").split(separator: "|").map(String.init)
   }
 
-  public func makeSpeechInput(answers: [STTResult]) -> FakeSpeechInput {
+  /// - Parameter alsoHeard: more lines heard when listening starts, after the
+  ///   ones of ``partnerLines`` (see ``UITestTalkConfiguration``).
+  public func makeSpeechInput(answers: [STTResult], alsoHeard: [String] = []) -> FakeSpeechInput {
     FakeSpeechInput(
-      readiness: readiness, answers: answers, heardWhenListeningStarts: partnerLines)
+      readiness: readiness, answers: answers, heardWhenListeningStarts: partnerLines + alsoHeard)
   }
 }

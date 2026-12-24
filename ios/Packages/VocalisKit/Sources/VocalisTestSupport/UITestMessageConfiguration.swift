@@ -26,9 +26,14 @@ public struct UITestMessageConfiguration: Sendable {
     return value?.isEmpty == false ? value : nil
   }
 
-  /// The reader for the launch: scripted readings with a message, none without.
-  public func makeReader() -> FakeConversationReader {
-    guard pastedMessage != nil else { return FakeConversationReader() }
+  /// The reader for the launch: scripted readings with a message, otherwise
+  /// `readingWithoutMessage` for what is heard in Talk.
+  public func makeReader(
+    readingWithoutMessage: ConversationReading = .unclear
+  ) -> FakeConversationReader {
+    guard pastedMessage != nil else {
+      return FakeConversationReader(reading: readingWithoutMessage)
+    }
     return FakeConversationReader(
       reading: ConversationReading(
         tone: .positive, style: .casual, askedIndex: 1, toneLineIndex: 0),

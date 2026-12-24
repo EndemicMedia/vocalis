@@ -228,17 +228,18 @@ extension TalkScreen {
         ListeningCapsule(notice: notice)
       }
       ScrollView {
-        Text(verbatim: sentence)
-          .vocalisFont(.display)
-          .foregroundStyle(VocalisColor.textPrimary.color)
-          .multilineTextAlignment(.center)
-          .frame(maxWidth: .infinity)
-          .accessibilityIdentifier(TalkAccessibilityID.largeText)
+        VStack(spacing: VocalisSpacing.l) {
+          Text(verbatim: sentence)
+            .vocalisFont(.display)
+            .foregroundStyle(VocalisColor.textPrimary.color)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .accessibilityIdentifier(TalkAccessibilityID.largeText)
+          // At large text the buttons would leave no room for the sentence.
+          if typeSize.isAccessibilitySize { largeButtonRow(sentence, fromSession: fromSession) }
+        }
       }
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: VocalisSpacing.s) { largeButtons(sentence, fromSession: fromSession) }
-        VStack(spacing: VocalisSpacing.xs) { largeButtons(sentence, fromSession: fromSession) }
-      }
+      if !typeSize.isAccessibilitySize { largeButtonRow(sentence, fromSession: fromSession) }
     }
     .vocalisPadding(VocalisSpacing.xl)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -247,6 +248,13 @@ extension TalkScreen {
     .accessibilityAddTraits(.isModal)
     .accessibilityAction(.escape) { closeLarge() }
     .accessibilityIdentifier(TalkAccessibilityID.largeStage)
+  }
+
+  private func largeButtonRow(_ sentence: String, fromSession: Bool) -> some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: VocalisSpacing.s) { largeButtons(sentence, fromSession: fromSession) }
+      VStack(spacing: VocalisSpacing.xs) { largeButtons(sentence, fromSession: fromSession) }
+    }
   }
 
   @ViewBuilder

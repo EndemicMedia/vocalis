@@ -106,6 +106,8 @@ targets:
     deploymentTarget: "18.0"
     sources:
       - path: VocalisUITests
+        excludes:
+          - "Screenshot*.swift"
     dependencies:
       - target: Vocalis
     settings:
@@ -118,7 +120,38 @@ targets:
         DEVELOPMENT_TEAM: ""
         SWIFT_EMIT_LOC_STRINGS: NO
 
+  # Screenshot harness (scripts/ci/capture-screens.sh). A target of its own, in
+  # a scheme of its own, so the E2E gates never run its many launches.
+  VocalisScreenshots:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: VocalisUITests
+        includes:
+          - "Screenshot*.swift"
+    dependencies:
+      - target: Vocalis
+    settings:
+      base:
+        PRODUCT_NAME: VocalisScreenshots
+        PRODUCT_BUNDLE_IDENTIFIER: com.vocalis.app.screenshots
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "2"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        SWIFT_EMIT_LOC_STRINGS: NO
+
 schemes:
+  VocalisScreens:
+    build:
+      targets:
+        Vocalis: all
+        VocalisScreenshots: [test]
+    test:
+      config: Debug
+      targets:
+        - VocalisScreenshots
   Vocalis:
     build:
       targets:
