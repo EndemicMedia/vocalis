@@ -100,6 +100,8 @@ public enum SessionEvent: Hashable, Sendable {
   case awayTooLong
   // Other people
   case partnerLine(String, isQuestion: Bool)
+  /// The reading found that an earlier line, not marked then, asked something.
+  case partnerAsked(String)
   case notForMe
   case summaryReady(String?, generation: Int)
   // The user's turn
@@ -308,6 +310,11 @@ public struct ConversationSession: Hashable, Sendable {
         nextQuestionID += 1
         questions.append(AskedQuestion(id: nextQuestionID, text: text))
       }
+    case .partnerAsked(let text):
+      guard phase == .listening, answer == .idle, !questions.contains(where: { $0.text == text })
+      else { break }
+      nextQuestionID += 1
+      questions = [AskedQuestion(id: nextQuestionID, text: text)]
     case .notForMe:
       if !isVocalisSpeaking { questions = [] }
     case .summaryReady(let text, let generation):
@@ -463,7 +470,7 @@ public struct ConversationSession: Hashable, Sendable {
 
   private static func isUserAction(_ event: SessionEvent) -> Bool {
     switch event {
-    case .partnerLine, .summaryReady, .userSpeechStarted, .turnClosed, .transcript, .wordings,
+    case .partnerLine, .partnerAsked, .summaryReady, .userSpeechStarted, .turnClosed, .transcript, .wordings,
       .verdict, .countdownElapsed, .speechFinished, .assistiveTechnology:
       false
     default: true

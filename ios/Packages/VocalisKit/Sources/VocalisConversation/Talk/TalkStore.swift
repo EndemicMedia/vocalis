@@ -23,23 +23,30 @@ public enum TalkHearing: String, Sendable {
 /// Everything the store talks to. Only the first two are required.
 public struct TalkDependencies: Sendable {
   public var rephraser: any TalkRephrasing
+  /// With a ``speechInput``, pass a ``HalfDuplexTTSService`` so the app never
+  /// hears itself.
   public var tts: any TTSService
-  public var speechInput: any TalkSpeechInput
-  public var insight: any TalkInsight
+  /// `nil`: nothing can hear, and the screen offers no voice control.
+  public var speechInput: (any SpeechInput)?
+  /// Readings of what the others say. `nil` shows none.
+  public var reader: (any ConversationReader)?
   public var summarizer: (any PartnerSummarizing)?
   public var saving: (any CandidateSaving)?
   public var conversations: (any ConversationRepository)?
+  /// Where the user's choices and language are kept.
+  public var settings: (any SettingsRepository)?
   public var now: @Sendable () -> Date
   public var sleep: @Sendable (TimeInterval) async throws -> Void
 
   public init(
     rephraser: any TalkRephrasing,
     tts: any TTSService,
-    speechInput: any TalkSpeechInput = UnavailableSpeechInput(),
-    insight: any TalkInsight = PunctuationTalkInsight(),
+    speechInput: (any SpeechInput)? = nil,
+    reader: (any ConversationReader)? = nil,
     summarizer: (any PartnerSummarizing)? = nil,
     saving: (any CandidateSaving)? = nil,
     conversations: (any ConversationRepository)? = nil,
+    settings: (any SettingsRepository)? = nil,
     now: @escaping @Sendable () -> Date = { Date() },
     sleep: @escaping @Sendable (TimeInterval) async throws -> Void = {
       try await Task.sleep(for: .seconds($0))
@@ -48,10 +55,11 @@ public struct TalkDependencies: Sendable {
     self.rephraser = rephraser
     self.tts = tts
     self.speechInput = speechInput
-    self.insight = insight
+    self.reader = reader
     self.summarizer = summarizer
     self.saving = saving
     self.conversations = conversations
+    self.settings = settings
     self.now = now
     self.sleep = sleep
   }
@@ -65,8 +73,21 @@ public struct TalkDependencies: Sendable {
 public final class TalkStore {
   public private(set) var session: ConversationSession
   public private(set) var lines: [TalkLine] = []
-  public private(set) var readings: [TalkReading] = []
+  /// The last reading of the others' words, or `nil` while there is none.
+  public private(set) var reading: ConversationReading?
+  /// The line that led to the tone, for "Why?". In memory only.
+  public private(set) var readingReason: String?
   public private(set) var level = 0.0
+  public private(set) var isMicrophoneOn = false
+  /// "Your words so far", while an answer is being captured.
+  public private(set) var partialWords = ""
+  /// Why the microphone could not be used, until dismissed.
+  public private(set) var speechProblem: SpeechReadiness?
+  /// The words of a request the user cancelled; they stay retryable.
+  public private(set) var cancelledWords: String?
+  public private(set) var settingsError: RepositoryError?
+  /// Whether the typing field is open. Kept here so it survives a change of place.
+  public var isTyping = false
   /// The app's wordings of the current turn, best first.
   public private(set) var rewrites: [TalkRewrite] = []
   public private(set) var compositionError: ExpansionError?
@@ -85,7 +106,7 @@ public final class TalkStore {
   /// Called when the user changes a choice, so the app can keep it.
   public var onSettingsChange: (@MainActor (ConversationSettings) -> Void)?
 
-  public let language: LanguageTag
+  public private(set) var language: LanguageTag
   public let canHear: Bool
 
   @ObservationIgnored private let services: TalkDependencies
@@ -95,11 +116,21 @@ public final class TalkStore {
   @ObservationIgnored private var cancelTask: Task<Void, Never>?
   @ObservationIgnored private var countdownTask: Task<Void, Never>?
   @ObservationIgnored private var stopTask: Task<Void, Never>?
-  @ObservationIgnored private var microphoneTask: Task<Void, Never>?
+  /// Commands to the speech input, run one after the other.
+  @ObservationIgnored private var inputTask: Task<Void, Never>?
+  @ObservationIgnored private var readingTask: Task<Void, Never>?
+  @ObservationIgnored private var settingsTask: Task<Void, Never>?
   @ObservationIgnored private var listenTask: Task<Void, Never>?
   @ObservationIgnored private var recordTask: Task<Void, Never>?
   @ObservationIgnored private var speechGeneration = 0
-  @ObservationIgnored private var microphone = MicrophoneUse.off
+  @ObservationIgnored private var isListeningRequested = false
+  @ObservationIgnored private var wasCapturing = false
+  /// The speech input's turn that carries the user's answer.
+  @ObservationIgnored private var answerInputTurn: Int?
+  /// The session turn waiting for the transcript of the answer.
+  @ObservationIgnored private var awaitingAnswer: TurnID?
+  @ObservationIgnored private var isClosedByInput = false
+  @ObservationIgnored private var retryAnswerAfterAccess = false
   @ObservationIgnored private var nextLine = 0
   @ObservationIgnored private var ownWords = ""
   @ObservationIgnored private var turnSource = UtteranceSource.text
@@ -114,7 +145,7 @@ public final class TalkStore {
   ) {
     self.language = language
     self.services = dependencies
-    self.canHear = dependencies.speechInput.isAvailable
+    self.canHear = dependencies.speechInput != nil
     self.session = ConversationSession(
       language: language, settings: settings, availableModes: availableModes)
   }
@@ -128,6 +159,9 @@ public final class TalkStore {
   public var isConversationRunning: Bool {
     phase == .listening || phase == .paused || phase == .askingEnd
   }
+
+  /// Whether a turn of the user's voice is waiting for its words.
+  public var isWaitingForTranscript: Bool { awaitingAnswer != nil }
 
   public var hearing: TalkHearing {
     if session.isVocalisSpeaking { return .speaking }
@@ -161,14 +195,65 @@ public final class TalkStore {
 
   /// Starts to read the speech input. Safe to call on every appearance.
   public func activate() {
-    guard listenTask == nil, canHear else { return }
-    let input = services.speechInput
+    guard listenTask == nil, let input = services.speechInput else { return }
     listenTask = Task { [weak self] in
-      for await event in await input.events() {
+      for await event in input.events {
         guard let self else { return }
-        await self.receive(event)
+        self.receive(event)
       }
     }
+  }
+
+  /// Reads the stored choices and language. Safe to call on every appearance.
+  public func load() async {
+    guard let repository = services.settings else { return }
+    await settingsTask?.value
+    if let stored = try? await repository.conversationSettings() {
+      send(.settingsChanged(stored))
+    }
+    if let profile = try? await repository.profileBasics() {
+      setLanguage(profile.primaryLanguage)
+    }
+  }
+
+  /// Changes the language between conversations; ignored during one.
+  private func setLanguage(_ new: LanguageTag) {
+    guard new != language, phase == .none || phase == .ended, session.answer == .idle else {
+      return
+    }
+    let isAssisted = session.isAssistiveTechnologyRunning
+    language = new
+    session = ConversationSession(
+      language: new, settings: session.settings, availableModes: session.availableModes)
+    _ = session.handle(.assistiveTechnology(isRunning: isAssisted))
+  }
+
+  /// "Continue" on the explanation: asks the system for access and carries on
+  /// with what the user wanted.
+  public func allowSpeech() {
+    guard let input = services.speechInput else { return }
+    let language = language
+    track(
+      Task { [weak self] in
+        let readiness = await input.requestAccess(for: language)
+        guard let self else { return }
+        guard readiness == .ready else {
+          self.speechProblem = readiness
+          return
+        }
+        self.speechProblem = nil
+        if self.phase == .paused {
+          self.send(.resume)
+        } else if self.retryAnswerAfterAccess {
+          self.send(.answerByVoice)
+        }
+        self.retryAnswerAfterAccess = false
+      })
+  }
+
+  public func dismissSpeechProblem() {
+    speechProblem = nil
+    retryAnswerAfterAccess = false
   }
 
   public func start() {
@@ -176,7 +261,8 @@ public final class TalkStore {
     send(.start(conversationID: id))
     guard phase == .listening else { return }
     lines = []
-    readings = []
+    clearReading()
+    cancelledWords = nil
     conversation = Conversation(id: id, startedAt: services.now())
     saveConversation()
   }
@@ -187,7 +273,8 @@ public final class TalkStore {
     conversation?.endedAt = services.now()
     saveConversation()
     lines = []
-    readings = []
+    clearReading()
+    cancelledWords = nil
   }
 
   /// "Show other ways" on the typed text.
@@ -247,6 +334,7 @@ public final class TalkStore {
 
   public func apply(_ settings: ConversationSettings) {
     send(.settingsChanged(settings))
+    persist(settings)
     onSettingsChange?(settings)
   }
 
@@ -328,11 +416,17 @@ public final class TalkStore {
     didSavePhrase = false
     saveError = nil
     historyError = nil
+    settingsError = nil
   }
 
   /// Sends one event to the session and runs what it asks for.
   public func send(_ event: SessionEvent) {
     let turnBefore = session.turn
+    let wasComposing: Bool
+    switch session.answer {
+    case .composing, .judging: wasComposing = true
+    default: wasComposing = false
+    }
     // A phrase that was only shown leaves no mark on the next record.
     if case .closeLarge = event { nextSource = nil }
     let effects = session.handle(event)
@@ -344,7 +438,12 @@ public final class TalkStore {
       saveError = nil
     }
     for effect in effects { run(effect) }
-    syncMicrophone()
+    if case .cancel = event, wasComposing, !ownWords.isEmpty {
+      cancelledWords = ownWords
+    } else if session.turn != turnBefore || session.answer != .idle {
+      cancelledWords = nil
+    }
+    syncInput()
   }
 
   /// Waits until the started work is done. For tests.
@@ -357,23 +456,105 @@ public final class TalkStore {
 
   // MARK: Input
 
-  private func receive(_ event: TalkHeardEvent) async {
+  private func receive(_ event: SpeechInputEvent) {
     switch event {
+    case .microphone(let isOn):
+      isMicrophoneOn = isOn
+      if !isOn { level = 0 }
     case .level(let value):
       level = value
-    case .userSpeechStarted(let speaker):
-      send(.userSpeechStarted(speaker))
-    case .turnEnded:
+    case .started(let turn):
+      guard turn.kind == .answer else { break }
+      answerInputTurn = turn.id
+      partialWords = ""
+    case .partial(let turn, let words):
+      if turn.id == answerInputTurn { partialWords = words }
+    case .softEndpoint:
+      break
+    case .closed(let turn, _):
+      guard turn.id == answerInputTurn, session.answer == .capturing else { break }
+      isClosedByInput = true
       send(.turnClosed)
-    case .partnerLine(let text):
-      let isQuestion = await services.insight.isQuestion(text, language: language)
-      guard session.microphone == .conversation else { return }
-      appendLine(.them, text)
-      send(.partnerLine(text, isQuestion: isQuestion))
-      let others = lines.filter { $0.speaker == .them }.map(\.text)
-      let new = await services.insight.readings(lines: others, language: language)
-      if isConversationRunning { readings = new }
+    case .transcript(let turn, let result):
+      switch turn.kind {
+      case .heard: heard(result.transcript)
+      case .answer:
+        guard turn.id == answerInputTurn else { break }
+        answered(result.transcript, .recognised(result.confidence))
+      }
+    case .failed(let turn, let error):
+      // Another person's line that could not be recognised is simply absent.
+      guard turn.kind == .answer else { break }
+      if awaitingAnswer != nil {
+        guard turn.id == answerInputTurn else { break }
+        answered("", .recognised(nil))
+      } else if session.answer == .capturing {
+        send(.cancel)
+        if error != .cancelled && error != .noSpeech { speechProblem = .recognizerUnavailable }
+      }
+    case .interrupted:
+      isListeningRequested = false
+      send(.pause)
     }
+  }
+
+  private func heard(_ text: String) {
+    let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard session.microphone == .conversation, !line.isEmpty else { return }
+    appendLine(.them, line)
+    send(.partnerLine(line, isQuestion: line.hasSuffix("?")))
+    read()
+  }
+
+  private func answered(_ text: String, _ recognition: RecognitionTrust) {
+    guard let turn = awaitingAnswer else { return }
+    awaitingAnswer = nil
+    answerInputTurn = nil
+    partialWords = ""
+    guard session.turn == turn else { return }
+    turnSource = .speech
+    ownWords = text
+    if case .recognised(let confidence?) = recognition {
+      isRecognitionWeak = confidence.value < 0.5
+    } else {
+      isRecognitionWeak = false
+    }
+    send(.transcript(turn: turn, text: text, recognition: recognition))
+  }
+
+  /// Tone and style of the others' words. Slow and optional: nothing waits for it.
+  private func read() {
+    guard let reader = services.reader else { return }
+    readingTask?.cancel()
+    let others = lines.filter { $0.speaker == .them }.map(\.text)
+    let id = conversation?.id
+    let language = language
+    readingTask = track(
+      Task { [weak self] in
+        let result = await reader.read(lines: others, language: language)
+        guard !Task.isCancelled, let self, self.isConversationRunning,
+          self.conversation?.id == id
+        else { return }
+        // Unclear in every respect means nothing could be read: show nothing.
+        guard result.hasEnoughWords, result != .unclear else {
+          self.clearReading()
+          return
+        }
+        self.reading = result
+        self.readingReason = result.toneLineIndex.flatMap {
+          others.indices.contains($0) ? others[$0] : nil
+        }
+        if let asked = result.askedIndex, asked == others.count - 1, others.indices.contains(asked)
+        {
+          self.send(.partnerAsked(others[asked]))
+        }
+      })
+  }
+
+  private func clearReading() {
+    readingTask?.cancel()
+    reading = nil
+    readingReason = nil
   }
 
   // MARK: Effects
@@ -381,35 +562,23 @@ public final class TalkStore {
   private func run(_ effect: SessionEffect) {
     switch effect {
     case .transcribe(let turn):
-      let input = services.speechInput
-      workTask = track(
-        Task { [weak self] in
-          let transcript: TalkTranscript
-          do throws(STTError) {
-            transcript = try await input.finishTurn()
-          } catch {
-            transcript = TalkTranscript(text: "")
-          }
-          guard let self, self.session.turn == turn else { return }
-          self.turnSource = .speech
-          self.ownWords = transcript.text
-          if case .recognised(let confidence?) = transcript.recognition {
-            self.isRecognitionWeak = confidence.value < 0.5
-          } else {
-            self.isRecognitionWeak = false
-          }
-          self.send(
-            .transcript(turn: turn, text: transcript.text, recognition: transcript.recognition))
-        })
+      awaitingAnswer = turn
+      guard let input = services.speechInput else {
+        track(Task { [weak self] in self?.answered("", .recognised(nil)) })
+        break
+      }
+      if !isClosedByInput { queueInput { await input.done() } }
     case .cancelWork:
       workTask?.cancel()
+      let isAnswering = wasCapturing || awaitingAnswer != nil
+      awaitingAnswer = nil
+      answerInputTurn = nil
+      partialWords = ""
       let rephraser = services.rephraser
-      let input = services.speechInput
-      cancelTask = track(
-        Task {
-          await rephraser.cancel()
-          await input.discardTurn()
-        })
+      cancelTask = track(Task { await rephraser.cancel() })
+      if isAnswering, let input = services.speechInput {
+        queueInput { await input.discard() }
+      }
     case .compose(let turn, let words):
       ownWords = words
       compositionError = nil
@@ -487,6 +656,8 @@ public final class TalkStore {
     track(
       Task { [weak self] in
         await stopping?.value
+        // The microphone must be in step before the voice starts.
+        await self?.inputTask?.value
         guard let self, self.speechGeneration == generation else { return }
         do throws(TTSError) {
           try await tts.speak(utterance)
@@ -555,20 +726,95 @@ public final class TalkStore {
   public func clearWhatWasSaid() {
     send(.clearWhatWasSaid)
     lines = []
-    readings = []
+    clearReading()
   }
 
-  private func syncMicrophone() {
+  private func persist(_ settings: ConversationSettings) {
+    guard let repository = services.settings else { return }
+    let previous = settingsTask
+    settingsTask = track(
+      Task { [weak self] in
+        await previous?.value
+        do throws(RepositoryError) {
+          try await repository.setConversationSettings(settings)
+          self?.settingsError = nil
+        } catch {
+          self?.settingsError = error
+        }
+      })
+  }
+
+  /// Brings the speech input in line with what the session needs.
+  private func syncInput() {
+    guard let input = services.speechInput else { return }
     let use = session.microphone
-    guard use != microphone, canHear else { return }
-    microphone = use
+    let isCapturing = session.answer == .capturing
+    let startsAnswer = isCapturing && !wasCapturing
+    wasCapturing = isCapturing
     if use == .off { level = 0 }
-    let input = services.speechInput
-    let previous = microphoneTask
-    microphoneTask = track(
+    let language = language
+    if startsAnswer {
+      activate()
+      answerInputTurn = nil
+      isClosedByInput = false
+      partialWords = ""
+      speechProblem = nil
+      queueInput { [weak self] in
+        do throws(SpeechInputError) {
+          try await input.startAnswer(language: language, profile: .standard)
+        } catch {
+          self?.answerFailed(error)
+        }
+      }
+    }
+    switch use {
+    case .conversation, .heldForSpeech:
+      guard !isListeningRequested else { break }
+      isListeningRequested = true
+      activate()
+      speechProblem = nil
+      queueInput { [weak self] in
+        do throws(SpeechInputError) {
+          try await input.startListening(language: language, profile: .standard)
+        } catch {
+          self?.listeningFailed(error)
+        }
+      }
+    case .off:
+      guard isListeningRequested else { break }
+      isListeningRequested = false
+      queueInput { await input.pauseListening() }
+    case .answerOnly:
+      break
+    }
+  }
+
+  private func listeningFailed(_ error: SpeechInputError) {
+    isListeningRequested = false
+    speechProblem = Self.problem(error)
+    send(.pause)
+  }
+
+  private func answerFailed(_ error: SpeechInputError) {
+    if session.answer == .capturing { send(.cancel) }
+    speechProblem = Self.problem(error)
+    retryAnswerAfterAccess = true
+  }
+
+  private static func problem(_ error: SpeechInputError) -> SpeechReadiness {
+    switch error {
+    case .notReady(let readiness): readiness
+    case .capture(.permissionDenied): .microphoneDenied
+    case .capture: .recognizerUnavailable
+    }
+  }
+
+  private func queueInput(_ command: @escaping @MainActor () async -> Void) {
+    let previous = inputTask
+    inputTask = track(
       Task {
         await previous?.value
-        await input.setMicrophone(use)
+        await command()
       })
   }
 

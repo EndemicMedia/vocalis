@@ -1,50 +1,12 @@
 import Foundation
 import VocalisContracts
 
-/// Whose turn it is.
-public enum SpeechTurnKind: String, Hashable, Sendable {
-  /// Heard while listening to the conversation.
-  case heard
-  /// The user opened it with "Answer by voice".
-  case answer
-}
-
-public struct SpeechTurn: Hashable, Sendable {
-  public var id: Int
-  public var kind: SpeechTurnKind
-
-  public init(id: Int, kind: SpeechTurnKind) {
-    self.id = id
-    self.kind = kind
-  }
-}
-
-/// What speech input reports. Every turn that was reported as started ends with
-/// `transcript` or `failed`, unless it is discarded.
-public enum SpeechInputEvent: Hashable, Sendable {
-  case microphone(isOn: Bool)
-  /// Input level, 0 to 1.
-  case level(Double)
-  case started(SpeechTurn)
-  case partial(SpeechTurn, String)
-  case softEndpoint(SpeechTurn)
-  case closed(SpeechTurn, TurnEndReason)
-  case transcript(SpeechTurn, STTResult)
-  case failed(SpeechTurn, STTError)
-  /// The system took the microphone away. Listening does not restart itself.
-  case interrupted
-}
-
-public enum SpeechInputError: Error, Hashable, Sendable {
-  case notReady(SpeechReadiness)
-  case capture(AudioCaptureError)
-}
-
 /// Microphone, turn detection and on-device recognition together.
 ///
 /// Audio stays in memory: a short pre-roll, and what the recognizer of the open
 /// turn holds. Consume ``events`` from one place.
-public actor SpeechInputController {
+public actor SpeechInputController: SpeechInput {
+  public nonisolated var origin: ServiceOrigin { .live }
   public nonisolated let events: AsyncStream<SpeechInputEvent>
 
   /// Frames ignored after Vocalis stops speaking, so its tail is not heard.
@@ -152,6 +114,15 @@ public actor SpeechInputController {
     if !isListening { await stopCapture() }
   }
 
+  /// Turns the microphone off and drops the open turn. Results of turns that
+  /// already closed still arrive.
+  public func pauseListening() async {
+    isListening = false
+    isHeld = false
+    discardOpenTurn()
+    await stopCapture()
+  }
+
   /// Turns the microphone off and drops everything not yet delivered.
   public func stop() async {
     isListening = false
@@ -166,10 +137,24 @@ public actor SpeechInputController {
     guard held != isHeld else { return }
     isHeld = held
     if held {
-      discardOpenTurn()
+      // An answer that is cut off by app speech is reported, so nobody waits
+      // for its transcript.
+      if let turn = open?.turn, turn.kind == .answer {
+        discardOpenTurn()
+        output.yield(.failed(turn, .cancelled))
+      } else {
+        discardOpenTurn()
+      }
       await stopCapture()
     } else if isListening {
-      try await startCapture()
+      do {
+        try await startCapture()
+      } catch {
+        // Listening is over; say so rather than stay silently deaf.
+        isListening = false
+        output.yield(.interrupted)
+        throw error
+      }
       deafUntil = clock + Self.echoTail
     }
   }

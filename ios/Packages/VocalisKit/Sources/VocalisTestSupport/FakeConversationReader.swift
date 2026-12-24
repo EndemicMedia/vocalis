@@ -1,7 +1,9 @@
 import VocalisContracts
 
 /// Scripted ``ConversationReader`` and availability for tests and UI tests.
-public actor FakeConversationReader: ConversationReader, OnDeviceModelAvailabilityProviding {
+public actor FakeConversationReader: ConversationReader, PartnerSummarizing,
+  OnDeviceModelAvailabilityProviding
+{
   public nonisolated var origin: ServiceOrigin { .fake }
 
   private let availabilityValue: OnDeviceModelAvailability
@@ -32,5 +34,11 @@ public actor FakeConversationReader: ConversationReader, OnDeviceModelAvailabili
     -> ReplyImpression?
   {
     availabilityValue.isAvailable ? impressionValue : nil
+  }
+
+  public func summarize(newLines: [String], previous: String?, language: LanguageTag) async
+    -> String?
+  {
+    nil
   }
 }

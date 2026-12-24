@@ -9,18 +9,6 @@ public protocol SpeechRecognitionAuthorizing: Sendable {
   func requestPermission() async -> MicrophonePermission
 }
 
-/// Whether speech input can start (`20`, states `talk-permission-ask`,
-/// `talk-permission-denied` and `talk-recognizer-missing`).
-public enum SpeechReadiness: Hashable, Sendable {
-  case ready
-  /// Explain, then call ``SpeechAccess/request(for:)``.
-  case needsPermission
-  case microphoneDenied
-  case recognitionDenied
-  case languageUnsupported(LanguageTag)
-  case recognizerUnavailable
-}
-
 /// The permission flow. Prompts happen only in ``request(for:)`` (FR-020).
 public struct SpeechAccess: Sendable {
   private let capture: any AudioCaptureService
