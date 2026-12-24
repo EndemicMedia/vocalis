@@ -157,6 +157,45 @@
 "history.error.unavailable" = "This action is no longer available.";
 "history.error.storage" = "Your history could not be accessed. Please try again.";
 
+/* Grouped history and export */
+"history.group.conversation" = "Conversation";
+"history.group.conversationWith" = "Conversation with %@";
+"history.group.singlePhrases" = "Single phrases";
+"history.day.today" = "Today";
+"history.day.yesterday" = "Yesterday";
+"history.meta.minutes.one" = "%d minute";
+"history.meta.minutes.many" = "%d minutes";
+"history.meta.said.one" = "you said %d thing";
+"history.meta.said.many" = "you said %d things";
+"history.detail.choose" = "Choose a conversation.";
+"history.detail.back" = "Back";
+"history.detail.deleteConversation" = "Delete conversation";
+"history.detail.deleteGroup" = "Delete these phrases";
+"history.summary.title" = "Summary, made by Vocalis on this iPad. It may be wrong.";
+"history.summary.delete" = "Delete summary";
+"history.summary.topic" = "What it was about";
+"history.summary.agreed" = "What was agreed";
+"history.summary.promised" = "What you said you would do";
+"history.summary.open" = "Still open";
+"history.detail.said" = "What you said. Other people's words are not kept.";
+"history.row.ownWords" = "My words: %@";
+"history.undo.deleted" = "Deleted.";
+"history.undo.action" = "Undo";
+"history.export.action" = "Export";
+"history.export.title" = "Export this conversation";
+"history.export.fileType" = "File type";
+"history.export.pdf" = "PDF document";
+"history.export.markdown" = "Plain text (Markdown)";
+"history.export.spoken" = "What was spoken: always included";
+"history.export.ownWords" = "My own words";
+"history.export.times" = "Times";
+"history.export.summary" = "Summary";
+"history.export.preview" = "Preview of the file";
+"history.export.share" = "Share or save…";
+"history.export.shareNote" = "Nothing leaves this iPad until you choose where to send it.";
+"history.export.failed" = "I could not make the file.";
+"history.export.retry" = "Try again";
+
 /* Output card (V3-T04) */
 "output.title" = "Output";
 "output.card.label" = "Spoken output";

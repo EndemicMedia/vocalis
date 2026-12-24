@@ -344,6 +344,6 @@ public enum HistoryStringKey {
       settingsDeleteExistingConfirmTitle, settingsDeleteExistingConfirmBody,
       settingsDeleteExistingConfirmAction, errorEmptyText, errorTextTooLong, errorEmptyTag,
       errorNotFound, errorUndoUnavailable, errorStorage,
-    ]
+    ] + HistoryBrowseStringKey.all
   }
 }
