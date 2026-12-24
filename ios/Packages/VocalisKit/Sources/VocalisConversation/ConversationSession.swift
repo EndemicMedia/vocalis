@@ -111,6 +111,8 @@ public enum SessionEvent: Hashable, Sendable {
   case transcript(turn: TurnID, text: String, recognition: RecognitionTrust)
   case showOtherWays(String)
   case speakAsTyped(String)
+  /// The user tapped Speak on a sentence: aloud, whatever the answering style.
+  case speakAloud(String)
   case wordings(turn: TurnID, rewrites: [String], ruleIssues: Set<RewriteRuleIssue>)
   case verdict(turn: TurnID, FaithfulnessVerdict)
   case countdownElapsed(turn: TurnID)
@@ -358,6 +360,10 @@ public struct ConversationSession: Hashable, Sendable {
       guard !text.allSatisfy(\.isWhitespace) else { break }
       abandonTurn(&effects)
       deliver(text, &effects)
+    case .speakAloud(let text):
+      guard !text.allSatisfy(\.isWhitespace) else { break }
+      abandonTurn(&effects)
+      deliver(text, &effects, forceAloud: true)
     case .wordings(let id, let rewrites, let ruleIssues):
       guard id == turn, answer == .composing, var wordings = pendingWordings else { break }
       wordings.rewrites = rewrites
