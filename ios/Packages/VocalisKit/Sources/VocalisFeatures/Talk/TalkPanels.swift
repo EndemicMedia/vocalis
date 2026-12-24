@@ -81,7 +81,7 @@ extension TalkScreen {
     if store.session.availableModes.count > 1 {
       text(strings("When Vocalis speaks", "Quando o Vocalis fala"), .headline)
       ForEach(ConversationMode.allCases, id: \.self) { mode in
-        if store.session.availableModes.contains(mode) {
+        if isOffered(mode) {
           radio(
             modeTitle(mode), isOn: store.session.mode == mode,
             id: TalkAccessibilityID.modeOption(mode.rawValue)
@@ -95,6 +95,12 @@ extension TalkScreen {
         }
       }
     }
+  }
+
+  /// Live is turned on in Settings, after its explanation, never from here.
+  private func isOffered(_ mode: ConversationMode) -> Bool {
+    guard store.session.availableModes.contains(mode) else { return false }
+    return mode != .live || store.settings.confirmedModes.contains(.live)
   }
 
   private func modeTitle(_ mode: ConversationMode) -> String {

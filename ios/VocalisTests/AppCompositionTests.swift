@@ -72,18 +72,20 @@ final class AppCompositionTests: XCTestCase {
         "VocalisTTS.SystemVoiceCatalog",
         "VocalisPersistence.HistoryRecorder",
         "VocalisAI.OnDeviceExpansionService",
+        "VocalisAI.RuleBasedGuardrailPolicy",
         "VocalisPersistence.SwiftDataRepository",
         "VocalisPersistence.SeedUrgentPhraseProvider",
         "VocalisPersistence.SwiftDataRepository",
         "VocalisSpeech.SpeechInputController",
         "VocalisAI.OnDeviceConversationReader",
+        "VocalisAI.OnDeviceFaithfulnessJudge",
       ])
     XCTAssertTrue(environment.phraseRepository is SwiftDataRepository)
     XCTAssertTrue(environment.historyRepository is SwiftDataRepository)
     XCTAssertTrue(environment.settingsRepository is SwiftDataRepository)
     XCTAssertEqual(
       environment.services.map(\.origin),
-      [.fake, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live, .live])
+      [.fake] + Array(repeating: .live, count: 14))
   }
 
   func testLiveRepositoriesReadTheSharedStore() async throws {
@@ -156,6 +158,7 @@ final class AppCompositionTests: XCTestCase {
         "VocalisTestSupport.FakeTTSVoiceCatalog",
         "VocalisTestSupport.FakeHistoryRecording",
         "VocalisTestSupport.FakeExpansionService",
+        "VocalisTestSupport.FakeGuardrailPolicy",
         "VocalisTestSupport.FakeCandidateSaving",
         "VocalisTestSupport.FakeProfileRepository",
         "VocalisTestSupport.FakeContextPresetRepository",
@@ -170,6 +173,38 @@ final class AppCompositionTests: XCTestCase {
     XCTAssertTrue(environment.phraseRepository is VocalisTestSupport.FakePhraseRepository)
     XCTAssertTrue(environment.historyRepository is VocalisTestSupport.FakeHistoryRepository)
     XCTAssertTrue(environment.settingsRepository is VocalisTestSupport.FakeSettingsRepository)
+  }
+
+  func testQuickAndLiveAreOfferedOnlyWithBothChecksAvailable() {
+    func modes(judge: ScriptedFaithfulnessJudge?, rules: Bool) -> Set<ConversationMode> {
+      AppSession.availableModes(
+        for: AppEnvironment(
+          runMode: .test, guardrailPolicy: rules ? FakeGuardrailPolicy() : nil,
+          faithfulnessJudge: judge))
+    }
+    XCTAssertEqual(
+      modes(judge: ScriptedFaithfulnessJudge(), rules: true), [.choose, .quick, .live])
+    XCTAssertEqual(
+      modes(judge: ScriptedFaithfulnessJudge(isAvailable: false), rules: true), [.choose])
+    XCTAssertEqual(modes(judge: ScriptedFaithfulnessJudge(), rules: false), [.choose])
+    XCTAssertEqual(modes(judge: nil, rules: true), [.choose])
+  }
+
+  func testTestCompositionHasNoJudgeUnlessTheLaunchScriptsOne() {
+    XCTAssertNil(TestComposition.makeEnvironment().faithfulnessJudge)
+    let scripted = UITestJudgeConfiguration(environment: [UITestJudgeConfiguration.key: "faithful"])
+    XCTAssertEqual(scripted.verdicts, [.faithful])
+    XCTAssertTrue(scripted.makeJudge()?.isAvailable == true)
+    let unavailable = UITestJudgeConfiguration(
+      environment: [UITestJudgeConfiguration.key: UITestJudgeConfiguration.unavailableValue])
+    XCTAssertTrue(unavailable.makeJudge()?.isAvailable == false)
+  }
+
+  func testLiveCompositionWiresTheOnDeviceJudgeAndRules() {
+    let environment = LiveComposition.makeEnvironment()
+    XCTAssertNotNil(environment.faithfulnessJudge)
+    XCTAssertNotNil(environment.guardrailPolicy)
+    XCTAssertEqual(environment.faithfulnessJudge?.origin, .live)
   }
 
   func testTestCompositionSharesSettingsWithHistoryFake() async throws {

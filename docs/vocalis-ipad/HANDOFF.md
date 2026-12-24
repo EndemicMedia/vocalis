@@ -113,7 +113,6 @@ This section supersedes older statements above that say the new screens or speec
 - Known issues (not red): 10 guardrail fixture cases awaiting the faithfulness judge; 3 AtomicDataStore issues on Linux only.
 - Awaiting owner: the median-of-three cold-launch budget; the weaker macOS
   file-protection check; `VocalisFeatures` depending on `VocalisConversation`.
-- Known gaps: Quick and Live disabled (no faithfulness judge); no Message mode.
 - Closed after wave 2, built and tested on a Mac: the screen stays on while Talk listens and the
   system setting is restored on pause, end and background (`ScreenAwakeController`); the saved voice,
   rate and pitch are applied in Talk and Urgent (`SavedVoiceTTSService`, Settings still previews
@@ -122,3 +121,11 @@ This section supersedes older statements above that say the new screens or speec
   is open. Tests: `TalkStoreListeningTests`, `SavedVoiceTTSServiceTests`,
   `ScreenAwakeControllerTests`, hosted `TalkWiringHostedTests`, UI `E2E05TalkConversationTests`
   (the idle timer and the voice cannot be seen from a UI test, so they are covered by the hosted tests).
+- Quick and Live: the on-device faithfulness judge (`OnDeviceFaithfulnessJudge`, Apple Foundation
+  Models, 1.5 s timeout) and the rule check (`RewriteRuleChecker` over the guardrails) both gate
+  automatic speech. The mode switcher shows Quick and Live only when the judge is available on the
+  device; Live also needs to be turned on in Settings. Live still never speaks by itself: nothing
+  reports a verified user voice yet (`17` section 7.2, check 5). The judge was tried on the system
+  model on a Mac (`VOCALIS_REAL_MODEL=1 swift test --filter RealModelJudgeProbe`); that is nine
+  pairs, not the 300-pair corpus of `17` section 7.5.
+- Known gaps: no Message mode.

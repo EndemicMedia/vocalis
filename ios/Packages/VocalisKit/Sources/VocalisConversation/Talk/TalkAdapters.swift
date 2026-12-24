@@ -3,21 +3,26 @@ import VocalisContracts
 
 /// Rephrasing through the app's ``ExpansionService``.
 ///
-/// The service has no conversation rule check and, without a judge, no second
-/// look, so nothing from here can ever be spoken without a tap.
+/// Each wording is checked against the user's words by the rules, and by the
+/// judge when asked. Without a guardrail policy the rules never pass, and
+/// without a judge neither does the second look, so nothing from here can be
+/// spoken without a tap.
 public struct ExpansionTalkRephraser: TalkRephrasing {
   private let service: any ExpansionService
   private let faithfulness: (any FaithfulnessJudging)?
+  private let rules: RewriteRuleChecker
   private let style: @Sendable () async -> ExpansionStyle?
 
   /// - Parameter style: The user's own style, asked for on each request.
   public init(
     service: any ExpansionService,
     judge: (any FaithfulnessJudging)? = nil,
+    guardrails: (any GuardrailPolicy)? = nil,
     style: @escaping @Sendable () async -> ExpansionStyle? = { nil }
   ) {
     self.service = service
     self.faithfulness = judge
+    self.rules = RewriteRuleChecker(policy: guardrails)
     self.style = style
   }
 
@@ -52,7 +57,8 @@ public struct ExpansionTalkRephraser: TalkRephrasing {
       var copy = candidate
       if copy.modelMetadata == nil { copy.modelMetadata = result.modelMetadata }
       return TalkRewrite(
-        candidate: copy, ruleIssues: [.wording], isFromPartialResult: result.isPartial)
+        candidate: copy, ruleIssues: rules.issues(in: copy, heard: request.fragment),
+        isFromPartialResult: result.isPartial)
     }
   }
 }

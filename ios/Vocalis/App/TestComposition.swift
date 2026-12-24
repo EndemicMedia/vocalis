@@ -48,6 +48,7 @@ enum TestComposition {
       ttsVoiceCatalog: ttsVoiceCatalog,
       historyRecording: historyRecording,
       expansionService: expansionService,
+      guardrailPolicy: FakeGuardrailPolicy(),
       candidateSaving: candidateSaving,
       profileRepository: profileRepository,
       contextPresetRepository: contextPresets,
@@ -59,7 +60,8 @@ enum TestComposition {
       conversationRepository: historyRepository,
       speechInput: UITestSpeechConfiguration.current.makeSpeechInput(
         answers: [FakeSpeechInput.result("I need some water")]),
-      conversationReader: FakeConversationReader()
+      conversationReader: FakeConversationReader(),
+      faithfulnessJudge: UITestJudgeConfiguration.current.makeJudge()
     )
   }
 }
