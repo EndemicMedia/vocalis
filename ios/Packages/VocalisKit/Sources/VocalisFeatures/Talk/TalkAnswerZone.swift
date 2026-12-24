@@ -234,6 +234,7 @@ extension TalkScreen {
       answer(strings.yes, .answer, TalkAccessibilityID.answerYes)
       answer(strings.no, .answer, TalkAccessibilityID.answerNo)
       answer(strings.dontKnow, .answer, TalkAccessibilityID.answerDontKnow)
+      answer(strings.needAMoment, .aside, TalkAccessibilityID.answerMoment)
       answer(strings.sayItAnotherWay, .aside, TalkAccessibilityID.answerSayAgain)
     }
   }

@@ -175,7 +175,8 @@ public struct ConversationSession: Hashable, Sendable {
   private let gate: AutoSpeakGate
 
   private var phaseBeforeEndAsk = ConversationPhase.listening
-  private var hasContent = false
+  /// Whether anything was said or heard since the conversation started.
+  public private(set) var hasContent = false
   private var wrongCount = 0
   private var nextQuestionID = 0
   private var lastSpoken: String?
