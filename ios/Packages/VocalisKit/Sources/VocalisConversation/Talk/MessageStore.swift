@@ -43,6 +43,8 @@ public final class MessageStore {
   public var language: LanguageTag
   /// Stands in for the system Paste button in UI tests.
   public var pasteStandIn: String?
+  /// Readings of the message the user switched off.
+  public private(set) var hiddenReadings: Set<ReadingOption> = []
   /// Set from the user's reading choice. Off: the reader is not asked.
   var readsTone = false {
     didSet {
@@ -82,6 +84,12 @@ public final class MessageStore {
     self.rephraser = rephraser
     self.reader = reader
     self.tts = tts
+  }
+
+  func honor(_ settings: ConversationSettings) {
+    hiddenReadings = settings.hiddenReadings
+    readsTone = settings.shows(.tone) || settings.shows(.style)
+    readsImpressions = settings.shows(.impression)
   }
 
   // MARK: Derived

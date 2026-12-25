@@ -29,6 +29,16 @@ struct MessageStoreTests {
     return message
   }
 
+  @Test func switchedOffReadingsStayOff() async {
+    let message = store()
+    message.honor(
+      ConversationSettings(readingLevel: .standard, hiddenReadings: [.tone, .style]))
+    message.receive(Self.message)
+    await message.settle()
+    #expect(message.hiddenReadings == [.tone, .style])
+    #expect(message.reading == nil)
+  }
+
   @Test func theReaderIsNotAskedWithoutTheUsersYes() async {
     let reader = FakeConversationReader(impression: .warm)
     let message = MessageStore(

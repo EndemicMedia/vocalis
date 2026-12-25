@@ -123,6 +123,18 @@ struct FirstRunViewModelTests {
     #expect(try await repository.firstRunProgress() == .finished)
   }
 
+  @Test func theChosenLanguageIsAnnouncedOnceStored() async {
+    let repository = fresh()
+    var announced = 0
+    let model = FirstRunViewModel(settingsRepository: repository, onAnswer: { announced += 1 })
+    await model.load()
+    model.start()
+    await model.acceptNotice()
+    model.selectLanguage(.brazilianPortuguese)
+    await model.confirmLanguage()
+    #expect(announced == 1)
+  }
+
   @Test func theExampleWritesNothing() async {
     let repository = fresh()
     let model = FirstRunViewModel(settingsRepository: repository)

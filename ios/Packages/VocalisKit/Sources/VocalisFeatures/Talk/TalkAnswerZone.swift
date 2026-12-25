@@ -204,9 +204,16 @@ extension TalkScreen {
       let tip = strings.tip(kind)
       VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
         text(tip.line, .bodyEmphasized)
-        button(tip.action, "tortoise", id: TalkAccessibilityID.helpAction) {
-          phraseGroup = tip.group
-          panel = .phrases
+        VocalisFlowLayout(spacing: VocalisSpacing.xs) {
+          button(tip.action, "tortoise", id: TalkAccessibilityID.helpAction) {
+            phraseGroup = tip.group
+            panel = .phrases
+          }
+          // The status offers "Why?" only with readings, which a tip can lack.
+          button(
+            strings("Why this tip?", "Por que esta dica?"), "questionmark.circle", kind: .text,
+            id: "talk-help-why"
+          ) { toggle(.why) }
         }
       }
       .accessibilityElement(children: .contain)

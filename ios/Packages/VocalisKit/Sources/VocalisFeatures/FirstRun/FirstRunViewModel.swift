@@ -36,15 +36,15 @@ public final class FirstRunViewModel {
   public private(set) var modelAvailability: OnDeviceModelAvailability?
 
   private let modelProvider: (any OnDeviceModelAvailabilityProviding)?
-  private let onAnswer: (@MainActor (ConversationSettings) -> Void)?
+  private let onAnswer: (@MainActor () -> Void)?
 
   /// - Parameters:
   ///   - modelProvider: Says what works on this iPad, for the last step.
-  ///   - onAnswer: Called with the new conversation settings after each choice.
+  ///   - onAnswer: Called after each choice is stored.
   public init(
     settingsRepository: any SettingsRepository,
     modelProvider: (any OnDeviceModelAvailabilityProviding)? = nil,
-    onAnswer: (@MainActor (ConversationSettings) -> Void)? = nil
+    onAnswer: (@MainActor () -> Void)? = nil
   ) {
     self.settingsRepository = settingsRepository
     self.modelProvider = modelProvider
@@ -103,6 +103,7 @@ public final class FirstRunViewModel {
       var profile = try await settingsRepository.profileBasics()
       profile.primaryLanguage = language
       try await settingsRepository.setProfileBasics(profile)
+      onAnswer?()
     } catch let repositoryError {
       error = repositoryError
     }
@@ -155,7 +156,7 @@ public final class FirstRunViewModel {
       var settings = try await settingsRepository.conversationSettings()
       edit(&settings)
       try await settingsRepository.setConversationSettings(settings)
-      onAnswer?(settings)
+      onAnswer?()
     } catch let repositoryError {
       error = repositoryError
     }

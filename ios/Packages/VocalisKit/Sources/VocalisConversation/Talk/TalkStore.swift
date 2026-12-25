@@ -173,8 +173,7 @@ public final class TalkStore {
       tts: dependencies.tts)
     self.session = ConversationSession(
       language: language, settings: settings, availableModes: availableModes)
-    message.readsTone = settings.showsReadings
-    message.readsImpressions = settings.shows(.impression)
+    message.honor(settings)
   }
 
   // MARK: Derived
@@ -240,7 +239,8 @@ public final class TalkStore {
     guard phase == .listening, tipDismissedAtLine != nextLine else { return nil }
     return tipPolicy.tip(
       for: TipSituation(
-        moment: moment, isSimple: isSimple, isWriting: isTyping, tone: reading?.tone,
+        moment: moment, isSimple: isSimple, isWriting: isTyping,
+        tone: settings.shows(.tone) ? reading?.tone : nil,
         questionsInARow: questionsInARow))
   }
 
@@ -592,8 +592,7 @@ public final class TalkStore {
 
   /// Forgets what the user no longer wants read, and reads what they now do.
   private func honorReadingChoice() {
-    message.readsTone = settings.showsReadings
-    message.readsImpressions = settings.shows(.impression)
+    message.honor(settings)
     if !settings.showsReadings {
       clearReading()
     } else if reading == nil, isConversationRunning, lines.contains(where: { $0.speaker == .them })

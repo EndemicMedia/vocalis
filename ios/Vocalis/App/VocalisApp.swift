@@ -23,7 +23,24 @@ struct VocalisApp: App {
   }
 
   private static func storeFailure(in environment: AppEnvironment) -> RepositoryError? {
-    environment.isTestMode ? nil : LiveLocalData.openFailure
+    guard environment.isTestMode else { return LiveLocalData.openFailure }
+    #if DEBUG
+      // UI tests cannot damage a store, so a launch key stands in.
+      if ProcessInfo.processInfo.environment["VOCALIS_UITEST_STORE_FAILURE"] == "1" {
+        return .storeCorrupted
+      }
+    #endif
+    return nil
+  }
+
+  /// The urgent sentences over the services that need no store.
+  private var urgent: UrgentBoardViewModel? {
+    guard let provider = environment.urgentPhraseProvider, let tts = environment.ttsService,
+      let voices = environment.ttsVoiceCatalog
+    else { return nil }
+    return UrgentBoardViewModel(
+      provider: provider, ttsService: tts, voiceCatalog: voices,
+      language: UrgentBoardViewModel.language())
   }
 
   private func resetStore() {
@@ -38,7 +55,7 @@ struct VocalisApp: App {
       if let storeFailure {
         StoreFailureView(
           error: storeFailure, language: UrgentBoardViewModel.language(),
-          ttsService: environment.ttsService, onReset: resetStore)
+          ttsService: environment.ttsService, urgent: urgent, onReset: resetStore)
       } else {
         ContentView(session: session)
           .environment(\.appEnvironment, environment)

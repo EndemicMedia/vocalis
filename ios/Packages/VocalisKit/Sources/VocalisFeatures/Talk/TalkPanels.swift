@@ -133,7 +133,7 @@ extension TalkScreen {
 
   var whyPanel: some View {
     panelBox(TalkAccessibilityID.why) {
-      if let reason = store.readingReason { text(reason) }
+      if store.settings.shows(.tone), let reason = store.readingReason { text(reason) }
       if let kind = store.tip(isSimple: !showsReadings) {
         text(strings.tip(kind).reason)
         button(
@@ -187,7 +187,14 @@ extension TalkScreen {
   }
 
   private var shownPhrases: [TalkPhrase] {
-    shownGroup == .favourites ? Array(phrases.prefix(6)) : strings.readyPhrases(shownGroup)
+    Self.phrases(in: shownGroup, favourites: phrases, strings: strings)
+  }
+
+  /// Every favourite can be said: the list scrolls.
+  static func phrases(
+    in group: PhraseGroup, favourites: [TalkPhrase], strings: TalkStrings
+  ) -> [TalkPhrase] {
+    group == .favourites ? favourites : strings.readyPhrases(group)
   }
 
   private var phraseGroupButtons: some View {

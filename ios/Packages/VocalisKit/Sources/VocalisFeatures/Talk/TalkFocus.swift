@@ -75,6 +75,7 @@ extension TalkScreen {
       .vocalisSurface(.panel, in: RoundedRectangle(cornerRadius: VocalisRadius.card))
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier(TalkAccessibilityID.stream)
+      if store.isConversationRunning { partnerDataButtons }
     }
   }
 

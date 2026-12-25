@@ -50,7 +50,7 @@ extension TalkScreen {
   }
 
   /// What the other person can be told, and the way to forget their words.
-  private var partnerDataButtons: some View {
+  var partnerDataButtons: some View {
     VocalisFlowLayout(spacing: VocalisSpacing.xs) {
       button(
         strings("Say that I am using this", "Avisar que estou usando isto"), "megaphone",

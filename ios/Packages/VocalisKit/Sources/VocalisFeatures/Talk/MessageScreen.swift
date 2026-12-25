@@ -47,14 +47,23 @@ struct MessageScreen: View {
   private var readings: [Reading] {
     guard let reading = message.reading else { return [] }
     return [
-      ReadingValue(rawValue: reading.tone.rawValue).map {
-        Reading(kind: .tone, value: $0, isProbable: true)
-      },
-      ReadingValue(rawValue: reading.style.rawValue).map {
-        Reading(kind: .style, value: $0, isProbable: true)
-      },
+      shows(.tone)
+        ? ReadingValue(rawValue: reading.tone.rawValue).map {
+          Reading(kind: .tone, value: $0, isProbable: true)
+        } : nil,
+      shows(.style)
+        ? ReadingValue(rawValue: reading.style.rawValue).map {
+          Reading(kind: .style, value: $0, isProbable: true)
+        } : nil,
     ].compactMap { $0 }
   }
+
+  private func shows(_ option: ReadingOption) -> Bool {
+    !message.hiddenReadings.contains(option)
+  }
+
+  /// The line behind the tone, so it goes with the tone.
+  private var toneReason: String? { shows(.tone) ? message.toneReason : nil }
 
   private var statusZone: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.s) {
@@ -63,11 +72,11 @@ struct MessageScreen: View {
       text(
         strings("Read from the words. It can be wrong.", "Lido pelas palavras. Pode estar errado."),
         .callout, .textSecondary)
-      readingsRow
+      if shows(.tone) || shows(.style) { readingsRow }
       text(
         strings("Microphone off. Nothing is sent.", "Microfone desligado. Nada é enviado."),
         .callout)
-      if showsWhy, let reason = message.toneReason {
+      if showsWhy, let reason = toneReason {
         text(reason, .caption).accessibilityIdentifier(TalkAccessibilityID.chatWhyText)
       }
       controls
@@ -112,7 +121,7 @@ struct MessageScreen: View {
 
   @ViewBuilder
   private var controlButtons: some View {
-    if message.reading != nil, message.toneReason != nil {
+    if message.reading != nil, toneReason != nil {
       button(strings("Why?", "Por quê?"), "questionmark.circle", id: TalkAccessibilityID.chatWhy) {
         showsWhy.toggle()
       }

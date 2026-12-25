@@ -66,7 +66,7 @@ final class AppSession {
       FirstRunViewModel(
         settingsRepository: repository,
         modelProvider: environment.conversationReader as? any OnDeviceModelAvailabilityProviding,
-        onAnswer: { talk?.send(.settingsChanged($0)) })
+        onAnswer: { Task { await talk?.load() } })
     }
   }
 

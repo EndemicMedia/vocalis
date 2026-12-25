@@ -9,23 +9,29 @@ public struct StoreFailureView: View {
   private let language: LanguageTag
   private let ttsService: (any TTSService)?
   private let strings: SetupStrings
+  private let urgent: UrgentBoardViewModel?
   private let onReset: @MainActor () -> Void
 
   @State private var text = ""
   @State private var speechFailed = false
   @State private var isConfirmingReset = false
+  @State private var isSpeaking = false
+  @State private var showsUrgent = false
 
+  /// - Parameter urgent: The urgent sentences, which do not need the store.
   /// - Parameter onReset: Deletes the local data and opens a new store.
   public init(
     error: RepositoryError,
     language: LanguageTag,
     ttsService: (any TTSService)?,
+    urgent: UrgentBoardViewModel? = nil,
     strings: SetupStrings = SetupStrings(),
     onReset: @escaping @MainActor () -> Void
   ) {
     self.error = error
     self.language = language
     self.ttsService = ttsService
+    self.urgent = urgent
     self.strings = strings
     self.onReset = onReset
   }
@@ -37,6 +43,14 @@ public struct StoreFailureView: View {
   }
 
   public var body: some View {
+    if showsUrgent, let urgent {
+      UrgentBoardView(viewModel: urgent) { showsUrgent = false }
+    } else {
+      failure
+    }
+  }
+
+  private var failure: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: VocalisSpacing.m) {
         Text(verbatim: strings("Your saved data did not open", "Seus dados salvos não abriram"))
@@ -46,6 +60,14 @@ public struct StoreFailureView: View {
           .vocalisFont(.body)
           .accessibilityIdentifier("store-failure-message")
         speakCard
+        if urgent != nil {
+          VocalisButton(.filled, size: .large) {
+            showsUrgent = true
+          } label: {
+            Label(strings("Urgent", "Urgente"), systemImage: "exclamationmark.triangle.fill")
+          }
+          .accessibilityIdentifier("store-failure-urgent")
+        }
         if Self.offersReset(for: error) {
           VocalisButton(.outline) {
             isConfirmingReset = true
@@ -91,6 +113,13 @@ public struct StoreFailureView: View {
       }
       .disabled(ttsService == nil || text.allSatisfy(\.isWhitespace))
       .accessibilityIdentifier("store-failure-speak")
+      VocalisButton(.stop, size: .large, isStopActive: isSpeaking) {
+        Task { await ttsService?.stop() }
+      } label: {
+        Label(strings("Stop voice", "Parar voz"), systemImage: "stop.fill")
+      }
+      .disabled(!isSpeaking)
+      .accessibilityIdentifier("store-failure-stop")
       if speechFailed {
         Label(
           strings("Vocalis could not speak.", "O Vocalis não conseguiu falar."),
@@ -103,6 +132,8 @@ public struct StoreFailureView: View {
 
   private func speak() async {
     speechFailed = false
+    isSpeaking = true
+    defer { isSpeaking = false }
     do {
       try await ttsService?.speak(TTSUtterance(text: text, language: language))
     } catch {
