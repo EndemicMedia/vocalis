@@ -95,8 +95,8 @@ level_l2() {
     return 1
   fi
   if [ "$grep_status" -eq 1 ]; then
-    echo "L2: no RealModel tests present; skipping"
-    return 0
+    echo "L2: no RealModel tests present; nothing real ran" >&2
+    return 3
   fi
 
   targets="$(grep -R -l "RealModel" ios/Packages/VocalisKit/Tests | sed 's#ios/Packages/VocalisKit/Tests/##' | cut -d/ -f1 | sort -u)"
@@ -199,6 +199,7 @@ level_l4() {
 }
 
 level_l5() {
+  bash scripts/ci/audit-logs.sh
   bash scripts/e2e/run-v1-e2e.sh --accessibility-only
 }
 
