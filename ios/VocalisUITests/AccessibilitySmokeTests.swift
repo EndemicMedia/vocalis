@@ -150,6 +150,8 @@ final class AccessibilitySmokeTests: XCTestCase {
   @MainActor
   func testTalkViewsAudit() throws {
     continueAfterFailure = true
+    // Three launches and six audits do not fit the test plan's 120 s.
+    executionTimeAllowance = 300
     for view in ["full", "focus", "facetoface"] {
       let app = XCUIApplication()
       app.launchArguments = [LocalDataUITest.testModeArgument]
