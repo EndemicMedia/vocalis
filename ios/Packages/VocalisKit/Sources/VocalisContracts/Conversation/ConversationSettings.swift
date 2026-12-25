@@ -14,6 +14,13 @@ public enum AnsweringStyle: String, Codable, Sendable, CaseIterable {
   case iSayIt = "i-say-it"
 }
 
+/// How Talk is laid out (`20` section 6.2.15). Layout only.
+public enum TalkView: String, Codable, Sendable, CaseIterable {
+  case full
+  case focus
+  case faceToFace
+}
+
 /// What the first button of a wording does.
 public enum PrimaryReplyAction: String, Sendable {
   case speak
@@ -51,6 +58,7 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
   public var quickDelay: TimeInterval
   public var liveDelay: TimeInterval
   public var isHistoryEnabled: Bool
+  public var talkView: TalkView
 
   public init(
     answeringStyle: AnsweringStyle? = nil,
@@ -61,7 +69,8 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
     liveUnsure: UnsureBehaviour = .showChoices,
     quickDelay: TimeInterval = ConversationSettings.defaultQuickDelay,
     liveDelay: TimeInterval = ConversationSettings.defaultLiveDelay,
-    isHistoryEnabled: Bool = true
+    isHistoryEnabled: Bool = true,
+    talkView: TalkView = .full
   ) {
     self.answeringStyle = answeringStyle
     self.cannotTalkNow = cannotTalkNow
@@ -72,6 +81,7 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
     self.quickDelay = quickDelay
     self.liveDelay = liveDelay
     self.isHistoryEnabled = isHistoryEnabled
+    self.talkView = talkView
   }
 
   public init(from decoder: any Decoder) throws {
@@ -89,6 +99,7 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
     quickDelay = read(.quickDelay, defaults.quickDelay)
     liveDelay = read(.liveDelay, defaults.liveDelay)
     isHistoryEnabled = read(.isHistoryEnabled, defaults.isHistoryEnabled)
+    talkView = read(.talkView, defaults.talkView)
   }
 
   public var needsAnsweringStyleQuestion: Bool { answeringStyle == nil }

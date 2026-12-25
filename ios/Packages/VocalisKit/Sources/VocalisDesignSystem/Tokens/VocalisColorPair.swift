@@ -86,7 +86,7 @@ public struct VocalisColorPair: Sendable, Equatable {
         VocalisColorPair(foreground: foreground, background: background, usage: .nonText))
     }
     for tint in [VocalisColor.atmosphereNeutral, .atmosphereWarm, .atmosphereCool] {
-      for foreground in [VocalisColor.textPrimary, .textSecondary, .primary, .statusError] {
+      for foreground in [VocalisColor.textPrimary, .textSecondary, .primary, .statusError, .them] {
         text(foreground, on: tint)
       }
       outline(.border, on: tint)
@@ -96,8 +96,10 @@ public struct VocalisColorPair: Sendable, Equatable {
     }
     for surface in [VocalisColor.background, .surface] {
       text(.primary, on: surface)
+      text(.them, on: surface)
     }
-    for ground in [VocalisColor.statusFill, .zoneYou] {
+    text(.them, on: .themSoft)
+    for ground in [VocalisColor.statusFill, .zoneYou, .themSoft] {
       text(.textPrimary, on: ground)
       text(.textSecondary, on: ground)
       outline(.border, on: ground)

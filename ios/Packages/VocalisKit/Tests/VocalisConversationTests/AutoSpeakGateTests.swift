@@ -174,6 +174,13 @@ struct ConversationSettingsTests {
     #expect(value.answeringStyle == .iSayIt)
     #expect(value.mode == .choose)
     #expect(value.quickDelay == 3)
+    #expect(value.talkView == .full)
+  }
+
+  @Test(arguments: TalkView.allCases)
+  func talkViewSurvivesARoundTrip(view: TalkView) throws {
+    let data = try JSONEncoder().encode(ConversationSettings(talkView: view))
+    #expect(try JSONDecoder().decode(ConversationSettings.self, from: data).talkView == view)
   }
 
   @Test func delaysAreLimited() {

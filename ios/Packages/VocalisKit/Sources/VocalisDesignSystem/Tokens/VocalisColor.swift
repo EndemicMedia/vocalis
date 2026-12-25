@@ -67,6 +67,12 @@ public enum VocalisColor: String, Sendable, CaseIterable {
   /// The line around "Your answer".
   case zoneYouLine
 
+  /// The other person: their label, leading line and question.
+  case them
+
+  /// The fill of the other person's question box.
+  case themSoft
+
   /// Atmosphere, default and Neutral. Increase Contrast has none.
   case atmosphereNeutral
 
@@ -114,6 +120,8 @@ public enum VocalisColor: String, Sendable, CaseIterable {
     case .statusFrame: 0xAEB8C7
     case .zoneYou: 0xE4EDFB
     case .zoneYouLine: 0xA9C3EC
+    case .them: 0x0B6660
+    case .themSoft: 0xDCF1EE
     case .atmosphereNeutral: 0xDDE8FC
     case .atmosphereWarm: 0xF6E4C8
     case .atmosphereCool: 0xCFEFE7
@@ -143,6 +151,8 @@ public enum VocalisColor: String, Sendable, CaseIterable {
     case .statusFrame: 0x4A5260
     case .zoneYou: 0xFFFFFF
     case .zoneYouLine: 0x0B3F94
+    case .them: 0x044A45
+    case .themSoft: 0xFFFFFF
     case .atmosphereNeutral: 0xFFFFFF
     case .atmosphereWarm: 0xFFFFFF
     case .atmosphereCool: 0xFFFFFF
@@ -172,6 +182,8 @@ public enum VocalisColor: String, Sendable, CaseIterable {
     case .statusFrame: 0x4A5565
     case .zoneYou: 0x16243B
     case .zoneYouLine: 0x36558A
+    case .them: 0x6FE0D2
+    case .themSoft: 0x0F2F37
     case .atmosphereNeutral: 0x172848
     case .atmosphereWarm: 0x38290F
     case .atmosphereCool: 0x0F2E2B
@@ -201,6 +213,8 @@ public enum VocalisColor: String, Sendable, CaseIterable {
     case .statusFrame: 0xB4BCC8
     case .zoneYou: 0x000000
     case .zoneYouLine: 0x9CC2FF
+    case .them: 0x9FF0E6
+    case .themSoft: 0x000000
     case .atmosphereNeutral: 0x000000
     case .atmosphereWarm: 0x000000
     case .atmosphereCool: 0x000000
