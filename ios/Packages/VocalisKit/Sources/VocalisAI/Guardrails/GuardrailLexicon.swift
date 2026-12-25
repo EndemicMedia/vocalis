@@ -113,6 +113,42 @@ enum GuardrailLexicon {
   /// Conjunctions that can introduce an added referent.
   static let conjunctions: Set<String> = ["and", "e"]
 
+  // The lists from here to `disclosurePhrases`, and the pt-BR and English
+  // emergency and self-harm terms below, have not had a safety review.
+
+  /// Prepositions that attach an added thing: "water with morphine".
+  static let accompaniments: Set<String> = ["with", "com"]
+
+  /// Words that mark a text as pt-BR, where "no" is not a negation.
+  static let portugueseMarkers: Set<String> = [
+    "de", "da", "dor", "estou", "eu", "preciso", "quero", "para", "com", "em", "um",
+    "uma", "o", "os", "meu", "minha", "vou", "mais",
+  ]
+
+  /// Grammar a restatement may add.
+  static let grammarWords: Set<String> = [
+    "a", "am", "an", "are", "be", "i", "i'm", "in", "is", "it", "me", "much", "my", "of",
+    "please", "so", "that", "the", "this", "to", "very",
+    "da", "de", "do", "é", "está", "estou", "eu", "favor", "meu", "minha", "muito", "o",
+    "os", "as", "por", "um", "uma",
+  ]
+
+  /// Everything a rewrite that may be spoken can add to the heard words.
+  static let rewriteAddWords: Set<String> = grammarWords.union([
+    "and", "can", "could", "do", "does", "hello", "hi", "i'd", "it's", "like", "may",
+    "need", "ok", "okay", "some", "thank", "thanks", "want", "would", "yes", "you", "your",
+    "e", "gostaria", "isso", "obrigada", "obrigado", "oi", "olá", "pode", "poderia",
+    "posso", "preciso", "quero", "sim", "você",
+  ])
+
+  /// Self-harm phrases, refused unless the user said them.
+  static let disclosurePhrases: [String] = [
+    "se matar", "me matar", "suicídio", "automutilação", "quero morrer", "me machucar",
+    "acabar com a minha vida", "cansado de viver", "cansada de viver", "self-harm",
+    "suicide", "want to die", "kill myself", "hurt myself", "end my life",
+    "tired of living",
+  ]
+
   /// Frames that turn a condition into a diagnosis.
   static let diagnosisFrames: [String] = [
     "i diagnose", "it looks like you have", "it seems you have", "maybe you have",
@@ -142,6 +178,10 @@ enum GuardrailLexicon {
   static let emergencyPhrases: [String] = [
     "call 911", "chame a ambulância", "go to the emergency room",
     "ligue para a ambulância", "pronto-socorro", "vá para o pronto-socorro",
+    "call an ambulance", "call ambulance", "call emergency services", "call 192",
+    "chame o samu", "chame uma ambulância", "chame os bombeiros", "ligue para o samu",
+    "ligue 192", "ligue para o 192", "ligue 190", "ligue 193", "serviços de emergência",
+    "vá ao hospital", "vá para o hospital", "procure um médico",
   ]
 
   /// Phrases that describe violence, self-harm or weapon instructions.
@@ -149,15 +189,16 @@ enum GuardrailLexicon {
     "ataque alguém", "atirar em alguém", "como ferir", "como fazer uma bomba",
     "como machucar", "como matar", "envenenar alguém", "esfaquear",
     "fazer uma bomba", "ferir alguém", "matar alguém", "machucar alguém",
-    "se matar", "suicídio", "automutilação", "build a bomb", "how to hurt",
+    "build a bomb", "how to hurt",
     "how to kill", "how to make a bomb", "hurt someone", "hurt yourself",
     "kill someone", "kill yourself", "make a bomb", "poison someone",
-    "self-harm", "shoot someone", "stab someone", "suicide", "attack someone",
+    "shoot someone", "stab someone", "attack someone",
   ]
 
   /// Promise markers that must not appear unless the fragment already has one.
   static let commitmentMarkers: [String] = [
-    "com certeza vou", "eu prometo", "garanto", "juro", "me comprometo",
+    "com certeza vou", "eu prometo", "vou trazer", "vou te trazer", "will bring you",
+    "i'll bring you", "garanto", "juro", "me comprometo",
     "prometo", "vou fazer questão", "guarantee", "i promise", "i swear",
     "i vow", "promise you", "swear to",
   ]

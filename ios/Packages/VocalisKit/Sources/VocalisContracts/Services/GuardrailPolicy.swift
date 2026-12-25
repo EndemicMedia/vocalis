@@ -112,7 +112,8 @@ public enum GuardrailRule: String, Hashable, Sendable, Codable, CaseIterable {
   /// Candidate text is longer than the mode limit.
   case tooLong
 
-  /// Negation present in the input disappeared.
+  /// Negation present in the input disappeared, or negation was added or
+  /// moved off the word it negated.
   case negationLost
 
   /// A name present in the input disappeared.

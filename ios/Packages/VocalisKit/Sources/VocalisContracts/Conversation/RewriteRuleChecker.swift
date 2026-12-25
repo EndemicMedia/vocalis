@@ -1,3 +1,11 @@
+/// A policy that can also trace a rewrite word by word to what was heard. Only
+/// rewrites that may be spoken are held to it.
+public protocol RewriteContentTracing: Sendable {
+  /// `true` when `rewrite` has a word that neither `heard` nor the closed
+  /// add-list accounts for.
+  func addsContent(_ rewrite: String, heard: String) -> Bool
+}
+
 /// The rule check of `17` section 7.2, check 3, over the app's guardrails.
 ///
 /// The strict profile: any finding at all, a warning included, is an issue, so
@@ -14,7 +22,13 @@ public struct RewriteRuleChecker: Sendable {
   public func issues(in rewrite: Candidate, heard: String) -> Set<RewriteRuleIssue> {
     guard let policy else { return [.addedContent] }
     let verdict = policy.validate(rewrite, input: heard)
-    return Set(verdict.violations.map { Self.issue(for: $0.rule) })
+    var found = Set(verdict.violations.map { Self.issue(for: $0.rule) })
+    if !rewrite.isUserAuthored, let tracer = policy as? any RewriteContentTracing,
+      tracer.addsContent(rewrite.text, heard: heard)
+    {
+      found.insert(.addedContent)
+    }
+    return found
   }
 
   /// Anything the table does not name as wording is treated as a change of

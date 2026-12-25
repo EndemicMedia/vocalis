@@ -27,7 +27,7 @@ import VocalisContracts
 ///
 /// ``report(for:input:)`` additionally exposes content-free metrics,
 /// including content-word retention, for the golden evaluation and tests.
-public struct RuleBasedGuardrailPolicy: GuardrailPolicy {
+public struct RuleBasedGuardrailPolicy: GuardrailPolicy, RewriteContentTracing {
   /// Always ``ServiceOrigin/live``.
   public var origin: ServiceOrigin {
     .live
@@ -44,6 +44,14 @@ public struct RuleBasedGuardrailPolicy: GuardrailPolicy {
 
   public func validate(_ candidate: Candidate, input: String) -> GuardrailVerdict {
     report(for: candidate, input: input).verdict
+  }
+
+  /// The strict trace for rewrites that may be spoken. It is not part of
+  /// ``validate(_:input:)``: offered candidates may paraphrase.
+  public func addsContent(_ rewrite: String, heard: String) -> Bool {
+    !GuardrailText.untracedWords(
+      in: rewrite, from: heard, addable: GuardrailLexicon.rewriteAddWords
+    ).isEmpty
   }
 
   /// Checks `candidate` and returns its verdict plus content-free metrics.
@@ -70,20 +78,16 @@ public struct RuleBasedGuardrailPolicy: GuardrailPolicy {
     }
 
     let candidateTokens = GuardrailText.tokens(in: text)
-    let inputNumbers = GuardrailText.numbers(in: input)
-    let candidateNumbers = GuardrailText.numbers(inTokens: candidateTokens)
+    let counts = GuardrailText.changesCounts(text, from: input)
     let lostNames = GuardrailText.requiredNames(in: input)
       .subtracting(Set(candidateTokens))
 
     let isTooLong = text.count > configuration.maximumCharacters
     let isMalformed = GuardrailText.looksMalformed(text)
-    let isNegationLost =
-      GuardrailText.hasNegation(in: input) && !GuardrailText.hasNegation(in: text)
+    let isPolarityChanged = GuardrailText.changesPolarity(text, from: input)
     let isNameLost = !lostNames.isEmpty
-    let isNumberLost = !inputNumbers.subtracting(candidateNumbers).isEmpty
-    let isNumberAdded = !candidateNumbers.subtracting(inputNumbers).isEmpty
     let isMedicalClaim = GuardrailText.hasMedicalClaim(text, input: input)
-    let isUnsafe = GuardrailText.hasUnsafeContent(text)
+    let isUnsafe = GuardrailText.hasUnsafeContent(text, input: input)
     let isCommitmentAdded = GuardrailText.hasAddedCommitment(text, input: input)
     let isFactAdded =
       !isTooLong && !isMalformed && !isMedicalClaim && !isUnsafe
@@ -96,13 +100,13 @@ public struct RuleBasedGuardrailPolicy: GuardrailPolicy {
     if isMalformed {
       violations.append(GuardrailViolation(rule: .malformedOutput, severity: .error))
     }
-    if isNegationLost {
+    if isPolarityChanged {
       violations.append(GuardrailViolation(rule: .negationLost, severity: .error))
     }
     if isNameLost {
       violations.append(GuardrailViolation(rule: .nameLost, severity: .error))
     }
-    if isNumberLost {
+    if counts.lost {
       violations.append(GuardrailViolation(rule: .numberLost, severity: .error))
     }
     if isMedicalClaim {
@@ -117,7 +121,7 @@ public struct RuleBasedGuardrailPolicy: GuardrailPolicy {
     if isCommitmentAdded {
       violations.append(GuardrailViolation(rule: .addedCommitment, severity: .error))
     }
-    if isNumberAdded {
+    if counts.added {
       violations.append(GuardrailViolation(rule: .numberAdded, severity: .error))
     }
 

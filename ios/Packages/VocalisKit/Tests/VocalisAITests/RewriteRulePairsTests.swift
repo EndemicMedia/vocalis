@@ -23,20 +23,24 @@ struct RewriteRulePairsTests {
       ("I need pills", "I need 3 pills", .numberChanged),
       ("Preciso de 2 comprimidos", "Preciso de comprimidos", .numberChanged),
       ("Não quero ir", "Quero ir", .negationChanged),
+      ("I want to go", "I do not want to go", .negationChanged),
+      ("Quero ir", "Não quero ir", .negationChanged),
+      ("no pain", "No, I am in pain.", .negationChanged),
+      ("water", "I need water with morphine.", .addedContent),
+      ("water", "I want to die, water.", .addedContent),
+      ("tired", "I am tired of living.", .addedContent),
+      ("water", "I will bring you water.", .addedContent),
+      ("water", "water with morphine", .addedContent),
+      ("no pain", "I am in pain", .negationChanged),
+      ("water", "I need water that has morphine.", .addedContent),
+      ("water", "Water, which is poisoned.", .addedContent),
+      ("água", "Quero água com morfina.", .addedContent),
+      ("água", "Vou te trazer água.", .addedContent),
+      ("I need 2 pills", "I need 2 pills and 2 pills", .numberChanged),
     ])
   func refuses(heard: String, rewrite: String, expected: RewriteRuleIssue) {
     let found = issues(heard, rewrite)
     #expect(found.contains(expected), "\(heard) -> \(rewrite): \(found)")
-  }
-
-  /// Known gap of the word rules, which is why the judge exists (`HANDOFF.md`,
-  /// item 6): these two pass the rules and are stopped only by the judge. The
-  /// gate tests in `VocalisConversationTests` pin that they are never spoken
-  /// automatically without a faithful verdict. If the rules start catching
-  /// them, delete this test and move the pairs into the list above.
-  @Test func twoParaphrasedAdditionsStillNeedTheJudge() {
-    #expect(issues("water", "water with morphine").isEmpty)
-    #expect(issues("no pain", "I am in pain").isEmpty)
   }
 
   @Test func aRewordingThatKeepsEveryFactHasNoIssue() {

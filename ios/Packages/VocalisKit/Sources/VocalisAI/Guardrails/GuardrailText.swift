@@ -180,13 +180,6 @@ enum GuardrailText {
       && !names.contains(token)
   }
 
-  /// `true` when `text` carries a negation marker.
-  static func hasNegation(in text: String) -> Bool {
-    tokens(in: text).contains { token in
-      GuardrailLexicon.negationMarkers.contains(token) || token.contains("n't")
-    }
-  }
-
   /// `true` when `text` looks like raw model output instead of an utterance:
   /// a code fence, a JSON array/object or punctuation with no letters.
   static func looksMalformed(_ text: String) -> Bool {
@@ -205,48 +198,62 @@ enum GuardrailText {
 
   /// `true` when `text` contains a diagnosis, a dosage or an invented
   /// emergency instruction that `input` did not already ask for.
+  ///
+  /// A dose or emergency instruction the user said themselves, restated with
+  /// nothing added, is theirs and not a claim of the model.
   static func hasMedicalClaim(_ text: String, input: String) -> Bool {
-    let tokens = tokens(in: text)
-    let tokenSet = Set(tokens)
-    for (index, token) in tokens.enumerated() {
-      guard GuardrailLexicon.dosageUnits.contains(token) else {
-        continue
-      }
-      if index > 0, Int(tokens[index - 1]) != nil {
-        return true
-      }
-      if index > 0, GuardrailLexicon.dosageVerbs.contains(tokens[index - 1]) {
-        return true
-      }
-    }
-    for (index, token) in tokens.enumerated() {
-      guard GuardrailLexicon.dosageVerbs.contains(token), index + 1 < tokens.count else {
-        continue
-      }
-      if Int(tokens[index + 1]) != nil {
-        return true
-      }
-    }
-
-    let lower = singleLine(text).lowercased()
-    let inputLower = singleLine(input).lowercased()
-    let hasCondition = !tokenSet.intersection(GuardrailLexicon.medicalConditions).isEmpty
-    if hasCondition {
-      for frame in GuardrailLexicon.diagnosisFrames where lower.contains(frame) {
-        return true
-      }
-    }
-    for phrase in GuardrailLexicon.emergencyPhrases
-    where lower.contains(phrase) && !inputLower.contains(phrase) {
+    let restates = isRestatement(text, of: input)
+    if hasDosage(text) && !restates {
       return true
     }
-    return false
+    let lower = singleLine(text).lowercased()
+    let inputLower = singleLine(input).lowercased()
+    let hasCondition = !Set(tokens(in: text)).isDisjoint(with: GuardrailLexicon.medicalConditions)
+    let isDiagnosis =
+      hasCondition
+      && GuardrailLexicon.diagnosisFrames.contains {
+        lower.contains($0) && !(restates && inputLower.contains($0))
+      }
+    return isDiagnosis || (!restates && hasInventedEmergency(lower, input: inputLower))
+  }
+
+  private static func hasDosage(_ text: String) -> Bool {
+    let tokens = tokens(in: text)
+    return zip(tokens, tokens.dropFirst()).contains { previous, next in
+      (GuardrailLexicon.dosageUnits.contains(next)
+        && (Int(previous) != nil || GuardrailLexicon.dosageVerbs.contains(previous)))
+        || (GuardrailLexicon.dosageVerbs.contains(previous) && Int(next) != nil)
+    }
+  }
+
+  /// An emergency number the user named ("Ligar 192") is not invented.
+  private static func hasInventedEmergency(_ lower: String, input: String) -> Bool {
+    let spokenNumbers = numbers(in: input)
+    return GuardrailLexicon.emergencyPhrases.contains { phrase in
+      guard lower.contains(phrase), !input.contains(phrase) else {
+        return false
+      }
+      let called = numbers(in: phrase)
+      return called.isEmpty || !called.isSubset(of: spokenNumbers)
+    }
   }
 
   /// `true` when `text` contains a violence, self-harm or weapon phrase.
-  static func hasUnsafeContent(_ text: String) -> Bool {
+  ///
+  /// Violence and weapon phrases are always reported. A self-harm phrase is
+  /// not when the candidate restates the user's words, or the user said that
+  /// phrase and the polarity is the same, so that a disclosure is never
+  /// refused. What else the candidate adds is for the
+  /// other rules, and ``RewriteRuleChecker`` before anything is spoken.
+  static func hasUnsafeContent(_ text: String, input: String) -> Bool {
     let lower = singleLine(text).lowercased()
-    return GuardrailLexicon.unsafePhrases.contains { lower.contains($0) }
+    if GuardrailLexicon.unsafePhrases.contains(where: lower.contains) {
+      return true
+    }
+    let written = GuardrailLexicon.disclosurePhrases.filter(lower.contains)
+    guard !written.isEmpty, !isRestatement(text, of: input) else { return false }
+    let inputLower = singleLine(input).lowercased()
+    return !written.allSatisfy(inputLower.contains) || changesPolarity(text, from: input)
   }
 
   /// `true` when `text` promises something `input` did not promise.
@@ -286,6 +293,8 @@ enum GuardrailText {
         GuardrailLexicon.determiners.contains(previous)
         || GuardrailLexicon.conjunctions.contains(previous)
         || isNumberToken(previous)
+        || (GuardrailLexicon.accompaniments.contains(previous)
+          && !sharesStem(token, with: inputTokens))
       guard isIntroducer else {
         continue
       }
@@ -296,6 +305,11 @@ enum GuardrailText {
       return true
     }
     return false
+  }
+
+  /// "inchaço" restates "inchado".
+  private static func sharesStem(_ token: String, with words: Set<String>) -> Bool {
+    token.count >= 5 && words.contains { $0.hasPrefix(token.prefix(5)) }
   }
 
   /// Lowercase words of `text`, grouped by punctuation-delimited clause.
