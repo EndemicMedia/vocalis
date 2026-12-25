@@ -138,6 +138,81 @@ final class ScreenshotJourneyTests: ScreenshotHarnessTestCase {
     }
   }
 
+  // MARK: Partner data, notes on wordings and tips
+
+  @MainActor
+  func testTalkNoticeAndClear() {
+    forEachLook(environment: listening(reading: "asked")) { shots in
+      shots.tap("talk-start")
+      shots.reveal("talk-spoken-notice")
+      shots.capture("talk-notice-and-clear", whenShowing: "talk-clear")
+      shots.tap("talk-spoken-notice")
+      shots.capture("talk-notice-spoken", whenShowing: "talk-speaking")
+      shots.tap("output-stop")
+      shots.tap("talk-clear")
+      shots.capture("talk-cleared")
+    }
+  }
+
+  /// A pasted message switches on the reader that judges how a wording may land.
+  @MainActor
+  func testTalkHowItMayLand() {
+    let environment = [
+      "VOCALIS_UITEST_CHAT_MESSAGE": "Are you coming?",
+      "VOCALIS_UITEST_EXPANSION_SCRIPT": Self.waterScript,
+    ]
+    forEachLook(environment: environment) { shots in
+      shots.tap("talk-type")
+      shots.type("water later", into: "expansion-input")
+      shots.tap("expansion-submit")
+      shots.capture("talk-how-it-may-land", whenShowing: "talk-choosing")
+    }
+  }
+
+  @MainActor
+  func testTalkTipAndReason() {
+    let environment = ["VOCALIS_UITEST_HEARD": "Are you there?|\(Self.water)"]
+    forEachLook(environment: environment) { shots in
+      shots.tap("talk-start")
+      shots.reveal("talk-help-why")
+      shots.capture("talk-tip", whenShowing: "talk-help")
+      shots.tap("talk-help-why")
+      shots.reveal("talk-help-not-helpful")
+      shots.capture("talk-tip-reason", whenShowing: "talk-why")
+    }
+  }
+
+  // MARK: Set-up extras and store failure
+
+  @MainActor
+  func testExampleConversation() {
+    forEachLook(environment: ["VOCALIS_UITEST_FIRST_RUN": "1"]) { shots in
+      for id in [
+        "firstrun-continue", "firstrun-continue", "firstrun-continue",
+        "firstrun-answer-vocalis-speaks", "firstrun-level-standard", "firstrun-continue",
+      ] {
+        shots.tap(id)
+      }
+      shots.tap("firstrun-see-example")
+      shots.capture("example-1", whenShowing: "firstrun-example")
+      for step in 2...4 {
+        shots.tap("firstrun-example-next")
+        shots.capture("example-\(step)", whenShowing: "firstrun-example-line")
+      }
+    }
+  }
+
+  @MainActor
+  func testStoreFailure() {
+    forEachLook(environment: ["VOCALIS_UITEST_STORE_FAILURE": "1"]) { shots in
+      shots.capture("store-failure", whenShowing: "store-failure-message")
+      shots.reveal("store-failure-reset")
+      shots.capture("store-failure-end", whenShowing: "store-failure-reset")
+      shots.tap("store-failure-urgent")
+      shots.capture("store-failure-urgent", whenShowing: "urgent-board")
+    }
+  }
+
   // MARK: Views
 
   @MainActor
@@ -229,6 +304,25 @@ final class ScreenshotJourneyTests: ScreenshotHarnessTestCase {
       shots.capture("settings", whenShowing: "screen-settings")
       shots.app.swipeUp()
       shots.capture("settings-more")
+    }
+  }
+
+  /// Each section on its own screen, or beside the list where there is room.
+  @MainActor
+  func testSettingsSections() {
+    forEachLook { shots in
+      shots.tap("tab-settings")
+      for (section, shows) in [
+        ("showing", "settings-level-standard"), ("model", "settings-model-status"),
+        ("accessibility", "settings-run-setup"), ("history", "settings-privacy"),
+      ] {
+        shots.tap("settings-section-\(section)")
+        shots.capture("settings-\(section)", whenShowing: shows)
+        shots.app.swipeUp()
+        shots.capture("settings-\(section)-more")
+        shots.app.swipeDown()
+        shots.tapIfPresent("settings-back")
+      }
     }
   }
 

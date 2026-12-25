@@ -175,6 +175,57 @@ final class AccessibilitySmokeTests: XCTestCase {
     }
   }
 
+  /// The key states of Talk in dark mode, and at the largest text size, each in
+  /// both orientations. Exemptions are the ones the tests above already use.
+  @MainActor
+  func testKeyStatesAuditInDarkAndAtLargestTextInBothOrientations() throws {
+    continueAfterFailure = true
+    // Four launches and twelve audits do not fit the test plan's 120 s.
+    executionTimeAllowance = 600
+    addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = .light }
+    for (isDark, isLargest) in [(true, false), (false, true)] {
+      for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+        let look =
+          "\(isDark ? "dark" : "ax5")-\(orientation == .portrait ? "portrait" : "landscape")"
+        XCUIDevice.shared.appearance = isDark ? .dark : .light
+        let app = XCUIApplication()
+        app.launchArguments = [LocalDataUITest.testModeArgument]
+        if isLargest {
+          app.launchArguments += [
+            ShellUITestIdentifiers.dynamicTypeCategoryFlag,
+            ShellUITestIdentifiers.dynamicTypeLargestCategory,
+          ]
+        }
+        app.launchEnvironment = V3UITestSupport.environment(store: "ax-states", resetting: true)
+        app.launchEnvironment["VOCALIS_UITEST_HEARD"] = "Do you want some water?"
+        app.launchEnvironment["VOCALIS_UITEST_READING"] = "asked"
+        app.launch()
+        ShellUITestSupport.rotate(to: orientation, app: app, testCase: self)
+
+        LocalDataUITest.element("talk-idle", in: app)
+        try auditState("idle-\(look)", of: app, allowingClippedContrast: isLargest)
+        tapButton("talk-start", in: app)
+        LocalDataUITest.element("talk-your-turn", in: app)
+        try auditState("they-ask-\(look)", of: app, allowingClippedContrast: isLargest)
+        tapButton("talk-end", in: app)
+        tapButton("talk-end-confirm", in: app)
+        LocalDataUITest.element("talk-ended", in: app)
+        try auditState("ended-\(look)", of: app, allowingClippedContrast: isLargest)
+        app.terminate()
+      }
+    }
+  }
+
+  /// Contrast first, as in the Talk views audit.
+  @MainActor
+  private func auditState(
+    _ name: String, of app: XCUIApplication, allowingClippedContrast: Bool
+  ) throws {
+    attachScreenshot(of: app, name: "l5-ax-state-\(name)")
+    try performAudit(of: app, for: .contrast, allowingClippedContrast: allowingClippedContrast)
+    try performAudit(of: app, for: .all.subtracting(.contrast))
+  }
+
   @MainActor
   private func tapButton(_ id: String, in app: XCUIApplication) {
     V4UITestSupport.scroll(to: id, in: app)

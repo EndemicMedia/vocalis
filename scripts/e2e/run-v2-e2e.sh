@@ -434,6 +434,7 @@ ax_required_ids = [
     "AccessibilitySmokeTests/testDynamicTypeLargestSizeLayoutAndAuditAcrossAllDestinations",
     "AccessibilitySmokeTests/testOrientationAccessibilityAuditPortraitAndLandscape",
     "AccessibilitySmokeTests/testTalkViewsAudit",
+    "AccessibilitySmokeTests/testKeyStatesAuditInDarkAndAtLargestTextInBothOrientations",
 ]
 
 v2_required_ids = [
@@ -449,10 +450,23 @@ talk_view_required_ids = [
     "E2E16TalkViewTests/testFaceToFaceShowsTheOtherPersonOnlyWhatWasSaid",
 ]
 
+assistant_required_ids = [
+    "E2E12AssistantTests/testCaptionsQuestionReadingsReplyAndCopy",
+    "E2E12AssistantTests/testEndKeepsNoPartnerLineInHistory",
+    "E2E12AssistantTests/testEndStoresASummary",
+    "E2E12AssistantTests/testTheIndicatorFollowsEveryListeningState",
+    "E2E12AssistantTests/testNothingRestartsAPausedConversationAndBackgroundStopsIt",
+    "E2E18PrivacyTests/testClearRemovesWhatOthersSaid",
+    "E2E18PrivacyTests/testTheSpokenNoticeIsSaidAloud",
+    "E2E18PrivacyTests/testOneConversationCanBeDeleted",
+    "E2E18PrivacyTests/testClearingHistoryDeletesEveryConversation",
+    "E2E18PrivacyTests/testTheFirstRunExampleWritesNothing",
+]
+
 if mode == "v2-only":
     required_test_ids = v2_required_ids
 else:
-    required_test_ids = v1_required_ids + ax_required_ids + v2_required_ids + talk_view_required_ids
+    required_test_ids = v1_required_ids + ax_required_ids + v2_required_ids + talk_view_required_ids + assistant_required_ids
 
 passed = int(summary.get("passedTests", 0))
 failed = int(summary.get("failedTests", 0))

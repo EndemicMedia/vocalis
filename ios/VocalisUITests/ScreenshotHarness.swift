@@ -112,6 +112,17 @@ final class ScreenSession {
     element(identifier).tap()
   }
 
+  /// Brings the element into view without touching it.
+  func reveal(_ identifier: String) {
+    guard waitFor(identifier) else { return }
+    scrollIntoView(element(identifier))
+  }
+
+  /// For controls only some layouts have.
+  func tapIfPresent(_ identifier: String) {
+    if element(identifier).waitForExistence(timeout: 1) { tap(identifier) }
+  }
+
   func tap(matching pattern: String) {
     guard waitFor(matching: pattern) else { return }
     let target = element(matching: pattern)
