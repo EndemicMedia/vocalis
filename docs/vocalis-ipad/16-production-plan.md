@@ -282,8 +282,17 @@ for P3-11, P5-1 and P5-2. Manual archive and TestFlight upload (P2-12, P3-14), a
 Status 2026-12-25 (package and hosted tests; no device run):
 
 - Done: P1-1, P1-2, P1-3, P1-5, P2-7 (`scripts/ci/release-audit.sh`), P3-2 to P3-5.
-- Open: P1-2 word lists await H10 and native pt-BR review. P1-4 wording of the spoken
-  notice (H3) and its UI tests. P2-6: the `verify.sh` rerun block stays, because the
+  P1-5 (level survives relaunch) and P3-2 (note on a wording) have their UI tests in
+  `E2E17SetupAndTalkTests`.
+- Review fixes, each with a test: one-word "No/Não/Never" negates; English "no" next to
+  "um" or "café" negates; summaries left in store rows move to the excluded file at
+  launch; a damaged summaries file is removed; the first-run language reaches Talk; all
+  favourites are listed; a tip without a reading can be marked not helpful; switched-off
+  readings stay off in Message and tips; Focus keeps Clear and the spoken notice; the
+  store-failure screen has Stop voice and Urgent.
+- Open: deleted summary text may remain in free pages of the store file until SQLite
+  reuses them (not tested). P1-2 word lists await H10 and native pt-BR review. P1-4 wording of the spoken
+  notice (H3); UI tests only check that Focus shows it. P2-6: the `verify.sh` rerun block stays, because the
   runtime legacy-store tests still need their own process. P2-8: licence, bundle id, team
   id, signed archive. P2-9: two-phase startup and launch metric. P3-5: who-spoke rule 3.
   P3-8: UI tests. P3-9: tap-or-hold and sounds have no control, nothing honours them yet.
