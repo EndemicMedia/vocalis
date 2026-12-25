@@ -6,7 +6,7 @@ import VocalisDesignSystem
 /// Panels, the answering-style question, the end of a conversation and Show
 /// large. All in place: no sheet, alert or full-screen cover.
 extension TalkScreen {
-  private func panelBox(_ id: String, @ViewBuilder content: () -> some View) -> some View {
+  func panelBox(_ id: String, @ViewBuilder content: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.s) {
       content()
     }

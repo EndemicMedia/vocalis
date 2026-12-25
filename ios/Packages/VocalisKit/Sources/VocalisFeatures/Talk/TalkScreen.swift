@@ -8,6 +8,7 @@ enum TalkPanel: Equatable {
   case howYouAnswer
   case why
   case phrases
+  case view
 }
 
 /// The Talk screen (`20` section 6.2): how it is going, what was said, what you
@@ -96,6 +97,7 @@ public struct TalkScreen: View {
             if let problem = store.speechProblem { speechProblemCard(problem) }
             if panel == .howYouAnswer { howYouAnswerPanel }
             if panel == .why { whyPanel }
+            if panel == .view { viewPanel(in: proxy.size) }
             if isWide && showsSaidZone {
               HStack(alignment: .top, spacing: VocalisSpacing.m) {
                 saidZone
@@ -115,6 +117,7 @@ public struct TalkScreen: View {
         }
         .vocalisPadding(VocalisSpacing.s)
       }
+      .background { viewShortcuts(in: proxy.size) }
     }
   }
 
@@ -221,6 +224,9 @@ public struct TalkScreen: View {
     ) {
       showsReadings.toggle()
       if panel == .why { panel = nil }
+    }
+    button(strings("View", "Vista"), "rectangle.split.1x2", id: TalkAccessibilityID.view) {
+      toggle(.view)
     }
     howYouAnswerButton
     button(strings("End", "Encerrar"), "xmark", id: TalkAccessibilityID.end) {

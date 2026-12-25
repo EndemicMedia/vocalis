@@ -11,6 +11,8 @@ public enum TalkAccessibilityID {
   public static let clear = "talk-clear"
   public static let less = "talk-less"
   public static let options = "talk-options"
+  public static let view = "talk-view"
+  public static let viewPanel = "panel-view"
   /// Says that Vocalis may speak without a tap (`17` section 7.2, check 1).
   public static let modeIndicator = "talk-mode-indicator"
   public static let end = "talk-end"
@@ -99,5 +101,6 @@ public enum TalkAccessibilityID {
   public static func line(_ id: Int) -> String { "talk-line-\(id)" }
   public static func modeOption(_ mode: String) -> String { "talk-mode-option-\(mode)" }
   public static func answerWay(_ way: String) -> String { "talk-answer-way-\(way)" }
+  public static func viewOption(_ view: String) -> String { "talk-view-\(view.lowercased())" }
   public static func phrase(_ id: String) -> String { "talk-ready-phrase-\(id)" }
 }

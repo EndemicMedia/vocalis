@@ -168,6 +168,15 @@ public final class TalkStore {
   // MARK: Derived
 
   public var settings: ConversationSettings { session.settings }
+  /// Layout of Talk only; the conversation is the same in every view.
+  public var view: TalkView {
+    get { settings.talkView }
+    set {
+      var changed = settings
+      changed.talkView = newValue
+      apply(changed)
+    }
+  }
   public var moment: AnswerMoment { session.moment }
   public var phase: ConversationPhase { session.phase }
 

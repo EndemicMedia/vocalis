@@ -202,3 +202,14 @@
 "I am listening." = "Ich höre zu.";
 "Give me a moment. I am choosing my words." = "Einen Moment. Ich suche meine Worte.";
 "Shown to the other person" = "Der anderen Person gezeigt";
+
+/* TalkViewPanel */
+"View" = "Ansicht";
+"Full" = "Vollständig";
+"Focus" = "Fokus";
+"Face to face" = "Gegenüber";
+"Everything: what was said, what they asked, your answer." = "Alles: was gesagt wurde, was gefragt wurde, Ihre Antwort.";
+"One sentence at a time, very large." = "Ein Satz nach dem anderen, sehr groß.";
+"The iPad lies between you. The far half faces the other person." = "Das iPad liegt zwischen Ihnen. Die hintere Hälfte zeigt zur anderen Person.";
+"Needs a wider window" = "Braucht ein breiteres Fenster";
+"Needs a taller window" = "Braucht ein höheres Fenster";
