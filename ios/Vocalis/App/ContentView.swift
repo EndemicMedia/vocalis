@@ -69,6 +69,8 @@ struct ContentView: View {
           talkStore: session.talkStore,
           conversationRepository: environment.conversationRepository,
           historyExporter: ConversationHistoryExporter(),
+          modelProvider: environment.conversationReader
+            as? any OnDeviceModelAvailabilityProviding,
           onConversationSettingsChange: { session.talkStore?.send(.settingsChanged($0)) },
           onRunSetupAgain: session.firstRun.map { firstRun -> (@MainActor () -> Void) in
             {

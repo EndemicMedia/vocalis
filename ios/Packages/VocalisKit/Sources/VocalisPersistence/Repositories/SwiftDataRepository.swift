@@ -53,6 +53,9 @@ public actor SwiftDataRepository: PhraseRepository, HistoryRepository,
   /// Preferences of an in-memory store, which has no directory for a file.
   var memoryPreferences = StoredPreferences()
 
+  /// Summaries of an in-memory store.
+  var memorySummaries: [UUID: ConversationSummary] = [:]
+
   /// Opens the repository over `container`.
   ///
   /// - Parameters:

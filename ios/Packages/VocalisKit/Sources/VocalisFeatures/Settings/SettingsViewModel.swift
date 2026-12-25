@@ -22,6 +22,8 @@ public final class SettingsViewModel {
   public private(set) var error: RepositoryError?
   /// An automatic mode that was picked and waits for "Turn on".
   public private(set) var modeAwaitingConfirmation: ConversationMode?
+  /// `nil` while unknown, or when nothing can tell.
+  public private(set) var modelAvailability: OnDeviceModelAvailability?
 
   private let onChange: (@MainActor (ConversationSettings) -> Void)?
   private var lastWrite: Task<Void, Never>?
@@ -121,6 +123,34 @@ public final class SettingsViewModel {
     let range = UnsureBehaviour.countdownRange
     guard seconds.isFinite else { return UnsureBehaviour.defaultCountdown }
     return min(max(seconds, range.lowerBound), range.upperBound)
+  }
+
+  // MARK: What I show you
+
+  public func setReadingLevel(_ level: ReadingLevel) {
+    changeConversation { $0.readingLevel = level }
+  }
+
+  public func setShows(_ kind: ReadingOption, _ isShown: Bool) {
+    changeConversation {
+      if isShown { $0.hiddenReadings.remove(kind) } else { $0.hiddenReadings.insert(kind) }
+    }
+  }
+
+  // MARK: Accessibility
+
+  public func setVoiceInputGesture(_ gesture: VoiceInputGesture) {
+    changeConversation { $0.voiceInputGesture = gesture }
+  }
+
+  public func setPlaysSounds(_ plays: Bool) {
+    changeConversation { $0.playsSounds = plays }
+  }
+
+  // MARK: AI on this iPad
+
+  public func checkModel(with provider: (any OnDeviceModelAvailabilityProviding)?) async {
+    modelAvailability = await provider?.availability(for: profile.primaryLanguage)
   }
 
   // MARK: You

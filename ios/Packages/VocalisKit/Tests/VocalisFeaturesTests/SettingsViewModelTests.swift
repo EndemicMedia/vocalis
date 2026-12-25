@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VocalisContracts
 import VocalisFeatures
@@ -61,6 +62,25 @@ struct SettingsViewModelTests {
     #expect(try await repository.conversationSettings().isHistoryEnabled == false)
   }
 
+  @Test func readingsStayOffUntilALevelIsChosen() async throws {
+    let repository = FakeSettingsRepository()
+    let model = await loaded(repository)
+    #expect(!model.conversation.showsReadings)
+    model.setReadingLevel(.standard)
+    model.setShows(.tone, false)
+    model.setVoiceInputGesture(.hold)
+    model.setPlaysSounds(false)
+    await model.flush()
+
+    let stored = try await repository.conversationSettings()
+    #expect(!stored.shows(.tone))
+    #expect(stored.shows(.style))
+    #expect(stored.voiceInputGesture == .hold)
+    #expect(!stored.playsSounds)
+    let data = try JSONEncoder().encode(stored)
+    #expect(try JSONDecoder().decode(ConversationSettings.self, from: data) == stored)
+  }
+
   @Test func nothingIsWrittenWhenTheReadFailed() async {
     let repository = FakeSettingsRepository()
     await repository.injectError(.storageFailure, for: .settingsRead)
@@ -79,25 +99,54 @@ struct FirstRunViewModelTests {
     FakeSettingsRepository(firstRun: FirstRunProgress())
   }
 
-  @Test func noticeThenAnswerFinishes() async throws {
+  @Test func sixStepsThenFinished() async throws {
     let repository = fresh()
     let model = FirstRunViewModel(settingsRepository: repository)
     await model.load()
-    #expect(model.phase == .step(.notice))
+    #expect(model.phase == .step(.welcome))
+    model.start()
     await model.acceptNotice()
-    #expect(model.phase == .step(.answeringStyle))
+    model.selectLanguage(.brazilianPortuguese)
+    await model.confirmLanguage()
     await model.choose(.iSayIt)
+    #expect(model.phase == .step(.level))
+    await model.confirmLevel()
+    #expect(model.phase == .step(.level), "nothing is chosen in advance")
+    model.selectLevel(.standard)
+    await model.confirmLevel()
+    await model.finish()
     #expect(model.phase == .done)
-    #expect(try await repository.conversationSettings().answeringStyle == .iSayIt)
+    let settings = try await repository.conversationSettings()
+    #expect(settings.answeringStyle == .iSayIt)
+    #expect(settings.readingLevel == .standard)
+    #expect(try await repository.profileBasics().primaryLanguage == .brazilianPortuguese)
     #expect(try await repository.firstRunProgress() == .finished)
   }
 
-  @Test func resumesAtTheQuestion() async {
+  @Test func theExampleWritesNothing() async {
+    let repository = fresh()
+    let model = FirstRunViewModel(settingsRepository: repository)
+    await model.load()
+    model.start()
+    await model.acceptNotice()
+    await model.confirmLanguage()
+    await model.choose(.vocalisSpeaks)
+    model.selectLevel(.simple)
+    await model.confirmLevel()
+    await model.finish(showingExample: true)
+    #expect(model.phase == .example)
+    let writes = await repository.writeCount
+    model.closeExample()
+    #expect(model.phase == .done)
+    #expect(await repository.writeCount == writes)
+  }
+
+  @Test func resumesAfterTheNotice() async {
     let repository = FakeSettingsRepository(
       firstRun: FirstRunProgress(noticeAccepted: true))
     let model = FirstRunViewModel(settingsRepository: repository)
     await model.load()
-    #expect(model.phase == .step(.answeringStyle))
+    #expect(model.phase == .step(.language))
   }
 
   @Test func skipLeavesTheStyleUnasked() async throws {

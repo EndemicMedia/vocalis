@@ -73,23 +73,51 @@ enum LiveComposition {
 /// Opened once per process: every live repository is the same actor, so calls
 /// serialize and the history switch and history appends share one queue and
 /// one store (the V2-T01 contract rule).
+@MainActor
 enum LiveLocalData {
+  private static var opened: Result<SwiftDataRepository, RepositoryError>?
+
   /// The store repository, or `nil` when the store cannot be opened.
-  static let repository: SwiftDataRepository? = makeRepository()
+  static var repository: SwiftDataRepository? { try? open().get() }
+
+  /// Why the store did not open, or `nil` when it did.
+  static var openFailure: RepositoryError? {
+    guard case .failure(let error) = open() else { return nil }
+    return error
+  }
+
+  /// Deletes the local data and lets the next access open a new store. Only
+  /// for a store that did not open, so no container holds the files.
+  static func reset() {
+    guard openFailure != nil, let storeURL else { return }
+    do {
+      try LocalDataFiles.deleteAll(forStoreAt: storeURL)
+      opened = nil
+    } catch {
+      Log.persistence.fault("liveStore.resetFailed")
+    }
+  }
+
+  private static func open() -> Result<SwiftDataRepository, RepositoryError> {
+    if let opened { return opened }
+    let result = makeRepository()
+    opened = result
+    return result
+  }
 
   /// Opens the store under Application Support, creating the directory.
-  private static func makeRepository() -> SwiftDataRepository? {
-    guard let storeURL = storeURL else {
+  private static func makeRepository() -> Result<SwiftDataRepository, RepositoryError> {
+    guard let storeURL else {
       Log.persistence.fault("liveStore.unavailable reason=url")
-      return nil
+      return .failure(.storageFailure)
     }
-    do {
+    do throws(RepositoryError) {
       let container = try PersistenceStoreFactory.makeContainer(storeURL: storeURL)
       installSeeds(into: container, storeURL: storeURL)
-      return SwiftDataRepository(container: container)
+      return .success(SwiftDataRepository(container: container))
     } catch {
       Log.persistence.fault("liveStore.unavailable reason=open")
-      return nil
+      return .failure(error)
     }
   }
 

@@ -26,10 +26,19 @@ final class ScreenshotJourneyTests: ScreenshotHarnessTestCase {
   @MainActor
   func testFirstRun() {
     forEachLook(environment: ["VOCALIS_UITEST_FIRST_RUN": "1"]) { shots in
-      shots.capture("first-run-1-notice", whenShowing: "firstrun-step-1")
+      shots.capture("first-run-1-welcome", whenShowing: "firstrun-step-1")
       shots.tap("firstrun-continue")
-      shots.capture("first-run-2-answer", whenShowing: "firstrun-step-2")
+      shots.capture("first-run-2-notice", whenShowing: "firstrun-step-2")
+      shots.tap("firstrun-continue")
+      shots.capture("first-run-3-language", whenShowing: "firstrun-step-3")
+      shots.tap("firstrun-continue")
+      shots.capture("first-run-4-answer", whenShowing: "firstrun-step-4")
       shots.tap("firstrun-answer-vocalis-speaks")
+      shots.capture("first-run-5-level", whenShowing: "firstrun-step-5")
+      shots.tap("firstrun-level-standard")
+      shots.tap("firstrun-continue")
+      shots.capture("first-run-6-device", whenShowing: "firstrun-step-6")
+      shots.tap("firstrun-continue")
       shots.capture("first-run-done-talk", whenShowing: "talk-idle")
     }
   }

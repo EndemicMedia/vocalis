@@ -5,9 +5,12 @@ import VocalisDesignSystem
 /// Sections of Settings, in order.
 public enum SettingsSectionID: String, Sendable, CaseIterable {
   case conversation
+  case showing
   case voice
   case you
   case history
+  case model
+  case accessibility
 }
 
 /// Settings on one screen: the list of sections and the open one, side by side
@@ -25,6 +28,8 @@ public struct SettingsView: View {
   private let strings: SettingsStrings
   private let screenIdentifier: String?
   private let onRunSetupAgain: (@MainActor () -> Void)?
+  private let modelProvider: (any OnDeviceModelAvailabilityProviding)?
+  private let setupStrings: SetupStrings
 
   /// - Parameters:
   ///   - availableModes: Modes this build offers, as given to
@@ -34,6 +39,7 @@ public struct SettingsView: View {
   ///   - screenIdentifier: `nil` when the host already sets `screen-settings`.
   ///   - onConversationSettingsChange: For a running conversation.
   ///   - onRunSetupAgain: `nil` hides "Run set-up again".
+  ///   - modelProvider: `nil` shows the model's state as unknown.
   public init(
     settingsRepository: any SettingsRepository,
     availableModes: Set<ConversationMode>,
@@ -43,7 +49,9 @@ public struct SettingsView: View {
     strings: SettingsStrings = SettingsStrings(),
     screenIdentifier: String? = nil,
     onConversationSettingsChange: (@MainActor (ConversationSettings) -> Void)? = nil,
-    onRunSetupAgain: (@MainActor () -> Void)? = nil
+    onRunSetupAgain: (@MainActor () -> Void)? = nil,
+    modelProvider: (any OnDeviceModelAvailabilityProviding)? = nil,
+    setupStrings: SetupStrings = SetupStrings()
   ) {
     _viewModel = State(
       initialValue: SettingsViewModel(
@@ -63,6 +71,8 @@ public struct SettingsView: View {
     self.strings = strings
     self.screenIdentifier = screenIdentifier
     self.onRunSetupAgain = onRunSetupAgain
+    self.modelProvider = modelProvider
+    self.setupStrings = setupStrings
   }
 
   private var isTwoColumn: Bool {
@@ -74,7 +84,7 @@ public struct SettingsView: View {
       switch $0 {
       case .voice: voiceViewModel != nil
       case .history: historyViewModel != nil
-      case .conversation, .you: true
+      case .conversation, .showing, .you, .model, .accessibility: true
       }
     }
   }
@@ -145,14 +155,6 @@ public struct SettingsView: View {
           open(section)
         }
       }
-      if let onRunSetupAgain {
-        VocalisButton(.outline) {
-          onRunSetupAgain()
-        } label: {
-          Text(verbatim: strings(.setupAgain))
-        }
-        .accessibilityIdentifier(SettingsAccessibilityID.setupAgain)
-      }
     }
   }
 
@@ -168,6 +170,17 @@ public struct SettingsView: View {
           PersonalizationSettingsSection(viewModel: viewModel, strings: strings)
         case .history:
           if let historyViewModel { HistorySettingsSection(viewModel: historyViewModel) }
+          PrivacySettingsCard(strings: setupStrings)
+        case .showing:
+          ShowingSettingsSection(viewModel: viewModel, strings: setupStrings)
+        case .model:
+          ModelSettingsSection(viewModel: viewModel, strings: setupStrings)
+            .task(id: viewModel.profile.primaryLanguage) {
+              await viewModel.checkModel(with: modelProvider)
+            }
+        case .accessibility:
+          AccessibilitySettingsSection(
+            setUpAgainTitle: strings(.setupAgain), onRunSetupAgain: onRunSetupAgain)
         }
       }
       .frame(maxWidth: VocalisContentWidth.readable, alignment: .leading)
@@ -190,6 +203,9 @@ public struct SettingsView: View {
     case .voice: strings(.sectionVoice)
     case .you: strings(.sectionYou)
     case .history: strings(.sectionHistory)
+    case .showing: setupStrings("What I show you", "O que eu mostro")
+    case .model: setupStrings("AI on this iPad", "IA neste iPad")
+    case .accessibility: setupStrings("Accessibility", "Acessibilidade")
     }
   }
 

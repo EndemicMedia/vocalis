@@ -1,3 +1,4 @@
+import CoreData
 import Foundation
 import SwiftData
 import VocalisContracts
@@ -25,10 +26,11 @@ import VocalisContracts
 /// Errors carry versions only, never user content (NFR-023); concrete
 /// SwiftData errors are mapped to `RepositoryError` and never leak out.
 ///
-/// Error mapping: a store SwiftData cannot open (including a failed
-/// migration stage) surfaces as `storeCorrupted` (file store) or
-/// `storageFailure` (in-memory), because the stamp cannot be read before the
-/// container opens.
+/// Error mapping: the stamp cannot be read before the container opens, so a
+/// file store SwiftData cannot open is classified by the schema version in its
+/// metadata: newer is `schemaTooNew` (checked before opening, so it is never
+/// touched), older is `migrationFailed`, none readable is `storeCorrupted`,
+/// and the current one is `storageFailure`. In memory it is `storageFailure`.
 public enum PersistenceStoreFactory {
   /// The schema version this build writes: v3, the conversation schema.
   public static let currentSchemaVersion: DataSchemaVersion = .initial.next.next
@@ -73,9 +75,14 @@ public enum PersistenceStoreFactory {
     } catch {
       throw .storageFailure
     }
+    let exists = FileManager.default.fileExists(atPath: storeURL.path)
+    let written = exists ? modelVersion(ofStoreAt: storeURL) : nil
+    if let written {
+      try validateStoredVersion(written)
+    }
     let container = try makeContainer(
       configuration: ModelConfiguration(schema: currentSchema, url: storeURL),
-      failureError: .storeCorrupted
+      failureError: openFailure(storedVersion: written)
     )
     do {
       try LocalDataFiles.applyProtection(toStoreAt: storeURL)
@@ -116,6 +123,21 @@ public enum PersistenceStoreFactory {
     if version > currentSchemaVersion {
       throw .schemaTooNew(stored: version, supported: currentSchemaVersion)
     }
+  }
+
+  /// The schema version the store file says it was written with.
+  private static func modelVersion(ofStoreAt url: URL) -> DataSchemaVersion? {
+    let metadata = try? NSPersistentStoreCoordinator.metadataForPersistentStore(
+      type: .sqlite, at: url)
+    let identifiers = metadata?[NSStoreModelVersionIdentifiersKey] as? [String]
+    let major = identifiers?.first?.split(separator: ".").first.flatMap { Int($0) }
+    return major.flatMap(DataSchemaVersion.init(rawValue:))
+  }
+
+  private static func openFailure(storedVersion: DataSchemaVersion?) -> RepositoryError {
+    guard let storedVersion else { return .storeCorrupted }
+    guard storedVersion < currentSchemaVersion else { return .storageFailure }
+    return .migrationFailed(from: storedVersion, to: currentSchemaVersion)
   }
 
   private static func makeContainer(

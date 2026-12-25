@@ -5,8 +5,9 @@ import VocalisFeatures
 
 @main
 struct VocalisApp: App {
-  private let environment: AppEnvironment
+  @State private var environment: AppEnvironment
   @State private var session: AppSession
+  @State private var storeFailure: RepositoryError?
 
   init() {
     let environment = AppComposition.makeEnvironment()
@@ -16,14 +17,32 @@ struct VocalisApp: App {
     }
     // A share that was cut off must not leave its file behind.
     HistoryExportTemporaryFiles.removeAll()
-    self.environment = environment
+    _environment = State(initialValue: environment)
     _session = State(initialValue: AppSession(environment: environment))
+    _storeFailure = State(initialValue: Self.storeFailure(in: environment))
+  }
+
+  private static func storeFailure(in environment: AppEnvironment) -> RepositoryError? {
+    environment.isTestMode ? nil : LiveLocalData.openFailure
+  }
+
+  private func resetStore() {
+    LiveLocalData.reset()
+    environment = AppComposition.makeEnvironment()
+    session = AppSession(environment: environment)
+    storeFailure = Self.storeFailure(in: environment)
   }
 
   var body: some Scene {
     WindowGroup {
-      ContentView(session: session)
-        .environment(\.appEnvironment, environment)
+      if let storeFailure {
+        StoreFailureView(
+          error: storeFailure, language: UrgentBoardViewModel.language(),
+          ttsService: environment.ttsService, onReset: resetStore)
+      } else {
+        ContentView(session: session)
+          .environment(\.appEnvironment, environment)
+      }
     }
     .commands {
       CanvasCommands()

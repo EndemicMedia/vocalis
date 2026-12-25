@@ -35,6 +35,10 @@ public enum LocalDataFiles {
   /// Name of the preferences file written next to the store.
   public static let preferencesFileName = "Preferences.json"
 
+  /// Name of the file holding what was summarised about other people's words.
+  /// It is kept apart from the store so that it alone stays out of backups.
+  public static let summariesFileName = "Summaries.json"
+
   /// Data-protection class for every app-written local data file.
   public static let protection: FileProtectionType = .completeUntilFirstUserAuthentication
 
@@ -55,6 +59,12 @@ public enum LocalDataFiles {
       .appending(path: preferencesFileName, directoryHint: .notDirectory)
   }
 
+  /// Summaries URL next to the store at `storeURL`.
+  public static func summariesURL(forStoreAt storeURL: URL) -> URL {
+    storeURL.deletingLastPathComponent()
+      .appending(path: summariesFileName, directoryHint: .notDirectory)
+  }
+
   /// SQLite sidecar URLs for the store at `storeURL`.
   ///
   /// `-wal` and `-shm` exist while the store is in write-ahead mode;
@@ -68,7 +78,10 @@ public enum LocalDataFiles {
   /// Every file the app writes for the store at `storeURL`.
   public static func appWrittenURLs(forStoreAt storeURL: URL) -> [URL] {
     [storeURL] + sidecarURLs(forStoreAt: storeURL)
-      + [seedStateURL(forStoreAt: storeURL), preferencesURL(forStoreAt: storeURL)]
+      + [
+        seedStateURL(forStoreAt: storeURL), preferencesURL(forStoreAt: storeURL),
+        summariesURL(forStoreAt: storeURL),
+      ]
   }
 
   /// Applies ``protection`` to the store directory and every app-written file

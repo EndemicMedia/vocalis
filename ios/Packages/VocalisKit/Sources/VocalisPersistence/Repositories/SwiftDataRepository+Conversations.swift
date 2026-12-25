@@ -8,10 +8,13 @@ extension SwiftDataRepository {
   public func conversations() throws(RepositoryError) -> [Conversation] {
     let context = ModelContext(container)
     var conversations: [Conversation] = []
+    let summaries = try storedSummaries()
     for record in try conversationRecords(in: context) {
-      guard let conversation = record.conversation else {
+      guard var conversation = record.conversation else {
         throw .storeCorrupted
       }
+      // Rows written before the summaries file still carry their own.
+      conversation.summary = summaries[conversation.id] ?? conversation.summary
       conversations.append(conversation)
     }
     return conversations.sorted(by: Conversation.precedesInList)
@@ -22,13 +25,31 @@ extension SwiftDataRepository {
     _ conversation: Conversation
   ) throws(RepositoryError) -> ConversationSaveResult {
     try conversation.validate()
+    guard try isHistoryEnabled(in: ModelContext(container)) else {
+      return .historyDisabled
+    }
+    let previous = try storedSummaries()
+    var summaries = previous
+    summaries[conversation.id] = conversation.summary
+    try storeSummaries(summaries)
+    do throws(RepositoryError) {
+      return try writeRecord(of: conversation)
+    } catch {
+      try storeSummaries(previous)
+      throw error
+    }
+  }
+
+  /// The row never holds the summary.
+  private func writeRecord(
+    of conversation: Conversation
+  ) throws(RepositoryError) -> ConversationSaveResult {
+    var row = conversation
+    row.summary = nil
     return try mutate { context throws(RepositoryError) in
-      guard try isHistoryEnabled(in: context) else {
-        return (.historyDisabled, false)
-      }
       let replacement: VocalisSchemaV3.ConversationRecord
       do {
-        replacement = try VocalisSchemaV3.ConversationRecord(conversation: conversation)
+        replacement = try VocalisSchemaV3.ConversationRecord(conversation: row)
       } catch {
         throw .storageFailure
       }
@@ -39,7 +60,7 @@ extension SwiftDataRepository {
         record.partnerLabel = replacement.partnerLabel
         record.startedAt = replacement.startedAt
         record.endedAt = replacement.endedAt
-        record.summaryData = replacement.summaryData
+        record.summaryData = nil
       } else {
         context.insert(replacement)
       }
@@ -62,6 +83,7 @@ extension SwiftDataRepository {
       }
       return ((), true)
     }
+    try pruneSummaries()
   }
 
   /// Every conversation row.

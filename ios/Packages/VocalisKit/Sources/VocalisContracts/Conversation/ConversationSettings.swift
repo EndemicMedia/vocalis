@@ -21,6 +21,26 @@ public enum TalkView: String, Codable, Sendable, CaseIterable {
   case faceToFace
 }
 
+/// How much Talk shows about the conversation. ``standard`` is the yes to
+/// reading it (`19` question 1); until a level is chosen nothing is read.
+public enum ReadingLevel: String, Codable, Sendable, CaseIterable {
+  case simple
+  case standard
+}
+
+/// One thing ``ReadingLevel/standard`` shows, each with its own switch.
+public enum ReadingOption: String, Codable, Sendable, CaseIterable {
+  case tone
+  case style
+  case impression
+}
+
+/// How "Answer by voice" is held open.
+public enum VoiceInputGesture: String, Codable, Sendable, CaseIterable {
+  case tap
+  case hold
+}
+
 /// What the first button of a wording does.
 public enum PrimaryReplyAction: String, Sendable {
   case speak
@@ -59,6 +79,12 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
   public var liveDelay: TimeInterval
   public var isHistoryEnabled: Bool
   public var talkView: TalkView
+  /// `nil` until the user has chosen.
+  public var readingLevel: ReadingLevel?
+  /// Readings the user turned off while at ``ReadingLevel/standard``.
+  public var hiddenReadings: Set<ReadingOption>
+  public var voiceInputGesture: VoiceInputGesture
+  public var playsSounds: Bool
 
   public init(
     answeringStyle: AnsweringStyle? = nil,
@@ -70,7 +96,11 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
     quickDelay: TimeInterval = ConversationSettings.defaultQuickDelay,
     liveDelay: TimeInterval = ConversationSettings.defaultLiveDelay,
     isHistoryEnabled: Bool = true,
-    talkView: TalkView = .full
+    talkView: TalkView = .full,
+    readingLevel: ReadingLevel? = nil,
+    hiddenReadings: Set<ReadingOption> = [],
+    voiceInputGesture: VoiceInputGesture = .tap,
+    playsSounds: Bool = true
   ) {
     self.answeringStyle = answeringStyle
     self.cannotTalkNow = cannotTalkNow
@@ -82,6 +112,10 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
     self.liveDelay = liveDelay
     self.isHistoryEnabled = isHistoryEnabled
     self.talkView = talkView
+    self.readingLevel = readingLevel
+    self.hiddenReadings = hiddenReadings
+    self.voiceInputGesture = voiceInputGesture
+    self.playsSounds = playsSounds
   }
 
   public init(from decoder: any Decoder) throws {
@@ -100,6 +134,17 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
     liveDelay = read(.liveDelay, defaults.liveDelay)
     isHistoryEnabled = read(.isHistoryEnabled, defaults.isHistoryEnabled)
     talkView = read(.talkView, defaults.talkView)
+    readingLevel = read(.readingLevel, defaults.readingLevel)
+    hiddenReadings = read(.hiddenReadings, defaults.hiddenReadings)
+    voiceInputGesture = read(.voiceInputGesture, defaults.voiceInputGesture)
+    playsSounds = read(.playsSounds, defaults.playsSounds)
+  }
+
+  /// Whether the conversation may be read and its readings shown.
+  public var showsReadings: Bool { readingLevel == .standard }
+
+  public func shows(_ kind: ReadingOption) -> Bool {
+    showsReadings && !hiddenReadings.contains(kind)
   }
 
   public var needsAnsweringStyleQuestion: Bool { answeringStyle == nil }

@@ -7,15 +7,18 @@ import VocalisDesignSystem
 public struct FirstRunStage: View {
   private let viewModel: FirstRunViewModel
   private let strings: SettingsStrings
+  private let setupStrings: SetupStrings
   private let onUrgent: (@MainActor () -> Void)?
 
   public init(
     viewModel: FirstRunViewModel,
     strings: SettingsStrings = SettingsStrings(),
+    setupStrings: SetupStrings = SetupStrings(),
     onUrgent: (@MainActor () -> Void)? = nil
   ) {
     self.viewModel = viewModel
     self.strings = strings
+    self.setupStrings = setupStrings
     self.onUrgent = onUrgent
   }
 
@@ -23,10 +26,10 @@ public struct FirstRunStage: View {
     VStack(spacing: VocalisSpacing.m) {
       if let step = viewModel.step {
         header(step)
-        ScrollView {
-          content(step)
-            .frame(maxWidth: VocalisContentWidth.readable)
-            .frame(maxWidth: .infinity)
+        scrolled { content(step) }
+      } else if viewModel.phase == .example {
+        scrolled {
+          ExampleConversationView(strings: setupStrings) { viewModel.closeExample() }
         }
       }
       if let onUrgent {
@@ -41,9 +44,17 @@ public struct FirstRunStage: View {
     .vocalisBackground(.background)
   }
 
+  private func scrolled(@ViewBuilder _ content: () -> some View) -> some View {
+    ScrollView {
+      content()
+        .frame(maxWidth: VocalisContentWidth.readable)
+        .frame(maxWidth: .infinity)
+    }
+  }
+
   private func header(_ step: FirstRunViewModel.Step) -> some View {
     HStack {
-      if step != .notice {
+      if step != .welcome {
         VocalisButton(.plain, size: .small) {
           viewModel.back()
         } label: {
@@ -70,43 +81,73 @@ public struct FirstRunStage: View {
 
   private func content(_ step: FirstRunViewModel.Step) -> some View {
     VStack(spacing: VocalisSpacing.m) {
-      Text(verbatim: strings(step == .notice ? .noticeTitle : .answerTitle))
+      Text(verbatim: title(step))
         .vocalisFont(.largeTitle)
         .vocalisForeground(.textPrimary)
         .multilineTextAlignment(.center)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier(SettingsAccessibilityID.firstRunStep(step.rawValue))
       switch step {
-      case .notice: notice
+      case .welcome: welcome
+      case .privacy: privacy
+      case .language: languages
       case .answeringStyle: answers
+      case .level: levels
+      case .device: device
       }
     }
   }
 
-  @ViewBuilder private var notice: some View {
+  private func title(_ step: FirstRunViewModel.Step) -> String {
+    switch step {
+    case .welcome: setupStrings("Welcome to Vocalis", "Boas-vindas ao Vocalis")
+    case .privacy: strings(.noticeTitle)
+    case .language:
+      setupStrings("Which language do you speak here?", "Que idioma você fala aqui?")
+    case .answeringStyle: strings(.answerTitle)
+    case .level: setupStrings("What should Vocalis show you?", "O que o Vocalis deve mostrar?")
+    case .device: setupStrings("What works on this iPad", "O que funciona neste iPad")
+    }
+  }
+
+  @ViewBuilder private var welcome: some View {
+    paragraph(
+      setupStrings(
+        "Vocalis helps you say what you mean, in your own words. Set-up takes about two minutes.",
+        "O Vocalis ajuda você a dizer o que quer, com as suas palavras. A preparação leva uns dois minutos."
+      ))
+    note(
+      setupStrings(
+        "Text size and other accessibility choices follow your iPad's settings.",
+        "O tamanho do texto e outras opções de acessibilidade seguem os ajustes do iPad."))
+    primary(setupStrings("Start", "Começar")) { viewModel.start() }
+  }
+
+  @ViewBuilder private var privacy: some View {
     ForEach(
       [SettingsStringKey.noticeAccount, .noticeAudio, .noticeOthers, .noticeWrong], id: \.self
     ) { key in
-      Text(verbatim: strings(key))
-        .vocalisFont(.communication)
-        .vocalisForeground(.textPrimary)
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
+      paragraph(strings(key))
     }
-    VocalisButton(.filled, size: .large) {
-      Task { await viewModel.acceptNotice() }
-    } label: {
-      Text(verbatim: strings(.proceed))
+    paragraph(setupStrings.microphoneNotice)
+    primary(strings(.proceed)) { Task { await viewModel.acceptNotice() } }
+  }
+
+  @ViewBuilder private var languages: some View {
+    ForEach(LanguageTag.mvpLanguages, id: \.self) { language in
+      SettingsChoiceRow(
+        title: languageName(language),
+        isSelected: viewModel.language == language,
+        identifier: "firstrun-language-\(language.rawValue)"
+      ) {
+        viewModel.selectLanguage(language)
+      }
     }
-    .accessibilityIdentifier(SettingsAccessibilityID.firstRunContinue)
+    primary(strings(.proceed)) { Task { await viewModel.confirmLanguage() } }
   }
 
   @ViewBuilder private var answers: some View {
-    Text(verbatim: strings(.answerNote))
-      .vocalisFont(.body)
-      .vocalisForeground(.textSecondary)
-      .multilineTextAlignment(.center)
-      .fixedSize(horizontal: false, vertical: true)
+    note(strings(.answerNote))
     ForEach(AnsweringStyle.allCases, id: \.self) { style in
       SettingsChoiceRow(
         title: strings(style == .vocalisSpeaks ? .answerVocalis : .answerMe),
@@ -118,6 +159,70 @@ public struct FirstRunStage: View {
         Task { await viewModel.choose(style) }
       }
     }
+  }
+
+  @ViewBuilder private var levels: some View {
+    ForEach(ReadingLevel.allCases, id: \.self) { level in
+      SettingsChoiceRow(
+        title: setupStrings.title(of: level),
+        detail: setupStrings.detail(of: level),
+        isSelected: viewModel.level == level,
+        identifier: "firstrun-level-\(level.rawValue)",
+        minimumHeight: 120
+      ) {
+        viewModel.selectLevel(level)
+      }
+    }
+    note(setupStrings.readingDisclaimer)
+    if viewModel.level == nil {
+      note(setupStrings("Pick one to go on", "Escolha uma opção para continuar"))
+    }
+    primary(strings(.proceed)) { Task { await viewModel.confirmLevel() } }
+      .disabled(viewModel.level == nil)
+  }
+
+  @ViewBuilder private var device: some View {
+    paragraph(setupStrings.modelStatus(viewModel.modelAvailability))
+    note(setupStrings.worksWithoutModel)
+    primary(setupStrings("Go to Talk", "Ir para Conversar")) {
+      Task { await viewModel.finish() }
+    }
+    VocalisButton(.outline) {
+      Task { await viewModel.finish(showingExample: true) }
+    } label: {
+      Text(verbatim: setupStrings("See an example", "Ver um exemplo"))
+    }
+    .accessibilityIdentifier("firstrun-see-example")
+  }
+
+  private func paragraph(_ text: String) -> some View {
+    Text(verbatim: text)
+      .vocalisFont(.communication)
+      .vocalisForeground(.textPrimary)
+      .multilineTextAlignment(.center)
+      .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func note(_ text: String) -> some View {
+    Text(verbatim: text)
+      .vocalisFont(.body)
+      .vocalisForeground(.textSecondary)
+      .multilineTextAlignment(.center)
+      .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func primary(_ title: String, action: @escaping @MainActor () -> Void) -> some View {
+    VocalisButton(.filled, size: .large, action: action) {
+      Text(verbatim: title)
+    }
+    .accessibilityIdentifier(SettingsAccessibilityID.firstRunContinue)
+  }
+
+  /// Each language is named in itself.
+  private func languageName(_ language: LanguageTag) -> String {
+    let locale = Locale(identifier: language.rawValue)
+    return locale.localizedString(forIdentifier: language.rawValue)?.capitalized(with: locale)
+      ?? language.rawValue
   }
 }
 

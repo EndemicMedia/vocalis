@@ -26,6 +26,7 @@ public struct DestinationRootView<Accessory: View>: View {
   private let talkStore: TalkStore?
   private let conversationRepository: (any ConversationRepository)?
   private let historyExporter: (any HistoryExporting)?
+  private let modelProvider: (any OnDeviceModelAvailabilityProviding)?
   private let onConversationSettingsChange: (@MainActor (ConversationSettings) -> Void)?
   private let onRunSetupAgain: (@MainActor () -> Void)?
 
@@ -50,6 +51,7 @@ public struct DestinationRootView<Accessory: View>: View {
     talkStore: TalkStore? = nil,
     conversationRepository: (any ConversationRepository)? = nil,
     historyExporter: (any HistoryExporting)? = nil,
+    modelProvider: (any OnDeviceModelAvailabilityProviding)? = nil,
     onConversationSettingsChange: (@MainActor (ConversationSettings) -> Void)? = nil,
     onRunSetupAgain: (@MainActor () -> Void)? = nil,
     @ViewBuilder accessory: () -> Accessory
@@ -66,6 +68,7 @@ public struct DestinationRootView<Accessory: View>: View {
     self.talkStore = talkStore
     self.conversationRepository = conversationRepository
     self.historyExporter = historyExporter
+    self.modelProvider = modelProvider
     self.onConversationSettingsChange = onConversationSettingsChange
     self.onRunSetupAgain = onRunSetupAgain
     self.accessory = accessory()
@@ -122,7 +125,8 @@ public struct DestinationRootView<Accessory: View>: View {
           ttsVoiceCatalog: ttsVoiceCatalog,
           screenIdentifier: screenIdentifier,
           onConversationSettingsChange: onConversationSettingsChange,
-          onRunSetupAgain: onRunSetupAgain
+          onRunSetupAgain: onRunSetupAgain,
+          modelProvider: modelProvider
         )
       } else {
         SettingsPlaceholderView(

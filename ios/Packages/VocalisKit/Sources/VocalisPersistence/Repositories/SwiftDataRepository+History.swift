@@ -22,7 +22,7 @@ extension SwiftDataRepository {
     _ draft: HistoryDraft
   ) throws(RepositoryError) -> HistoryAppendResult {
     try draft.validate()
-    return try mutate { context throws(RepositoryError) in
+    let result: HistoryAppendResult = try mutate { context throws(RepositoryError) in
       guard try isHistoryEnabled(in: context) else {
         return (.historyDisabled, false)
       }
@@ -44,6 +44,10 @@ extension SwiftDataRepository {
       try trimHistory(in: context)
       return (.recorded(entry), true)
     }
+    // Retention may have emptied a conversation. The entry is already saved,
+    // so a failure here only leaves the pruning for the next delete.
+    try? pruneSummaries()
+    return result
   }
 
   public func deleteHistoryEntry(id: UUID) throws(RepositoryError) {
@@ -71,6 +75,7 @@ extension SwiftDataRepository {
       }
       return ((), true)
     }
+    try pruneSummaries()
   }
 
   /// Deletes the oldest entries beyond ``historyRetentionLimit`` in the same
