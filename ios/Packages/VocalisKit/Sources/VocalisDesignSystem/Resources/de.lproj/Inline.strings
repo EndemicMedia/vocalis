@@ -195,3 +195,10 @@
 "Says this sentence out loud." = "Spricht diesen Satz laut aus.";
 "No urgent phrases" = "Keine dringenden Sätze";
 "Could not open the urgent phrases." = "Die dringenden Sätze konnten nicht geöffnet werden.";
+
+/* PartnerPanel */
+"I use this iPad to speak. It listens while we talk; no audio is kept." = "Ich spreche mit diesem iPad. Es hört zu, während wir reden; es wird kein Ton gespeichert.";
+"This side is for you." = "Diese Seite ist für dich.";
+"I am listening." = "Ich höre zu.";
+"Give me a moment. I am choosing my words." = "Einen Moment. Ich suche meine Worte.";
+"Shown to the other person" = "Der anderen Person gezeigt";

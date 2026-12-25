@@ -43,8 +43,14 @@ extension TalkScreen {
     if !isOpenQuestion {
       let isMine = line.speaker != .them
       VStack(alignment: isMine ? .trailing : .leading, spacing: VocalisSpacing.xxs) {
-        text(speakerName(line.speaker), .callout, .textSecondary)
+        text(speakerName(line.speaker), .callout, isMine ? .textSecondary : .them)
         text(line.text, .caption, isMine ? .primary : .textPrimary)
+      }
+      .padding(.leading, isMine ? 0 : VocalisSpacing.s)
+      .overlay(alignment: .leading) {
+        if !isMine {
+          VocalisColor.them.color.frame(width: VocalisSpacing.xxs)
+        }
       }
       .frame(maxWidth: .infinity, alignment: isMine ? .trailing : .leading)
       .accessibilityElement(children: .combine)
@@ -64,7 +70,7 @@ extension TalkScreen {
     let shape = RoundedRectangle(cornerRadius: VocalisRadius.status)
     return VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
       VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
-        text(strings("They asked you", "Perguntaram a você"), .headline)
+        text(strings("They asked you", "Perguntaram a você"), .headline, .them)
         ForEach(store.session.questions, id: \.id) { question in
           text(question.text, .caption)
         }
@@ -79,6 +85,7 @@ extension TalkScreen {
     }
     .vocalisPadding(VocalisSpacing.s)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .background(VocalisColor.themSoft.color, in: shape)
     .overlay {
       shape.strokeBorder(VocalisColor.border.color, lineWidth: VocalisBorderWidth.strong)
         .allowsHitTesting(false)

@@ -25,6 +25,7 @@ public enum TalkAccessibilityID {
   public static let asked = "talk-asked"
   public static let notForMe = "talk-asked-not-for-me"
   public static let stream = "talk-stream"
+  public static let partnerPanel = "talk-partner-panel"
   public static let answerZone = "talk-answer-zone"
   public static let answerNow = "talk-answer-now"
   public static let answerYes = "talk-answer-yes"

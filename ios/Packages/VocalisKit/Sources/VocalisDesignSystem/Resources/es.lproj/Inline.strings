@@ -196,3 +196,10 @@
 "Says this sentence out loud." = "Dice esta frase en voz alta.";
 "No urgent phrases" = "No hay frases urgentes";
 "Could not open the urgent phrases." = "No se han podido abrir las frases urgentes.";
+
+/* PartnerPanel */
+"I use this iPad to speak. It listens while we talk; no audio is kept." = "Uso este iPad para hablar. Escucha mientras conversamos; no se guarda audio.";
+"This side is for you." = "Este lado es para ti.";
+"I am listening." = "Te escucho.";
+"Give me a moment. I am choosing my words." = "Un momento. Estoy eligiendo mis palabras.";
+"Shown to the other person" = "Mostrado a la otra persona";

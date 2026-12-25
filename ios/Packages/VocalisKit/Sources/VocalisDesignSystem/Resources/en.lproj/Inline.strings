@@ -196,3 +196,10 @@
 "Says this sentence out loud." = "Says this sentence out loud.";
 "No urgent phrases" = "No urgent phrases";
 "Could not open the urgent phrases." = "Could not open the urgent phrases.";
+
+/* PartnerPanel */
+"I use this iPad to speak. It listens while we talk; no audio is kept." = "I use this iPad to speak. It listens while we talk; no audio is kept.";
+"This side is for you." = "This side is for you.";
+"I am listening." = "I am listening.";
+"Give me a moment. I am choosing my words." = "Give me a moment. I am choosing my words.";
+"Shown to the other person" = "Shown to the other person";

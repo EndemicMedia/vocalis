@@ -2,7 +2,7 @@ import Foundation
 import VocalisContracts
 
 /// The conversation around the answer (`20` section 6.2.3).
-public enum ConversationPhase: String, Hashable, Sendable {
+public enum ConversationPhase: String, Hashable, Sendable, CaseIterable {
   case none
   case setup
   case listening
