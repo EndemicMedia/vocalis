@@ -114,6 +114,36 @@ final class E2E16TalkViewTests: XCTestCase {
   }
 
   @MainActor
+  func testShowLargeInFaceToFaceEndsWithItsConversation() {
+    let app = launch(resetting: true)
+    tap("talk-start", in: app)
+    openViewPanel(in: app)
+    tap("talk-view-facetoface", in: app)
+    V4UITestSupport.scroll(to: "panel-close", in: app)
+    tap("panel-close", in: app)
+    let partner = app.descendants(matching: .any)["talk-partner-text"]
+
+    V4UITestSupport.scroll(to: "talk-type", in: app)
+    tap("talk-type", in: app)
+    V4UITestSupport.typeFragment(Self.draft, in: app)
+    tap(ExpansionUIIdentifier.submit, in: app)
+    LocalDataUITest.element("talk-choosing", in: app, timeout: Self.timeout)
+    V4UITestSupport.scroll(to: "talk-own-words-speak", in: app)
+    tap("talk-own-words-speak", in: app)
+    LocalDataUITest.element("talk-said", in: app, timeout: Self.timeout)
+    V4UITestSupport.scroll(to: "talk-show-large", in: app)
+    tap("talk-show-large", in: app)
+    XCTAssertEqual(partner.value as? String, Self.draft)
+
+    for id in ["talk-end", "talk-end-confirm", "talk-ended-done"] {
+      V4UITestSupport.scroll(to: id, in: app)
+      tap(id, in: app)
+    }
+    XCTAssertTrue(app.buttons["talk-start"].waitForExistence(timeout: Self.timeout))
+    XCTAssertEqual(partner.value as? String, "This side is for you.")
+  }
+
+  @MainActor
   private func assertControlsAreUsable(in app: XCUIApplication) {
     XCTAssertTrue(app.buttons["urgent-button"].isHittable, "Urgent is covered")
     XCTAssertTrue(app.buttons["output-stop"].isHittable, "Stop voice is covered")

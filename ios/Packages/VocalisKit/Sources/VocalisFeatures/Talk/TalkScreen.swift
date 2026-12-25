@@ -90,6 +90,8 @@ public struct TalkScreen: View {
       focusShowsOwn = false
       localLarge = nil
     }
+    // A sentence on Show large belongs to the conversation it was shown in.
+    .onChange(of: store.isConversationRunning) { _, _ in localLarge = nil }
     // What is being spoken replaces what was only shown.
     .onChange(of: store.session.isVocalisSpeaking) { _, isSpeaking in
       if isSpeaking { localLarge = nil }
@@ -116,6 +118,8 @@ public struct TalkScreen: View {
             model: PartnerPanelModel(session: store.session, shown: localLarge), strings: strings
           )
           .frame(height: farHeight(visible: proxy.size.height))
+          // Above the keyboard it can be shorter than its content.
+          .clipped()
           // Read last: it repeats what the user already chose.
           .accessibilitySortPriority(-1)
         }
