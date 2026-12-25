@@ -20,7 +20,9 @@ extension SwiftDataRepository {
   }
 
   /// Moves summaries that an earlier build wrote into store rows, which are in
-  /// device backup, to the excluded file. Safe to repeat.
+  /// device backup, to the excluded file, then clears what the rows left behind
+  /// in the store files. Safe to repeat: it runs at every launch, so a failed
+  /// or interrupted cleanup is retried.
   public func moveSummariesOutOfStore() throws(RepositoryError) {
     let previous = try storedSummaries()
     var summaries = previous
@@ -37,6 +39,7 @@ extension SwiftDataRepository {
       }
       return ((), !rows.isEmpty)
     }
+    if let storeURL { try StoreScrubber.scrub(storeAt: storeURL) }
   }
 
   /// Drops the summaries of conversations that no longer exist. Safe to repeat.
@@ -46,9 +49,14 @@ extension SwiftDataRepository {
   }
 
   private var summariesFile: SummariesFile? {
+    storeURL.map { SummariesFile(url: LocalDataFiles.summariesURL(forStoreAt: $0)) }
+  }
+
+  /// `nil` for an in-memory store.
+  private var storeURL: URL? {
     guard let configuration = container.configurations.first,
       !configuration.isStoredInMemoryOnly
     else { return nil }
-    return SummariesFile(url: LocalDataFiles.summariesURL(forStoreAt: configuration.url))
+    return configuration.url
   }
 }

@@ -20,6 +20,9 @@
     override init() {
       super.init()
       synthesizer.delegate = self
+      #if os(iOS)
+        observeAudioSession()
+      #endif
     }
 
     func speak(
@@ -113,6 +116,44 @@
     }
 
     #if os(iOS)
+      private func observeAudioSession() {
+        let center = NotificationCenter.default
+        center.addObserver(
+          self, selector: #selector(audioSessionInterrupted),
+          name: AVAudioSession.interruptionNotification, object: nil)
+        center.addObserver(
+          self, selector: #selector(audioRouteChanged),
+          name: AVAudioSession.routeChangeNotification, object: nil)
+      }
+
+      @objc private nonisolated func audioSessionInterrupted(_ notification: Notification) {
+        let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+        guard type == AVAudioSession.InterruptionType.began.rawValue else { return }
+        scheduleDisruption()
+      }
+
+      /// Headphones or a speaker went away: speech must not move on unnoticed.
+      @objc private nonisolated func audioRouteChanged(_ notification: Notification) {
+        let reason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+        guard reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else {
+          return
+        }
+        scheduleDisruption()
+      }
+
+      private nonisolated func scheduleDisruption() {
+        Task { @MainActor [weak self] in
+          self?.audioWasDisrupted()
+        }
+      }
+
+      /// Ends any playback and reports it, so it is never taken as spoken.
+      private func audioWasDisrupted() {
+        guard let handler = activeEventHandler else { return }
+        stop()
+        handler(.failed(.audioUnavailable))
+      }
+
       private func activateAudioSession() throws(SpeechEngineError) {
         guard !isAudioSessionActive else {
           return

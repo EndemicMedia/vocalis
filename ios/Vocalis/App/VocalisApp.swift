@@ -1,25 +1,96 @@
 import SwiftUI
 import UIKit
 import VocalisContracts
+import VocalisDesignSystem
 import VocalisFeatures
 
 @main
 struct VocalisApp: App {
-  @State private var environment: AppEnvironment
-  @State private var session: AppSession
-  @State private var storeFailure: RepositoryError?
+  /// `nil` until the store is open, which happens after the first frame.
+  @State private var launch: AppLaunch?
+  private let clock = LaunchClock()
 
   init() {
-    let environment = AppComposition.makeEnvironment()
-    if environment.isTestMode {
-      // UI tests wait on accessibility identifiers; no animations keeps them deterministic.
-      UIView.setAnimationsEnabled(false)
-    }
     // A share that was cut off must not leave its file behind.
     HistoryExportTemporaryFiles.removeAll()
-    _environment = State(initialValue: environment)
-    _session = State(initialValue: AppSession(environment: environment))
-    _storeFailure = State(initialValue: Self.storeFailure(in: environment))
+    // Test mode wires fakes, so there is nothing to wait for.
+    if Self.isTestLaunch {
+      // UI tests wait on accessibility identifiers; no animations keeps them deterministic.
+      UIView.setAnimationsEnabled(false)
+      _launch = State(initialValue: AppLaunch())
+    }
+  }
+
+  private static var isTestLaunch: Bool {
+    #if DEBUG
+      LaunchOptions(
+        arguments: ProcessInfo.processInfo.arguments,
+        environment: ProcessInfo.processInfo.environment
+      ).runMode == .test
+    #else
+      false
+    #endif
+  }
+
+  private func openStore() async {
+    clock.record("launch.firstFrame")
+    await LiveLocalData.prepare()
+    launch = AppLaunch()
+    clock.record("launch.storeReady")
+  }
+
+  private func resetStore() {
+    LiveLocalData.reset()
+    launch = AppLaunch()
+  }
+
+  var body: some Scene {
+    WindowGroup {
+      if let launch {
+        if let failure = launch.storeFailure {
+          StoreFailureView(
+            error: failure, language: UrgentBoardViewModel.language(),
+            ttsService: launch.environment.ttsService, urgent: launch.urgent, onReset: resetStore)
+        } else {
+          ContentView(session: launch.session)
+            .environment(\.appEnvironment, launch.environment)
+        }
+      } else {
+        ProgressView()
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .background(VocalisColor.background.color)
+          .task { await openStore() }
+      }
+    }
+    .commands {
+      CanvasCommands()
+    }
+  }
+}
+
+/// Time since the app value was created, logged as a content-free launch metric.
+private struct LaunchClock {
+  private let start = ContinuousClock.now
+
+  func record(_ event: StaticString) {
+    let elapsed = (ContinuousClock.now - start).components
+    let milliseconds = elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000
+    let name = "\(event)"
+    Log.lifecycle.info("\(name, privacy: .public) ms=\(milliseconds, privacy: .public)")
+  }
+}
+
+/// Everything built from the store: rebuilt after a reset.
+@MainActor
+private struct AppLaunch {
+  let environment: AppEnvironment
+  let session: AppSession
+  let storeFailure: RepositoryError?
+
+  init() {
+    environment = AppComposition.makeEnvironment()
+    session = AppSession(environment: environment)
+    storeFailure = Self.storeFailure(in: environment)
   }
 
   private static func storeFailure(in environment: AppEnvironment) -> RepositoryError? {
@@ -34,35 +105,12 @@ struct VocalisApp: App {
   }
 
   /// The urgent sentences over the services that need no store.
-  private var urgent: UrgentBoardViewModel? {
+  var urgent: UrgentBoardViewModel? {
     guard let provider = environment.urgentPhraseProvider, let tts = environment.ttsService,
       let voices = environment.ttsVoiceCatalog
     else { return nil }
     return UrgentBoardViewModel(
       provider: provider, ttsService: tts, voiceCatalog: voices,
       language: UrgentBoardViewModel.language())
-  }
-
-  private func resetStore() {
-    LiveLocalData.reset()
-    environment = AppComposition.makeEnvironment()
-    session = AppSession(environment: environment)
-    storeFailure = Self.storeFailure(in: environment)
-  }
-
-  var body: some Scene {
-    WindowGroup {
-      if let storeFailure {
-        StoreFailureView(
-          error: storeFailure, language: UrgentBoardViewModel.language(),
-          ttsService: environment.ttsService, urgent: urgent, onReset: resetStore)
-      } else {
-        ContentView(session: session)
-          .environment(\.appEnvironment, environment)
-      }
-    }
-    .commands {
-      CanvasCommands()
-    }
   }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import Synchronization
 import VocalisAI
 import VocalisContracts
 import VocalisConversation
@@ -72,10 +73,15 @@ enum LiveComposition {
 ///
 /// Opened once per process: every live repository is the same actor, so calls
 /// serialize and the history switch and history appends share one queue and
-/// one store (the V2-T01 contract rule).
-@MainActor
+/// one store (the V2-T01 contract rule). ``prepare()`` opens it off the main
+/// thread after the first frame; the lock makes any other first access wait.
 enum LiveLocalData {
-  private static var opened: Result<SwiftDataRepository, RepositoryError>?
+  private static let opened = Mutex<Result<SwiftDataRepository, RepositoryError>?>(nil)
+
+  /// Opens the store without blocking the caller's thread.
+  static func prepare() async {
+    await Task.detached(priority: .userInitiated) { _ = open() }.value
+  }
 
   /// The store repository, or `nil` when the store cannot be opened.
   static var repository: SwiftDataRepository? { try? open().get() }
@@ -92,17 +98,19 @@ enum LiveLocalData {
     guard openFailure != nil, let storeURL else { return }
     do {
       try LocalDataFiles.deleteAll(forStoreAt: storeURL)
-      opened = nil
+      opened.withLock { $0 = nil }
     } catch {
       Log.persistence.fault("liveStore.resetFailed")
     }
   }
 
   private static func open() -> Result<SwiftDataRepository, RepositoryError> {
-    if let opened { return opened }
-    let result = makeRepository()
-    opened = result
-    return result
+    opened.withLock { cached in
+      if let cached { return cached }
+      let result = makeRepository()
+      cached = result
+      return result
+    }
   }
 
   /// Opens the store under Application Support, creating the directory.

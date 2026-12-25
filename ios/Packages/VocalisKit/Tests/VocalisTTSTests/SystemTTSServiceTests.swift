@@ -443,6 +443,31 @@ struct SystemTTSServiceTests {
     try await call.value
   }
 
+  /// What the engine reports for an interruption or a lost audio route.
+  @Test func disruptedPlaybackFailsTheCallAndCanBeReplayed() async throws {
+    let engine = StubSpeechEngine()
+    let service = SystemTTSService(engine: engine)
+    let call = Task { @MainActor in
+      await expectTTSError(.audioUnavailable) {
+        try await service.speak(TTSUtterance(text: "Cut off", language: .english))
+      }
+    }
+    await engine.waitForRequests(atLeast: 1)
+
+    engine.emit(.failed(.audioUnavailable), handlerAt: 0)
+    await call.value
+
+    #expect(service.speakingState == .failed(.audioUnavailable))
+    #expect(engine.stopCount == 1)
+
+    let replay = Task { @MainActor in try await service.replay() }
+    await engine.waitForRequests(atLeast: 2)
+    #expect(engine.requests.map(\.text) == ["Cut off", "Cut off"])
+    engine.emit(.finished, handlerAt: 1)
+    try await replay.value
+    #expect(service.speakingState == .idle)
+  }
+
   #if canImport(AVFoundation)
     @Test func defaultInitializerBuildsLiveServiceWithoutStartingAudio() async {
       let service = SystemTTSService()

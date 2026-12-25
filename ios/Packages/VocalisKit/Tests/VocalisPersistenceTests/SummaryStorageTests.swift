@@ -82,9 +82,9 @@ struct SummaryStorageTests {
       let rows = try ModelContext(await repository.container)
         .fetch(FetchDescriptor<VocalisSchemaV3.ConversationRecord>())
       #expect(rows.map(\.summaryData) == [nil])
+      // No copy stays behind in free space or in the write-ahead log.
       #expect(
-        FileManager.default.fileExists(
-          atPath: LocalDataFiles.summariesURL(forStoreAt: storeURL).path))
+        try filesContaining("Rent-marker", beside: storeURL) == [LocalDataFiles.summariesFileName])
       #expect(try await repository.conversations() == [conversation])
     }
   }
