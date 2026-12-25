@@ -80,6 +80,7 @@ extension TalkScreen {
 
   @ViewBuilder
   private var saidLineParts: some View {
+    speakingMark
     let questions = store.session.questions
     if !questions.isEmpty {
       text(

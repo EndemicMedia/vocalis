@@ -134,6 +134,12 @@ extension TalkScreen {
   var whyPanel: some View {
     panelBox(TalkAccessibilityID.why) {
       if let reason = store.readingReason { text(reason) }
+      if let kind = store.tip(isSimple: !showsReadings) {
+        text(strings.tip(kind).reason)
+        button(
+          strings("Not helpful", "Não ajudou"), "hand.thumbsdown", id: "talk-help-not-helpful"
+        ) { store.markTipNotHelpful(kind) }
+      }
       text(
         strings(
           "Vocalis reads words, not feelings. It can be wrong. It says nothing about you.",
@@ -146,7 +152,8 @@ extension TalkScreen {
     panelBox("panel-phrases") {
       ScrollView {
         VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
-          ForEach(phrases) { phrase in
+          VocalisFlowLayout(spacing: VocalisSpacing.xs) { phraseGroupButtons }
+          ForEach(shownPhrases) { phrase in
             button(
               phrase.text, "speaker.wave.2", size: .large,
               id: TalkAccessibilityID.phrase(phrase.id)
@@ -155,18 +162,41 @@ extension TalkScreen {
               store.quickReply(phrase.text, kind: .aside)
             }
           }
-          button(
-            strings("Show: Please give me time.", "Mostrar: Preciso de um tempo."),
-            "arrow.up.left.and.arrow.down.right", id: "talk-ready-show-notice"
-          ) {
-            panel = nil
-            localLarge = strings("Please give me time.", "Por favor, me dê um tempo.")
+          // Always the last rows: shown to the other person, not spoken.
+          ForEach(strings.notices, id: \.id) { notice in
+            button(notice.label, "arrow.up.left.and.arrow.down.right", id: notice.id) {
+              panel = nil
+              localLarge = notice.sentence
+            }
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
       .frame(maxHeight: 320)
       closeButton
+    }
+  }
+
+  private var offeredGroups: [PhraseGroup] {
+    PhraseGroup.allCases.filter { $0 != .favourites || !phrases.isEmpty }
+  }
+
+  private var shownGroup: PhraseGroup {
+    if let phraseGroup, offeredGroups.contains(phraseGroup) { return phraseGroup }
+    return offeredGroups.first ?? .slowItDown
+  }
+
+  private var shownPhrases: [TalkPhrase] {
+    shownGroup == .favourites ? Array(phrases.prefix(6)) : strings.readyPhrases(shownGroup)
+  }
+
+  private var phraseGroupButtons: some View {
+    ForEach(offeredGroups, id: \.self) { group in
+      button(
+        strings.title(group), group == shownGroup ? "largecircle.fill.circle" : "circle",
+        id: "talk-ready-group-\(group.rawValue)"
+      ) { phraseGroup = group }
+      .accessibilityAddTraits(group == shownGroup ? .isSelected : [])
     }
   }
 

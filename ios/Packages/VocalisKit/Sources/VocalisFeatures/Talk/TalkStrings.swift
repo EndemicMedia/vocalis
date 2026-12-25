@@ -1,4 +1,5 @@
 import Foundation
+import VocalisContracts
 import VocalisDesignSystem
 
 /// A fixed sentence offered in "Say a phrase".
@@ -45,19 +46,15 @@ public struct TalkStrings: Sendable {
   var needAMoment: String { self("I need a moment.", "Preciso de um momento.") }
   var iWillType: String { self("I can hear you. I will type.", "Eu ouço você. Vou digitar.") }
 
-  /// The phrases shown until the app passes the user's own.
-  public var defaultPhrases: [TalkPhrase] {
-    [
-      TalkPhrase(
-        id: "slow-down", text: self("Can we slow down, please?", "Podemos ir mais devagar?")),
-      TalkPhrase(
-        id: "give-time", text: self("Please give me time.", "Por favor, me dê um tempo.")),
-      TalkPhrase(
-        id: "not-ok", text: self("I am not comfortable with that.", "Não me sinto bem com isso.")),
-      TalkPhrase(id: "leave", text: self("I have to go now.", "Preciso ir agora.")),
-      TalkPhrase(
-        id: "came-out-wrong", text: self("That came out wrong.", "Isso saiu errado.")),
-      TalkPhrase(id: "help", text: self("I need help, please.", "Preciso de ajuda, por favor.")),
-    ]
+  /// How a sentence may sound to the others: the closed list of `18` section
+  /// 7.2. It describes the sentence, never the user.
+  func impression(_ impression: ReplyImpression) -> String {
+    switch impression {
+    case .clearPolite: self("Sounds clear and polite", "Soa claro e educado")
+    case .direct: self("Sounds direct", "Soa direto")
+    case .warm: self("Sounds warm", "Soa caloroso")
+    case .short: self("Sounds short", "Soa curto")
+    case .maySoundSharp: self("May sound sharp", "Pode soar seco")
+    }
   }
 }

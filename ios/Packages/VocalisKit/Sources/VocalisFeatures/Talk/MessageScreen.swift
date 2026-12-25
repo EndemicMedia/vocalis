@@ -255,7 +255,7 @@ struct MessageScreen: View {
     return VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
       text(authorship(wording.author), .callout, .textSecondary)
       if let impression = wording.impression {
-        text(impressionText(impression), .callout)
+        text(strings.impression(impression), .callout)
           .accessibilityIdentifier(id + "-impression")
       }
       text(wording.text, .communication).accessibilityIdentifier(id + "-text")
@@ -288,16 +288,6 @@ struct MessageScreen: View {
     case .you: strings("Your words", "Suas palavras")
     case .vocalis:
       strings("Another way to say it, by Vocalis", "Outro jeito de dizer, pelo Vocalis")
-    }
-  }
-
-  private func impressionText(_ impression: ReplyImpression) -> String {
-    switch impression {
-    case .clearPolite: strings("Sounds clear and polite", "Soa claro e educado")
-    case .direct: strings("Sounds direct", "Soa direto")
-    case .warm: strings("Sounds warm", "Soa caloroso")
-    case .short: strings("Sounds short", "Soa curto")
-    case .maySoundSharp: strings("May sound sharp", "Pode soar seco")
     }
   }
 

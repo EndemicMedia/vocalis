@@ -6,9 +6,17 @@ import VocalisDesignSystem
 extension TalkScreen {
   var saidZone: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-      text(strings("What was said", "O que foi dito"), .headline)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier(TalkAccessibilityID.saidTitle)
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: VocalisSpacing.s) {
+          saidTitle
+          Spacer(minLength: VocalisSpacing.s)
+          speakingMark
+        }
+        VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
+          saidTitle
+          speakingMark
+        }
+      }
       if store.isRecognitionWeak {
         text(
           strings(
@@ -27,6 +35,12 @@ extension TalkScreen {
       if !store.session.questions.isEmpty {
         questionBox
       }
+      if store.lines.contains(where: \.isHeard) {
+        checkLineHelper
+      }
+      if store.isConversationRunning {
+        partnerDataButtons
+      }
     }
     .vocalisPadding(VocalisSpacing.m)
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,12 +49,113 @@ extension TalkScreen {
     .accessibilityIdentifier(TalkAccessibilityID.stream)
   }
 
-  /// A line that is the open question is on screen once, in the box.
+  /// What the other person can be told, and the way to forget their words.
+  private var partnerDataButtons: some View {
+    VocalisFlowLayout(spacing: VocalisSpacing.xs) {
+      button(
+        strings("Say that I am using this", "Avisar que estou usando isto"), "megaphone",
+        kind: .text, id: "talk-spoken-notice"
+      ) { store.quickReply(strings.spokenNotice, kind: .aside) }
+      if !store.lines.isEmpty {
+        button(
+          strings("Clear what was said", "Apagar o que foi dito"), "trash", kind: .text,
+          id: TalkAccessibilityID.clear
+        ) { store.clearWhatWasSaid() }
+      }
+    }
+  }
+
+  private var saidTitle: some View {
+    text(strings("What was said", "O que foi dito"), .headline)
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityIdentifier(TalkAccessibilityID.saidTitle)
+  }
+
+  /// Someone is speaking, or it is quiet: from the sound level only.
+  @ViewBuilder
+  var speakingMark: some View {
+    if let isSpeaking = store.speakingNow {
+      HStack(spacing: VocalisSpacing.xxs) {
+        Image(systemName: isSpeaking ? "waveform" : "minus").accessibilityHidden(true)
+        text(
+          isSpeaking
+            ? strings("Speaking now", "Alguém está falando") : strings("Quiet", "Silêncio"),
+          .callout, .textSecondary)
+      }
+      .accessibilityElement(children: .combine)
+      .accessibilityIdentifier("talk-speaking-now")
+    }
+  }
+
+  @ViewBuilder
+  private var checkLineHelper: some View {
+    if isCheckingLines {
+      text(
+        strings("Tap a line to say who said it.", "Toque em uma frase para dizer quem falou."),
+        .callout, .textSecondary)
+    }
+    button(
+      isCheckingLines
+        ? strings("Done checking", "Terminar de conferir")
+        : strings("Check a line", "Conferir uma frase"),
+      "person.fill.questionmark", kind: .text, id: "talk-check-line"
+    ) {
+      isCheckingLines.toggle()
+      checkedLine = nil
+    }
+  }
+
+  @ViewBuilder
+  private func corrections(_ line: TalkLine) -> some View {
+    if line.speaker == .them {
+      button(strings("That was me", "Fui eu"), "person", id: "talk-that-was-me") {
+        correct(line, isMe: true)
+      }
+    } else {
+      button(strings("That was them", "Foi a outra pessoa"), "person.2", id: "talk-that-was-them") {
+        correct(line, isMe: false)
+      }
+    }
+  }
+
+  private func correct(_ line: TalkLine, isMe: Bool) {
+    checkedLine = nil
+    store.correctSpeaker(of: line.id, isMe: isMe)
+  }
+
+  /// While checking, a heard line is a button; VoiceOver has the actions always.
   @ViewBuilder
   private func said(_ line: TalkLine) -> some View {
+    if isCheckingLines && line.isHeard {
+      Button {
+        checkedLine = checkedLine == line.id ? nil : line.id
+      } label: {
+        lineText(line).frame(minHeight: 44)
+      }
+      .buttonStyle(.plain)
+      if checkedLine == line.id {
+        VocalisFlowLayout(spacing: VocalisSpacing.xs) {
+          corrections(line)
+          button(
+            store.copiedID == "line" ? strings("Copied", "Copiado") : strings("Copy", "Copiar"),
+            store.copiedID == "line" ? "checkmark" : "doc.on.doc", id: "talk-line-copy"
+          ) { copy(line.text, id: "line") }
+        }
+      }
+    } else {
+      lineText(line).accessibilityActions {
+        if line.isHeard { corrections(line) }
+      }
+    }
+  }
+
+  /// A line that is the open question is on screen once, in the box, unless the
+  /// user is checking who said what.
+  @ViewBuilder
+  private func lineText(_ line: TalkLine) -> some View {
     let isOpenQuestion =
       line.speaker == .them && store.session.questions.contains { $0.text == line.text }
-    if !isOpenQuestion {
+    if !isOpenQuestion || isCheckingLines {
       let isMine = line.speaker != .them
       VStack(alignment: isMine ? .trailing : .leading, spacing: VocalisSpacing.xxs) {
         text(speakerName(line.speaker), .callout, isMine ? .textSecondary : .them)

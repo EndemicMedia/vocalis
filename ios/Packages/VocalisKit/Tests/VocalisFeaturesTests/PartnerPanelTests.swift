@@ -1,8 +1,8 @@
 import SwiftUI
 import Testing
 import VocalisContracts
-@testable import VocalisConversation
 
+@testable import VocalisConversation
 @testable import VocalisFeatures
 
 /// `20` principle 13: the other person sees only what was said.

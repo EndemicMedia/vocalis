@@ -103,6 +103,8 @@ public enum SessionEvent: Hashable, Sendable {
   /// The reading found that an earlier line, not marked then, asked something.
   case partnerAsked(String)
   case notForMe
+  /// A heard line was the user's own, so it asks them nothing.
+  case thatWasMe(String)
   case summaryReady(String?, generation: Int)
   // The user's turn
   case answerByVoice
@@ -323,6 +325,8 @@ public struct ConversationSession: Hashable, Sendable {
       questions = [AskedQuestion(id: nextQuestionID, text: text)]
     case .notForMe:
       if !isVocalisSpeaking { questions = [] }
+    case .thatWasMe(let text):
+      questions.removeAll { $0.text == text }
     case .summaryReady(let text, let generation):
       partner.receive(text, generation: generation)
 

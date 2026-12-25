@@ -11,8 +11,10 @@ public struct TalkLine: Identifiable, Hashable, Sendable {
   }
 
   public let id: Int
-  public let speaker: Speaker
+  public internal(set) var speaker: Speaker
   public let text: String
+  /// Caught by the microphone, so who said it can be corrected.
+  public var isHeard = false
 }
 
 /// What the status says about listening.
@@ -82,6 +84,12 @@ public final class TalkStore {
   /// The line that led to the tone, for "Why?". In memory only.
   public private(set) var readingReason: String?
   public private(set) var level = 0.0
+  private var isSomeoneSpeaking = false
+  /// How each offered sentence may sound to the others, by its text.
+  public private(set) var impressions: [String: ReplyImpression] = [:]
+  private var tipPolicy = TipPolicy()
+  /// The line count when a tip was dismissed: it stays away until more is said.
+  private var tipDismissedAtLine: Int?
   public private(set) var isMicrophoneOn = false
   /// "Your words so far", while an answer is being captured.
   public private(set) var partialWords = ""
@@ -141,7 +149,8 @@ public final class TalkStore {
   @ObservationIgnored private var isClosedByInput = false
   @ObservationIgnored private var retryAnswerAfterAccess = false
   @ObservationIgnored private var leftAt: Date?
-  @ObservationIgnored private var nextLine = 0
+  private var nextLine = 0
+  @ObservationIgnored private var voice = SpeakingDetector()
   @ObservationIgnored private var ownWords = ""
   @ObservationIgnored private var turnSource = UtteranceSource.text
   @ObservationIgnored private var nextSource: UtteranceSource?
@@ -164,11 +173,23 @@ public final class TalkStore {
       tts: dependencies.tts)
     self.session = ConversationSession(
       language: language, settings: settings, availableModes: availableModes)
+    message.readsTone = settings.showsReadings
+    message.readsImpressions = settings.shows(.impression)
   }
 
   // MARK: Derived
 
   public var settings: ConversationSettings { session.settings }
+  /// Whether the user said yes to reading the conversation.
+  public var showsReadings: Bool { settings.showsReadings }
+
+  /// "Show less" and "Show more". Kept with the other choices.
+  public func setShowsReadings(_ isShown: Bool) {
+    var changed = settings
+    changed.readingLevel = isShown ? .standard : .simple
+    apply(changed)
+  }
+
   /// Layout of Talk only; the conversation is the same in every view.
   public var view: TalkView {
     get { settings.talkView }
@@ -203,6 +224,51 @@ public final class TalkStore {
     case .heldForSpeech: return .speaking
     case .off: return phase == .paused ? .paused : .notListening
     }
+  }
+
+  /// "Speaking now" from the sound level: `nil` while nothing is being heard,
+  /// which includes all the time Vocalis speaks.
+  public var speakingNow: Bool? {
+    switch session.microphone {
+    case .conversation, .answerOnly: isSomeoneSpeaking
+    case .off, .heldForSpeech: nil
+    }
+  }
+
+  /// The one line of help for this moment, if any.
+  public func tip(isSimple: Bool) -> TipKind? {
+    guard phase == .listening, tipDismissedAtLine != nextLine else { return nil }
+    return tipPolicy.tip(
+      for: TipSituation(
+        moment: moment, isSimple: isSimple, isWriting: isTyping, tone: reading?.tone,
+        questionsInARow: questionsInARow))
+  }
+
+  public func markTipNotHelpful(_ kind: TipKind) {
+    tipPolicy.markNotHelpful(kind)
+    tipDismissedAtLine = nextLine
+  }
+
+  private var questionsInARow: Int {
+    guard !session.questions.isEmpty else { return 0 }
+    return lines.reversed().prefix { $0.speaker == .them && $0.text.hasSuffix("?") }.count
+  }
+
+  /// "That was me" and "That was them", for a line the microphone caught. The
+  /// correction stays in memory: nothing is added to History.
+  public func correctSpeaker(of id: Int, isMe: Bool) {
+    guard let index = lines.firstIndex(where: { $0.id == id && $0.isHeard }),
+      lines[index].speaker == (isMe ? .them : .you)
+    else { return }
+    lines[index].speaker = isMe ? .you : .them
+    let text = lines[index].text
+    if isMe {
+      send(.thatWasMe(text))
+    } else if text.hasSuffix("?") {
+      send(.partnerAsked(text))
+    }
+    clearReading()
+    if lines.contains(where: { $0.speaker == .them }) { read() }
   }
 
   /// The words of the current turn, as typed or heard.
@@ -488,6 +554,7 @@ public final class TalkStore {
   /// Sends one event to the session and runs what it asks for.
   public func send(_ event: SessionEvent) {
     let turnBefore = session.turn
+    let offeredBefore = offeredSentences
     let wasComposing: Bool
     switch session.answer {
     case .composing, .judging: wasComposing = true
@@ -505,6 +572,7 @@ public final class TalkStore {
     }
     if session.turn != turnBefore {
       rewrites = []
+      impressions = [:]
       compositionError = nil
       copiedID = nil
       didSavePhrase = false
@@ -518,6 +586,47 @@ public final class TalkStore {
       cancelledWords = nil
     }
     syncInput()
+    if case .settingsChanged = event { honorReadingChoice() }
+    if offeredSentences != offeredBefore { noteImpressions() }
+  }
+
+  /// Forgets what the user no longer wants read, and reads what they now do.
+  private func honorReadingChoice() {
+    message.readsTone = settings.showsReadings
+    message.readsImpressions = settings.shows(.impression)
+    if !settings.showsReadings {
+      clearReading()
+    } else if reading == nil, isConversationRunning, lines.contains(where: { $0.speaker == .them })
+    {
+      read()
+    }
+    if settings.shows(.impression) { noteImpressions() } else { impressions = [:] }
+  }
+
+  private var offeredSentences: [String] {
+    guard case .choosing(let wordings) = session.answer else { return [] }
+    return [wordings.ownWords] + wordings.rewrites
+  }
+
+  /// "How this may land", after the sentences are on screen: nothing waits for it.
+  private func noteImpressions() {
+    let missing = offeredSentences.filter { impressions[$0] == nil }
+    guard settings.shows(.impression), let reader = services.reader, !missing.isEmpty else {
+      return
+    }
+    let others = lines.filter { $0.speaker == .them }.map(\.text)
+    let language = language
+    let turn = session.turn
+    track(
+      Task { [weak self] in
+        for sentence in missing {
+          let impression = await reader.impression(of: sentence, after: others, language: language)
+          guard let self, self.session.turn == turn, self.settings.shows(.impression) else {
+            return
+          }
+          self.impressions[sentence] = impression
+        }
+      })
   }
 
   private func announceScreenAwakeChange() {
@@ -543,6 +652,7 @@ public final class TalkStore {
       if !isOn { level = 0 }
     case .level(let value):
       level = value
+      hear(level: value)
     case .started(let turn):
       guard turn.kind == .answer else { break }
       answerInputTurn = turn.id
@@ -578,10 +688,16 @@ public final class TalkStore {
     }
   }
 
+  private func hear(level: Double) {
+    guard speakingNow != nil else { return }
+    let isSpeaking = voice.isSpeaking(level: level, at: services.now())
+    if isSpeaking != isSomeoneSpeaking { isSomeoneSpeaking = isSpeaking }
+  }
+
   private func heard(_ text: String) {
     let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard session.microphone == .conversation, !line.isEmpty else { return }
-    appendLine(.them, line)
+    appendLine(.them, line, isHeard: true)
     send(.partnerLine(line, isQuestion: line.hasSuffix("?")))
     read()
   }
@@ -604,7 +720,7 @@ public final class TalkStore {
 
   /// Tone and style of the others' words. Slow and optional: nothing waits for it.
   private func read() {
-    guard let reader = services.reader else { return }
+    guard settings.showsReadings, let reader = services.reader else { return }
     readingTask?.cancel()
     let others = lines.filter { $0.speaker == .them }.map(\.text)
     let id = conversation?.id
@@ -800,10 +916,10 @@ public final class TalkStore {
       })
   }
 
-  private func appendLine(_ speaker: TalkLine.Speaker, _ text: String) {
+  private func appendLine(_ speaker: TalkLine.Speaker, _ text: String, isHeard: Bool = false) {
     guard isConversationRunning else { return }
     nextLine += 1
-    lines.append(TalkLine(id: nextLine, speaker: speaker, text: text))
+    lines.append(TalkLine(id: nextLine, speaker: speaker, text: text, isHeard: isHeard))
   }
 
   /// "Clear what was said".
@@ -836,6 +952,10 @@ public final class TalkStore {
     let startsAnswer = isCapturing && !wasCapturing
     wasCapturing = isCapturing
     if use == .off { level = 0 }
+    if speakingNow == nil {
+      voice = SpeakingDetector()
+      isSomeoneSpeaking = false
+    }
     let language = language
     if startsAnswer {
       activate()

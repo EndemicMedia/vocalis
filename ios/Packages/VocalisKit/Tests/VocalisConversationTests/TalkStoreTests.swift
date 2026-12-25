@@ -17,7 +17,8 @@ struct TalkStoreTests {
 
   private func parts(
     rephraser: any TalkRephrasing = FixedTalkRephraser(rewrites: ["Could I have some water?"]),
-    settings: ConversationSettings = ConversationSettings(answeringStyle: .vocalisSpeaks),
+    settings: ConversationSettings = ConversationSettings(
+      answeringStyle: .vocalisSpeaks, readingLevel: .standard),
     availableModes: Set<ConversationMode> = [.choose],
     answers: [STTResult] = [FakeSpeechInput.result("water want")],
     readiness: SpeechReadiness = .ready,

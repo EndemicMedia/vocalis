@@ -147,10 +147,6 @@ extension TalkScreen {
         strings("Listening is paused.", "A escuta está pausada."),
         strings("You can still answer.", "Você ainda pode responder."),
         id: TalkAccessibilityID.paused)
-      button(
-        strings("Clear what was said", "Apagar o que foi dito"), "trash",
-        id: TalkAccessibilityID.clear
-      ) { store.clearWhatWasSaid() }
     } else if store.isConversationRunning {
       helpLine
       heading(
@@ -204,15 +200,14 @@ extension TalkScreen {
   /// At most one line and one button.
   @ViewBuilder
   private var helpLine: some View {
-    if showsReadings, store.reading?.tone == .negative {
+    if let kind = store.tip(isSimple: !showsReadings) {
+      let tip = strings.tip(kind)
       VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
-        text(
-          strings("You do not have to answer now.", "Você não precisa responder agora."),
-          .bodyEmphasized)
-        button(
-          strings("Words to slow it down", "Frases para ir com calma"), "tortoise",
-          id: TalkAccessibilityID.helpAction
-        ) { panel = .phrases }
+        text(tip.line, .bodyEmphasized)
+        button(tip.action, "tortoise", id: TalkAccessibilityID.helpAction) {
+          phraseGroup = tip.group
+          panel = .phrases
+        }
       }
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier(TalkAccessibilityID.help)
@@ -480,7 +475,7 @@ extension TalkScreen {
     let id = "own"
     return SentenceCard(
       model: SentenceCardModel(
-        id: id, source: .yourWords, text: words, isFilled: isLarge,
+        id: id, source: .yourWords, text: words, note: note(for: words), isFilled: isLarge,
         isCopied: store.copiedID == id),
       primary: primary,
       more: [alternative(nil, words, prefix: "talk-own-words")],
@@ -514,6 +509,7 @@ extension TalkScreen {
     return SentenceCard(
       model: SentenceCardModel(
         id: id, source: candidate.isEdited ? .changedByYou : .anotherWay, text: candidate.text,
+        note: note(for: candidate.text),
         isFilled: isFocus ? isLarge : index == 0, isCopied: store.copiedID == id),
       primary: primary,
       more: more,
@@ -526,6 +522,12 @@ extension TalkScreen {
       isLarge: isLarge,
       onSpeak: { saysItThemselves ? store.showLarge(index) : store.speakShown(index) },
       onCopy: { copy(candidate.text, id: id) })
+  }
+
+  /// How the sentence may land, once known. "Show less" hides it.
+  private func note(for sentence: String) -> String? {
+    guard showsReadings else { return nil }
+    return store.impressions[sentence].map(strings.impression)
   }
 
   /// The way of answering that is not the card's first button.
@@ -701,6 +703,13 @@ extension TalkScreen {
           strings(
             "This is too long to find other ways. Vocalis can still speak it.",
             "Texto longo demais para outras versões. O Vocalis ainda pode falar.")
+        )
+        .accessibilityIdentifier(ExpansionAccessibilityID.error)
+      } else if error == .guardrailRejected {
+        text(
+          strings(
+            "Vocalis will not suggest another way for this. Your own words are ready to speak.",
+            "O Vocalis não vai sugerir outra versão disso. Suas palavras estão prontas para falar.")
         )
         .accessibilityIdentifier(ExpansionAccessibilityID.error)
       } else {

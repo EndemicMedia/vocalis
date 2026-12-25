@@ -43,6 +43,20 @@ public final class MessageStore {
   public var language: LanguageTag
   /// Stands in for the system Paste button in UI tests.
   public var pasteStandIn: String?
+  /// Set from the user's reading choice. Off: the reader is not asked.
+  var readsTone = false {
+    didSet {
+      guard !readsTone else { return }
+      reading = nil
+      toneReason = nil
+    }
+  }
+  var readsImpressions = false {
+    didSet {
+      guard !readsImpressions else { return }
+      for index in wordings.indices { wordings[index].impression = nil }
+    }
+  }
 
   @ObservationIgnored private let rephraser: any TalkRephrasing
   @ObservationIgnored private let reader: (any ConversationReader)?
@@ -221,12 +235,12 @@ public final class MessageStore {
   }
 
   private func readTone() {
-    guard let reader else { return }
+    guard readsTone, let reader else { return }
     let lines = sentences
     let generation = generation
     run { [weak self, language] in
       let result = await reader.read(lines: lines, language: language)
-      guard let self, self.generation == generation else { return }
+      guard let self, self.generation == generation, self.readsTone else { return }
       guard result.hasEnoughWords, result != .unclear else { return }
       self.reading = result
       self.toneReason = result.toneLineIndex.flatMap {
@@ -236,13 +250,13 @@ public final class MessageStore {
   }
 
   private func readImpressions(of others: [MessageWording]) {
-    guard let reader else { return }
+    guard readsImpressions, let reader else { return }
     let lines = sentences
     let generation = replyGeneration
     run { [weak self, language] in
       for wording in others {
         let impression = await reader.impression(of: wording.text, after: lines, language: language)
-        guard let self, self.replyGeneration == generation else { return }
+        guard let self, self.replyGeneration == generation, self.readsImpressions else { return }
         if let index = self.wordings.firstIndex(where: { $0.id == wording.id }) {
           self.wordings[index].impression = impression
         }

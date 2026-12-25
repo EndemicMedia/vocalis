@@ -25,7 +25,6 @@ public struct TalkScreen: View {
   private let screenIdentifier: String?
 
   @State var panel: TalkPanel?
-  @State var showsReadings = true
   /// Show large for a sentence the session is not itself showing.
   @State var localLarge: String?
   @State var editingIndex: Int?
@@ -34,6 +33,11 @@ public struct TalkScreen: View {
   @State var showsRewording = false
   /// Focus: the user swapped their own words into the large place.
   @State var focusShowsOwn = false
+  /// `nil` until a group was asked for or picked.
+  @State var phraseGroup: PhraseGroup?
+  /// "Check a line": each heard line can be tapped.
+  @State var isCheckingLines = false
+  @State var checkedLine: Int?
   /// The room Talk has, keyboard or not.
   @State private var canvasSize = CGSize.zero
   /// The height of the scrolling content, above the dock.
@@ -54,7 +58,7 @@ public struct TalkScreen: View {
   ) {
     self.store = store
     self.strings = strings
-    self.phrases = phrases ?? strings.defaultPhrases
+    self.phrases = phrases ?? []
     self.screenIdentifier = screenIdentifier
   }
 
@@ -105,6 +109,8 @@ public struct TalkScreen: View {
         if case .countdown = store.session.answer { store.send(.touched) }
       })
   }
+
+  var showsReadings: Bool { store.showsReadings }
 
   /// The near half of Face to face is Focus, also where the far half does not fit.
   var isFocus: Bool { store.view != .full }
@@ -207,7 +213,10 @@ public struct TalkScreen: View {
   }
 
   /// What is left for the large sentence beside the status line and the card's buttons.
-  private var largeSentenceRoom: CGFloat { max(0, min(280, visibleHeight - 250)) }
+  private var largeSentenceRoom: CGFloat {
+    // The note of how it may land can take a line of its own.
+    max(0, min(280, visibleHeight - (store.impressions.isEmpty ? 250 : 280)))
+  }
 
   private var showsSaidZone: Bool { store.isConversationRunning }
 
@@ -229,10 +238,12 @@ public struct TalkScreen: View {
   private var readings: [Reading] {
     guard let reading = store.reading else { return [] }
     var result: [Reading] = []
-    if let tone = ReadingValue(rawValue: reading.tone.rawValue) {
+    if store.settings.shows(.tone), let tone = ReadingValue(rawValue: reading.tone.rawValue) {
       result.append(Reading(kind: .tone, value: tone, isProbable: true))
     }
-    if let style = ReadingValue(rawValue: reading.style.rawValue) {
+    if store.settings.shows(.style),
+      let style = ReadingValue(rawValue: reading.style.rawValue)
+    {
       result.append(Reading(kind: .style, value: style, isProbable: true))
     }
     return result
@@ -317,7 +328,7 @@ public struct TalkScreen: View {
       showsReadings ? strings("Show less", "Mostrar menos") : strings("Show more", "Mostrar mais"),
       showsReadings ? "eye.slash" : "eye", id: TalkAccessibilityID.less
     ) {
-      showsReadings.toggle()
+      store.setShowsReadings(!showsReadings)
       if panel == .why { panel = nil }
     }
     button(strings("View", "Vista"), "rectangle.split.1x2", id: TalkAccessibilityID.view) {

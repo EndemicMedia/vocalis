@@ -10,7 +10,7 @@ struct TalkPlace: View {
   let phraseRepository: (any PhraseRepository)?
   let screenIdentifier: String?
 
-  /// `nil` while there are no favourites: the screen offers its own sentences.
+  /// `nil` while there are no favourites: the screen offers its ready sentences only.
   @State private var favourites: [TalkPhrase]?
 
   var body: some View {

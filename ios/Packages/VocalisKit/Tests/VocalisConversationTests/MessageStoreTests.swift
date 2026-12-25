@@ -20,10 +20,23 @@ struct MessageStoreTests {
       impression: .clearPolite),
     tts: FakeTTSService = FakeTTSService()
   ) -> MessageStore {
-    MessageStore(
+    let message = MessageStore(
       language: .english,
       rephraser: FixedTalkRephraser(rewrites: rewrites, failure: failure),
       reader: reader, tts: tts)
+    message.readsTone = true
+    message.readsImpressions = true
+    return message
+  }
+
+  @Test func theReaderIsNotAskedWithoutTheUsersYes() async {
+    let reader = FakeConversationReader(impression: .warm)
+    let message = MessageStore(
+      language: .english, rephraser: FixedTalkRephraser(), reader: reader, tts: FakeTTSService())
+    message.receive(Self.message)
+    await message.settle()
+    #expect(await reader.readLines.isEmpty)
+    #expect(message.reading == nil)
   }
 
   @Test func splitsAMessageIntoSentencesAndKeepsTimes() {
