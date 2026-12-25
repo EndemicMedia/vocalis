@@ -7,6 +7,7 @@ public struct ConversationStatus: View {
   private let readings: [Reading]
   private let showsReadings: Bool
   private let level: Double
+  private let isCompact: Bool
   private let strings: CanvasStrings
   private let onWhy: @MainActor () -> Void
 
@@ -19,11 +20,13 @@ public struct ConversationStatus: View {
   /// - Parameters:
   ///   - showsReadings: false in Show less.
   ///   - level: sound level from 0 to 1, drawn while listening.
+  ///   - isCompact: one line, with the tone as the only reading (Focus).
   public init(
     hearing: HearingState,
     readings: [Reading] = [],
     showsReadings: Bool = true,
     level: Double = 0,
+    isCompact: Bool = false,
     strings: CanvasStrings = CanvasStrings(),
     onWhy: @escaping @MainActor () -> Void
   ) {
@@ -31,6 +34,7 @@ public struct ConversationStatus: View {
     self.readings = readings
     self.showsReadings = showsReadings
     self.level = level
+    self.isCompact = isCompact
     self.strings = strings
     self.onWhy = onWhy
   }
@@ -52,7 +56,7 @@ public struct ConversationStatus: View {
         why
       }
     }
-    .vocalisPadding(VocalisSpacing.m)
+    .vocalisPadding(isCompact ? VocalisSpacing.s : VocalisSpacing.m)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(VocalisColor.statusFill.color, in: shape)
     .overlay {
@@ -68,6 +72,43 @@ public struct ConversationStatus: View {
 
   /// Everything that is information: one element, static text, no button.
   private func summary(horizontal: Bool) -> some View {
+    Group {
+      if isCompact {
+        line(horizontal: horizontal)
+      } else {
+        fullSummary(horizontal: horizontal)
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      strings.statusSummary(
+        hearing: hearing, readings: readingsVisible ? readings : nil)
+    )
+    .accessibilityAddTraits(.isStaticText)
+    .accessibilityIdentifier(CanvasAccessibilityID.status)
+  }
+
+  private func line(horizontal: Bool) -> some View {
+    let layout =
+      horizontal
+      ? AnyLayout(HStackLayout(spacing: VocalisSpacing.s))
+      : AnyLayout(VStackLayout(alignment: .leading, spacing: VocalisSpacing.xxs))
+    return layout {
+      HStack(spacing: VocalisSpacing.xs) {
+        hearingMark
+        text(
+          "\(strings.hearingTitle(hearing)). \(strings.hearingNotice(hearing))", .callout,
+          .textPrimary)
+      }
+      if readingsVisible, let tone = readings.first(where: { $0.kind == .tone }) {
+        text(
+          "\(strings.readingLabel(tone)): \(strings.readingWord(tone.value))", .callout,
+          .textPrimary)
+      }
+    }
+  }
+
+  private func fullSummary(horizontal: Bool) -> some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
       if hasConversation {
         header
@@ -92,13 +133,6 @@ public struct ConversationStatus: View {
         }
       }
     }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      strings.statusSummary(
-        hearing: hearing, readings: readingsVisible ? readings : nil)
-    )
-    .accessibilityAddTraits(.isStaticText)
-    .accessibilityIdentifier(CanvasAccessibilityID.status)
   }
 
   private var header: some View {

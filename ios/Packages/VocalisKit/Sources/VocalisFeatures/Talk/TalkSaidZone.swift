@@ -58,7 +58,7 @@ extension TalkScreen {
     }
   }
 
-  private func speakerName(_ speaker: TalkLine.Speaker) -> String {
+  func speakerName(_ speaker: TalkLine.Speaker) -> String {
     switch speaker {
     case .them: strings("They", "Outra pessoa")
     case .spokenByVocalis: strings("You, spoken by Vocalis", "Você, na voz do Vocalis")

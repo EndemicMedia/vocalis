@@ -37,9 +37,9 @@ extension TalkScreen {
   /// The large line says what is happening; the second what a tap does.
   private func heading(_ large: String, _ second: String, id: String) -> some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
-      text(large, .title)
+      text(large, isFocus ? .callout : .title)
         .accessibilityIdentifier(TalkAccessibilityID.answerNow)
-      text(second, .body, .textSecondary)
+      text(second, isFocus ? .callout : .body, .textSecondary)
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(id)
@@ -238,12 +238,25 @@ extension TalkScreen {
   private var readyAnswers: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
       text(strings("Ready-made answers", "Respostas prontas"), .headline, .textSecondary)
-      answer(strings.yes, .answer, TalkAccessibilityID.answerYes)
-      answer(strings.no, .answer, TalkAccessibilityID.answerNo)
-      answer(strings.dontKnow, .answer, TalkAccessibilityID.answerDontKnow)
-      answer(strings.needAMoment, .aside, TalkAccessibilityID.answerMoment)
-      answer(strings.sayItAnotherWay, .aside, TalkAccessibilityID.answerSayAgain)
+      if isFocus {
+        // A row that wraps where the window is narrow.
+        LazyVGrid(
+          columns: [GridItem(.adaptive(minimum: 200), alignment: .leading)],
+          alignment: .leading, spacing: VocalisSpacing.xs
+        ) { answerButtons }
+      } else {
+        answerButtons
+      }
     }
+  }
+
+  @ViewBuilder
+  private var answerButtons: some View {
+    answer(strings.yes, .answer, TalkAccessibilityID.answerYes)
+    answer(strings.no, .answer, TalkAccessibilityID.answerNo)
+    answer(strings.dontKnow, .answer, TalkAccessibilityID.answerDontKnow)
+    answer(strings.needAMoment, .aside, TalkAccessibilityID.answerMoment)
+    answer(strings.sayItAnotherWay, .aside, TalkAccessibilityID.answerSayAgain)
   }
 
   private func answer(_ sentence: String, _ kind: QuickReplyKind, _ id: String) -> some View {
@@ -323,7 +336,7 @@ extension TalkScreen {
     return VStack(alignment: .leading, spacing: VocalisSpacing.s) {
       TalkCountdownNumber(seconds: countdown.speech.delay, strings: strings)
       text(wordings.ownWords, .body, .textSecondary)
-      text(sentence, .communication)
+      spokenSentence(sentence)
       button(
         strings("Cancel", "Cancelar"), "xmark", kind: .filled, size: .large,
         id: TalkAccessibilityID.countdownCancel
@@ -367,12 +380,12 @@ extension TalkScreen {
       .accessibilityIdentifier(TalkAccessibilityID.lowConfidence)
     }
     VStack(alignment: .leading, spacing: VocalisSpacing.m) {
-      ownCard(wordings.ownWords)
-      ForEach(Array(store.rewrites.enumerated()), id: \.element.candidate.id) { index, rewrite in
-        if editingIndex == index {
-          editor(index)
-        } else {
-          rewriteCard(index, rewrite.candidate)
+      if isFocus {
+        focusCards(wordings.ownWords)
+      } else {
+        ownCard(wordings.ownWords)
+        ForEach(Array(store.rewrites.enumerated()), id: \.element.candidate.id) { index, _ in
+          wordingCard(index)
         }
       }
     }
@@ -411,6 +424,15 @@ extension TalkScreen {
     ) { store.send(.cancel) }
   }
 
+  @ViewBuilder
+  func wordingCard(_ index: Int, isLarge: Bool = false) -> some View {
+    if editingIndex == index {
+      editor(index)
+    } else if store.rewrites.indices.contains(index) {
+      rewriteCard(index, store.rewrites[index].candidate, isLarge: isLarge)
+    }
+  }
+
   private var rewording: some View {
     ViewThatFits(in: .horizontal) {
       HStack(spacing: VocalisSpacing.xs) { rewordButtons }
@@ -433,21 +455,23 @@ extension TalkScreen {
 
   private var primary: SentencePrimary { saysItThemselves ? .showLarge : .speak }
 
-  private func ownCard(_ words: String) -> some View {
+  func ownCard(_ words: String, isLarge: Bool = false) -> some View {
     let id = "own"
     return SentenceCard(
       model: SentenceCardModel(
-        id: id, source: .yourWords, text: words, isCopied: store.copiedID == id),
+        id: id, source: .yourWords, text: words, isFilled: isLarge,
+        isCopied: store.copiedID == id),
       primary: primary,
       more: [alternative(nil, words, prefix: "talk-own-words")],
       identifiers: SentenceCardIdentifiers(
         container: TalkAccessibilityID.ownWords, text: ExpansionAccessibilityID.fragment,
         speak: "talk-own-words-speak", copy: "talk-own-words-copy", more: "talk-own-words-more"),
+      isLarge: isLarge,
       onSpeak: { saysItThemselves ? store.showLarge(nil) : store.speakWording(nil) },
       onCopy: { copy(words, id: id) })
   }
 
-  private func rewriteCard(_ index: Int, _ candidate: Candidate) -> some View {
+  private func rewriteCard(_ index: Int, _ candidate: Candidate, isLarge: Bool) -> some View {
     let id = candidate.id.uuidString
     let prefix = ExpansionAccessibilityID.candidate(id: candidate.id)
     var more = [
@@ -469,7 +493,7 @@ extension TalkScreen {
     return SentenceCard(
       model: SentenceCardModel(
         id: id, source: candidate.isEdited ? .changedByYou : .anotherWay, text: candidate.text,
-        isFilled: index == 0, isCopied: store.copiedID == id),
+        isFilled: isFocus ? isLarge : index == 0, isCopied: store.copiedID == id),
       primary: primary,
       more: more,
       identifiers: SentenceCardIdentifiers(
@@ -478,6 +502,7 @@ extension TalkScreen {
         text: ExpansionAccessibilityID.candidateText(id: candidate.id),
         speak: ExpansionAccessibilityID.candidateSpeak(id: candidate.id),
         copy: prefix + "-copy", more: prefix + "-more"),
+      isLarge: isLarge,
       onSpeak: { saysItThemselves ? store.showLarge(index) : store.speakShown(index) },
       onCopy: { copy(candidate.text, id: id) })
   }
@@ -551,7 +576,7 @@ extension TalkScreen {
         id: TalkAccessibilityID.speaking)
       text(strings("Speaking", "Falando"), .headline, .textSecondary)
         .accessibilityIdentifier(OutputCardAccessibilityID.status)
-      text(sentence, .communication)
+      spokenSentence(sentence)
         .accessibilityIdentifier(OutputCardAccessibilityID.text)
       HStack(spacing: VocalisSpacing.s) {
         button(
@@ -584,7 +609,7 @@ extension TalkScreen {
             "To say more, tap Answer by voice or Type.",
             "Para dizer mais, toque em Responder falando ou em Digitar."),
           id: TalkAccessibilityID.said)
-        text(sentence, .communication)
+        spokenSentence(sentence)
           .accessibilityIdentifier(OutputCardAccessibilityID.text)
         HStack(spacing: VocalisSpacing.s) {
           button(

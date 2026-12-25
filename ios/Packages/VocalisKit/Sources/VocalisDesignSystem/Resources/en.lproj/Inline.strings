@@ -214,3 +214,8 @@
 "The iPad lies between you. The far half faces the other person." = "The iPad lies between you. The far half faces the other person.";
 "Needs a wider window" = "Needs a wider window";
 "Needs a taller window" = "Needs a taller window";
+
+/* TalkFocus */
+"Show the other one" = "Show the other one";
+"Show what was said" = "Show what was said";
+"They asked: “%@”" = "They asked: “%@”";

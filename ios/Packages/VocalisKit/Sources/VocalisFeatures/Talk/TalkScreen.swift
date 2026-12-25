@@ -9,6 +9,8 @@ enum TalkPanel: Equatable {
   case why
   case phrases
   case view
+  /// "What was said", opened from its one line in Focus.
+  case said
 }
 
 /// The Talk screen (`20` section 6.2): how it is going, what was said, what you
@@ -30,6 +32,8 @@ public struct TalkScreen: View {
   @State var editDraft = ""
   @State var editFailed = false
   @State var showsRewording = false
+  /// Focus: the user swapped their own words into the large place.
+  @State var focusShowsOwn = false
   @FocusState var isFieldFocused: Bool
 
   @Environment(\.dynamicTypeSize) var typeSize
@@ -74,6 +78,7 @@ public struct TalkScreen: View {
     .onChange(of: store.session.turn) { _, _ in
       editingIndex = nil
       showsRewording = false
+      focusShowsOwn = false
     }
     // Any touch stops a countdown.
     .simultaneousGesture(
@@ -81,6 +86,8 @@ public struct TalkScreen: View {
         if case .countdown = store.session.answer { store.send(.touched) }
       })
   }
+
+  var isFocus: Bool { store.view == .focus }
 
   private var content: some View {
     GeometryReader { proxy in
@@ -98,7 +105,10 @@ public struct TalkScreen: View {
             if panel == .howYouAnswer { howYouAnswerPanel }
             if panel == .why { whyPanel }
             if panel == .view { viewPanel(in: proxy.size) }
-            if isWide && showsSaidZone {
+            if isFocus {
+              if showsSaidZone { focusSaidZone }
+              answerZone
+            } else if isWide && showsSaidZone {
               HStack(alignment: .top, spacing: VocalisSpacing.m) {
                 saidZone
                 answerZone
@@ -154,8 +164,8 @@ public struct TalkScreen: View {
   private func status(isWide: Bool) -> some View {
     let frame = ConversationStatus(
       hearing: hearingState, readings: readings, showsReadings: showsReadings,
-      level: store.level, onWhy: { toggle(.why) })
-    if isWide {
+      level: store.level, isCompact: isFocus, onWhy: { toggle(.why) })
+    if isWide && !isFocus {
       HStack(alignment: .top, spacing: VocalisSpacing.m) {
         frame
         controls

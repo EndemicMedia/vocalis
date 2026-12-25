@@ -51,14 +51,18 @@ public struct SentenceCard: View {
   private let onCopy: @MainActor () -> Void
   private let more: [SentenceAction]
   private let identifiers: SentenceCardIdentifiers?
+  private let isLarge: Bool
 
-  /// - Parameter onSpeak: Speaks, or opens Show large when `primary` says so.
+  /// - Parameters:
+  ///   - isLarge: the one sentence of Focus: very large, its source under it.
+  ///   - onSpeak: Speaks, or opens Show large when `primary` says so.
   public init(
     model: SentenceCardModel,
     primary: SentencePrimary = .speak,
     strings: CanvasStrings = CanvasStrings(),
     more: [SentenceAction] = [],
     identifiers: SentenceCardIdentifiers? = nil,
+    isLarge: Bool = false,
     onSpeak: @escaping @MainActor () -> Void,
     onCopy: @escaping @MainActor () -> Void
   ) {
@@ -67,6 +71,7 @@ public struct SentenceCard: View {
     self.strings = strings
     self.more = more
     self.identifiers = identifiers
+    self.isLarge = isLarge
     self.onSpeak = onSpeak
     self.onCopy = onCopy
   }
@@ -106,20 +111,31 @@ public struct SentenceCard: View {
   private var words: some View {
     if let identifiers {
       VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
-        header
-          .accessibilityElement(children: .combine)
-          .accessibilityIdentifier(identifiers.source ?? "\(identifiers.container)-source")
-        sentenceText
-          .accessibilityIdentifier(identifiers.text)
+        ordered(
+          header:
+            header
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(identifiers.source ?? "\(identifiers.container)-source"),
+          sentence: sentenceText.accessibilityIdentifier(identifiers.text))
       }
     } else {
       VStack(alignment: .leading, spacing: VocalisSpacing.xxs) {
-        header
-        sentenceText
+        ordered(header: header, sentence: sentenceText)
       }
       .accessibilityElement(children: .combine)
       .accessibilityAction { onSpeak() }
       .accessibilityAction(named: Text(strings.string(CanvasStringKey.copy))) { onCopy() }
+    }
+  }
+
+  @ViewBuilder
+  private func ordered(header: some View, sentence: some View) -> some View {
+    if isLarge {
+      sentence
+      header
+    } else {
+      header
+      sentence
     }
   }
 
@@ -137,16 +153,21 @@ public struct SentenceCard: View {
     }
   }
 
+  @ViewBuilder
   private var sentenceText: some View {
-    Text(model.text)
-      .vocalisFont(.communication)
-      .foregroundStyle(VocalisColor.textPrimary.color)
-      .fixedSize(horizontal: false, vertical: true)
+    if isLarge {
+      LargeSentence(model.text)
+    } else {
+      Text(model.text)
+        .vocalisFont(.communication)
+        .foregroundStyle(VocalisColor.textPrimary.color)
+        .fixedSize(horizontal: false, vertical: true)
+    }
   }
 
   private var sourceText: some View {
     Text(strings.sourceTitle(model.source))
-      .vocalisFont(.headline)
+      .vocalisFont(isLarge ? .callout : .headline)
       .foregroundStyle(VocalisColor.textSecondary.color)
   }
 

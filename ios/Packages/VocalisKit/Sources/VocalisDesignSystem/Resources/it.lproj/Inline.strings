@@ -214,3 +214,8 @@
 "The iPad lies between you. The far half faces the other person." = "L’iPad è appoggiato tra voi. La metà lontana è rivolta verso l’altra persona.";
 "Needs a wider window" = "Serve una finestra più larga";
 "Needs a taller window" = "Serve una finestra più alta";
+
+/* TalkFocus */
+"Show the other one" = "Mostra l’altra";
+"Show what was said" = "Mostra cosa è stato detto";
+"They asked: “%@”" = "Hanno chiesto: «%@»";

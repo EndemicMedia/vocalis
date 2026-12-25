@@ -39,12 +39,41 @@ final class E2E16TalkViewTests: XCTestCase {
     XCTAssertTrue(relaunched.buttons["talk-view-focus"].isSelected, "Focus was not kept")
   }
 
+  /// D8: in Focus the user's own words are one tap from speech, though another
+  /// wording is the large one.
   @MainActor
-  private func launch(resetting: Bool) -> XCUIApplication {
+  func testOwnWordsAreOneTapFromSpeechInFocus() {
+    let app = launch(resetting: true, script: "en-everyday-water")
+    tap("talk-start", in: app)
+    openViewPanel(in: app)
+    tap("talk-view-focus", in: app)
+    V4UITestSupport.scroll(to: "panel-close", in: app)
+    tap("panel-close", in: app)
+    LocalDataUITest.element("talk-your-turn", in: app, timeout: Self.timeout)
+    for id in ["talk-asked", "talk-asked-not-for-me", "talk-show-said", "talk-answer-yes"] {
+      XCTAssertTrue(app.descendants(matching: .any)[id].exists, "\(id) is missing")
+    }
+    tap("talk-type", in: app)
+    V4UITestSupport.typeFragment(Self.draft, in: app)
+    tap(ExpansionUIIdentifier.submit, in: app)
+    LocalDataUITest.element("talk-choosing", in: app, timeout: Self.timeout)
+    XCTAssertTrue(app.descendants(matching: .any)["talk-focus-sentence"].exists)
+    XCTAssertTrue(app.descendants(matching: .any)["talk-focus-swap"].exists)
+
+    V4UITestSupport.scroll(to: "talk-own-words-speak", in: app)
+    tap("talk-own-words-speak", in: app)
+    LocalDataUITest.element("talk-said", in: app, timeout: Self.timeout)
+    let spoken = app.descendants(matching: .any)[ExpansionUIIdentifier.outputText]
+    XCTAssertEqual(spoken.firstMatch.label, Self.draft)
+  }
+
+  @MainActor
+  private func launch(resetting: Bool, script: String = "") -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = [LocalDataUITest.testModeArgument]
     var environment = V3UITestSupport.environment(store: Self.store, resetting: resetting)
     environment["VOCALIS_UITEST_PARTNER_SAYS"] = Self.question
+    environment["VOCALIS_UITEST_EXPANSION_SCRIPT"] = script
     app.launchEnvironment = environment
     app.launch()
     return app
