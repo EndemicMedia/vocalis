@@ -56,6 +56,18 @@ struct TalkStoreListeningTests {
     #expect(changes == [true, false, true, false])
   }
 
+  @Test func faceToFaceKeepsTheScreenOnWhilePausedUntilTalkIsLeft() {
+    let p = parts()
+    p.store.view = .faceToFace
+    p.store.activate()
+    p.store.start()
+    p.store.send(.pause)
+    #expect(p.store.keepsScreenAwake)
+
+    p.store.leftTalkScreen()
+    #expect(!p.store.keepsScreenAwake)
+  }
+
   @Test func theScreenIsReleasedWhenListeningFailsToStart() async {
     let p = parts(readiness: .microphoneDenied)
     p.store.start()

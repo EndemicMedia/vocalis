@@ -13,7 +13,9 @@ public enum PartnerPanelModel: Equatable, Sendable {
 
   public init(phase: ConversationPhase, moment: AnswerMoment, committed: String?) {
     switch phase {
-    case .none, .setup: self = .forYou
+    // A sentence can be typed or shown with no conversation running.
+    case .none: self = committed.map(Self.sentence) ?? .forYou
+    case .setup: self = .forYou
     case .ended, .message: self = .footerOnly
     case .paused:
       // What was already said gives way to the pause; a sentence in use does not.
@@ -23,7 +25,8 @@ public enum PartnerPanelModel: Equatable, Sendable {
     }
   }
 
-  public init(session: ConversationSession) {
+  /// `shown` is a sentence on Show large that the session is not itself showing.
+  public init(session: ConversationSession, shown: String? = nil) {
     // The end question keeps what listening was doing before it.
     let isPausedBehindQuestion =
       session.phase == .askingEnd && session.microphone != .conversation
@@ -31,7 +34,7 @@ public enum PartnerPanelModel: Equatable, Sendable {
     self.init(
       phase: isPausedBehindQuestion ? .paused : session.phase,
       moment: session.moment,
-      committed: session.aside ?? session.answer.committedSentence)
+      committed: shown ?? session.aside ?? session.answer.committedSentence)
   }
 
   private static func stateLine(_ moment: AnswerMoment) -> Self {

@@ -148,6 +148,7 @@ public final class TalkStore {
   @ObservationIgnored private var conversation: Conversation?
   @ObservationIgnored private var isConversationSaved = false
   @ObservationIgnored private var wasKeepingScreenAwake = false
+  @ObservationIgnored private var isTalkShown = false
 
   public init(
     language: LanguageTag = .english,
@@ -186,7 +187,10 @@ public final class TalkStore {
 
   /// The screen must stay on while the conversation is listening: a locked
   /// screen would stop it. Paused, ended and backgrounded all release it.
-  public var keepsScreenAwake: Bool { phase == .listening }
+  /// Face to face stays on also while paused: the other person is reading it.
+  public var keepsScreenAwake: Bool {
+    phase == .listening || (view == .faceToFace && isTalkShown && isConversationRunning)
+  }
 
   /// Whether a turn of the user's voice is waiting for its words.
   public var isWaitingForTranscript: Bool { awaitingAnswer != nil }
@@ -223,6 +227,8 @@ public final class TalkStore {
 
   /// Starts to read the speech input. Safe to call on every appearance.
   public func activate() {
+    isTalkShown = true
+    announceScreenAwakeChange()
     guard listenTask == nil, let input = services.speechInput else { return }
     listenTask = Task { [weak self] in
       for await event in input.events {
@@ -384,6 +390,8 @@ public final class TalkStore {
   /// The Talk screen is no longer on show. A sentence waiting for its countdown
   /// must not be spoken from somewhere else.
   public func leftTalkScreen() {
+    isTalkShown = false
+    announceScreenAwakeChange()
     if case .countdown = session.answer { send(.touched) }
   }
 

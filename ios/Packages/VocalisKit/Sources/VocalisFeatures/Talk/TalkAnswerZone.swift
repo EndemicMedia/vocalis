@@ -20,7 +20,8 @@ extension TalkScreen {
       default:
         messages
         cancelledRequest
-        momentContent
+        // Only Face to face reaches this: elsewhere the stage covers the zone.
+        if let large = largeText { shownCard(large) } else { momentContent }
       }
     }
     .vocalisPadding(VocalisSpacing.m)

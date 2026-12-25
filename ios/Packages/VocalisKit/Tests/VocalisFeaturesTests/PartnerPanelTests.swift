@@ -48,6 +48,7 @@ struct PartnerPanelTests {
 
   @Test(arguments: [
     (ConversationPhase.none, AnswerMoment.listen, nil, PartnerPanelModel.forYou),
+    (.none, .after, "Hi", .sentence("Hi")),
     (.setup, .listen, nil, .forYou),
     (.listening, .listen, nil, .listening),
     (.listening, .theyAsk, nil, .listening),

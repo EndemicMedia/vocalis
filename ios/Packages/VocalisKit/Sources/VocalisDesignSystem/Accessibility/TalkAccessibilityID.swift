@@ -28,6 +28,7 @@ public enum TalkAccessibilityID {
   public static let notForMe = "talk-asked-not-for-me"
   public static let stream = "talk-stream"
   public static let partnerPanel = "talk-partner-panel"
+  public static let partnerText = "talk-partner-text"
   public static let focusSentence = "talk-focus-sentence"
   public static let focusSwap = "talk-focus-swap"
   public static let showSaid = "talk-show-said"

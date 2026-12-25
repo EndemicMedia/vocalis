@@ -250,28 +250,50 @@ extension TalkScreen {
     .accessibilityIdentifier(TalkAccessibilityID.largeStage)
   }
 
-  private func largeButtonRow(_ sentence: String, fromSession: Bool) -> some View {
+  /// The sentence on the far half, repeated for the user with what can be done with it.
+  func shownCard(_ sentence: String) -> some View {
+    let fromSession: Bool
+    if case .showingLarge = store.session.answer { fromSession = true } else { fromSession = false }
+    return VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      LargeSentence(sentence)
+        .accessibilityIdentifier(TalkAccessibilityID.largeText)
+      // The dock below already has Stop voice.
+      largeButtonRow(sentence, fromSession: fromSession, showsStop: false)
+    }
+  }
+
+  private func largeButtonRow(
+    _ sentence: String, fromSession: Bool, showsStop: Bool = true
+  ) -> some View {
     ViewThatFits(in: .horizontal) {
-      HStack(spacing: VocalisSpacing.s) { largeButtons(sentence, fromSession: fromSession) }
-      VStack(spacing: VocalisSpacing.xs) { largeButtons(sentence, fromSession: fromSession) }
+      HStack(spacing: VocalisSpacing.s) {
+        largeButtons(sentence, fromSession: fromSession, showsStop: showsStop)
+      }
+      VStack(spacing: VocalisSpacing.xs) {
+        largeButtons(sentence, fromSession: fromSession, showsStop: showsStop)
+      }
     }
   }
 
   @ViewBuilder
-  private func largeButtons(_ sentence: String, fromSession: Bool) -> some View {
+  private func largeButtons(
+    _ sentence: String, fromSession: Bool, showsStop: Bool
+  ) -> some View {
     button(strings("Speak", "Falar"), "speaker.wave.2", id: TalkAccessibilityID.largeSpeak) {
       localLarge = nil
       // Aloud on purpose, also for someone who usually says it themselves.
       store.send(.speakAloud(sentence))
     }
-    VocalisButton(
-      .stop, isStopActive: store.session.isVocalisSpeaking,
-      action: { store.send(.stopVoice) }
-    ) {
-      TalkLabel(title: strings("Stop voice", "Parar voz"), symbol: "stop.fill")
+    if showsStop {
+      VocalisButton(
+        .stop, isStopActive: store.session.isVocalisSpeaking,
+        action: { store.send(.stopVoice) }
+      ) {
+        TalkLabel(title: strings("Stop voice", "Parar voz"), symbol: "stop.fill")
+      }
+      .disabled(!store.session.isVocalisSpeaking)
+      .accessibilityIdentifier("large-stop")
     }
-    .disabled(!store.session.isVocalisSpeaking)
-    .accessibilityIdentifier("large-stop")
     button(
       store.copiedID == "large" ? strings("Copied", "Copiado") : strings("Copy", "Copiar"),
       store.copiedID == "large" ? "checkmark" : "doc.on.doc", id: TalkAccessibilityID.largeCopy

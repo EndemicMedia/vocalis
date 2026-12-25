@@ -34,6 +34,10 @@ struct TalkViewRow: Equatable {
     }
   }
 
+  static func fitsFaceToFace(_ size: CGSize) -> Bool {
+    size.width >= CanvasMetrics.railMinimumWidth && size.height >= 2 * minimumHalfHeight
+  }
+
   private static func reason(_ view: TalkView, size: CGSize, strings: TalkStrings) -> String? {
     guard view == .faceToFace else { return nil }
     if size.width < CanvasMetrics.railMinimumWidth {

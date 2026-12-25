@@ -34,6 +34,8 @@ public struct TalkScreen: View {
   @State var showsRewording = false
   /// Focus: the user swapped their own words into the large place.
   @State var focusShowsOwn = false
+  /// The room Talk has, keyboard or not.
+  @State private var canvasSize = CGSize.zero
   @FocusState var isFieldFocused: Bool
 
   @Environment(\.dynamicTypeSize) var typeSize
@@ -55,13 +57,20 @@ public struct TalkScreen: View {
 
   public var body: some View {
     Group {
-      if let large = largeText {
+      // Face to face shows a large sentence on the far half, not on a stage.
+      if let large = largeText, !isFaceToFace {
         largeStage(large)
       } else if store.message.isOpen {
         MessageScreen(message: store.message, strings: strings)
       } else {
-        content
+        halves
       }
+    }
+    .background {
+      GeometryReader { proxy in
+        Color.clear.onChange(of: proxy.size, initial: true) { _, size in canvasSize = size }
+      }
+      .ignoresSafeArea(.keyboard)
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(screenIdentifier ?? "talk-screen")
@@ -79,6 +88,11 @@ public struct TalkScreen: View {
       editingIndex = nil
       showsRewording = false
       focusShowsOwn = false
+      localLarge = nil
+    }
+    // What is being spoken replaces what was only shown.
+    .onChange(of: store.session.isVocalisSpeaking) { _, isSpeaking in
+      if isSpeaking { localLarge = nil }
     }
     // Any touch stops a countdown.
     .simultaneousGesture(
@@ -87,7 +101,33 @@ public struct TalkScreen: View {
       })
   }
 
-  var isFocus: Bool { store.view == .focus }
+  /// The near half of Face to face is Focus, also where the far half does not fit.
+  var isFocus: Bool { store.view != .full }
+
+  private var isFaceToFace: Bool {
+    store.view == .faceToFace && TalkViewRow.fitsFaceToFace(canvasSize)
+  }
+
+  private var halves: some View {
+    GeometryReader { proxy in
+      VStack(spacing: 0) {
+        if isFaceToFace {
+          PartnerPanel(
+            model: PartnerPanelModel(session: store.session, shown: localLarge), strings: strings
+          )
+          .frame(height: farHeight(visible: proxy.size.height))
+          // Read last: it repeats what the user already chose.
+          .accessibilitySortPriority(-1)
+        }
+        content
+      }
+    }
+  }
+
+  /// Half the canvas; less while the keyboard is up, so the near half stays usable.
+  private func farHeight(visible: CGFloat) -> CGFloat {
+    max(0, min(canvasSize.height / 2, visible - TalkViewRow.minimumHalfHeight))
+  }
 
   private var content: some View {
     GeometryReader { proxy in
@@ -104,7 +144,7 @@ public struct TalkScreen: View {
             if let problem = store.speechProblem { speechProblemCard(problem) }
             if panel == .howYouAnswer { howYouAnswerPanel }
             if panel == .why { whyPanel }
-            if panel == .view { viewPanel(in: proxy.size) }
+            if panel == .view { viewPanel(in: canvasSize) }
             if isFocus {
               if showsSaidZone { focusSaidZone }
               answerZone
@@ -127,7 +167,7 @@ public struct TalkScreen: View {
         }
         .vocalisPadding(VocalisSpacing.s)
       }
-      .background { viewShortcuts(in: proxy.size) }
+      .background { viewShortcuts(in: canvasSize) }
     }
   }
 

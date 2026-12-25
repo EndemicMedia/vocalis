@@ -67,10 +67,66 @@ final class E2E16TalkViewTests: XCTestCase {
     XCTAssertEqual(spoken.firstMatch.label, Self.draft)
   }
 
+  /// The far half says only what was said, takes no touches, and leaves the
+  /// dock and Urgent usable in both orientations and at the largest text.
   @MainActor
-  private func launch(resetting: Bool, script: String = "") -> XCUIApplication {
+  func testFaceToFaceShowsTheOtherPersonOnlyWhatWasSaid() {
+    XCUIDevice.shared.orientation = .portrait
+    defer { XCUIDevice.shared.orientation = .portrait }
+    let app = launch(resetting: true, script: "en-everyday-water")
+    tap("talk-start", in: app)
+    openViewPanel(in: app)
+    tap("talk-view-facetoface", in: app)
+    V4UITestSupport.scroll(to: "panel-close", in: app)
+    tap("panel-close", in: app)
+
+    let panel = app.descendants(matching: .any)["talk-partner-panel"]
+    let partner = app.descendants(matching: .any)["talk-partner-text"]
+    XCTAssertTrue(panel.waitForExistence(timeout: Self.timeout))
+    // XCUITest calls static text hittable whatever takes touches, so look for controls.
+    XCTAssertEqual(panel.descendants(matching: .button).count, 0)
+
+    tap("talk-type", in: app)
+    V4UITestSupport.typeFragment(Self.draft, in: app)
+    tap(ExpansionUIIdentifier.submit, in: app)
+    LocalDataUITest.element("talk-choosing", in: app, timeout: Self.timeout)
+    XCTAssertEqual(partner.value as? String, "Give me a moment. I am choosing my words.")
+
+    V4UITestSupport.scroll(to: "talk-own-words-speak", in: app)
+    tap("talk-own-words-speak", in: app)
+    LocalDataUITest.element("talk-said", in: app, timeout: Self.timeout)
+    XCTAssertEqual(partner.value as? String, Self.draft)
+
+    assertControlsAreUsable(in: app)
+    XCUIDevice.shared.orientation = .landscapeLeft
+    assertControlsAreUsable(in: app)
+    XCUIDevice.shared.orientation = .portrait
+
+    app.terminate()
+    let large = launch(
+      resetting: false,
+      arguments: [
+        "-UIPreferredContentSizeCategoryName", ShellUITestIdentifiers.dynamicTypeLargestCategory,
+      ])
+    tap("talk-start", in: large)
+    XCTAssertTrue(large.descendants(matching: .any)["talk-partner-panel"].exists)
+    assertControlsAreUsable(in: large)
+  }
+
+  @MainActor
+  private func assertControlsAreUsable(in app: XCUIApplication) {
+    XCTAssertTrue(app.buttons["urgent-button"].isHittable, "Urgent is covered")
+    XCTAssertTrue(app.buttons["output-stop"].isHittable, "Stop voice is covered")
+    V4UITestSupport.scroll(to: "talk-type", in: app)
+    XCTAssertTrue(app.buttons["talk-type"].isHittable, "The dock cannot be reached")
+  }
+
+  @MainActor
+  private func launch(
+    resetting: Bool, script: String = "", arguments: [String] = []
+  ) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = [LocalDataUITest.testModeArgument]
+    app.launchArguments = [LocalDataUITest.testModeArgument] + arguments
     var environment = V3UITestSupport.environment(store: Self.store, resetting: resetting)
     environment["VOCALIS_UITEST_PARTNER_SAYS"] = Self.question
     environment["VOCALIS_UITEST_EXPANSION_SCRIPT"] = script

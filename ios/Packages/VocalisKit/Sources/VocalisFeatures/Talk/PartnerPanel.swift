@@ -21,6 +21,8 @@ struct PartnerPanel: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(strings("Shown to the other person", "Mostrado à outra pessoa"))
     .accessibilityValue(model.text(strings) ?? footer)
+    .accessibilityIdentifier(TalkAccessibilityID.partnerText)
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier(TalkAccessibilityID.partnerPanel)
   }
 
