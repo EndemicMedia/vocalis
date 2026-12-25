@@ -1,80 +1,28 @@
-# Vocalis – From Fragments to Full Expression
+# Vocalis
 
-## The Problem
+Vocalis is a communication aid for iPad, in development. It helps you follow a conversation and
+answer in your own words: it captions what is said, suggests ways to say what you mean and speaks the
+one you choose. Your own words are always the first choice and one tap from speech.
 
-Millions of people with verbal disabilities—due to conditions like cerebral palsy, ALS, stroke, stuttering, or apraxia—struggle daily to express themselves. Current AAC (Augmentative & Alternative Communication) tools either force users into rigid symbol boards or robotic pre-set phrases. Communication becomes functional, but not human.
+It is not a medical device, does not diagnose or treat, and does not contact emergency services.
 
-People don’t just want to be understood. They want to be themselves.
+## iPad app
 
-## The Solution
+Native SwiftUI, in `ios/`. No server: speech recognition, suggestions, history and speech output stay
+on the iPad. iPadOS 18 or later; suggestions and readings need iPadOS 26 with Apple Intelligence.
+Not released yet. See [known limitations](docs/vocalis-ipad/release/known-limitations.md) and
+[privacy inputs](docs/vocalis-ipad/release/privacy-labels.md).
 
-Vocalis is an AI-powered communication app that transforms fragments—spoken words, half-typed phrases, even sketches—into polished, natural sentences in real time. It’s not just about completing speech; it’s about expressing personality, tone, and style.
+```sh
+scripts/ci/verify.sh L0 L1          # lint and package tests
+scripts/ci/verify.sh L3 L4 L5       # hosted, UI and accessibility tests on the simulator
+scripts/ci/release-audit.sh         # checks a Release build
+```
 
-## Example Use Cases
+The plan of record is [docs/vocalis-ipad/16-production-plan.md](docs/vocalis-ipad/16-production-plan.md).
 
-- **At a restaurant:**
-  - User input: “want… water”
-  - Vocalis output: “Could I have a glass of water, please?”
-- **In a social setting:**
-  - User input: “funny… dog vid… haha”
-  - Vocalis output: “That dog video cracked me up. Absolute chaos.”
-- **In class or a meeting:**
-  - User input: “don’t… agree… point”
-  - Vocalis output: “I don’t agree with that point. Here’s another perspective…”
+## Landing page
 
-## Core Features
-
-1. **Fragment-to-Sentence Expansion**  
-   Turn incomplete speech or text into fluent, grammatically correct, context-aware sentences.
-2. **Style Personalization**  
-   Choose your communication “tone”: casual, formal, witty, concise. Vocalis learns your preferences over time.
-3. **Multi-Modal Input**
-   - Voice (even fragmented or atypical speech)
-   - Text (incomplete or shorthand)
-   - Pictograms, sketches, or keyword taps
-4. **Context Awareness**  
-   Adapts to situation—restaurant requests, workplace debates, casual chats—without user needing to spell it out.
-5. **Fast Real-Time Output**  
-   Generates text and synthesized voice instantly. Offers multiple quick-swipe alternatives for flexibility.
-6. **Expressive Add-ons**
-   - Quick Wit Mode: pre-suggested funny responses or light banter
-   - Emotion Markers: add subtle tone (gentle, enthusiastic, firm)
-   - Urgent Mode: strips down to essentials when speed > polish
-7. **Privacy & Personalization**  
-   On-device learning to protect sensitive data. Secure profiles that store personal communication habits.
-
-## Differentiators
-
-- Most AAC apps = rigid menus or robotic speech.
-- Voiceitt & Whispp = good at cleaning speech, but don’t handle fragments + personalization.
-- Vocalis = treats fragments as seeds for expression, shaping them into natural communication with personality intact.
-
-## Market & Positioning
-
-**Target users:** individuals with speech disabilities, schools, speech therapists, rehab centers, hospitals.  
-**Marketing message:** “Not just clarity. Character.”  
-Where others sell functionality, Vocalis sells identity and dignity.
-
-
-## Landing Page Roadmap
-
-1. **Define content and goals**
-   - Gather branding assets and write concise marketing copy.
-   - Identify value proposition for early adopters and the waitlist.
-2. **Choose component framework**
-   - Use [Shoelace](https://shoelace.style/), a web-component library that works with plain HTML and no build step.
-3. **Build static page**
-   - Create hero section, feature highlights, and call-to-action using semantic HTML.
-   - Add styling with vanilla CSS or a utility-first framework.
-4. **Integrate waitlist signup**
-   - Embed an email form connected to a service like Mailchimp or a serverless function.
-   - Provide success and error feedback to users.
-5. **Deploy**
-   - Host the site on a static provider such as Netlify or Vercel.
-   - Set up continuous deployment from this repository.
-6. **Iterate**
-   - Add analytics, A/B tests, and refine copy based on visitor behavior.
-
-## Testing
-
-`npm test` runs the Playwright suite in `tests/` (including axe accessibility checks) against the static `index.html`; there is no build step.
+Static `index.html` and `translations.js` with no build step, published with GitHub Pages at
+<https://endemicmedia.github.io/vocalis/>. `npm test` runs the Playwright suite in `tests/`,
+including axe accessibility checks.

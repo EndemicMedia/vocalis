@@ -128,6 +128,15 @@
 | OQ-016 | Clinical validation scope and claims? | Internal usability vs formal study | Clinical + Legal | Phase 7 (post-V8 pilot) |
 | OQ-017 | Model update strategy and rollback guarantees? | Manual only in MVP vs optional update check | Product + iOS | Phase 5 (V7) |
 | OQ-018 | How to handle user corrections without hidden behavior change? | Explicit phrase/vocab/feedback updates vs ranking only | Product + Privacy | Phase 3 (V5) |
+| OQ-020 | Apple Foundation Models as the only model path for 1.0 (plan D31)? | Yes (recommended) vs also MLX and a model manager | Owner | Before more assistant work |
+| OQ-021 | Who reviews safety, legal and user questions (H10 to H12, O12)? | Name people | Owner | Before any outside tester |
+| OQ-022 | Does 1.0 wait for Quick and Live (O15)? | Ship 1.0 without (recommended) vs wait | Owner | 1.0 gate |
+| OQ-023 | Quick delay default? | 3 s as coded (recommended) vs 1 s as in `17` 7.4 | Owner | Quick release |
+| OQ-024 | Repository licence? | Choose one | Owner | First TestFlight build |
+| OQ-025 | Place name: "Talk"/"Conversa" or "Conversation"/"Conversa"? | See `21` question 2 | Owner | H3 review |
+| OQ-026 | Backup of summaries (O9)? | Excluded until H11 (current) vs included | Owner + Legal | H11 |
+| OQ-027 | What if the model misses the quality thresholds (D13, CA4-2, CA6-1)? | More "Unclear" (recommended) vs lower bar | Owner | P3-11 |
+| OQ-028 | Talk view questions 22 to 26 of `20` | Names, partner captions, Urgent on the far half, dark Focus, view control | Owner | V-10 |
 
 ## 3. Decision Process
 

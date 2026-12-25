@@ -10,7 +10,7 @@ Parallel execution: A0 freezes the V5 contracts (`ProfileRepository`, `StyleProf
 - **Priority:** P0
 - **Size:** M
 - **Status:** Todo
-- **Depends on:** V4-T13
+- **Depends on:** —
 - **Requirements:** NFR-043, NFR-044
 - **Parallel group:** G5A
 - **Deliverables:** Frozen contracts in `Vocalis/Core/Contracts/`: `ProfileRepository`, `StyleProfile` (tone, length, formality, emoji preference, custom instructions), `UrgentPhraseProvider`, `ContextPresetRepository`, `VocabularyRepository`, `PersonalizationFeedbackStore`, `OnboardingStateStore`, `LearnedPreferencesView` model; environment composition updates in `Vocalis/App/**`; CI updates for new targets/fixtures; localization scaffolding (en + pt-BR `Localizable.strings` structure, es/de/it deferred to P1).

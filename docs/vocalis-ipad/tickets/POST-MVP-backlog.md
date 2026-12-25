@@ -27,6 +27,11 @@ Requirements not covered by V0–V8 tickets. Not part of the MVP gate. Convert t
 | Passphrase-encrypted export | FR-088 |
 | Qwen3-ASR broader multilingual STT | `../04-on-device-ai.md` |
 
+## Moved past 1.0 by plan 16 (D31, D20, D35)
+
+Profile export/import, app lock, learned preferences, MLX model path and model manager, Parakeet and
+other STT adapters, Sound strip, tier C.
+
 ## Public launch gate
 
 See `../07-testing-validation.md` section 12.

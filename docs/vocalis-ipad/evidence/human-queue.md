@@ -12,5 +12,9 @@ Pending human items. The swarm keeps working; a ticket whose automated part is c
 | H6 | Hosting URL for model artifacts | V7 | Pending |
 | H7 | Bundle ID, app name, icon, App Store Connect record, privacy policy URL | V8 | Pending (not required for MVP tag) |
 | H8 | AAC user and SLP pilot, dysarthric model decision | Post-V8 | Pending (public launch only) |
+| H9 | Owner's signature on a device gate | V9 (P4-7) | Pending |
+| H10 | Safety or speech-language review of tips, ready sentences and rules | V9 (P4-3) | Pending |
+| H11 | Legal review | V9 (P4-3) | Pending |
+| H12 | Advisers and user review | V9 (P3-11, P4-3) | Pending |
 
 Register: `docs/vocalis-ipad/14-human-gates.md`. Regenerate after each state change.

@@ -1,6 +1,6 @@
 # Vocalis iPad Ticket Board
 
-Plan-only ticket set for building the native iPad app from empty Xcode project to MVP. No application source code changed by these tickets.
+Ticket set for the native iPad app: V0 to V8 (MVP plan) and V9 (conversation assistant and release, the current work, see `../16-production-plan.md`).
 
 ## Board Rules
 
@@ -28,6 +28,7 @@ Plan-only ticket set for building the native iPad app from empty Xcode project t
 | V6 | [V6-speech-stt.md](V6-speech-stt.md) | Mic capture, VAD, local STT, pt-BR STT |
 | V7 | [V7-model-manager-offline.md](V7-model-manager-offline.md) | Download, verify, delete, offline readiness |
 | V8 | [V8-mvp-hardening.md](V8-mvp-hardening.md) | Privacy, export/import, accessibility, full MVP gate |
+| V9 | [V9-conversation-assistant.md](V9-conversation-assistant.md) | One ticket per step of plan 16 |
 
 ## Dependency Spine
 
@@ -47,17 +48,22 @@ Parallel work inside each version is defined by each ticket's `Parallel group` a
 
 ## Version Status
 
-| Version | Status | Tag |
-|---|---|---|
-| V0 | Todo | `v0.0.0-empty` |
-| V1 | Todo | `v0.1.0-shell` |
-| V2 | Todo | `v0.2.0-data` |
-| V3 | Todo | `v0.3.0-speak` |
-| V4 | Todo | `v0.4.0-text-expand` |
-| V5 | Todo | `v0.5.0-personalized` |
-| V6 | Todo | `v0.6.0-speech` |
-| V7 | Todo | `v0.7.0-offline` |
-| V8 | Todo | `v1.0.0-mvp` |
+Output of `tickets.py report` (2026-12-25):
+
+```
+V0: 6 tickets (Done=5, Done-Pending-Human=1)
+V1: 12 tickets (Done=11, Done-Pending-Human=1)
+V2: 12 tickets (Done=11, Done-Pending-Human=1)
+V3: 14 tickets (Done=13, Done-Pending-Human=1)
+V4: 13 tickets (Done=11, Done-Pending-Human=1, In Progress=1)
+V5: 13 tickets (Review=2, Todo=11)
+V6: 15 tickets (Review=1, Todo=14)
+V7: 15 tickets (Review=1, Todo=14)
+V8: 15 tickets (In Progress=1, Todo=14)
+V9: 47 tickets (In Progress=8, Review=12, Todo=27)
+```
+
+Milestone tags (plan D24): `beta-a`, `beta-b`, `v1.0.0`. No further `v0.x` tags.
 
 ## E2E Test Mapping
 

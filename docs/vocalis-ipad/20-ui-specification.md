@@ -49,7 +49,7 @@ with the check that proves it, and names the system control that replaces a pane
 fails on a device.
 
 How to read the labels: **[V]** verified today on Apple's documentation page for that symbol
-(name and availability); **[R]** reported second-hand; **[U]** unverified. There is no Mac here,
+(name and availability); **[R]** reported second-hand; **[U]** unverified. This was written without a Mac,
 so **nothing in this document has been compiled or run**, and the mockups were drawn and checked
 in Chromium only.
 

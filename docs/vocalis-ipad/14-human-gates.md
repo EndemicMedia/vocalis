@@ -22,6 +22,10 @@ Tag policy:
 | H6 | Hosting URL for model artifacts if not using Hugging Face directly | V7 | Uses pinned Hugging Face revisions and local fixture server for tests | Approve the hosting choice | Yes |
 | H7 | Bundle ID, app name, icon, App Store Connect record, privacy policy URL | V8 | Uses placeholders; generates privacy nutrition-label inputs and attribution file | Provide real IDs and assets | No (post-RC) |
 | H8 | AAC user and SLP pilot, dysarthric model decision | Post-V8 | Nothing | Run the pilot | No (public launch only) |
+| H9 | Owner's signature on a device gate (latency, memory, heat, long session) | Plan P4-7 and each mode release | Keeps Quick and Live out of Release | Run the device session and sign the report | Yes |
+| H10 | Safety or speech-language reviewer: tips, ready sentences, rule tables, Quick and Live | Before any outside tester | Ships only to the owner and named internal testers | Name the reviewer; answer the findings | Yes |
+| H11 | Legal review: open microphone, tone readings, summaries, consent and notice text | Before any outside tester | No "school"/"work" copy, no feelings from the voice, summaries out of backup | Engage a lawyer | Yes |
+| H12 | Advisers and user review (neurodivergent adults, one speech-language professional) | Before 1.0 | Readings labelled "probably" | Recruit them | Yes |
 
 ## 3. Escalation to a person
 

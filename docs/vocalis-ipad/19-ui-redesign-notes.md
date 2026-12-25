@@ -12,7 +12,7 @@ from there. Before any of that, fix four defects that the current design already
 
 ## 1. How this was reviewed
 
-There is no Mac here, so **I did not see the app run**. Findings come from the SwiftUI code, the
+These notes were written without a Mac, so **the app was not seen running**. Findings come from the SwiftUI code, the
 string tables and the tests. The repository holds no screenshots.
 
 Not seen, so not claimed: real spacing and sidebar width, how `List` and the toolbar draw on

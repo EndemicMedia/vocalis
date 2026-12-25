@@ -1394,9 +1394,7 @@
     "owner": "A0",
     "priority": "P0",
     "size": "M",
-    "depends_on": [
-      "V4-T13"
-    ],
+    "depends_on": [],
     "requirements": [
       "NFR-043",
       "NFR-044"
@@ -1735,9 +1733,7 @@
     "owner": "A0",
     "priority": "P0",
     "size": "M",
-    "depends_on": [
-      "V5-T13"
-    ],
+    "depends_on": [],
     "requirements": [
       "NFR-043",
       "NFR-044",
@@ -2130,9 +2126,7 @@
     "owner": "A0",
     "priority": "P0",
     "size": "M",
-    "depends_on": [
-      "V6-T15"
-    ],
+    "depends_on": [],
     "requirements": [
       "FR-003",
       "FR-070",
@@ -2927,6 +2921,925 @@
     "group": "G8A",
     "needs_human": true,
     "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T01",
+    "version": "V9",
+    "title": "P0-1 Push main-3ms7dd now",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-0",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T02",
+    "version": "V9",
+    "title": "P0-2 Fix the last audit failure",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-0",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T03",
+    "version": "V9",
+    "title": "P0-3 Merge the in-flight branches in the order of section 5, each rebased",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T01",
+      "V9-T02"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-0",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T04",
+    "version": "V9",
+    "title": "P0-4 Hygiene after P0-3",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-0",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T05",
+    "version": "V9",
+    "title": "P0-5 GitHub CI as a mirror",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T01"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-0",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T06",
+    "version": "V9",
+    "title": "P0-6 L2 and fetch.sh exit 3 (D11) or are deleted with D31",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-0",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T07",
+    "version": "V9",
+    "title": "P0-12 Ticket board and docs in one commit",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-0",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T08",
+    "version": "V9",
+    "title": "P1-1 Symmetric polarity and added-content rules",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-1",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T09",
+    "version": "V9",
+    "title": "P1-2 Input-aware safety rules",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T08"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-1",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T10",
+    "version": "V9",
+    "title": "P1-3 Release gating of modes",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-1",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T11",
+    "version": "V9",
+    "title": "P1-4 Partner-data controls",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-1",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T12",
+    "version": "V9",
+    "title": "P1-5 Consent step at first run",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-1",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T13",
+    "version": "V9",
+    "title": "P2-7 Release hygiene",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-2",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T14",
+    "version": "V9",
+    "title": "P2-8 PrivacyInfo.xcprivacy (UserDefaults reason CA92",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-2",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T15",
+    "version": "V9",
+    "title": "P2-9 Store-failure path",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-2",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T16",
+    "version": "V9",
+    "title": "P2-6 Migration evidence",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-2",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T17",
+    "version": "V9",
+    "title": "P2-10 Tier D screen: Talk with the Unavailable generator shows the no-model",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-2",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T18",
+    "version": "V9",
+    "title": "P2-13 Record that iPadOS 18 is untested unless an iOS 18 runtime is",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T07"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-2",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T19",
+    "version": "V9",
+    "title": "P2-11 Device session 1 on the owner's iPad",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T14"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-2",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T20",
+    "version": "V9",
+    "title": "P2-12 Beta A gate: P0 to P2 done except P2-6",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A3",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T13",
+      "V9-T14",
+      "V9-T15",
+      "V9-T16",
+      "V9-T17",
+      "V9-T18",
+      "V9-T19"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-2",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T21",
+    "version": "V9",
+    "title": "P3-1 Measure before building more",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T19"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T22",
+    "version": "V9",
+    "title": "P3-2 \"How this may land\" note",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T23",
+    "version": "V9",
+    "title": "P3-3 Ready sentences with no model",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T24",
+    "version": "V9",
+    "title": "P3-4 TipPolicy and tip library",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T23"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T25",
+    "version": "V9",
+    "title": "P3-5 \"Speaking now\" mark from the sound level",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T26",
+    "version": "V9",
+    "title": "P3-6 Chat mode from msg-mode-3",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T03",
+      "V9-T22"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T27",
+    "version": "V9",
+    "title": "P3-7 E2E for the assistant",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T22",
+      "V9-T25",
+      "V9-T11"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T28",
+    "version": "V9",
+    "title": "P3-8 First run completed to the 6 steps of 20 section 6",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T12"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T29",
+    "version": "V9",
+    "title": "P3-9 Settings completed",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T12"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T30",
+    "version": "V9",
+    "title": "P3-10 Keyboard, Escape, focus and Switch Control order per 20 section 9",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T31",
+    "version": "V9",
+    "title": "P3-11 Tone and style corpus and gate",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V9-T21"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": true,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T32",
+    "version": "V9",
+    "title": "P3-12 Delete dead code",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "M",
+    "depends_on": [
+      "V9-T03"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T33",
+    "version": "V9",
+    "title": "P3-13 Device session 2",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T22",
+      "V9-T23",
+      "V9-T24",
+      "V9-T25",
+      "V9-T26",
+      "V9-T27",
+      "V9-T28",
+      "V9-T29",
+      "V9-T30"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T34",
+    "version": "V9",
+    "title": "P3-14 Beta B gate: all of phase 3 except P3-11 may be open only if the",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T21",
+      "V9-T22",
+      "V9-T23",
+      "V9-T24",
+      "V9-T25",
+      "V9-T26",
+      "V9-T27",
+      "V9-T28",
+      "V9-T29",
+      "V9-T30",
+      "V9-T31",
+      "V9-T32",
+      "V9-T33"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T35",
+    "version": "V9",
+    "title": "P4-1 CA6-1 assist quality on the real model per language over CA1-9",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V9-T31"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-4",
+    "needs_human": true,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T36",
+    "version": "V9",
+    "title": "P4-2 CA6-2 privacy: file snapshot and ten-minute network audit of a live",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T27"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-4",
+    "needs_human": false,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T37",
+    "version": "V9",
+    "title": "P4-3 Human gates: H10 safety review of tips, ready sentences and the rules",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-4",
+    "needs_human": true,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T38",
+    "version": "V9",
+    "title": "P4-4 Hardening: diagnostics buffer and content-free logging with a log",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V9-T34"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-4",
+    "needs_human": true,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T39",
+    "version": "V9",
+    "title": "P4-5 Phrases screen rework to 20 section 6",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "L",
+    "depends_on": [
+      "V9-T34"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-4",
+    "needs_human": true,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T40",
+    "version": "V9",
+    "title": "P4-6 Signed upload workflow from CI with an App Store Connect API key, on",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T05"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-4",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T41",
+    "version": "V9",
+    "title": "P4-7 1.0 gate: CA6-5 device gate",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A0",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [
+      "V9-T35",
+      "V9-T36",
+      "V9-T37",
+      "V9-T38",
+      "V9-T39",
+      "V9-T40"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-4",
+    "needs_human": true,
+    "budget_minutes": 30,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T42",
+    "version": "V9",
+    "title": "P5-1 Faithfulness corpus",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P1",
+    "size": "L",
+    "depends_on": [
+      "V9-T08"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-5",
+    "needs_human": true,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T43",
+    "version": "V9",
+    "title": "P5-2 Judge measurement on the real model",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P1",
+    "size": "L",
+    "depends_on": [
+      "V9-T42",
+      "V9-T21"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-5",
+    "needs_human": true,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T44",
+    "version": "V9",
+    "title": "P5-3 Quick: \"that was wrong\" counter and switch to Choose after three",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P1",
+    "size": "M",
+    "depends_on": [
+      "V9-T10"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-5",
+    "needs_human": false,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T45",
+    "version": "V9",
+    "title": "P5-4 Live: whose-voice rule",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P1",
+    "size": "L",
+    "depends_on": [
+      "V9-T44"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-5",
+    "needs_human": true,
+    "budget_minutes": 180,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T46",
+    "version": "V9",
+    "title": "P5-5 Release gate for each mode",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A2",
+    "priority": "P1",
+    "size": "M",
+    "depends_on": [
+      "V9-T43",
+      "V9-T44",
+      "V9-T45"
+    ],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-5",
+    "needs_human": true,
+    "budget_minutes": 90,
+    "missing_fields": []
+  },
+  {
+    "id": "V9-T47",
+    "version": "V9",
+    "title": "V-10 Device session",
+    "file": "V9-conversation-assistant.md",
+    "owner": "A1",
+    "priority": "P0",
+    "size": "S",
+    "depends_on": [],
+    "requirements": [
+      "N/A"
+    ],
+    "group": "G9-3",
+    "needs_human": true,
+    "budget_minutes": 30,
     "missing_fields": []
   }
 ]

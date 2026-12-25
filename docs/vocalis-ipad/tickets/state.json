@@ -328,5 +328,105 @@
     "agent": "A0",
     "attempts": 1,
     "status": "In Progress"
+  },
+  "V5-T01": {
+    "note": "code on main; not marked Done: no logged verify run on the current SHA",
+    "status": "Review"
+  },
+  "V5-T03": {
+    "note": "code on main; not marked Done: no logged verify run on the current SHA",
+    "status": "Review"
+  },
+  "V6-T01": {
+    "note": "code on main; not marked Done: no logged verify run on the current SHA, evidence file missing; provisional, see D20/D31",
+    "status": "Review"
+  },
+  "V7-T01": {
+    "note": "code on main; not marked Done: no logged verify run on the current SHA, evidence file missing; provisional, see D20/D31",
+    "status": "Review"
+  },
+  "V8-T02": {
+    "note": "conversation export built (VocalisExportImport); profile export deferred",
+    "status": "In Progress"
+  },
+  "V9-T01": {
+    "note": "origin/main carries 92c90cf; branch protection on main is off",
+    "status": "In Progress"
+  },
+  "V9-T03": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T07": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T08": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T09": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T10": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T11": {
+    "note": "partly built; open items in plan 16 status block",
+    "status": "In Progress"
+  },
+  "V9-T12": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T13": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T14": {
+    "note": "partly built; open items in plan 16 status block",
+    "status": "In Progress"
+  },
+  "V9-T15": {
+    "note": "partly built; open items in plan 16 status block",
+    "status": "In Progress"
+  },
+  "V9-T16": {
+    "note": "partly built; open items in plan 16 status block",
+    "status": "In Progress"
+  },
+  "V9-T18": {
+    "note": "recorded in release/known-limitations.md: iOS 18.0 installed, no run recorded",
+    "status": "Review"
+  },
+  "V9-T22": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T23": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T24": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T25": {
+    "note": "built (plan 16 status); Done waits for a logged verify run on one SHA and an evidence file",
+    "status": "Review"
+  },
+  "V9-T26": {
+    "note": "partly built; open items in plan 16 status block",
+    "status": "In Progress"
+  },
+  "V9-T28": {
+    "note": "partly built; open items in plan 16 status block",
+    "status": "In Progress"
+  },
+  "V9-T29": {
+    "note": "partly built; open items in plan 16 status block",
+    "status": "In Progress"
   }
 }

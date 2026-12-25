@@ -297,6 +297,22 @@ Status 2026-12-25 (package and hosted tests; no device run):
   id, signed archive. P2-9: two-phase startup and launch metric. P3-5: who-spoke rule 3.
   P3-8: UI tests. P3-9: tap-or-hold and sounds have no control, nothing honours them yet.
   H3/H10 review of ready phrases and tips; native check of de, es, fr, it strings.
+- Repository at `92c90cf`: `origin/main` carries it (P0-1 push and merge done); `main` is not
+  protected (checked with `gh api`); the CI run for that commit had not finished when checked.
+- P0-12 applied: section 6 board edits (V9 holds 47 tickets, P5 included until `tickets.py` reads
+  `V10`), H9 to H12 registered, `HANDOFF.md` reduced (the old item 6 cited above is now item 1),
+  release docs rewritten against `92c90cf`, README and AGENTS updated, owner questions are `09`
+  OQ-020 to OQ-028. P2-13 recorded: no run on iOS 18.0.
+- Not applied from section 6: no ticket moved to Done (no logged verify run on one SHA; `V6-T01`
+  and `V7-T01` also lack evidence files), so they are Review; V5-T04 and V5-T08 stay Todo.
+- Added the same day: P2-9 two-phase startup, P3-5 rule 3, P3-9 tap-or-hold, P3-10 shortcuts and
+  focus, P4-4 log audit and speech interruption, P0-5 CI levels, E2E-12 and E2E-18 tests.
+- Gate on the committed tree (iPad simulator): L0, L1, L3 pass. L4 71 of 72 and L5 fail one test,
+  `testKeyStatesAuditInDarkAndAtLargestTextInBothOrientations`: in the "they ask" state at the
+  default text size the last answers or the line under them lie below the dock, and the audit
+  rejects contrast there. Open: make that state fit (one-row dock and controls in portrait; a
+  shorter landscape answer zone). The audit's exemption was not widened. Its "dark" screenshots
+  render light, so dark mode is not actually audited by it.
 
 ### 3.6b Talk views: Full, Focus, Face to face (2026-12-24, after `85e867d`)
 
@@ -402,7 +418,7 @@ Beta A (`20` section 19.3).
 - **Do not** merge the judge branch's mode offering without D32, and do not start P1-1 until it is
   merged (it replaces `TalkAdapters.swift:55`).
 
-## 6. Ticket board changes (proposed, not applied)
+## 6. Ticket board changes (applied 2026-12-25 where noted in the status block of 3.6a)
 
 `tickets.py` builds `tickets.json` from the markdown files in `tickets/`, refuses Done without
 `evidence/<id>.md`, and defaults missing `state.json` keys to Todo (`scripts/swarm/tickets.py:79-80,

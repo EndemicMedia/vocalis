@@ -10,7 +10,7 @@ Parallel execution: A0 freezes the STT/audio/VAD/session contracts first, then A
 - **Priority:** P0
 - **Size:** M
 - **Status:** Todo
-- **Depends on:** V5-T13
+- **Depends on:** —
 - **Requirements:** NFR-043, NFR-044, FR-013, FR-021
 - **Parallel group:** G6A
 - **Deliverables:** Frozen protocols in `Vocalis/Core/Contracts/`: `STTService`, `AudioCaptureService`, `VADService`, `STTRouter`, `STTResult` value type (transcript text, modelID/version, fallback reason, confidence/uncertainty only when the model provides it — never fabricated), and session state extensions for capturing/transcribing on the existing session state contract. Document each protocol's threading/cancellation semantics (cancel must immediately release buffers and tasks).
@@ -23,6 +23,7 @@ Parallel execution: A0 freezes the STT/audio/VAD/session contracts first, then A
 - **Priority:** P0
 - **Size:** S
 - **Status:** Todo
+- **Status note:** deferred past 1.0 (D31, D20)
 - **Depends on:** V6-T01
 - **Requirements:** FR-022, FR-024, FR-025, FR-070, NFR-048
 - **Parallel group:** G6A
@@ -101,6 +102,7 @@ Parallel execution: A0 freezes the STT/audio/VAD/session contracts first, then A
 - **Priority:** P0
 - **Size:** L
 - **Status:** Todo
+- **Status note:** deferred past 1.0 (D31, D20)
 - **Depends on:** V6-T01, V6-T02, V6-T07
 - **Requirements:** FR-022, FR-023, FR-024, FR-025, FR-030, NFR-002, NFR-004, NFR-043
 - **Parallel group:** G6C

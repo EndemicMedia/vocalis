@@ -10,7 +10,7 @@ Parallel execution: A0, A1, A2, and A3 are the code-writing agents (max 4 concur
 - **Priority:** P0
 - **Size:** M
 - **Status:** Todo
-- **Depends on:** V6-T15
+- **Depends on:** —
 - **Requirements:** FR-003, FR-070, NFR-043, NFR-044
 - **Parallel group:** G7 (spine)
 - **Deliverables:** Frozen protocols/types in `Vocalis/Core/Contracts/`: `ModelManager` (download/pause/resume/cancel/retry, verify, install, rollback, delete, storage/free-space, readiness, model mode), `ModelDescriptor` (id, displayName, role LLM/STT/TTS/VAD, version, runtime, format, quantization, languages, sizeBytes, estimatedMemoryBytes, minOS/minRAMClass, checksum, sourceURL, license, installState, verificationState, installPath, lastUsedAt), `ModelInstallState` enum; contract review note circulated to A1/A2/A3/A4; no changes after freeze without A0 review.
@@ -23,6 +23,7 @@ Parallel execution: A0, A1, A2, and A3 are the code-writing agents (max 4 concur
 - **Priority:** P0
 - **Size:** M
 - **Status:** Todo
+- **Status note:** deferred past 1.0 (D31, D20)
 - **Depends on:** V7-T01
 - **Requirements:** FR-070, FR-022, FR-024, FR-025, NFR-048, NFR-024
 - **Parallel group:** G7A
@@ -36,6 +37,7 @@ Parallel execution: A0, A1, A2, and A3 are the code-writing agents (max 4 concur
 - **Priority:** P0
 - **Size:** M
 - **Status:** Todo
+- **Status note:** deferred past 1.0 (D31, D20)
 - **Depends on:** V7-T01, V7-T02
 - **Requirements:** FR-070, FR-074, NFR-014, NFR-025
 - **Parallel group:** G7A
@@ -49,6 +51,7 @@ Parallel execution: A0, A1, A2, and A3 are the code-writing agents (max 4 concur
 - **Priority:** P0
 - **Size:** L
 - **Status:** Todo
+- **Status note:** deferred past 1.0 (D31, D20)
 - **Depends on:** V7-T01, V7-T03
 - **Requirements:** FR-003, FR-073, NFR-024
 - **Parallel group:** G7A
@@ -62,6 +65,7 @@ Parallel execution: A0, A1, A2, and A3 are the code-writing agents (max 4 concur
 - **Priority:** P0
 - **Size:** M
 - **Status:** Todo
+- **Status note:** deferred past 1.0 (D31, D20)
 - **Depends on:** V7-T03, V7-T04
 - **Requirements:** FR-003, FR-070, FR-071, NFR-015, NFR-024
 - **Parallel group:** G7A
@@ -75,6 +79,7 @@ Parallel execution: A0, A1, A2, and A3 are the code-writing agents (max 4 concur
 - **Priority:** P0
 - **Size:** S
 - **Status:** Todo
+- **Status note:** deferred past 1.0 (D31, D20)
 - **Depends on:** V7-T03
 - **Requirements:** FR-073, NFR-008
 - **Parallel group:** G7A
