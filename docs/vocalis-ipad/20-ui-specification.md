@@ -1193,6 +1193,14 @@ atmosphere's alpha and never under text, its outlined "quiet" buttons fail the o
 | 2 | One line: the last question, "They asked: …", or the last line said; "Show what was said" opens zone 2 in place for as long as the user wants (a panel, section 4.3) |
 | 3 | The large line and second line of the moment (section 6.2.6) in `callout`; then **one wording** in `display`, shrinking by `ViewThatFits` to `largeTitle`, then `title`; its source and how it may land under it in `callout`; its Speak (filled), Copy, More. Below, in one row, the other wording in `communication` with its own Speak: so the user's own words are still one tap from speech (D8) when the wording shown large is the second one. "Change how it sounds" and "Clear answer" close the zone |
 
+- **Speak needs no scrolling.** While there are wordings to pick from, at text sizes that are not
+  accessibility sizes, the large wording and its Speak are on screen as they appear, in both
+  orientations. The sentence steps down (`display`, `largeTitle`, `title`) to the height that is
+  left, and is never cut. "Your answer" and the large and second lines move below the wordings; the
+  conversation controls move below the answer zone, and in Face to face the status line with them
+  (the partner panel's footer still says that it listens). The typing field closes (the draft is
+  kept). What may need scrolling: the controls, zone 2, the other wordings, and the closing buttons.
+  At accessibility sizes the order above holds and scrolling is accepted.
 - The wording shown large is the one that holds the filled button in section 6.2.7: the second if
   it passed its check, else the user's own words. "Show the other one" swaps them; the swap is M4,
   not a new state.

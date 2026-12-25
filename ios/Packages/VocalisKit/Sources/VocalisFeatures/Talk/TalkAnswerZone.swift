@@ -12,8 +12,7 @@ extension TalkScreen {
   var answerZone: some View {
     let shape = RoundedRectangle(cornerRadius: VocalisRadius.card)
     return VStack(alignment: .leading, spacing: VocalisSpacing.m) {
-      text(strings("Your answer", "Sua resposta"), .headline)
-        .accessibilityAddTraits(.isHeader)
+      if !picksInFocus { answerTitle }
       switch store.phase {
       case .askingEnd: endAsk
       case .ended: ended
@@ -24,7 +23,7 @@ extension TalkScreen {
         if let large = largeText { shownCard(large) } else { momentContent }
       }
     }
-    .vocalisPadding(VocalisSpacing.m)
+    .vocalisPadding(picksInFocus ? VocalisSpacing.s : VocalisSpacing.m)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(VocalisColor.zoneYou.color, in: shape)
     .overlay {
@@ -33,6 +32,11 @@ extension TalkScreen {
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(TalkAccessibilityID.answerZone)
+  }
+
+  private var answerTitle: some View {
+    text(strings("Your answer", "Sua resposta"), .headline)
+      .accessibilityAddTraits(.isHeader)
   }
 
   /// The large line says what is happening; the second what a tap does.
@@ -350,48 +354,14 @@ extension TalkScreen {
   @ViewBuilder
   private func choices(_ wordings: Wordings) -> some View {
     let count = store.rewrites.count
-    heading(
-      count == 0
-        ? strings("Say it like this?", "Dizer assim?")
-        : count == 1
-          ? strings("Pick one. Both say what you just said.", "Escolha uma. As duas dizem o mesmo.")
-          : strings(
-            "Pick one. They all say what you just said.", "Escolha uma. Todas dizem o mesmo."),
-      saysItThemselves
-        ? strings("Tap Show large and read it out.", "Toque em Mostrar grande e leia em voz alta.")
-        : strings(
-          "Tap Speak on the one you want. Vocalis says it out loud.",
-          "Toque em Falar na que você quiser. O Vocalis fala em voz alta."),
-      id: TalkAccessibilityID.choosing)
-    if !wordings.doubts.isEmpty && !wordings.doubts.contains(.chooseMode) {
-      text(
-        strings(
-          "Vocalis did not speak. Check the words and pick one.",
-          "O Vocalis não falou. Confira as palavras e escolha."),
-        .bodyEmphasized
-      )
-      .accessibilityIdentifier(TalkAccessibilityID.notSure)
+    if picksInFocus {
+      wordingList(wordings)
+      answerTitle
+      choiceIntro(wordings)
+    } else {
+      choiceIntro(wordings)
+      wordingList(wordings)
     }
-    if store.isRecognitionWeak {
-      text(
-        strings(
-          "Vocalis is not sure it heard you right.", "O Vocalis não tem certeza do que ouviu."),
-        .bodyEmphasized
-      )
-      .accessibilityIdentifier(TalkAccessibilityID.lowConfidence)
-    }
-    VStack(alignment: .leading, spacing: VocalisSpacing.m) {
-      if isFocus {
-        focusCards(wordings.ownWords)
-      } else {
-        ownCard(wordings.ownWords)
-        ForEach(Array(store.rewrites.enumerated()), id: \.element.candidate.id) { index, _ in
-          wordingCard(index)
-        }
-      }
-    }
-    .accessibilityElement(children: .contain)
-    .accessibilityIdentifier(ExpansionAccessibilityID.candidates)
     if store.rewrites.first?.isFromPartialResult == true {
       text(
         strings("Some suggestions could not be read.", "Algumas sugestões não puderam ser lidas."),
@@ -423,6 +393,56 @@ extension TalkScreen {
       strings("Clear answer", "Limpar resposta"), "arrow.uturn.backward", kind: .text,
       id: TalkAccessibilityID.startOver
     ) { store.send(.cancel) }
+  }
+
+  @ViewBuilder
+  private func choiceIntro(_ wordings: Wordings) -> some View {
+    let count = store.rewrites.count
+    heading(
+      count == 0
+        ? strings("Say it like this?", "Dizer assim?")
+        : count == 1
+          ? strings("Pick one. Both say what you just said.", "Escolha uma. As duas dizem o mesmo.")
+          : strings(
+            "Pick one. They all say what you just said.", "Escolha uma. Todas dizem o mesmo."),
+      saysItThemselves
+        ? strings("Tap Show large and read it out.", "Toque em Mostrar grande e leia em voz alta.")
+        : strings(
+          "Tap Speak on the one you want. Vocalis says it out loud.",
+          "Toque em Falar na que você quiser. O Vocalis fala em voz alta."),
+      id: TalkAccessibilityID.choosing)
+    if !wordings.doubts.isEmpty && !wordings.doubts.contains(.chooseMode) {
+      text(
+        strings(
+          "Vocalis did not speak. Check the words and pick one.",
+          "O Vocalis não falou. Confira as palavras e escolha."),
+        .bodyEmphasized
+      )
+      .accessibilityIdentifier(TalkAccessibilityID.notSure)
+    }
+    if store.isRecognitionWeak {
+      text(
+        strings(
+          "Vocalis is not sure it heard you right.", "O Vocalis não tem certeza do que ouviu."),
+        .bodyEmphasized
+      )
+      .accessibilityIdentifier(TalkAccessibilityID.lowConfidence)
+    }
+  }
+
+  private func wordingList(_ wordings: Wordings) -> some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.m) {
+      if isFocus {
+        focusCards(wordings.ownWords)
+      } else {
+        ownCard(wordings.ownWords)
+        ForEach(Array(store.rewrites.enumerated()), id: \.element.candidate.id) { index, _ in
+          wordingCard(index)
+        }
+      }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(ExpansionAccessibilityID.candidates)
   }
 
   @ViewBuilder

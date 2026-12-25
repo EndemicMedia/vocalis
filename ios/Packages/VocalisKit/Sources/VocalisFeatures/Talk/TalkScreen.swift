@@ -36,6 +36,9 @@ public struct TalkScreen: View {
   @State var focusShowsOwn = false
   /// The room Talk has, keyboard or not.
   @State private var canvasSize = CGSize.zero
+  /// The height of the scrolling content, above the dock.
+  @State private var visibleHeight = CGFloat.zero
+  @State private var scrollPosition = ScrollPosition()
   @FocusState var isFieldFocused: Bool
 
   @Environment(\.dynamicTypeSize) var typeSize
@@ -143,13 +146,23 @@ public struct TalkScreen: View {
             if store.settings.needsAnsweringStyleQuestion {
               answeringStyleQuestion
             }
-            status(isWide: isWide)
+            // While picking, the controls move below the wording, so Speak needs no scrolling.
+            // The near half of Face to face is too short even for the status line above it.
+            if !picksInFocus {
+              status(isWide: isWide)
+            } else if !isFaceToFace {
+              statusFrame
+            }
             if store.session.mode != .choose { modeIndicator }
             if let problem = store.speechProblem { speechProblemCard(problem) }
             if panel == .howYouAnswer { howYouAnswerPanel }
             if panel == .why { whyPanel }
             if panel == .view { viewPanel(in: canvasSize) }
-            if isFocus {
+            if picksInFocus {
+              answerZone.environment(\.largeSentenceHeight, largeSentenceRoom)
+              if isFaceToFace { status(isWide: isWide) } else { controls }
+              if showsSaidZone { focusSaidZone }
+            } else if isFocus {
               if showsSaidZone { focusSaidZone }
               answerZone
             } else if isWide && showsSaidZone {
@@ -164,8 +177,17 @@ public struct TalkScreen: View {
             // The text is large: pinned, the dock would leave no room for the conversation.
             if dockScrolls { controls(dock: dockWithoutStop) }
           }
-          .vocalisPadding(VocalisSpacing.m)
+          .vocalisPadding(picksInFocus ? VocalisSpacing.s : VocalisSpacing.m)
         }
+        .scrollPosition($scrollPosition)
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { visibleHeight = $0 }
+        // The wording is at the top: an earlier scroll or rotation must not hide it.
+        .onChange(of: picksInFocus) {
+          // The open typing field would cover the wording; Type opens it again.
+          if picksInFocus { store.isTyping = false }
+          scrollToWording()
+        }
+        .onChange(of: canvasSize) { scrollToWording() }
         Group {
           if dockScrolls { stopBar } else { controls(dock: dock) }
         }
@@ -174,6 +196,18 @@ public struct TalkScreen: View {
       .background { viewShortcuts(in: canvasSize) }
     }
   }
+
+  /// Focus with wordings to pick from, at ordinary text sizes (`20` section 6.2.15).
+  var picksInFocus: Bool {
+    isFocus && !typeSize.isAccessibilitySize && store.moment == .pick
+  }
+
+  private func scrollToWording() {
+    if picksInFocus { scrollPosition.scrollTo(edge: .top) }
+  }
+
+  /// What is left for the large sentence beside the status line and the card's buttons.
+  private var largeSentenceRoom: CGFloat { max(0, min(280, visibleHeight - 250)) }
 
   private var showsSaidZone: Bool { store.isConversationRunning }
 
@@ -204,11 +238,15 @@ public struct TalkScreen: View {
     return result
   }
 
-  @ViewBuilder
-  private func status(isWide: Bool) -> some View {
-    let frame = ConversationStatus(
+  private var statusFrame: some View {
+    ConversationStatus(
       hearing: hearingState, readings: readings, showsReadings: showsReadings,
       level: store.level, isCompact: isFocus, onWhy: { toggle(.why) })
+  }
+
+  @ViewBuilder
+  private func status(isWide: Bool) -> some View {
+    let frame = statusFrame
     if isWide && !isFocus {
       HStack(alignment: .top, spacing: VocalisSpacing.m) {
         frame

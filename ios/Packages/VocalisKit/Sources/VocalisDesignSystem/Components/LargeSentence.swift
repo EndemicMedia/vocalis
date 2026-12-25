@@ -5,12 +5,14 @@ import SwiftUI
 public struct LargeSentence: View {
   private let text: String
 
+  @Environment(\.largeSentenceHeight) private var height
+
   public init(_ text: String) {
     self.text = text
   }
 
   public var body: some View {
-    HeightProposal(height: 280) {
+    HeightProposal(height: height) {
       ViewThatFits(in: .vertical) {
         sentence(.display)
         sentence(.largeTitle)
@@ -25,6 +27,11 @@ public struct LargeSentence: View {
       .foregroundStyle(VocalisColor.textPrimary.color)
       .fixedSize(horizontal: false, vertical: true)
   }
+}
+
+extension EnvironmentValues {
+  /// The height above which ``LargeSentence`` steps down to a smaller size.
+  @Entry public var largeSentenceHeight: CGFloat = 280
 }
 
 /// Offers its child a height, which a scroll view does not, and then takes only
