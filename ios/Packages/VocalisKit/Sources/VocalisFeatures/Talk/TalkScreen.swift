@@ -245,7 +245,10 @@ public struct TalkScreen: View {
   /// Beside the status, never inside it. Only while a conversation runs.
   @ViewBuilder
   private var controls: some View {
-    if store.isConversationRunning {
+    if store.isConversationRunning && isFocus {
+      // A row that wraps: stacked, these five push the answer off the screen.
+      VocalisFlowLayout(spacing: VocalisSpacing.xs) { controlButtons }
+    } else if store.isConversationRunning {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: VocalisSpacing.xs) { controlButtons }
         VStack(alignment: .leading, spacing: VocalisSpacing.xs) { controlButtons }

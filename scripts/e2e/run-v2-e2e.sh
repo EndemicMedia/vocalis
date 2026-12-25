@@ -433,6 +433,7 @@ ax_required_ids = [
     "AccessibilitySmokeTests/testAccessibilityAuditAndVoiceOverLabelsAcrossAllDestinations",
     "AccessibilitySmokeTests/testDynamicTypeLargestSizeLayoutAndAuditAcrossAllDestinations",
     "AccessibilitySmokeTests/testOrientationAccessibilityAuditPortraitAndLandscape",
+    "AccessibilitySmokeTests/testTalkViewsAudit",
 ]
 
 v2_required_ids = [
@@ -442,10 +443,16 @@ v2_required_ids = [
     "E2E02bHistoryTests/testHistoryStoreSearchReadDeleteAndClear",
 ]
 
+talk_view_required_ids = [
+    "E2E16TalkViewTests/testPickingFocusKeepsTheConversationAndSurvivesARelaunch",
+    "E2E16TalkViewTests/testOwnWordsAreOneTapFromSpeechInFocus",
+    "E2E16TalkViewTests/testFaceToFaceShowsTheOtherPersonOnlyWhatWasSaid",
+]
+
 if mode == "v2-only":
     required_test_ids = v2_required_ids
 else:
-    required_test_ids = v1_required_ids + ax_required_ids + v2_required_ids
+    required_test_ids = v1_required_ids + ax_required_ids + v2_required_ids + talk_view_required_ids
 
 passed = int(summary.get("passedTests", 0))
 failed = int(summary.get("failedTests", 0))

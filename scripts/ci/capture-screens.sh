@@ -5,7 +5,10 @@
 #
 # Usage: capture-screens.sh [TestClass[/testMethod]]
 #   VOCALIS_SHOTS_LOOKS=standard  only the default text size;
-#   VOCALIS_SHOTS_LOOKS=large     only the three largest Dynamic Type sizes.
+#   VOCALIS_SHOTS_LOOKS=large     only the three largest Dynamic Type sizes;
+#   VOCALIS_SHOTS_LOOKS=ax5       only the default and the largest size.
+#   VOCALIS_SHOTS_CONTRAST=increased  runs with Increase Contrast on.
+#   VOCALIS_SHOTS_OUT=<dir>       exports there instead of build/screens.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -14,9 +17,12 @@ cd "$ROOT"
 ONLY="${1:-ScreenshotJourneyTests}"
 RESULT=build/screens.xcresult
 EXPORT=build/screens-export
-OUT=build/screens
+OUT="${VOCALIS_SHOTS_OUT:-build/screens}"
 
 UDID="$(bash scripts/ci/sim-setup.sh)"
+if [ "${VOCALIS_SHOTS_CONTRAST:-}" = increased ]; then
+  xcrun simctl ui "$UDID" increase_contrast enabled
+fi
 xcodegen generate --spec ios/project.yml
 rm -rf "$RESULT" "$EXPORT"
 # A run of the whole class replaces the folder; a single test only its own files.

@@ -314,6 +314,7 @@ ax_required_ids = [
     "AccessibilitySmokeTests/testAccessibilityAuditAndVoiceOverLabelsAcrossAllDestinations",
     "AccessibilitySmokeTests/testDynamicTypeLargestSizeLayoutAndAuditAcrossAllDestinations",
     "AccessibilitySmokeTests/testOrientationAccessibilityAuditPortraitAndLandscape",
+    "AccessibilitySmokeTests/testTalkViewsAudit",
 ]
 
 if mode == "e2e-only":

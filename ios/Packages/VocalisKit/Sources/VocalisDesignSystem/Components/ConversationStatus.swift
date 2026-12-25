@@ -12,6 +12,7 @@ public struct ConversationStatus: View {
   private let onWhy: @MainActor () -> Void
 
   @Environment(\.vocalisAccessibility) private var accessibility
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   /// Fixed columns side by side, so a longer word moves nothing.
   @ScaledMetric(relativeTo: .title3) private var hearingWidth: CGFloat = 240
@@ -46,28 +47,47 @@ public struct ConversationStatus: View {
 
   public var body: some View {
     let shape = RoundedRectangle(cornerRadius: VocalisRadius.status, style: .continuous)
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .center, spacing: VocalisSpacing.m) {
-        summary(horizontal: true)
+    content
+      .vocalisPadding(isCompact ? VocalisSpacing.s : VocalisSpacing.m)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(VocalisColor.statusFill.color, in: shape)
+      .overlay {
+        shape
+          .strokeBorder(
+            (accessibility.increaseContrast ? VocalisColor.border : .statusFrame).color,
+            lineWidth: VocalisBorderWidth.strong
+          )
+          .allowsHitTesting(false)
+      }
+      .accessibilityElement(children: .contain)
+  }
+
+  @ViewBuilder
+  private var content: some View {
+    if isCompact {
+      // One view at every text size: `ViewThatFits` would swap in another one,
+      // which the Dynamic Type audit reports as text that does not scale.
+      let horizontal = !typeSize.isAccessibilitySize
+      let layout =
+        horizontal
+        ? AnyLayout(HStackLayout(spacing: VocalisSpacing.m))
+        : AnyLayout(VStackLayout(alignment: .leading, spacing: VocalisSpacing.s))
+      layout {
+        summary(horizontal: horizontal)
         why
       }
-      VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-        summary(horizontal: false)
-        why
+    } else {
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .center, spacing: VocalisSpacing.m) {
+          summary(horizontal: true)
+          why
+        }
+        VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+          summary(horizontal: false)
+          why
+        }
       }
     }
-    .vocalisPadding(isCompact ? VocalisSpacing.s : VocalisSpacing.m)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(VocalisColor.statusFill.color, in: shape)
-    .overlay {
-      shape
-        .strokeBorder(
-          (accessibility.increaseContrast ? VocalisColor.border : .statusFrame).color,
-          lineWidth: VocalisBorderWidth.strong
-        )
-        .allowsHitTesting(false)
-    }
-    .accessibilityElement(children: .contain)
   }
 
   /// Everything that is information: one element, static text, no button.

@@ -145,6 +145,42 @@ final class AccessibilitySmokeTests: XCTestCase {
     try performAudit(of: app)
   }
 
+  /// Each Talk view (`20` section 6.2.15) once its conversation has ended. The
+  /// view is picked in a running one, the only place the View button shows.
+  @MainActor
+  func testTalkViewsAudit() throws {
+    continueAfterFailure = true
+    for view in ["full", "focus", "facetoface"] {
+      let app = XCUIApplication()
+      app.launchArguments = [LocalDataUITest.testModeArgument]
+      app.launchEnvironment = V3UITestSupport.environment(store: "ax-views", resetting: true)
+      app.launchEnvironment["VOCALIS_UITEST_PARTNER_SAYS"] = "Do you want some water?"
+      app.launch()
+      tapButton("talk-start", in: app)
+      tapButton("talk-view", in: app)
+      tapButton("talk-view-\(view)", in: app)
+      tapButton("panel-close", in: app)
+      LocalDataUITest.element("talk-your-turn", in: app, timeout: 8)
+      tapButton("talk-end", in: app)
+      tapButton("talk-end-confirm", in: app)
+      LocalDataUITest.element("talk-ended", in: app, timeout: 8)
+      attachScreenshot(of: app, name: "l5-ax-view-\(view)")
+      // Contrast first: the Dynamic Type check leaves the short near half
+      // scrolled, and contrast is then sampled where the text no longer is.
+      try performAudit(of: app, for: .contrast, allowingClippedContrast: true)
+      try performAudit(of: app, for: .all.subtracting(.contrast))
+      app.terminate()
+    }
+  }
+
+  @MainActor
+  private func tapButton(_ id: String, in app: XCUIApplication) {
+    V4UITestSupport.scroll(to: id, in: app)
+    let button = app.buttons[id]
+    XCTAssertTrue(button.waitForExistence(timeout: 8), "\(id) is missing")
+    button.tap()
+  }
+
   @MainActor
   private func attachScreenshot(of app: XCUIApplication, name: String) {
     let attachment = XCTAttachment(screenshot: app.screenshot())
@@ -153,7 +189,7 @@ final class AccessibilitySmokeTests: XCTestCase {
     add(attachment)
   }
 
-  /// Runs every audit type. Ignored: clipped contrast issues where the caller
+  /// Runs every audit type unless told which. Ignored: clipped contrast issues where the caller
   /// allows them, and `.dynamicType` on the
   /// expansion submit button: its label ("Show suggestions") is reported as not
   /// supporting Dynamic Type even though it uses a semantic text style,
@@ -162,10 +198,11 @@ final class AccessibilitySmokeTests: XCTestCase {
   /// asserted by the hosted layout tests.
   @MainActor
   private func performAudit(
-    of app: XCUIApplication, allowingClippedContrast: Bool = false
+    of app: XCUIApplication, for types: XCUIAccessibilityAuditType = .all,
+    allowingClippedContrast: Bool = false
   ) throws {
     let viewport = allowingClippedContrast ? app.scrollViews.firstMatch.frame : nil
-    try app.performAccessibilityAudit { issue in
+    try app.performAccessibilityAudit(for: types) { issue in
       let isExempt =
         (issue.auditType == .dynamicType
           && issue.element?.identifier == Self.dynamicTypeExemptIdentifier)

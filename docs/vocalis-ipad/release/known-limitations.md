@@ -22,6 +22,9 @@ care.
   Italian are planned after the MVP.
 - iPad only, iPadOS 18 or later.
 - Available voices depend on the voices installed on the iPad.
+- The Face to face view (the far half of the screen turned towards the other
+  person) is untested on a device: legibility at arm's length, glare and
+  VoiceOver on the turned half are checked only after ticket V-10.
 - Physical-device and manual VoiceOver and Switch Control checks are pending
   (see `../evidence/human-queue.md`).
 

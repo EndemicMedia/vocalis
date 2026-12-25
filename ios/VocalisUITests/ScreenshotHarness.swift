@@ -31,13 +31,14 @@ struct ScreenLook: CustomStringConvertible {
 
   /// Every look the harness covers. `VOCALIS_SHOTS_LOOKS=standard` limits a
   /// run to the default text size and `large` to the three largest, for quick
-  /// iterations.
+  /// iterations; `ax5` is the default and the largest size only.
   @MainActor
   static var all: [ScreenLook] {
     let sizes: [Size]
     switch ProcessInfo.processInfo.environment["VOCALIS_SHOTS_LOOKS"] {
     case "standard": sizes = [.standard]
     case "large": sizes = Size.allCases.filter { $0 != .standard }
+    case "ax5": sizes = [.standard, .largeXXXL]
     default: sizes = Size.allCases
     }
     return sizes.flatMap { size in
@@ -139,7 +140,8 @@ final class ScreenSession {
   }
 
   func scrollToTop() {
-    for _ in 0..<4 { app.swipeDown() }
+    // Not the app: in Face to face its middle is the half that never scrolls.
+    for _ in 0..<4 { app.scrollViews.firstMatch.swipeDown() }
   }
 
   // MARK: Saving

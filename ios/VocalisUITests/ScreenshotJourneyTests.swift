@@ -129,6 +129,43 @@ final class ScreenshotJourneyTests: ScreenshotHarnessTestCase {
     }
   }
 
+  // MARK: Views
+
+  @MainActor
+  func testTalkViewFull() {
+    talkViewJourney("full")
+  }
+
+  @MainActor
+  func testTalkViewFocus() {
+    talkViewJourney("focus")
+  }
+
+  @MainActor
+  func testTalkViewFaceToFace() {
+    talkViewJourney("facetoface")
+  }
+
+  /// The key states of one view: the panel, the question, the wordings, speaking.
+  @MainActor
+  private func talkViewJourney(_ view: String) {
+    forEachLook(environment: listening(reading: "asked")) { shots in
+      shots.tap("talk-start")
+      shots.tap("talk-view")
+      shots.capture("view-\(view)-panel", whenShowing: "panel-view")
+      shots.tap("talk-view-\(view)")
+      shots.tap("panel-close")
+      shots.scrollToTop()
+      shots.capture("view-\(view)-they-ask", whenShowing: "talk-your-turn")
+      shots.tap("talk-talk")
+      shots.tap("talk-capture-done")
+      shots.capture("view-\(view)-options", whenShowing: "talk-choosing")
+      shots.tap(matching: Self.candidateSpeak)
+      shots.scrollToTop()
+      shots.capture("view-\(view)-speaking", whenShowing: "talk-speaking")
+    }
+  }
+
   // MARK: Show large
 
   @MainActor
