@@ -44,11 +44,15 @@ public struct TalkScreen: View {
   @State private var visibleHeight = CGFloat.zero
   @State private var scrollPosition = ScrollPosition()
   @FocusState var isFieldFocused: Bool
+  /// Where VoiceOver and Switch Control are sent when a panel opens or closes.
+  @AccessibilityFocusState var focus: TalkFocusTarget?
 
   @Environment(\.dynamicTypeSize) var typeSize
   @Environment(\.vocalisAccessibility) private var accessibility
   @Environment(\.sentencePasteboard) var pasteboard
   @Environment(\.openURL) var openURL
+  /// False under a stage, where the keyboard must not reach Talk.
+  @Environment(\.isEnabled) private var isEnabled
 
   public init(
     store: TalkStore,
@@ -103,6 +107,12 @@ public struct TalkScreen: View {
     .onChange(of: store.session.isVocalisSpeaking) { _, isSpeaking in
       if isSpeaking { localLarge = nil }
     }
+    .onChange(of: panel) { old, new in
+      // The microphone never stays on behind a closed panel.
+      if old == .howYouAnswer { store.cancelVoiceLevelSample() }
+      moveFocus(TalkFocusTarget.after(old, new))
+    }
+    .focusedSceneValue(\.vocalisTalkActions, isEnabled ? talkActions : nil)
     // Any touch stops a countdown.
     .simultaneousGesture(
       TapGesture().onEnded {
@@ -155,7 +165,7 @@ public struct TalkScreen: View {
             // While picking, the controls move below the wording, so Speak needs no scrolling.
             // The near half of Face to face is too short even for the status line above it.
             if !picksInFocus {
-              status(isWide: isWide)
+              status
             } else if !isFaceToFace {
               statusFrame
             }
@@ -166,7 +176,7 @@ public struct TalkScreen: View {
             if panel == .view { viewPanel(in: canvasSize) }
             if picksInFocus {
               answerZone.environment(\.largeSentenceHeight, largeSentenceRoom)
-              if isFaceToFace { status(isWide: isWide) } else { controls }
+              if isFaceToFace { status } else { controls }
               if showsSaidZone { focusSaidZone }
             } else if isFocus {
               if showsSaidZone { focusSaidZone }
@@ -194,10 +204,13 @@ public struct TalkScreen: View {
           scrollToWording()
         }
         .onChange(of: canvasSize) { scrollToWording() }
+        // A conversation that starts or ends is read from its status down.
+        .onChange(of: store.phase) { scrollPosition.scrollTo(edge: .top) }
         Group {
           if dockScrolls { stopBar } else { controls(dock: dock) }
         }
         .vocalisPadding(VocalisSpacing.s)
+        .accessibilitySortPriority(stopPriority)
       }
       .background { viewShortcuts(in: canvasSize) }
     }
@@ -255,19 +268,12 @@ public struct TalkScreen: View {
       level: store.level, isCompact: isFocus, onWhy: { toggle(.why) })
   }
 
-  @ViewBuilder
-  private func status(isWide: Bool) -> some View {
-    let frame = statusFrame
-    if isWide && !isFocus {
-      HStack(alignment: .top, spacing: VocalisSpacing.m) {
-        frame
-        controls
-      }
-    } else {
-      VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-        frame
-        controls
-      }
+  /// The controls sit under the status, never beside it: a column of them there
+  /// pushed the answers off the screen.
+  private var status: some View {
+    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+      statusFrame
+      controls
     }
   }
 
@@ -295,17 +301,12 @@ public struct TalkScreen: View {
     .accessibilityIdentifier(TalkAccessibilityID.modeIndicator)
   }
 
-  /// Beside the status, never inside it. Only while a conversation runs.
+  /// Never inside the status. Only while a conversation runs.
   @ViewBuilder
   private var controls: some View {
-    if store.isConversationRunning && isFocus {
+    if store.isConversationRunning {
       // A row that wraps: stacked, these five push the answer off the screen.
       VocalisFlowLayout(spacing: VocalisSpacing.xs) { controlButtons }
-    } else if store.isConversationRunning {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: VocalisSpacing.xs) { controlButtons }
-        VStack(alignment: .leading, spacing: VocalisSpacing.xs) { controlButtons }
-      }
     } else {
       howYouAnswerButton
     }
@@ -334,6 +335,7 @@ public struct TalkScreen: View {
     button(strings("View", "Vista"), "rectangle.split.1x2", id: TalkAccessibilityID.view) {
       toggle(.view)
     }
+    .accessibilityFocused($focus, equals: .opener(.view))
     howYouAnswerButton
     button(strings("End", "Encerrar"), "xmark", id: TalkAccessibilityID.end) {
       panel = nil
@@ -346,6 +348,24 @@ public struct TalkScreen: View {
       strings("How you answer", "Como você responde"), "person.wave.2",
       id: TalkAccessibilityID.options
     ) { toggle(.howYouAnswer) }
+    .accessibilityFocused($focus, equals: .opener(.howYouAnswer))
+  }
+
+  /// Stop comes first for Switch Control while the app speaks.
+  var stopPriority: Double { store.session.isVocalisSpeaking ? 1 : 0 }
+
+  /// Waits one turn of the run loop, so the target is on screen.
+  private func moveFocus(_ target: TalkFocusTarget?) {
+    Task { @MainActor in
+      await Task.yield()
+      focus = target
+    }
+  }
+
+  func panelTitle(_ title: String, of target: TalkPanel) -> some View {
+    text(title, .headline)
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityFocused($focus, equals: .title(target))
   }
 
   func toggle(_ target: TalkPanel) {

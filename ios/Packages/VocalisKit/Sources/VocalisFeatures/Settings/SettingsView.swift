@@ -115,6 +115,7 @@ public struct SettingsView: View {
         } label: {
           Label(strings(.back), systemImage: "chevron.backward")
         }
+        .keyboardShortcut(.cancelAction)
         .accessibilityIdentifier(SettingsAccessibilityID.back)
         detail(openSection)
       } else {
@@ -180,7 +181,8 @@ public struct SettingsView: View {
             }
         case .accessibility:
           AccessibilitySettingsSection(
-            setUpAgainTitle: strings(.setupAgain), onRunSetupAgain: onRunSetupAgain)
+            viewModel: viewModel, strings: setupStrings, setUpAgainTitle: strings(.setupAgain),
+            onRunSetupAgain: onRunSetupAgain)
         }
       }
       .frame(maxWidth: VocalisContentWidth.readable, alignment: .leading)
@@ -192,7 +194,7 @@ public struct SettingsView: View {
   }
 
   private func open(_ section: SettingsSectionID?) {
-    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+    withVocalisAnimation(.standard, reduceMotion: reduceMotion) {
       selection = section
     }
   }

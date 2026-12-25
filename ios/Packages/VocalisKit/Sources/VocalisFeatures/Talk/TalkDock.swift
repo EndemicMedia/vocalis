@@ -42,6 +42,12 @@ extension TalkScreen {
       .textFieldStyle(.roundedBorder)
       .lineLimit(1...4)
       .focused($isFieldFocused)
+      .onKeyPress(keys: [.return]) { press in
+        guard press.modifiers.isEmpty, store.canSubmit else { return .ignored }
+        isFieldFocused = false
+        store.showOtherWays()
+        return .handled
+      }
       .accessibilityIdentifier(ExpansionAccessibilityID.input)
       HStack(spacing: VocalisSpacing.s) {
         button(
@@ -70,6 +76,7 @@ extension TalkScreen {
       strings("Say a phrase", "Frases prontas"), "square.grid.2x2", size: .large,
       id: TalkAccessibilityID.ready
     ) { toggle(.phrases) }
+    .accessibilityFocused($focus, equals: .opener(.phrases))
     button(
       strings("I need a moment", "Preciso de um momento"), "hourglass", size: .large,
       id: TalkAccessibilityID.moment
@@ -78,13 +85,38 @@ extension TalkScreen {
       strings("Type", "Digitar"), "keyboard", size: .large, id: TalkAccessibilityID.type
     ) { store.isTyping.toggle() }
     if store.canHear && !store.settings.cannotTalkNow {
-      button(
-        strings("Answer by voice", "Responder falando"),
-        store.moment == .hearing ? "waveform" : "mic", size: .large, id: TalkAccessibilityID.talk
-      ) { store.send(.answerByVoice) }
-      .accessibilityAddTraits(store.moment == .hearing ? .isSelected : [])
+      answerByVoiceButton
     }
   }
+
+  /// A tap starts and a tap ends. With "Hold to talk", a long press also
+  /// starts, and letting go ends; the tap keeps working, so holding is never
+  /// required.
+  private var answerByVoiceButton: some View {
+    let holds = store.settings.voiceInputGesture == .hold
+    return button(
+      strings("Answer by voice", "Responder falando"),
+      store.moment == .hearing ? "waveform" : "mic", size: .large, id: TalkAccessibilityID.talk
+    ) { store.send(AnswerByVoiceControl.tap(isCapturing: isCapturing)) }
+    .simultaneousGesture(
+      LongPressGesture(minimumDuration: AnswerByVoiceControl.holdDuration).onEnded { _ in
+        if let event = AnswerByVoiceControl.longPress(isCapturing: isCapturing) {
+          store.send(event)
+        }
+      },
+      including: holds ? .all : .subviews
+    )
+    .accessibilityHint(
+      holds
+        ? strings(
+          "Tap to start and tap to end, or hold while you speak.",
+          "Toque para começar e terminar, ou segure enquanto fala.")
+        : ""
+    )
+    .accessibilityAddTraits(store.moment == .hearing ? .isSelected : [])
+  }
+
+  private var isCapturing: Bool { store.session.answer == .capturing }
 
   private var stopButton: some View {
     VocalisButton(
@@ -94,6 +126,7 @@ extension TalkScreen {
       TalkLabel(title: strings("Stop voice", "Parar voz"), symbol: "stop.fill")
     }
     .disabled(!store.session.isVocalisSpeaking)
+    .accessibilitySortPriority(stopPriority)
     .accessibilityIdentifier(OutputCardAccessibilityID.stop)
   }
 }

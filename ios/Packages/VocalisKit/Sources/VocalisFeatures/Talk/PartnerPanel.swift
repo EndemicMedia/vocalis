@@ -38,7 +38,7 @@ struct PartnerPanel: View {
         // The smallest size shrinks further rather than cut a sentence.
         words(text, .communication).minimumScaleFactor(0.4)
       }
-      .animation(.default, value: text)
+      .vocalisAnimation(.standard, value: text)
     } else {
       Color.clear
     }

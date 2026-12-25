@@ -19,6 +19,7 @@ extension TalkScreen {
 
   private var closeButton: some View {
     button(strings("Close", "Fechar"), "xmark", kind: .text, id: "panel-close") { panel = nil }
+      .keyboardShortcut(.cancelAction)
   }
 
   // MARK: How you answer
@@ -45,7 +46,7 @@ extension TalkScreen {
 
   var howYouAnswerPanel: some View {
     panelBox("talk-how-you-answer") {
-      text(strings("Who says it", "Quem fala"), .headline)
+      panelTitle(strings("Who says it", "Quem fala"), of: .howYouAnswer)
       radio(
         strings("Vocalis speaks for me", "O Vocalis fala por mim"),
         isOn: store.settings.answeringStyle == .vocalisSpeaks,
@@ -71,7 +72,43 @@ extension TalkScreen {
         ) { localLarge = strings.iWillType }
       }
       modeRows
+      voiceLevelRows
       closeButton
+    }
+  }
+
+  /// Rule 3 of `18` section 6.5: how loud the user is, close to the iPad.
+  @ViewBuilder
+  private var voiceLevelRows: some View {
+    if store.canHear && !store.isConversationRunning {
+      text(strings("My voice", "Minha voz"), .headline)
+      switch store.voiceLevelSample {
+      case .listening:
+        text(
+          strings(
+            "Say a sentence as you normally would, then tap Done.",
+            "Diga uma frase como de costume e toque em Pronto."))
+        button(
+          strings("Done", "Pronto"), "checkmark", kind: .filled, id: "talk-voice-level-done"
+        ) { store.finishVoiceLevelSample() }
+      case .idle, .failed:
+        if store.voiceLevelSample == .failed {
+          text(
+            strings(
+              "Vocalis did not hear enough. Try again.", "O Vocalis ouviu pouco. Tente de novo."))
+        }
+        text(
+          store.settings.ownVoiceLevel == nil
+            ? strings(
+              "Vocalis can mark loud, close lines as probably you.",
+              "O Vocalis pode marcar falas altas e próximas como provavelmente suas.")
+            : strings("Your voice level is set.", "O nível da sua voz está definido."),
+          .callout, .textSecondary)
+        button(
+          strings("Learn my voice level", "Aprender o nível da minha voz"), "mic",
+          id: "talk-voice-level-start"
+        ) { store.startVoiceLevelSample() }
+      }
     }
   }
 
@@ -133,6 +170,7 @@ extension TalkScreen {
 
   var whyPanel: some View {
     panelBox(TalkAccessibilityID.why) {
+      panelTitle(strings("Why?", "Por quê?"), of: .why)
       if store.settings.shows(.tone), let reason = store.readingReason { text(reason) }
       if let kind = store.tip(isSimple: !showsReadings) {
         text(strings.tip(kind).reason)
@@ -173,6 +211,7 @@ extension TalkScreen {
         .frame(maxWidth: .infinity, alignment: .leading)
       }
       .frame(maxHeight: 320)
+      .accessibilityFocused($focus, equals: .title(.phrases))
       closeButton
     }
   }
@@ -212,6 +251,9 @@ extension TalkScreen {
   var endAsk: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.s) {
       text(strings("End this conversation?", "Encerrar esta conversa?"), .title)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityFocused($focus, equals: .endAsk)
+        .onAppear { focus = .endAsk }
       text(
         strings(
           "What they said is deleted. Your sentences and a short summary are saved, unless History is off. To stop and read, use Pause.",
@@ -225,6 +267,7 @@ extension TalkScreen {
         button(
           strings("Go back", "Voltar"), "arrow.uturn.backward", id: TalkAccessibilityID.endBack
         ) { store.send(.goBack) }
+        .keyboardShortcut(.cancelAction)
       }
     }
     .accessibilityElement(children: .contain)
@@ -272,6 +315,8 @@ extension TalkScreen {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .accessibilityIdentifier(TalkAccessibilityID.largeText)
+            .accessibilityFocused($focus, equals: .large)
+            .onAppear { focus = .large }
           // At large text the buttons would leave no room for the sentence.
           if typeSize.isAccessibilitySize { largeButtonRow(sentence, fromSession: fromSession) }
         }
@@ -344,6 +389,7 @@ extension TalkScreen {
     button(strings("Close", "Fechar"), "xmark", id: TalkAccessibilityID.largeClose) {
       closeLarge()
     }
+    .keyboardShortcut(.cancelAction)
   }
 
   private func closeLarge() {

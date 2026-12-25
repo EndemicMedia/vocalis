@@ -17,6 +17,7 @@ public struct ConversationStatus: View {
   /// Fixed columns side by side, so a longer word moves nothing.
   @ScaledMetric(relativeTo: .title3) private var hearingWidth: CGFloat = 240
   @ScaledMetric(relativeTo: .title2) private var readingWidth: CGFloat = 144
+  @State private var width = CGFloat.zero
 
   /// - Parameters:
   ///   - showsReadings: false in Show less.
@@ -77,18 +78,24 @@ public struct ConversationStatus: View {
         why
       }
     } else {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .center, spacing: VocalisSpacing.m) {
-          summary(horizontal: true)
-          why
-        }
-        VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-          summary(horizontal: false)
-          why
-        }
+      // As above: the width picks the layout, so the views stay the same ones.
+      let horizontal = !typeSize.isAccessibilitySize && width >= rowWidth
+      let layout =
+        horizontal
+        ? AnyLayout(HStackLayout(spacing: VocalisSpacing.m))
+        : AnyLayout(VStackLayout(alignment: .leading, spacing: VocalisSpacing.s))
+      layout {
+        summary(horizontal: horizontal)
+        why.fixedSize(horizontal: horizontal, vertical: false)
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     }
   }
+
+  /// What the state, two readings and "Why?" need to stand side by side, with
+  /// the state wrapped to three quarters of its usual width.
+  private var rowWidth: CGFloat { hearingWidth * 0.75 + readingWidth * 2 + 130 }
 
   /// Everything that is information: one element, static text, no button.
   private func summary(horizontal: Bool) -> some View {
@@ -139,7 +146,7 @@ public struct ConversationStatus: View {
         : AnyLayout(VStackLayout(alignment: .leading, spacing: VocalisSpacing.s))
       layout {
         hearingItem
-          .frame(width: horizontal ? hearingWidth : nil, alignment: .leading)
+          .frame(maxWidth: horizontal ? hearingWidth : nil, alignment: .leading)
         if readingsVisible {
           if readings.isEmpty {
             text(strings.string(CanvasStringKey.notEnoughWords), .callout, .textPrimary)

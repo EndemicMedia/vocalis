@@ -24,7 +24,7 @@ extension TalkStore {
   ) -> ListeningNotice? {
     guard session.microphone != .off || isMicrophoneOn else { return nil }
     let state: HearingState =
-      session.microphone == .answerOnly ? .listeningToYou : .listening
+      hearing == .listeningToYou ? .listeningToYou : .listening
     return ListeningNotice(
       title: canvasStrings.hearingTitle(state),
       pauseTitle: talkStrings("Pause listening", "Pausar a escuta"),

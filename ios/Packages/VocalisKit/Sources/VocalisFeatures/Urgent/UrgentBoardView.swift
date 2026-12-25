@@ -11,6 +11,7 @@ import VocalisDesignSystem
 public struct UrgentBoardView: View {
   @State private var viewModel: UrgentBoardViewModel
   @State private var isShowingLarge = false
+  @AccessibilityFocusState private var isTitleFocused: Bool
 
   private let strings: UrgentStrings
   private let canvasStrings: CanvasStrings
@@ -61,7 +62,10 @@ public struct UrgentBoardView: View {
         )
       }
     }
-    .task { await viewModel.load() }
+    .task {
+      isTitleFocused = true
+      await viewModel.load()
+    }
   }
 
   private var board: some View {
@@ -113,6 +117,7 @@ public struct UrgentBoardView: View {
       .vocalisFont(.title)
       .vocalisForeground(.statusError)
       .accessibilityAddTraits(.isHeader)
+      .accessibilityFocused($isTitleFocused)
   }
 
   private var headerButtons: some View {
@@ -124,6 +129,8 @@ public struct UrgentBoardView: View {
       ) {
         Label(strings.stop, systemImage: "stop.fill")
       }
+      .keyboardShortcut(".", modifiers: .command)
+      .accessibilitySortPriority(viewModel.speaker.isSpeaking ? 3 : 0)
       .accessibilityIdentifier(UrgentAccessibilityID.stop)
       VocalisButton(.outline, size: .large, action: close) {
         Label(strings.close, systemImage: "xmark")

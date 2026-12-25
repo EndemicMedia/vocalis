@@ -8,6 +8,8 @@ public struct TalkLine: Identifiable, Hashable, Sendable {
     case them
     case spokenByVocalis
     case you
+    /// Heard close and loud; a guess the user can correct.
+    case probablyYou
   }
 
   public let id: Int
@@ -151,6 +153,11 @@ public final class TalkStore {
   @ObservationIgnored private var leftAt: Date?
   private var nextLine = 0
   @ObservationIgnored private var voice = SpeakingDetector()
+  /// Levels of each heard turn, until its words arrive.
+  @ObservationIgnored private var turnLevels: [Int: [Double]] = [:]
+  @ObservationIgnored private var openHeardTurn: Int?
+  @ObservationIgnored private var sampleLevels: [Double] = []
+  public private(set) var voiceLevelSample = VoiceLevelSample.idle
   @ObservationIgnored private var ownWords = ""
   @ObservationIgnored private var turnSource = UtteranceSource.text
   @ObservationIgnored private var nextSource: UtteranceSource?
@@ -217,6 +224,10 @@ public final class TalkStore {
 
   public var hearing: TalkHearing {
     if session.isVocalisSpeaking { return .speaking }
+    // The microphone is on, so it is said, also between conversations.
+    if voiceLevelSample == .listening { return .listeningToYou }
+    // The user's own turn, also inside a running conversation (`20` section 6.2).
+    if session.answer == .capturing { return .listeningToYou }
     switch session.microphone {
     case .conversation: return session.mode == .live ? .live : .listening
     case .answerOnly: return .listeningToYou
@@ -258,7 +269,7 @@ public final class TalkStore {
   /// correction stays in memory: nothing is added to History.
   public func correctSpeaker(of id: Int, isMe: Bool) {
     guard let index = lines.firstIndex(where: { $0.id == id && $0.isHeard }),
-      lines[index].speaker == (isMe ? .them : .you)
+      isMe ? lines[index].speaker != .you : lines[index].speaker != .them
     else { return }
     lines[index].speaker = isMe ? .you : .them
     let text = lines[index].text
@@ -436,6 +447,7 @@ public final class TalkStore {
   /// Turns the microphone off, whatever is using it. Nothing turns it on again
   /// by itself.
   public func pauseMicrophone() {
+    cancelVoiceLevelSample()
     send(.leftForeground)
   }
 
@@ -456,6 +468,7 @@ public final class TalkStore {
   /// The Talk screen is no longer on show. A sentence waiting for its countdown
   /// must not be spoken from somewhere else.
   public func leftTalkScreen() {
+    cancelVoiceLevelSample()
     isTalkShown = false
     announceScreenAwakeChange()
     if case .countdown = session.answer { send(.touched) }
@@ -553,6 +566,7 @@ public final class TalkStore {
 
   /// Sends one event to the session and runs what it asks for.
   public func send(_ event: SessionEvent) {
+    cancelVoiceLevelSample()
     let turnBefore = session.turn
     let offeredBefore = offeredSentences
     let wasComposing: Bool
@@ -565,7 +579,8 @@ public final class TalkStore {
     let effects = session.handle(event)
     switch event {
     case .deviceLocked, .awayTooLong:
-      lines.removeAll { $0.speaker == .them }
+      // A guess may be wrong, so "probably you" goes with the others' words.
+      lines.removeAll { $0.speaker == .them || $0.speaker == .probablyYou }
       clearReading()
       message.forgetTheirMessage()
     default: break
@@ -645,14 +660,25 @@ public final class TalkStore {
   // MARK: Input
 
   private func receive(_ event: SpeechInputEvent) {
+    if voiceLevelSample == .listening {
+      receiveForSample(event)
+      return
+    }
     switch event {
     case .microphone(let isOn):
       isMicrophoneOn = isOn
-      if !isOn { level = 0 }
+      if !isOn {
+        level = 0
+        // The open turn is dropped and reports nothing more.
+        if let openHeardTurn { turnLevels[openHeardTurn] = nil }
+        openHeardTurn = nil
+      }
     case .level(let value):
       level = value
       hear(level: value)
+      if let openHeardTurn { turnLevels[openHeardTurn, default: []].append(value) }
     case .started(let turn):
+      if turn.kind == .heard { openHeardTurn = turn.id }
       guard turn.kind == .answer else { break }
       answerInputTurn = turn.id
       partialWords = ""
@@ -661,17 +687,20 @@ public final class TalkStore {
     case .softEndpoint:
       break
     case .closed(let turn, _):
+      if turn.id == openHeardTurn { openHeardTurn = nil }
       guard turn.id == answerInputTurn, session.answer == .capturing else { break }
       isClosedByInput = true
       send(.turnClosed)
     case .transcript(let turn, let result):
       switch turn.kind {
-      case .heard: heard(result.transcript)
+      case .heard:
+        heard(result.transcript, levels: turnLevels.removeValue(forKey: turn.id) ?? [])
       case .answer:
         guard turn.id == answerInputTurn else { break }
         answered(result.transcript, .recognised(result.confidence))
       }
     case .failed(let turn, let error):
+      turnLevels[turn.id] = nil
       // Another person's line that could not be recognised is simply absent.
       guard turn.kind == .answer else { break }
       if awaitingAnswer != nil {
@@ -693,9 +722,14 @@ public final class TalkStore {
     if isSpeaking != isSomeoneSpeaking { isSomeoneSpeaking = isSpeaking }
   }
 
-  private func heard(_ text: String) {
+  private func heard(_ text: String, levels: [Double]) {
     let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard session.microphone == .conversation, !line.isEmpty else { return }
+    if OwnVoice.isProbablyUser(levels: levels, threshold: settings.ownVoiceLevel) {
+      // Not sent on as the others' words, unless the user says it was them.
+      appendLine(.probablyYou, line, isHeard: true)
+      return
+    }
     appendLine(.them, line, isHeard: true)
     send(.partnerLine(line, isQuestion: line.hasSuffix("?")))
     read()
@@ -750,6 +784,65 @@ public final class TalkStore {
     readingTask?.cancel()
     reading = nil
     readingReason = nil
+  }
+
+  // MARK: Own voice level
+
+  /// Records one sentence of the user to set the "probably you" threshold.
+  /// Only between conversations; the words are thrown away.
+  public func startVoiceLevelSample() {
+    guard let input = services.speechInput, !isConversationRunning, session.answer == .idle,
+      voiceLevelSample != .listening
+    else { return }
+    activate()
+    sampleLevels = []
+    voiceLevelSample = .listening
+    let language = language
+    queueInput { [weak self] in
+      let readiness = await input.requestAccess(for: language)
+      guard self?.voiceLevelSample == .listening else { return }
+      do throws(SpeechInputError) {
+        guard readiness == .ready else { throw .notReady(readiness) }
+        try await input.startAnswer(language: language, profile: .standard)
+      } catch {
+        self?.voiceLevelSample = .failed
+        self?.speechProblem = Self.problem(error)
+      }
+    }
+  }
+
+  public func finishVoiceLevelSample() {
+    guard voiceLevelSample == .listening else { return }
+    let threshold = OwnVoice.threshold(fromSample: sampleLevels)
+    endVoiceLevelSample(as: threshold == nil ? .failed : .idle)
+    if let threshold {
+      var changed = settings
+      changed.ownVoiceLevel = threshold
+      apply(changed)
+    }
+  }
+
+  public func cancelVoiceLevelSample() {
+    if voiceLevelSample == .listening { endVoiceLevelSample(as: .idle) }
+  }
+
+  private func endVoiceLevelSample(as result: VoiceLevelSample) {
+    voiceLevelSample = result
+    level = 0
+    guard let input = services.speechInput else { return }
+    queueInput { await input.discard() }
+  }
+
+  private func receiveForSample(_ event: SpeechInputEvent) {
+    switch event {
+    case .microphone(let isOn): isMicrophoneOn = isOn
+    case .level(let value):
+      level = value
+      sampleLevels.append(value)
+    case .closed: finishVoiceLevelSample()
+    case .failed, .interrupted: endVoiceLevelSample(as: .failed)
+    case .started, .partial, .softEndpoint, .transcript: break
+    }
   }
 
   // MARK: Effects

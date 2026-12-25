@@ -72,15 +72,27 @@ struct ModelSettingsSection: View {
   }
 }
 
-/// Set-up again.
+/// Tap or hold to talk, and set-up again.
 ///
-/// Tap or hold and sounds are stored choices without a control: nothing honours
-/// them yet.
+/// Sounds are a stored choice without a control: nothing honours them yet.
 struct AccessibilitySettingsSection: View {
+  let viewModel: SettingsViewModel
+  let strings: SetupStrings
   let setUpAgainTitle: String
   let onRunSetupAgain: (@MainActor () -> Void)?
 
   var body: some View {
+    SettingsCard(title: strings("Answer by voice", "Responder falando")) {
+      ForEach(VoiceInputGesture.allCases, id: \.self) { gesture in
+        SettingsChoiceRow(
+          title: title(gesture),
+          isSelected: viewModel.conversation.voiceInputGesture == gesture,
+          identifier: "settings-talk-gesture-\(gesture.rawValue)"
+        ) {
+          viewModel.setVoiceInputGesture(gesture)
+        }
+      }
+    }
     if let onRunSetupAgain {
       VocalisButton(.outline) {
         onRunSetupAgain()
@@ -88,6 +100,13 @@ struct AccessibilitySettingsSection: View {
         Text(verbatim: setUpAgainTitle)
       }
       .accessibilityIdentifier(SettingsAccessibilityID.setupAgain)
+    }
+  }
+
+  private func title(_ gesture: VoiceInputGesture) -> String {
+    switch gesture {
+    case .tap: strings("Tap to start, tap to end", "Toque para começar e para terminar")
+    case .hold: strings("Hold to talk", "Segure para falar")
     }
   }
 }

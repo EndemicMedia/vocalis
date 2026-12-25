@@ -57,7 +57,7 @@ extension TalkScreen {
 
   func viewPanel(in size: CGSize) -> some View {
     panelBox(TalkAccessibilityID.viewPanel) {
-      text(strings("View", "Vista"), .headline)
+      panelTitle(strings("View", "Vista"), of: .view)
       ForEach(viewRows(in: size), id: \.view) { viewRadio($0) }
       button(strings("Close", "Fechar"), "xmark", kind: .text, id: "panel-close") { panel = nil }
         .keyboardShortcut(.cancelAction)

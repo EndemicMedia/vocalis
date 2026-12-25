@@ -105,6 +105,7 @@ public struct PhraseFormView: View {
               .vocalisTouchTarget()
           }
           .buttonStyle(.plain)
+          .keyboardShortcut(.cancelAction)
           .accessibilityHint(Text(verbatim: strings.cancelHint))
           .accessibilityIdentifier(PhrasesAccessibilityID.formCancel)
 

@@ -245,12 +245,10 @@ extension TalkScreen {
   private var readyAnswers: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
       text(strings("Ready-made answers", "Respostas prontas"), .headline, .textSecondary)
-      if isFocus {
-        // A row that wraps where the window is narrow.
-        LazyVGrid(
-          columns: [GridItem(.adaptive(minimum: 200), alignment: .leading)],
-          alignment: .leading, spacing: VocalisSpacing.xs
-        ) { answerButtons }
+      if isFocus || !typeSize.isAccessibilitySize {
+        // A row that wraps: stacked, the last answers are below the screen. Not a
+        // lazy grid, which leaves the ones off screen out of the accessibility tree.
+        VocalisFlowLayout(spacing: VocalisSpacing.xs) { answerButtons }
       } else {
         answerButtons
       }
@@ -588,6 +586,7 @@ extension TalkScreen {
         button(
           strings("Cancel", "Cancelar"), "xmark", id: ExpansionAccessibilityID.editorCancel
         ) { editingIndex = nil }
+        .keyboardShortcut(.cancelAction)
       }
     }
     .accessibilityElement(children: .contain)

@@ -130,6 +130,7 @@ struct MessageScreen: View {
     button(
       strings("Close message", "Fechar mensagem"), "xmark", id: TalkAccessibilityID.chatClose
     ) { message.close() }
+    .keyboardShortcut(.cancelAction)
   }
 
   // MARK: Their message

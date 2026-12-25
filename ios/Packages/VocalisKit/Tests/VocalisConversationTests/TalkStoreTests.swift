@@ -69,7 +69,7 @@ struct TalkStoreTests {
     let p = parts()
     p.store.start()
     p.store.send(.answerByVoice)
-    #expect(p.store.hearing == .listening)
+    #expect(p.store.hearing == .listeningToYou)
     p.store.send(.turnClosed)
     await wait(p.store) { p.store.moment == .pick }
     #expect(p.store.moment == .pick)

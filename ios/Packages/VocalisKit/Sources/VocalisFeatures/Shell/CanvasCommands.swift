@@ -16,6 +16,7 @@ extension FocusedValues {
 /// Command is held. Add with `.commands { CanvasCommands() }`.
 public struct CanvasCommands: Commands {
   @FocusedValue(\.vocalisCanvasActions) private var actions
+  @FocusedValue(\.vocalisTalkActions) private var talk
 
   private let strings: CanvasStrings
 
@@ -31,6 +32,15 @@ public struct CanvasCommands: Commands {
         }
         .keyboardShortcut(KeyEquivalent(shortcut.key), modifiers: .command)
         .disabled(actions == nil)
+      }
+    }
+    CommandMenu(strings.placeTitle(.communicate)) {
+      ForEach(TalkShortcut.allCases, id: \.self) { shortcut in
+        Button(shortcut.title(talk?.strings ?? TalkStrings())) {
+          talk?.perform(shortcut)
+        }
+        .keyboardShortcut(shortcut.key, modifiers: shortcut.modifiers)
+        .disabled(talk == nil)
       }
     }
   }

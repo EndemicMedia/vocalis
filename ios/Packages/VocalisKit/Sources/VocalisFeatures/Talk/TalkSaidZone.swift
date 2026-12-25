@@ -35,11 +35,15 @@ extension TalkScreen {
       if !store.session.questions.isEmpty {
         questionBox
       }
-      if store.lines.contains(where: \.isHeard) {
-        checkLineHelper
+      if isCheckingLines {
+        text(
+          strings("Tap a line to say who said it.", "Toque em uma frase para dizer quem falou."),
+          .callout, .textSecondary)
       }
-      if store.isConversationRunning {
-        partnerDataButtons
+      // One wrapping row: stacked, these push the answer off the screen.
+      VocalisFlowLayout(spacing: VocalisSpacing.xs) {
+        if store.lines.contains(where: \.isHeard) { checkLineButton }
+        if store.isConversationRunning { partnerButtons }
       }
     }
     .vocalisPadding(VocalisSpacing.m)
@@ -51,17 +55,20 @@ extension TalkScreen {
 
   /// What the other person can be told, and the way to forget their words.
   var partnerDataButtons: some View {
-    VocalisFlowLayout(spacing: VocalisSpacing.xs) {
+    VocalisFlowLayout(spacing: VocalisSpacing.xs) { partnerButtons }
+  }
+
+  @ViewBuilder
+  private var partnerButtons: some View {
+    button(
+      strings("Say that I am using this", "Avisar que estou usando isto"), "megaphone",
+      kind: .text, id: "talk-spoken-notice"
+    ) { store.quickReply(strings.spokenNotice, kind: .aside) }
+    if !store.lines.isEmpty {
       button(
-        strings("Say that I am using this", "Avisar que estou usando isto"), "megaphone",
-        kind: .text, id: "talk-spoken-notice"
-      ) { store.quickReply(strings.spokenNotice, kind: .aside) }
-      if !store.lines.isEmpty {
-        button(
-          strings("Clear what was said", "Apagar o que foi dito"), "trash", kind: .text,
-          id: TalkAccessibilityID.clear
-        ) { store.clearWhatWasSaid() }
-      }
+        strings("Clear what was said", "Apagar o que foi dito"), "trash", kind: .text,
+        id: TalkAccessibilityID.clear
+      ) { store.clearWhatWasSaid() }
     }
   }
 
@@ -69,6 +76,7 @@ extension TalkScreen {
     text(strings("What was said", "O que foi dito"), .headline)
       .accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier(TalkAccessibilityID.saidTitle)
+      .accessibilityFocused($focus, equals: .title(.said))
   }
 
   /// Someone is speaking, or it is quiet: from the sound level only.
@@ -87,13 +95,7 @@ extension TalkScreen {
     }
   }
 
-  @ViewBuilder
-  private var checkLineHelper: some View {
-    if isCheckingLines {
-      text(
-        strings("Tap a line to say who said it.", "Toque em uma frase para dizer quem falou."),
-        .callout, .textSecondary)
-    }
+  private var checkLineButton: some View {
     button(
       isCheckingLines
         ? strings("Done checking", "Terminar de conferir")
@@ -107,11 +109,12 @@ extension TalkScreen {
 
   @ViewBuilder
   private func corrections(_ line: TalkLine) -> some View {
-    if line.speaker == .them {
+    if line.speaker == .them || line.speaker == .probablyYou {
       button(strings("That was me", "Fui eu"), "person", id: "talk-that-was-me") {
         correct(line, isMe: true)
       }
-    } else {
+    }
+    if line.speaker != .them {
       button(strings("That was them", "Foi a outra pessoa"), "person.2", id: "talk-that-was-them") {
         correct(line, isMe: false)
       }
@@ -178,6 +181,7 @@ extension TalkScreen {
     case .them: strings("They", "Outra pessoa")
     case .spokenByVocalis: strings("You, spoken by Vocalis", "Você, na voz do Vocalis")
     case .you: strings("You", "Você")
+    case .probablyYou: strings("Probably you", "Provavelmente você")
     }
   }
 

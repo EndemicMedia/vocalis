@@ -160,7 +160,7 @@ public struct StatusBannerHost: View {
         .transition(reduceMotion ? .identity : .opacity.combined(with: .move(edge: .top)))
       }
     }
-    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: content?.messageID)
+    .vocalisAnimation(.quick, value: content?.messageID)
     .onChange(of: content?.messageID, initial: true) {
       if let content {
         AccessibilityNotification.Announcement(content.announcement).post()

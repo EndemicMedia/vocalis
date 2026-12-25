@@ -40,7 +40,8 @@
     public func summarize(newLines: [String], previous: String?, language: LanguageTag) async
       -> String?
     {
-      nil
+      // A count only, so a test summary never holds the partner's words.
+      availabilityValue.isAvailable ? "heard \(newLines.count)" : nil
     }
   }
 #endif

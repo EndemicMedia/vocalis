@@ -65,6 +65,7 @@ extension TalkScreen {
     if panel == .said {
       saidZone
       button(strings("Close", "Fechar"), "xmark", kind: .text, id: "panel-close") { panel = nil }
+        .keyboardShortcut(.cancelAction)
     } else {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: VocalisSpacing.s) { saidLineParts }
@@ -108,5 +109,6 @@ extension TalkScreen {
       strings("Show what was said", "Mostrar o que foi dito"), "text.bubble",
       id: TalkAccessibilityID.showSaid
     ) { toggle(.said) }
+    .accessibilityFocused($focus, equals: .opener(.said))
   }
 }

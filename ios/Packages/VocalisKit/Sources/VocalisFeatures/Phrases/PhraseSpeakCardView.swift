@@ -64,6 +64,7 @@ public struct PhraseSpeakCardView: View {
             Text(verbatim: strings.doneAction)
               .vocalisTouchTarget()
           }
+          .keyboardShortcut(.cancelAction)
           .accessibilityHint(Text(verbatim: strings.closeHint))
           .accessibilityIdentifier(PhrasesAccessibilityID.speakDone)
         }

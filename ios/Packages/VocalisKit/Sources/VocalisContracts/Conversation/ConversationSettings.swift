@@ -85,6 +85,9 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
   public var hiddenReadings: Set<ReadingOption>
   public var voiceInputGesture: VoiceInputGesture
   public var playsSounds: Bool
+  /// Sound level above which a heard line is "probably you"; `nil` until the
+  /// user has let Vocalis learn it.
+  public var ownVoiceLevel: Double?
 
   public init(
     answeringStyle: AnsweringStyle? = nil,
@@ -100,7 +103,8 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
     readingLevel: ReadingLevel? = nil,
     hiddenReadings: Set<ReadingOption> = [],
     voiceInputGesture: VoiceInputGesture = .tap,
-    playsSounds: Bool = true
+    playsSounds: Bool = true,
+    ownVoiceLevel: Double? = nil
   ) {
     self.answeringStyle = answeringStyle
     self.cannotTalkNow = cannotTalkNow
@@ -116,6 +120,7 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
     self.hiddenReadings = hiddenReadings
     self.voiceInputGesture = voiceInputGesture
     self.playsSounds = playsSounds
+    self.ownVoiceLevel = ownVoiceLevel
   }
 
   public init(from decoder: any Decoder) throws {
@@ -138,6 +143,7 @@ public struct ConversationSettings: Codable, Hashable, Sendable {
     hiddenReadings = read(.hiddenReadings, defaults.hiddenReadings)
     voiceInputGesture = read(.voiceInputGesture, defaults.voiceInputGesture)
     playsSounds = read(.playsSounds, defaults.playsSounds)
+    ownVoiceLevel = read(.ownVoiceLevel, defaults.ownVoiceLevel)
   }
 
   /// Whether the conversation may be read and its readings shown.

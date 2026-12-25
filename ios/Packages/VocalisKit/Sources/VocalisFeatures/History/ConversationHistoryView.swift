@@ -14,6 +14,7 @@ public struct ConversationHistoryView: View {
   @State private var shareItem: HistoryShareItem?
   @State private var shareFailed = false
   @Environment(\.scenePhase) private var scenePhase
+  @AccessibilityFocusState private var isExportTitleFocused: Bool
 
   private let strings: HistoryStrings
   private let screenIdentifier: String?
@@ -559,6 +560,8 @@ public struct ConversationHistoryView: View {
       Text(verbatim: text(HistoryBrowseStringKey.exportTitle))
         .vocalisFont(.title)
         .accessibilityAddTraits(.isHeader)
+        .accessibilityFocused($isExportTitleFocused)
+        .onAppear { isExportTitleFocused = true }
       Text(verbatim: text(HistoryBrowseStringKey.exportFileType))
         .vocalisFont(.headline)
         .vocalisForeground(.textSecondary)

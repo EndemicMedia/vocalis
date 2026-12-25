@@ -23,6 +23,7 @@ public struct ShowLargeView: View {
 
   @Environment(\.sentencePasteboard) private var pasteboard
   @State private var isCopied = false
+  @AccessibilityFocusState private var isSentenceFocused: Bool
   @State private var wasIdleTimerDisabled = false
 
   /// - Parameters:
@@ -63,6 +64,7 @@ public struct ShowLargeView: View {
       sentence
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilitySortPriority(2)
+        .accessibilityFocused($isSentenceFocused)
       ViewThatFits(in: .horizontal) {
         HStack(spacing: VocalisSpacing.m) { dock }
         VStack(spacing: VocalisSpacing.xs) { dock }
@@ -74,7 +76,10 @@ public struct ShowLargeView: View {
     .accessibilityAddTraits(.isModal)
     .accessibilityAction(.escape) { onClose() }
     .accessibilityIdentifier(ShowLargeAccessibilityID.stage)
-    .onAppear { keepScreenAwake(true) }
+    .onAppear {
+      keepScreenAwake(true)
+      isSentenceFocused = true
+    }
     .onDisappear { keepScreenAwake(false) }
   }
 
@@ -112,6 +117,8 @@ public struct ShowLargeView: View {
       VocalisButton(.stop, size: .large, isStopActive: isSpeaking, action: onStop) {
         Label(strings.stop, systemImage: "stop.fill")
       }
+      .keyboardShortcut(".", modifiers: .command)
+      .accessibilitySortPriority(isSpeaking ? 3 : 0)
       .accessibilityIdentifier(ShowLargeAccessibilityID.stop)
     }
     if let onSaid {

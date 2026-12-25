@@ -9,6 +9,7 @@ public struct FirstRunStage: View {
   private let strings: SettingsStrings
   private let setupStrings: SetupStrings
   private let onUrgent: (@MainActor () -> Void)?
+  @AccessibilityFocusState private var focusedStep: FirstRunViewModel.Step?
 
   public init(
     viewModel: FirstRunViewModel,
@@ -87,6 +88,8 @@ public struct FirstRunStage: View {
         .multilineTextAlignment(.center)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier(SettingsAccessibilityID.firstRunStep(step.rawValue))
+        .accessibilityFocused($focusedStep, equals: step)
+        .onChange(of: step, initial: true) { focusedStep = step }
       switch step {
       case .welcome: welcome
       case .privacy: privacy
