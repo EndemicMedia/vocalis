@@ -19,6 +19,26 @@ extension SwiftDataRepository {
     try summariesFile.save(summaries)
   }
 
+  /// Moves summaries that an earlier build wrote into store rows, which are in
+  /// device backup, to the excluded file. Safe to repeat.
+  public func moveSummariesOutOfStore() throws(RepositoryError) {
+    let previous = try storedSummaries()
+    var summaries = previous
+    try mutate { context throws(RepositoryError) in
+      let rows = try conversationRecords(in: context).filter { $0.summaryData != nil }
+      for row in rows {
+        guard let conversation = row.conversation else { continue }
+        summaries[row.id] = summaries[row.id] ?? conversation.summary
+      }
+      // The file is written first, so a failure loses nothing.
+      try storeSummaries(summaries)
+      for row in rows where row.conversation != nil {
+        row.summaryData = nil
+      }
+      return ((), !rows.isEmpty)
+    }
+  }
+
   /// Drops the summaries of conversations that no longer exist. Safe to repeat.
   func pruneSummaries() throws(RepositoryError) {
     let kept = Set(try conversationRecords(in: ModelContext(container)).map(\.id))

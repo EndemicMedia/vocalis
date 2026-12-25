@@ -8,11 +8,19 @@ struct SummariesFile {
 
   func load() throws(RepositoryError) -> [UUID: ConversationSummary] {
     guard FileManager.default.fileExists(atPath: url.path) else { return [:] }
+    let data: Data
     do {
-      return try JSONDecoder().decode(
-        [UUID: ConversationSummary].self, from: Data(contentsOf: url))
+      data = try Data(contentsOf: url)
     } catch {
-      throw .storeCorrupted
+      throw .storageFailure
+    }
+    do {
+      return try JSONDecoder().decode([UUID: ConversationSummary].self, from: data)
+    } catch {
+      // Unreadable for good, and it holds other people's words: it goes, so
+      // nothing stays behind and history keeps working.
+      try save([:])
+      return [:]
     }
   }
 

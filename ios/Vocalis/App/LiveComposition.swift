@@ -114,7 +114,10 @@ enum LiveLocalData {
     do throws(RepositoryError) {
       let container = try PersistenceStoreFactory.makeContainer(storeURL: storeURL)
       installSeeds(into: container, storeURL: storeURL)
-      return .success(SwiftDataRepository(container: container))
+      let repository = SwiftDataRepository(container: container)
+      // A failure leaves the rows as they are; the next launch tries again.
+      Task { try? await repository.moveSummariesOutOfStore() }
+      return .success(repository)
     } catch {
       Log.persistence.fault("liveStore.unavailable reason=open")
       return .failure(error)

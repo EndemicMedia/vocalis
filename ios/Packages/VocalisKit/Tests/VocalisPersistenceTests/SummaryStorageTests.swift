@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 import VocalisContracts
 import VocalisTestSupport
@@ -66,6 +67,39 @@ struct SummaryStorageTests {
 
       let url = LocalDataFiles.summariesURL(forStoreAt: storeURL)
       #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+  }
+
+  @Test func summariesInStoreRowsMoveToTheExcludedFile() async throws {
+    try await withStore { repository, storeURL in
+      let conversation = Conversation(startedAt: start, summary: summary)
+      let context = ModelContext(await repository.container)
+      context.insert(try VocalisSchemaV3.ConversationRecord(conversation: conversation))
+      try context.save()
+
+      try await repository.moveSummariesOutOfStore()
+
+      let rows = try ModelContext(await repository.container)
+        .fetch(FetchDescriptor<VocalisSchemaV3.ConversationRecord>())
+      #expect(rows.map(\.summaryData) == [nil])
+      #expect(
+        FileManager.default.fileExists(
+          atPath: LocalDataFiles.summariesURL(forStoreAt: storeURL).path))
+      #expect(try await repository.conversations() == [conversation])
+    }
+  }
+
+  @Test func aDamagedSummariesFileIsRemovedAndHistoryKeepsWorking() async throws {
+    try await withStore { repository, storeURL in
+      let conversation = Conversation(startedAt: start, summary: summary)
+      try await repository.saveConversation(conversation)
+      let url = LocalDataFiles.summariesURL(forStoreAt: storeURL)
+      try Data("Rent-marker, cut off".utf8).write(to: url)
+
+      try await repository.deleteConversation(id: conversation.id)
+
+      #expect(!FileManager.default.fileExists(atPath: url.path))
+      #expect(try await repository.conversations() == [])
     }
   }
 
