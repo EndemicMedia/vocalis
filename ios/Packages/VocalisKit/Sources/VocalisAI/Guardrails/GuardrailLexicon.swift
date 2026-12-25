@@ -121,8 +121,14 @@ enum GuardrailLexicon {
 
   /// Words that mark a text as pt-BR, where "no" is not a negation.
   static let portugueseMarkers: Set<String> = [
-    "de", "da", "dor", "estou", "eu", "preciso", "quero", "para", "com", "em", "um",
+    "de", "da", "dor", "estou", "eu", "preciso", "quero", "para", "com", "em",
     "uma", "o", "os", "meu", "minha", "vou", "mais",
+  ]
+
+  /// English words that are not pt-BR words.
+  static let englishMarkers: Set<String> = [
+    "am", "and", "i", "i'm", "in", "is", "it", "my", "need", "of", "pain", "please", "the",
+    "want", "water", "you", "have", "feel",
   ]
 
   /// Grammar a restatement may add.

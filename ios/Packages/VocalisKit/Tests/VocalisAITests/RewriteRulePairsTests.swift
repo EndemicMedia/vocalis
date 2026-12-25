@@ -37,6 +37,12 @@ struct RewriteRulePairsTests {
       ("água", "Quero água com morfina.", .addedContent),
       ("água", "Vou te trazer água.", .addedContent),
       ("I need 2 pills", "I need 2 pills and 2 pills", .numberChanged),
+      ("Não, quero ir", "Quero ir", .negationChanged),
+      ("Never. I want water", "I want water", .negationChanged),
+      ("Nunca", "Quero ir", .negationChanged),
+      ("um, no pain", "I am in pain", .negationChanged),
+      ("um, no pain", "pain", .negationChanged),
+      ("no café", "I want café", .negationChanged),
     ])
   func refuses(heard: String, rewrite: String, expected: RewriteRuleIssue) {
     let found = issues(heard, rewrite)

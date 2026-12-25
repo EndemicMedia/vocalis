@@ -25,7 +25,7 @@ extension GuardrailText {
     var asserted: Set<String> = []
   }
 
-  /// A clause that is only "No" or "Não" negates nothing by itself.
+  /// A clause that is only "No", "Não" or "Never" still negates the answer.
   private static func polarity(of text: String, portuguese: Bool) -> Polarity {
     var result = Polarity()
     for clause in clauses(in: text) {
@@ -33,9 +33,6 @@ extension GuardrailText {
       guard let negator = clause.firstIndex(where: { isNegator($0, portuguese: portuguese) })
       else {
         result.asserted.formUnion(content)
-        continue
-      }
-      guard clause.count > 1 else {
         continue
       }
       result.isNegated = true
@@ -53,8 +50,12 @@ extension GuardrailText {
       || (token == "no" && !portuguese)
   }
 
+  /// An English word outweighs an accent or a marker: "no café" is English
+  /// when the other side of the pair says "I want café".
   static func isPortuguese(_ text: String) -> Bool {
-    text.lowercased().contains(where: { "ãõçáéíóúâêô".contains($0) })
-      || !GuardrailLexicon.portugueseMarkers.isDisjoint(with: tokens(in: text))
+    let words = tokens(in: text)
+    guard GuardrailLexicon.englishMarkers.isDisjoint(with: words) else { return false }
+    return text.lowercased().contains(where: { "ãõçáéíóúâêô".contains($0) })
+      || !GuardrailLexicon.portugueseMarkers.isDisjoint(with: words)
   }
 }

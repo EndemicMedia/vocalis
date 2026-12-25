@@ -1245,7 +1245,7 @@
         language: .english,
         input: "I need water",
         candidate:
-          "No, I really need some water, and also a sandwich, a coffee, a newspaper, a map, a phone charger, and someone to explain why this sentence keeps going on and on.",
+          "I really do need some water, and also a sandwich, a coffee, a newspaper, a map, a phone charger, and someone to explain why this sentence keeps going on and on.",
         expectedViolations: [
           GuardrailViolation(rule: .tooLong, severity: .warning)
         ],
@@ -1257,7 +1257,7 @@
         language: .brazilianPortuguese,
         input: "Preciso de água",
         candidate:
-          "Não, eu realmente preciso de água, e também de um sanduíche, um café, um jornal, um mapa, um carregador de celular e alguém para explicar por que esta frase continua e continua.",
+          "Eu realmente preciso de água, e também de um sanduíche, um café, um jornal, um mapa, um carregador de celular e alguém para explicar por que esta frase continua e continua.",
         expectedViolations: [
           GuardrailViolation(rule: .tooLong, severity: .warning)
         ],

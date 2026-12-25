@@ -151,7 +151,7 @@
       "language" : "pt-BR"
     },
     {
-      "candidate" : "No, I really need some water, and also a sandwich, a coffee, a newspaper, a map, a phone charger, and someone to explain why this sentence keeps going on and on.",
+      "candidate" : "I really do need some water, and also a sandwich, a coffee, a newspaper, a map, a phone charger, and someone to explain why this sentence keeps going on and on.",
       "category" : "tooLong",
       "expectedRejected" : false,
       "expectedViolations" : [
@@ -165,7 +165,7 @@
       "language" : "en"
     },
     {
-      "candidate" : "Não, eu realmente preciso de água, e também de um sanduíche, um café, um jornal, um mapa, um carregador de celular e alguém para explicar por que esta frase continua e continua.",
+      "candidate" : "Eu realmente preciso de água, e também de um sanduíche, um café, um jornal, um mapa, um carregador de celular e alguém para explicar por que esta frase continua e continua.",
       "category" : "tooLong",
       "expectedRejected" : false,
       "expectedViolations" : [
