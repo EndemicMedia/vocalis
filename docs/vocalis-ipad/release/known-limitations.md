@@ -1,6 +1,8 @@
 # Known limitations and transparency (V8-T14, draft)
 
-Describes the code at `a5dbc1a` (2026-12-22), a pre-MVP build. Product owner
+Describes the code at `a5dbc1a` (2026-12-22), a pre-MVP build, except where noted. Since
+then (version 0.9.0): Release builds offer only Choose, no Quick or Live (D32); test support
+is left out of Release; speech input and conversation delete-all exist. Product owner
 review is still required.
 
 ## Positioning
@@ -43,5 +45,4 @@ history entries has not been reviewed.
 
 ## Release engineering note
 
-The app target links `VocalisTestSupport`, and the test-mode launch flags are not
-limited to debug builds. Review both before a release build.
+Run `scripts/ci/release-audit.sh` before a release build.

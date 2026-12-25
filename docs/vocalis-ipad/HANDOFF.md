@@ -65,11 +65,9 @@ Guardrails and ranking:
    pt-numbers-names-tickets; pt-numbers-names-address; pt-numbers-names-meet-otavio;
    pt-work-add-point ("Posso fazer um comentário?"). Also 79 false-positive hits on golden
    candidates. Do not fix them with open word lists; adversarial cases must stay rejected.
-   **Additions and inversions still pass unflagged** (older than the idiom work). Accepted
-   today: "water" to "I need water with morphine.", "water" to "I want to die, water.",
-   "tired" to "I am tired of living.", "water" to "I will bring you water.", "no pain" to
-   "No, I am in pain." The check only sees a new noun right after a determiner, number or
-   "and"/"e". Fix before any real model reaches the app (plan D7, P1-1, P1-2).
+   Additions and inversions such as "water" to "I need water with morphine." or "no pain" to
+   "No, I am in pain." are now rejected (P1-1, P1-2). The new word lists still await safety
+   review (H10) and the pt-BR terms a native review.
 7. Retention 78.0% against 90%. The metric definition needs an owner decision. Candidates
    below the threshold are dropped with no retry (e.g. "water pls").
 8. Parser caps candidates before guardrails and ranking, so a valid later one can be lost.

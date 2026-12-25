@@ -50,6 +50,9 @@ xcodebuild build \
   | xcbeautify
 ```
 
+Before a release build, `bash scripts/ci/release-audit.sh` builds Release for the
+simulator and checks that no test support shipped and that the privacy manifest did.
+
 ## Run on an iPad simulator
 
 The simulator does not need Simulator.app open. Create a dedicated device once

@@ -4,6 +4,11 @@ Describes the code at `a5dbc1a` (2026-12-22). Not approved, not submitted.
 Re-check before release: model download (V7), speech input (V6) and
 export/import (V8) are not built yet and can change these answers.
 
+Since then (version 0.9.0): `PrivacyInfo.xcprivacy` exists (UserDefaults CA92.1, no tracking,
+nothing collected), there is a first-run and Settings privacy text, microphone and speech
+usage strings are declared, conversation summaries are stored in `Summaries.json`, excluded
+from backup, and Release offers only Choose (D32).
+
 ## Proposed nutrition-label answers
 
 | Question | Answer | Basis |
@@ -29,15 +34,6 @@ Store files use the `completeUntilFirstUserAuthentication` data-protection class
 There is no app-layer encryption and no backup exclusion, so this data follows the
 device's normal iCloud or computer backup (decision open: OQ-009).
 
-## Permissions
-
-`Info.plist` declares no usage descriptions. The app does not request the
-microphone, speech recognition, Personal Voice or local network access.
-
 ## Before submission
 
-- No privacy manifest (`PrivacyInfo.xcprivacy`) exists. The app uses
-  `UserDefaults`, a required-reason API, so one is needed. Review the other
-  required-reason categories at the same time.
-- No in-app privacy summary exists yet (FR-086, NFR-026).
 - No privacy policy text for the app was found in `docs/vocalis-ipad/` or `ios/`.

@@ -279,6 +279,16 @@ remain). Physical iPad sessions P2-11, P3-13 and the iPad half of P3-1, P5-2 and
 for P3-11, P5-1 and P5-2. Manual archive and TestFlight upload (P2-12, P3-14), and CI secrets
 (P4-6).
 
+Status 2026-12-25 (package and hosted tests; no device run):
+
+- Done: P1-1, P1-2, P1-3, P1-5, P2-7 (`scripts/ci/release-audit.sh`), P3-2 to P3-5.
+- Open: P1-2 word lists await H10 and native pt-BR review. P1-4 wording of the spoken
+  notice (H3) and its UI tests. P2-6: the `verify.sh` rerun block stays, because the
+  runtime legacy-store tests still need their own process. P2-8: licence, bundle id, team
+  id, signed archive. P2-9: two-phase startup and launch metric. P3-5: who-spoke rule 3.
+  P3-8: UI tests. P3-9: tap-or-hold and sounds have no control, nothing honours them yet.
+  H3/H10 review of ready phrases and tips; native check of de, es, fr, it strings.
+
 ### 3.6b Talk views: Full, Focus, Face to face (2026-12-24, after `85e867d`)
 
 The owner chose three of the four `mockups/v4/` directions as view modes of one Talk. The design is

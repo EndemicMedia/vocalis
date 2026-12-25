@@ -514,7 +514,7 @@ app does not know what the user's own words were, so speaking them automatically
 something the user never said. Recommendation: in that case the heard text is always shown
 and waits for a tap, whatever the setting (owner decision 12, open).
 
-Separate from this setting is the delay before any automatic speech: 0 to 5 s, default 1 s in
+Separate from this setting is the delay before any automatic speech: 0 to 5 s, default 3 s in
 Quick and 0 s in Live. It is visible and announced; any touch, switch press or key cancels it.
 
 During and after, in Quick and Live:
@@ -769,7 +769,7 @@ stable. Rows 10 to 20 are new and each has a recommendation.
 | 8 | Whispered speech as a supported condition? | Open. Only if R0-5 and R4-1 show usable accuracy | Promise it now; drop it |
 | 9 | A safeguarding or speech and language reviewer for Quick and Live (H10) | Open. Required before either reaches any tester. The same person `16` section 6 item 9 asks for | Owner review only |
 | 10 | The bar Quick and Live must clear, and what 1.0 does if Live misses it | Accept the thresholds of section 7.5. If Live misses them when the rest is ready, ship 1.0 with Choose and Quick and add Live in the next release once it passes | Hold 1.0 until Live passes, which ties the release to the least certain items of section 9; or a lower bar, which this plan advises against |
-| 11 | What the third "not sure" setting does after its countdown, and the default delays | After the countdown the app speaks the user's own recognised words, never the rewrite that failed. Delay before automatic speech: 1 s in Quick, 0 s in Live, adjustable 0 to 5 s | The countdown ends with nothing spoken (then it is the first setting with a timer); or a longer default delay in Quick |
+| 11 | What the third "not sure" setting does after its countdown, and the default delays | After the countdown the app speaks the user's own recognised words, never the rewrite that failed. Delay before automatic speech: 3 s in Quick, 0 s in Live, adjustable 0 to 5 s | The countdown ends with nothing spoken (then it is the first setting with a timer); or a longer default delay in Quick |
 | 12 | When the doubt is about recognition itself, not the rewrite | The heard text is shown and waits for a tap in every setting, because the app is not sure what the user's own words were | Follow the user's setting and speak the heard text anyway; the user chose it, at the cost of sometimes speaking misheard words |
 | 13 | Which model is the judge | Decide by R0-8. Start with the rephrasing model judging with a separate prompt: no extra download or memory. Move to a separate small model only if it catches clearly more | A separate judge model from the start: more independent, a second download, more memory on 8 GB |
 | 14 | Should a low acceptance rate block Quick and Live, and does any topic wait for a tap | No to both. The app shows the rate and suggests Choose; three "that was wrong" marks switch the session to Choose. No topic rule, following "do not censor" (section 7.1). H10 reviews both | Block Quick and Live below 9 in 10 unedited acceptances over 30 turns (the first version's rule); or keep a tap for medication and emergency sentences only |
