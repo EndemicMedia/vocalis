@@ -65,6 +65,7 @@ final class AppSession {
     firstRun = environment.settingsRepository.map { repository in
       FirstRunViewModel(
         settingsRepository: repository,
+        modelProvider: environment.conversationReader as? any OnDeviceModelAvailabilityProviding,
         onAnswer: { talk?.send(.settingsChanged($0)) })
     }
   }
@@ -78,11 +79,23 @@ final class AppSession {
   }
 
   /// Quick and Live speak without a tap, so they are offered only when both
-  /// checks can run on this device: the rules and the faithfulness judge.
-  static func availableModes(for environment: AppEnvironment) -> Set<ConversationMode> {
-    guard environment.guardrailPolicy != nil, environment.faithfulnessJudge?.isAvailable == true
+  /// checks can run on this device: the rules and the faithfulness judge. A
+  /// Release build never offers them until the judge has been measured (D32).
+  static func availableModes(
+    for environment: AppEnvironment, offersAutoSpeak: Bool = buildOffersAutoSpeak
+  ) -> Set<ConversationMode> {
+    guard offersAutoSpeak, environment.guardrailPolicy != nil,
+      environment.faithfulnessJudge?.isAvailable == true
     else { return [.choose] }
     return [.choose, .quick, .live]
+  }
+
+  static var buildOffersAutoSpeak: Bool {
+    #if DEBUG
+      true
+    #else
+      false
+    #endif
   }
 
   /// The user's own style and instructions, for new wordings.

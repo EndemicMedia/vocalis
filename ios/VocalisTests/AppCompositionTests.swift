@@ -190,6 +190,15 @@ final class AppCompositionTests: XCTestCase {
     XCTAssertEqual(modes(judge: nil, rules: true), [.choose])
   }
 
+  /// D32: what a Release build passes, with both checks available.
+  func testBuildWithoutAutoSpeakOffersOnlyChoose() {
+    let environment = AppEnvironment(
+      runMode: .test, guardrailPolicy: FakeGuardrailPolicy(),
+      faithfulnessJudge: ScriptedFaithfulnessJudge())
+    XCTAssertEqual(
+      AppSession.availableModes(for: environment, offersAutoSpeak: false), [.choose])
+  }
+
   func testTestCompositionHasNoJudgeUnlessTheLaunchScriptsOne() {
     XCTAssertNil(TestComposition.makeEnvironment().faithfulnessJudge)
     let scripted = UITestJudgeConfiguration(environment: [UITestJudgeConfiguration.key: "faithful"])
