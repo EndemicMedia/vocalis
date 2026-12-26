@@ -58,6 +58,11 @@ struct TalkShortcutHandler {
   let focusField: @MainActor () -> Void
 
   func perform(_ shortcut: TalkShortcut) {
+    // A message covers Talk: nothing hidden may speak or listen.
+    if store.message.isOpen {
+      if shortcut == .stopVoice { store.message.stopVoice() }
+      return
+    }
     // Any key stops a countdown.
     if case .countdown = store.session.answer {
       store.send(.touched)

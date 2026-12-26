@@ -108,6 +108,12 @@ extension TalkScreen {
           strings("Learn my voice level", "Aprender o nível da minha voz"), "mic",
           id: "talk-voice-level-start"
         ) { store.startVoiceLevelSample() }
+        if store.settings.ownVoiceLevel != nil {
+          button(
+            strings("Forget my voice level", "Esquecer o nível da minha voz"), "trash",
+            id: "talk-voice-level-forget"
+          ) { store.forgetVoiceLevel() }
+        }
       }
     }
   }

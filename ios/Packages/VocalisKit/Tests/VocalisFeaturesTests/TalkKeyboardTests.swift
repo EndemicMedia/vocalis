@@ -46,6 +46,20 @@ struct TalkKeyboardTests {
     #expect(store.lastSpoken == "water")
   }
 
+  @Test func overAMessageOnlyStopVoiceActs() async {
+    let store = store()
+    store.draft = "water"
+    store.showOtherWays()
+    await store.settle()
+    store.message.open()
+    for shortcut in TalkShortcut.allCases { handler(store).perform(shortcut) }
+    await store.settle()
+    #expect(store.lastSpoken == nil)
+    #expect(!store.isTyping)
+    #expect(store.session.answer != .capturing)
+    #expect(!store.message.isSpeaking)
+  }
+
   @Test func typeAndPause() {
     let store = store()
     handler(store).perform(.type)

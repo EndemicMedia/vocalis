@@ -271,10 +271,14 @@ public final class TalkStore {
     guard let index = lines.firstIndex(where: { $0.id == id && $0.isHeard }),
       isMe ? lines[index].speaker != .you : lines[index].speaker != .them
     else { return }
+    // A guess never reached the session, so it gets the whole line now.
+    let wasGuess = lines[index].speaker == .probablyYou
     lines[index].speaker = isMe ? .you : .them
     let text = lines[index].text
     if isMe {
       send(.thatWasMe(text))
+    } else if wasGuess {
+      send(.partnerLine(text, isQuestion: text.hasSuffix("?")))
     } else if text.hasSuffix("?") {
       send(.partnerAsked(text))
     }
@@ -820,6 +824,13 @@ public final class TalkStore {
       changed.ownVoiceLevel = threshold
       apply(changed)
     }
+  }
+
+  /// Without a level, every heard line is the other person's again.
+  public func forgetVoiceLevel() {
+    var changed = settings
+    changed.ownVoiceLevel = nil
+    apply(changed)
   }
 
   public func cancelVoiceLevelSample() {

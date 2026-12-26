@@ -64,6 +64,19 @@ struct OwnVoiceTests {
 
     store.correctSpeaker(of: store.lines[0].id, isMe: false)
     #expect(store.lines[0].speaker == .them)
+    #expect(store.session.partner.lines.contains("Is Friday fine?"))
+  }
+
+  @Test func forgettingTheLevelMakesEveryHeardLineTheirsAgain() async {
+    let (store, input) = store(threshold: 0.2)
+    store.activate()
+    store.forgetVoiceLevel()
+    #expect(store.settings.ownVoiceLevel == nil)
+    store.start()
+    await wait(store) { store.isMicrophoneOn }
+    hear("Hello.", levels: Self.near, id: 101, on: input)
+    await wait(store) { !store.lines.isEmpty }
+    #expect(store.lines.map(\.speaker) == [.them])
   }
 
   @Test func withoutALearnedLevelEveryHeardLineIsTheirs() async {
