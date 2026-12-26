@@ -313,6 +313,10 @@ Status 2026-12-25 (package and hosted tests; no device run):
   rejects contrast there. Open: make that state fit (one-row dock and controls in portrait; a
   shorter landscape answer zone). The audit's exemption was not widened. Its "dark" screenshots
   render light, so dark mode is not actually audited by it.
+- Also open: after the last layout change (controls below the wording while picking in one column)
+  `testAccessibilityAuditAndVoiceOverLabelsAcrossAllDestinations` timed out at 2 minutes on a
+  loaded machine (28 s in earlier runs); L5 was not repeated. `capture-screens.sh` (all looks,
+  before that change) passed 18 of 22 journeys; the failures are at XL to XXXL text sizes.
 
 ### 3.6b Talk views: Full, Focus, Face to face (2026-12-24, after `85e867d`)
 
