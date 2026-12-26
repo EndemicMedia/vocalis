@@ -32,6 +32,17 @@ struct VocalisApp: App {
     #endif
   }
 
+  /// UI tests ask for dark with a launch key: the device setting the test
+  /// runner changes does not always reach the app. `nil` follows the system.
+  private static var testColorScheme: ColorScheme? {
+    #if DEBUG
+      if isTestLaunch, ProcessInfo.processInfo.environment["VOCALIS_UITEST_APPEARANCE"] == "dark" {
+        return .dark
+      }
+    #endif
+    return nil
+  }
+
   private func openStore() async {
     clock.record("launch.firstFrame")
     await LiveLocalData.prepare()
@@ -54,6 +65,7 @@ struct VocalisApp: App {
         } else {
           ContentView(session: launch.session)
             .environment(\.appEnvironment, launch.environment)
+            .preferredColorScheme(Self.testColorScheme)
         }
       } else {
         ProgressView()

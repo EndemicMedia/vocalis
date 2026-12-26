@@ -199,10 +199,12 @@ final class AccessibilitySmokeTests: XCTestCase {
         app.launchEnvironment = V3UITestSupport.environment(store: "ax-states", resetting: true)
         app.launchEnvironment["VOCALIS_UITEST_HEARD"] = "Do you want some water?"
         app.launchEnvironment["VOCALIS_UITEST_READING"] = "asked"
+        if isDark { app.launchEnvironment["VOCALIS_UITEST_APPEARANCE"] = "dark" }
         app.launch()
         ShellUITestSupport.rotate(to: orientation, app: app, testCase: self)
 
         LocalDataUITest.element("talk-idle", in: app)
+        if isDark { try assertRendersDark(app) }
         try auditState("idle-\(look)", of: app, allowingClippedContrast: isLargest)
         tapButton("talk-start", in: app)
         LocalDataUITest.element("talk-your-turn", in: app)
@@ -214,6 +216,21 @@ final class AccessibilitySmokeTests: XCTestCase {
         app.terminate()
       }
     }
+  }
+
+  /// Guards against a "dark" audit that looks at a light screen.
+  @MainActor
+  private func assertRendersDark(_ app: XCUIApplication) throws {
+    let image = try XCTUnwrap(app.screenshot().image.cgImage)
+    var pixel = [UInt8](repeating: 0, count: 4)
+    let context = try XCTUnwrap(
+      CGContext(
+        data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    // Drawing into one pixel averages the screen.
+    context.draw(image, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    XCTAssertLessThan(pixel[0..<3].map(Int.init).reduce(0, +) / 3, 110, "not rendered dark")
   }
 
   /// Contrast first, as in the Talk views audit.

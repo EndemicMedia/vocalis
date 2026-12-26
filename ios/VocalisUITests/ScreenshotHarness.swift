@@ -68,6 +68,7 @@ final class ScreenSession {
       app.launchArguments += ["-UIPreferredContentSizeCategoryName", category]
     }
     app.launchEnvironment = environment.merging(Self.baseEnvironment) { given, _ in given }
+    if look.isDark { app.launchEnvironment["VOCALIS_UITEST_APPEARANCE"] = "dark" }
     app.launch()
   }
 
