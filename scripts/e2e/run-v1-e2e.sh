@@ -221,6 +221,9 @@ case "$MODE" in
     ;;
 esac
 
+CURRENT_STEP="simulator warm-up"
+bash scripts/ci/sim-warmup.sh "$UDID" "$DERIVED_DATA"
+
 CURRENT_STEP="xcodebuild test-without-building"
 set +e
 xcodebuild test-without-building \
@@ -316,6 +319,8 @@ ax_required_ids = [
     "AccessibilitySmokeTests/testOrientationAccessibilityAuditPortraitAndLandscape",
     "AccessibilitySmokeTests/testTalkViewsAudit",
     "AccessibilitySmokeTests/testKeyStatesAuditInDarkAndAtLargestTextInBothOrientations",
+    "AccessibilitySmokeTests/testMoreTalkKeyStatesAudit",
+    "AccessibilitySmokeTests/testKeyStatesOutsideTalkAudit",
 ]
 
 if mode == "e2e-only":

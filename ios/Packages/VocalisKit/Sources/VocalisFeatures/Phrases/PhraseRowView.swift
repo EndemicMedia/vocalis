@@ -2,21 +2,21 @@ import SwiftUI
 import VocalisContracts
 import VocalisDesignSystem
 
-/// One phrase in the list: verbatim text, tags, and speak, favorite, edit
-/// and delete actions (V2-T08, speak since V3-T05).
+/// One phrase tile (section 6.5).
 ///
-/// Actions are design-system buttons with icon and visible text labels, at least
-/// 44 pt tall, in logical order after the text: VoiceOver reads the phrase
-/// first, then reaches speak, favorite, edit and delete. The phrase summary
-/// itself is the speak button when the host wires the speak pipeline, so a
-/// tap on the text speaks immediately. The favorite state is never shown by
-/// color or fill alone: the label changes between the localized add and
-/// remove texts and the selected trait is set.
+/// Outside Edit mode the whole tile is the speak button; Copy, Show large and
+/// Change are behind a long press and the VoiceOver actions. In Edit mode it
+/// does not speak and shows the favourite star, Change and Delete by name. The
+/// favourite state is never shown by colour or fill alone: the label changes
+/// and the selected trait is set.
 public struct PhraseRowView: View {
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  private static let minimumHeight: CGFloat = 92
 
   private let content: PhraseRowContent
   private let canvasStrings = CanvasStrings()
+  private let copyStrings = CopySentenceStrings()
+  private let isEditing: Bool
+  private let isSpeaking: Bool
   private let onToggleFavorite: @MainActor () -> Void
   private let onEdit: @MainActor () -> Void
   private let onDelete: @MainActor () -> Void
@@ -41,8 +41,12 @@ public struct PhraseRowView: View {
     onEdit: @escaping @MainActor () -> Void,
     onDelete: @escaping @MainActor () -> Void,
     onSpeak: (@MainActor () -> Void)? = nil,
-    onShowLarge: (@MainActor () -> Void)? = nil
+    onShowLarge: (@MainActor () -> Void)? = nil,
+    isEditing: Bool = false,
+    isSpeaking: Bool = false
   ) {
+    self.isEditing = isEditing
+    self.isSpeaking = isSpeaking
     self.content = PhraseRowContent(phrase: phrase, strings: strings)
     self.onToggleFavorite = onToggleFavorite
     self.onEdit = onEdit
@@ -51,77 +55,91 @@ public struct PhraseRowView: View {
     self.onShowLarge = onShowLarge
   }
 
-  /// Creates the row from prebuilt content.
-  public init(
-    content: PhraseRowContent,
-    onToggleFavorite: @escaping @MainActor () -> Void,
-    onEdit: @escaping @MainActor () -> Void,
-    onDelete: @escaping @MainActor () -> Void,
-    onSpeak: (@MainActor () -> Void)? = nil,
-    onShowLarge: (@MainActor () -> Void)? = nil
-  ) {
-    self.content = content
-    self.onToggleFavorite = onToggleFavorite
-    self.onEdit = onEdit
-    self.onDelete = onDelete
-    self.onSpeak = onSpeak
-    self.onShowLarge = onShowLarge
-  }
-
   public var body: some View {
+    let shape = RoundedRectangle(cornerRadius: VocalisRadius.card, style: .continuous)
     VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-      phraseSummary
-
-      // At accessibility text sizes the three labeled actions stack
-      // vertically at full width instead of squeezing into one row.
-      if dynamicTypeSize.isAccessibilitySize {
-        stackedActions
+      if isEditing {
+        summary.accessibilityElement(children: .combine)
+        editActions
       } else {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: VocalisSpacing.s) {
-            showLargeButton
-            copyButton
-            favoriteButton
-            editButton
-            deleteButton
-          }
-          stackedActions
-        }
+        speakTile
       }
     }
-    .vocalisPadding(VocalisSpacing.m)
+    .frame(maxWidth: .infinity, minHeight: Self.minimumHeight, alignment: .leading)
+    .vocalisSurface(.card, in: shape)
+    .overlay {
+      if isSpeaking {
+        shape.strokeBorder(VocalisColor.primary.color, lineWidth: VocalisBorderWidth.strong)
+          .allowsHitTesting(false)
+      }
+    }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(content.rowIdentifier)
   }
 
-  private var stackedActions: some View {
-    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-      showLargeButton
-      copyButton
+  // MARK: Speak
+
+  private var speakTile: some View {
+    Button {
+      onSpeak?()
+    } label: {
+      summary
+        .frame(minHeight: Self.minimumHeight)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .vocalisFocusRing()
+    .contextMenu { moreActions }
+    .accessibilityHint(Text(verbatim: content.speakHint))
+    .accessibilityIdentifier(content.speakIdentifier)
+    .accessibilityActions { moreActions }
+  }
+
+  @ViewBuilder
+  private var moreActions: some View {
+    CopySentenceButton(
+      text: content.text, identifier: content.rowIdentifier + "-copy", strings: copyStrings)
+    if let onShowLarge {
+      Button(canvasStrings.string(CanvasStringKey.showLarge), action: onShowLarge)
+        .accessibilityIdentifier(content.rowIdentifier + "-showlarge")
+    }
+    Button(content.editLabel, action: onEdit)
+  }
+
+  private var summary: some View {
+    HStack(alignment: .top, spacing: VocalisSpacing.s) {
+      VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
+        Text(verbatim: content.text)
+          .vocalisFont(.communication)
+          .vocalisForeground(.textPrimary)
+        if !content.tagsText.isEmpty {
+          Text(verbatim: content.tagsText)
+            .vocalisFont(.callout)
+            .vocalisForeground(.textSecondary)
+        }
+      }
+      .multilineTextAlignment(.leading)
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      if !isEditing {
+        Image(systemName: isSpeaking ? "waveform" : "speaker.wave.2")
+          .vocalisFont(.communication)
+          .vocalisForeground(.primary)
+          .accessibilityHidden(true)
+      }
+    }
+    .vocalisPadding(VocalisSpacing.m)
+  }
+
+  // MARK: Edit mode
+
+  private var editActions: some View {
+    VocalisFlowLayout(spacing: VocalisSpacing.s) {
       favoriteButton
       editButton
       deleteButton
     }
-  }
-
-  private var copyButton: some View {
-    CopySentenceButton(text: content.text, identifier: content.rowIdentifier + "-copy")
-      .buttonStyle(.bordered)
-      .buttonBorderShape(.capsule)
-      .tint(VocalisColor.secondary.color)
-      .vocalisForeground(.textPrimary)
-  }
-
-  @ViewBuilder
-  private var showLargeButton: some View {
-    if let onShowLarge {
-      VocalisButton(.plain, size: .small, action: onShowLarge) {
-        actionLabel(
-          canvasStrings.string(CanvasStringKey.showLarge),
-          systemImage: "arrow.up.left.and.arrow.down.right")
-      }
-      .accessibilityIdentifier(content.rowIdentifier + "-showlarge")
-    }
+    .vocalisPadding(VocalisSpacing.m)
   }
 
   private func actionLabel(_ title: String, systemImage: String) -> some View {
@@ -132,50 +150,6 @@ public struct PhraseRowView: View {
       Image(systemName: systemImage)
         .accessibilityHidden(true)
     }
-  }
-
-  // MARK: Summary
-
-  /// Text and tags of the phrase. Becomes the speak button when the host
-  /// wires the speak pipeline, so the primary content is the primary action.
-  @ViewBuilder
-  private var phraseSummary: some View {
-    if let onSpeak {
-      Button(action: onSpeak) {
-        HStack(alignment: .top, spacing: VocalisSpacing.s) {
-          summaryText
-          Image(systemName: "speaker.wave.2")
-            .vocalisFont(.communication)
-            .vocalisForeground(.primary)
-            .accessibilityHidden(true)
-        }
-        .contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
-      .vocalisTouchTarget()
-      .accessibilityHint(Text(verbatim: content.speakHint))
-      .accessibilityIdentifier(content.speakIdentifier)
-    } else {
-      summaryText
-    }
-  }
-
-  private var summaryText: some View {
-    VStack(alignment: .leading, spacing: VocalisSpacing.s) {
-      Text(verbatim: content.text)
-        .vocalisFont(.communication)
-        .vocalisForeground(.textPrimary)
-        .fixedSize(horizontal: false, vertical: true)
-
-      if !content.tagsText.isEmpty {
-        Text(verbatim: content.tagsText)
-          .vocalisFont(.callout)
-          .vocalisForeground(.textSecondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .contentShape(Rectangle())
   }
 
   private var favoriteButton: some View {

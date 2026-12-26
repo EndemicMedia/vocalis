@@ -218,6 +218,9 @@ case "$MODE" in
     ;;
 esac
 
+CURRENT_STEP="simulator warm-up"
+bash scripts/ci/sim-warmup.sh "$UDID" "$DERIVED_DATA"
+
 START_DATE="$(date '+%Y-%m-%d %H:%M:%S')"
 
 CURRENT_STEP="xcodebuild test-without-building"
@@ -435,11 +438,16 @@ ax_required_ids = [
     "AccessibilitySmokeTests/testOrientationAccessibilityAuditPortraitAndLandscape",
     "AccessibilitySmokeTests/testTalkViewsAudit",
     "AccessibilitySmokeTests/testKeyStatesAuditInDarkAndAtLargestTextInBothOrientations",
+    "AccessibilitySmokeTests/testMoreTalkKeyStatesAudit",
+    "AccessibilitySmokeTests/testKeyStatesOutsideTalkAudit",
 ]
 
 v2_required_ids = [
     "E2E02PhraseBankTests/testAddEditFavoriteDeleteUndoAndSearch",
     "E2E02PhraseBankTests/testDataSurvivesRelaunch",
+    "E2E02PhraseBankTests/testCommandFFocusesSearch",
+    "E2E02PhraseBankTests/testASearchWithoutResultsOffersToAddThoseWords",
+    "E2E02PhraseBankTests/testEditModeDoesNotSpeakAndHearItRecordsNothing",
     "E2E02bHistoryTests/testHistoryOffModePersistsNoText",
     "E2E02bHistoryTests/testHistoryStoreSearchReadDeleteAndClear",
 ]
@@ -448,6 +456,19 @@ talk_view_required_ids = [
     "E2E16TalkViewTests/testPickingFocusKeepsTheConversationAndSurvivesARelaunch",
     "E2E16TalkViewTests/testOwnWordsAreOneTapFromSpeechInFocus",
     "E2E16TalkViewTests/testFaceToFaceShowsTheOtherPersonOnlyWhatWasSaid",
+    "E2E16TalkViewTests/testShowLargeInFaceToFaceEndsWithItsConversation",
+    "E2E16TalkViewTests/testLargeWordingAndSpeakNeedNoScrollingInFocus",
+    "E2E16TalkViewTests/testLargeWordingAndSpeakNeedNoScrollingInFaceToFace",
+]
+
+message_and_setup_required_ids = [
+    "E2E13MessageTests/testPasteReadWriteCopyAndClose",
+    "E2E13MessageTests/testChangeYourWordsBringsTheTextBack",
+    "E2E17SetupAndTalkTests/testTheLevelIsChosenOnceAndSurvivesARelaunch",
+    "E2E17SetupAndTalkTests/testAWordingShowsHowItMayLand",
+    "E2E17SetupAndTalkTests/testATipWithoutAReadingCanBeMarkedNotHelpful",
+    "E2E17SetupAndTalkTests/testFocusKeepsTheNoticeAndClearInReach",
+    "E2E17SetupAndTalkTests/testAStoreThatDoesNotOpenKeepsStopAndUrgent",
 ]
 
 assistant_required_ids = [
@@ -466,7 +487,7 @@ assistant_required_ids = [
 if mode == "v2-only":
     required_test_ids = v2_required_ids
 else:
-    required_test_ids = v1_required_ids + ax_required_ids + v2_required_ids + talk_view_required_ids + assistant_required_ids
+    required_test_ids = v1_required_ids + ax_required_ids + v2_required_ids + talk_view_required_ids + assistant_required_ids + message_and_setup_required_ids
 
 passed = int(summary.get("passedTests", 0))
 failed = int(summary.get("failedTests", 0))

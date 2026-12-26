@@ -36,6 +36,7 @@ struct MessageScreen: View {
       }
       .safeAreaInset(edge: .bottom, spacing: 0) { dock.vocalisPadding(VocalisSpacing.s) }
     }
+    .accessibilityAction(.escape) { message.close() }
   }
 
   private var stateIdentifier: String {

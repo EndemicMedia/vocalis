@@ -2,8 +2,9 @@ import Foundation
 import Testing
 import VocalisContracts
 import VocalisDesignSystem
-import VocalisFeatures
 import VocalisTestSupport
+
+@testable import VocalisFeatures
 
 /// View-model tests of the phrases screen against the V2-T01 fake
 /// repository. Every mutation goes through ``FakePhraseRepository``, so the
@@ -386,6 +387,18 @@ struct PhrasesViewModelTests {
     #expect(content.favoriteSystemImage == "star")
   }
 
+  @Test func groupsAreFavoritesThenTagsThenAll() {
+    let phrases = LocalDataFixtures.starterPhrases
+    let groups = PhraseGroup.groups(for: phrases)
+    #expect(groups.first == .favorites)
+    #expect(groups.last == .all)
+    #expect(groups.contains(.tag("greeting")))
+    let favorites = phrases.filter { PhraseGroup.favorites.contains($0) }
+    let everything = phrases.filter { PhraseGroup.all.contains($0) }
+    #expect(favorites.allSatisfy { $0.isFavorite })
+    #expect(everything == phrases)
+  }
+
   @Test func phraseViewsBuild() {
     let repository = FakePhraseRepository(phrases: LocalDataFixtures.starterPhrases)
     let tts = FakeTTSService()
@@ -403,9 +416,13 @@ struct PhrasesViewModelTests {
     _ = PhraseRowView(
       phrase: LocalDataFixtures.starterPhrases[0],
       onToggleFavorite: {}, onEdit: {}, onDelete: {}, onSpeak: {})
-    _ = PhraseSpeakCardView(
+    _ = PhraseRowView(
+      phrase: LocalDataFixtures.starterPhrases[0],
+      onToggleFavorite: {}, onEdit: {}, onDelete: {}, isEditing: true, isSpeaking: true)
+    _ = SpeakingCapsule(
       viewModel: PhraseSpeakViewModel(ttsService: tts, voiceCatalog: voiceCatalog),
-      strings: PhraseSpeakStrings(localeIdentifier: "pt-BR")
+      strings: PhraseSpeakStrings(localeIdentifier: "pt-BR"),
+      onShowLarge: { _ in }
     )
     _ = PhraseFormView(
       title: "Add phrase",

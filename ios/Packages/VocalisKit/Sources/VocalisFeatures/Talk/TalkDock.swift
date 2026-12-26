@@ -1,6 +1,29 @@
 import SwiftUI
 import VocalisDesignSystem
 
+/// How the dock, the conversation controls and the ready-made answers sit in a
+/// window of a given width.
+enum TalkButtonRow: Equatable {
+  /// Rows that wrap: a narrow window, or accessibility text sizes.
+  case wrapping
+  /// One row, symbol over name: an iPad held upright.
+  case stacked
+  /// One row, symbol beside name.
+  case sideBySide
+
+  init(width: CGFloat, isAccessibilitySize: Bool) {
+    if isAccessibilitySize || width < 660 {
+      self = .wrapping
+    } else {
+      self = width < 900 ? .stacked : .sideBySide
+    }
+  }
+}
+
+extension EnvironmentValues {
+  @Entry var stacksTalkLabels = false
+}
+
 /// The dock: the same actions in every moment, with Stop voice always there.
 extension TalkScreen {
   /// The dock with Stop voice among its buttons.
@@ -20,7 +43,7 @@ extension TalkScreen {
   private func dockCard(includingStop: Bool) -> some View {
     VStack(spacing: VocalisSpacing.s) {
       if store.isTyping { field }
-      VocalisFlowLayout(spacing: VocalisSpacing.s) {
+      buttonRow {
         dockActions
         if includingStop { stopButton }
       }
@@ -31,6 +54,23 @@ extension TalkScreen {
     .vocalisSurface(.card, in: RoundedRectangle(cornerRadius: VocalisRadius.panel))
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(TalkAccessibilityID.dock)
+  }
+
+  /// The same buttons in every shape, so focus stays on one when the window turns.
+  ///
+  /// - Parameter alwaysStacked: symbol over name in any single row, for long names.
+  func buttonRow(
+    alwaysStacked: Bool = false, @ViewBuilder content: () -> some View
+  ) -> some View {
+    let row = TalkButtonRow(
+      width: canvasSize.width, isAccessibilitySize: typeSize.isAccessibilitySize)
+    let layout =
+      row == .wrapping
+      ? AnyLayout(VocalisFlowLayout(spacing: VocalisSpacing.xs))
+      : AnyLayout(HStackLayout(spacing: VocalisSpacing.xs))
+    return layout { content() }
+      .environment(
+        \.stacksTalkLabels, row == .stacked || (alwaysStacked && row != .wrapping))
   }
 
   private var field: some View {
@@ -124,6 +164,8 @@ extension TalkScreen {
       action: { store.send(.stopVoice) }
     ) {
       TalkLabel(title: strings("Stop voice", "Parar voz"), symbol: "stop.fill")
+        // Stacked, the idle button fails the contrast audit.
+        .environment(\.stacksTalkLabels, false)
     }
     .disabled(!store.session.isVocalisSpeaking)
     .accessibilitySortPriority(stopPriority)

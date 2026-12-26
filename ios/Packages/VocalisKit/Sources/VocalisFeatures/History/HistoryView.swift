@@ -205,11 +205,14 @@ public struct HistoryView: View {
       Image(systemName: "magnifyingglass")
         .vocalisForeground(.textSecondary)
         .accessibilityHidden(true)
-      TextField(strings.searchLabel, text: $viewModel.searchText)
-        .vocalisFont(.body)
-        .accessibilityLabel(Text(verbatim: strings.searchLabel))
-        .accessibilityHint(Text(verbatim: strings.searchHint))
-        .accessibilityIdentifier(HistoryAccessibilityID.search)
+      TextField(
+        strings.searchLabel, text: $viewModel.searchText,
+        prompt: .searchPrompt(strings.searchLabel)
+      )
+      .vocalisFont(.body)
+      .accessibilityLabel(Text(verbatim: strings.searchLabel))
+      .accessibilityHint(Text(verbatim: strings.searchHint))
+      .accessibilityIdentifier(HistoryAccessibilityID.search)
       if !viewModel.searchText.isEmpty {
         Button {
           viewModel.searchText = ""

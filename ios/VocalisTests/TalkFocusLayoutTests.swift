@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 import VocalisContracts
 import VocalisConversation
-import VocalisFeatures
 import XCTest
+
+@testable import VocalisFeatures
 
 /// Focus at the window sizes of `20` section 5: nothing is wider than the
 /// window. Screenshots are attached.
@@ -15,6 +16,14 @@ final class TalkFocusLayoutTests: XCTestCase {
     CGSize(width: 1100, height: 520), CGSize(width: 500, height: 700),
     CGSize(width: 375, height: 600), CGSize(width: 320, height: 834),
   ]
+
+  /// An iPad upright has one row of buttons, so the answers end above the dock.
+  func testTheDockIsOneRowOnAnIPadAndWrapsWhenNarrowOrLarge() {
+    XCTAssertEqual(TalkButtonRow(width: 710, isAccessibilitySize: false), .stacked)
+    XCTAssertEqual(TalkButtonRow(width: 1086, isAccessibilitySize: false), .sideBySide)
+    XCTAssertEqual(TalkButtonRow(width: 500, isAccessibilitySize: false), .wrapping)
+    XCTAssertEqual(TalkButtonRow(width: 1086, isAccessibilitySize: true), .wrapping)
+  }
 
   func testFocusFitsEverySizeBeforeAndWhilePicking() async throws {
     let scene = try XCTUnwrap(

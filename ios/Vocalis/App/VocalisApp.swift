@@ -44,10 +44,10 @@ struct VocalisApp: App {
   }
 
   private func openStore() async {
-    clock.record("launch.firstFrame")
-    await LiveLocalData.prepare()
-    launch = AppLaunch()
-    clock.record("launch.storeReady")
+    await clock.measureStoreOpening {
+      await LiveLocalData.prepare()
+      launch = AppLaunch()
+    }
   }
 
   private func resetStore() {
@@ -81,14 +81,24 @@ struct VocalisApp: App {
 }
 
 /// Time since the app value was created, logged as a content-free launch metric.
-private struct LaunchClock {
+struct LaunchClock {
   private let start = ContinuousClock.now
+  var log: (_ event: String, _ milliseconds: Int64) -> Void = { event, milliseconds in
+    Log.lifecycle.info("\(event, privacy: .public) ms=\(milliseconds, privacy: .public)")
+  }
 
-  func record(_ event: StaticString) {
+  /// The two phases of startup: call once the first screen is up, then the
+  /// store is opened.
+  @MainActor
+  func measureStoreOpening(_ open: @MainActor () async -> Void) async {
+    record("launch.firstFrame")
+    await open()
+    record("launch.storeReady")
+  }
+
+  private func record(_ event: String) {
     let elapsed = (ContinuousClock.now - start).components
-    let milliseconds = elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000
-    let name = "\(event)"
-    Log.lifecycle.info("\(name, privacy: .public) ms=\(milliseconds, privacy: .public)")
+    log(event, elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
   }
 }
 

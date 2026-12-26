@@ -39,7 +39,18 @@ extension SwiftDataRepository {
       }
       return ((), !rows.isEmpty)
     }
+    try scrubDeletedText()
+  }
+
+  /// Removes what deleted rows left behind in the store files.
+  func scrubDeletedText() throws(RepositoryError) {
     if let storeURL { try StoreScrubber.scrub(storeAt: storeURL) }
+  }
+
+  /// For after a delete that is already saved: a failed scrub must not report
+  /// the delete as failed. The scrub at the next launch tries again.
+  func scrubAfterDelete() {
+    try? scrubDeletedText()
   }
 
   /// Drops the summaries of conversations that no longer exist. Safe to repeat.

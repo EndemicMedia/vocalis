@@ -122,6 +122,20 @@ enum LocalDataUITest {
 
   // MARK: Element helpers
 
+  /// Waits for `predicate`, evaluating it once first: an XCTest expectation only
+  /// polls after one second, which adds up to the two-minute test allowance.
+  static func isMet(
+    _ predicate: NSPredicate,
+    on element: XCUIElement,
+    timeout: TimeInterval = timeout
+  ) -> Bool {
+    if predicate.evaluate(with: element) {
+      return true
+    }
+    let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+    return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+  }
+
   /// Returns the unique element `identifier`, asserting it exists exactly once.
   @discardableResult
   static func element(
@@ -133,7 +147,7 @@ enum LocalDataUITest {
   ) -> XCUIElement {
     let query = app.descendants(matching: .any).matching(identifier: identifier)
     let element = query.element(boundBy: 0)
-    let exists = element.waitForExistence(timeout: timeout)
+    let exists = ShellUITestSupport.ensureExists(element, timeout: timeout)
     if !exists {
       print("TREE-DUMP after missing '\(identifier)':\n\(app.debugDescription)")
     }
@@ -244,9 +258,11 @@ enum LocalDataUITest {
     line: UInt = #line
   ) {
     XCTAssertTrue(
-      app.descendants(matching: .any).matching(
-        NSPredicate(format: "label == %@", text)
-      ).firstMatch.waitForExistence(timeout: timeout),
+      ShellUITestSupport.ensureExists(
+        app.descendants(matching: .any).matching(
+          NSPredicate(format: "label == %@", text)
+        ).firstMatch,
+        timeout: timeout),
       "Expected text '\(text)' to exist",
       file: file,
       line: line

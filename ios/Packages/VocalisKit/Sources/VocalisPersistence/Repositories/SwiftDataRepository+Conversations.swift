@@ -84,6 +84,7 @@ extension SwiftDataRepository {
       return ((), true)
     }
     try pruneSummaries()
+    scrubAfterDelete()
   }
 
   /// Every conversation row.

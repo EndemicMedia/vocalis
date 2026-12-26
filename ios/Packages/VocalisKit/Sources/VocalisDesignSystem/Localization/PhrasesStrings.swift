@@ -298,6 +298,19 @@ public enum PhrasesStringKey {
   /// Error for storage failures.
   public static let errorStorage = "phrases.error.storage"
 
+  /// Label of the group with every phrase.
+  public static let groupAll = "phrases.group.all"
+  /// Shown when no phrase is a favorite.
+  public static let groupFavoritesEmpty = "phrases.group.favorites.empty"
+  /// Leaves Edit mode.
+  public static let editDone = "phrases.edit.done"
+  /// Says tiles do not speak while editing.
+  public static let editNote = "phrases.edit.note"
+  /// Speaks the draft.
+  public static let formHear = "phrases.form.action.hear"
+  /// Adds the searched words; `%@` is the search text.
+  public static let noResultsAdd = "phrases.noResults.add"
+
   /// Every phrases key. Each must exist in every shipped locale.
   public static var all: [String] {
     [
@@ -310,7 +323,7 @@ public enum PhrasesStringKey {
       rowFavoriteRemoveHint, rowEdit, rowEditHint, rowDelete, rowDeleteHint, deleteConfirmTitle,
       deleteConfirmBody, deleteConfirmAction, undoMessage, undoAction, undoHint, undoDismiss,
       errorEmptyText, errorTextTooLong, errorEmptyTag, errorNotFound, errorUndoUnavailable,
-      errorStorage,
+      errorStorage, groupAll, groupFavoritesEmpty, editDone, editNote, formHear, noResultsAdd,
     ]
   }
 }

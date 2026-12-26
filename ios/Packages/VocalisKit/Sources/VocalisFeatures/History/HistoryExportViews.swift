@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import VocalisDesignSystem
 
 #if canImport(UIKit)
@@ -6,10 +7,23 @@ import VocalisDesignSystem
   import UIKit
 #endif
 
-/// A file waiting for the share sheet.
-struct HistoryShareItem: Identifiable {
-  let url: URL
-  var id: URL { url }
+/// The export file for `ShareLink`. It is written only once the user picks a
+/// target in the share sheet; the app never learns where it goes.
+struct HistoryShareFile: Transferable {
+  let file: HistoryExportFile
+
+  static var transferRepresentation: some TransferRepresentation {
+    FileRepresentation(exportedContentType: .pdf) { try $0.written() }
+      .exportingCondition { $0.file.format == .pdf }
+    FileRepresentation(
+      exportedContentType: UTType(filenameExtension: "md", conformingTo: .plainText) ?? .plainText
+    ) { try $0.written() }
+    .exportingCondition { $0.file.format == .markdown }
+  }
+
+  private func written() throws -> SentTransferredFile {
+    SentTransferredFile(try HistoryExportTemporaryFiles.write(file))
+  }
 }
 
 /// The real file: the PDF pages, or the Markdown as text.
@@ -64,22 +78,5 @@ struct HistoryExportPreview: View {
       context.coordinator.shown = data
       view.document = PDFDocument(data: data)
     }
-  }
-
-  /// The system share sheet. The app never learns where the file goes.
-  struct HistoryShareSheet: UIViewControllerRepresentable {
-    let url: URL
-    let onFinish: @MainActor () -> Void
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-      let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-      let finish = onFinish
-      controller.completionWithItemsHandler = { _, _, _, _ in
-        Task { @MainActor in finish() }
-      }
-      return controller
-    }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
   }
 #endif

@@ -11,7 +11,7 @@ struct TalkReadyWordsTests {
   @Test(arguments: languages)
   func everyReadyGroupHasOneToSixSentences(language: String) {
     let strings = TalkStrings(localeIdentifier: language)
-    for group in PhraseGroup.allCases where group != .favourites {
+    for group in ReadyPhraseGroup.allCases where group != .favourites {
       let phrases = strings.readyPhrases(group)
       #expect((1...6).contains(phrases.count), "\(group)")
       #expect(Set(phrases.map(\.id)).count == phrases.count, "\(group)")

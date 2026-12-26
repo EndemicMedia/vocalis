@@ -317,6 +317,9 @@ done <<< "$E2E03_CLASSES"
 ONLY_TESTING+=("-only-testing:VocalisUITests/AccessibilitySmokeTests")
 
 rm -rf -- "$RESULT_BUNDLE"
+CURRENT_STEP="simulator warm-up"
+bash scripts/ci/sim-warmup.sh "$UDID" "$DERIVED_DATA"
+
 START_DATE="$(date '+%Y-%m-%d %H:%M:%S')"
 
 CURRENT_STEP="xcodebuild test-without-building"

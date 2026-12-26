@@ -137,16 +137,7 @@ public final class PhraseSpeakViewModel {
       return
     }
 
-    switch availability {
-    case .available:
-      voiceNotice = nil
-    case .unavailable(let language, let fallback):
-      if let fallback {
-        voiceNotice = .usingFallback(language: language, voiceName: fallback.name)
-      } else {
-        voiceNotice = .noVoiceAvailable(language: language)
-      }
-    }
+    voiceNotice = Self.notice(for: availability)
 
     await outputCard.speak(
       TTSUtterance(
@@ -156,6 +147,25 @@ public final class PhraseSpeakViewModel {
       )
     )
     await recordSpokenPhrase(phrase)
+  }
+
+  /// Says unsaved words from the editor ("Hear it"). Nothing is recorded.
+  public func preview(_ content: PhraseContent) async {
+    generation &+= 1
+    let current = generation
+    spokenPhrase = nil
+    let availability = await voiceCatalog.availability(
+      for: content.language, preferredIdentifier: preferredVoiceIdentifier)
+    guard current == generation else { return }
+    voiceNotice = Self.notice(for: availability)
+    await outputCard.speak(
+      TTSUtterance(text: content.text, language: content.language, voice: availability.voice))
+  }
+
+  private static func notice(for availability: VoiceAvailability) -> PhraseVoiceNotice? {
+    guard case .unavailable(let language, let fallback) = availability else { return nil }
+    guard let fallback else { return .noVoiceAvailable(language: language) }
+    return .usingFallback(language: language, voiceName: fallback.name)
   }
 
   /// Records one phrase-bank utterance after a new speak starts.

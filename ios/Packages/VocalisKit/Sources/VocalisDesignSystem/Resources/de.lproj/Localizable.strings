@@ -382,3 +382,9 @@
 "canvas.sentence.input.more.mine" = "Mehr zu meinen Worten";
 "canvas.sentence.input.more.other" = "Mehr zum anderen";
 "canvas.menu.go" = "Gehe zu";
+"phrases.group.all" = "Alle";
+"phrases.group.favorites.empty" = "Noch keine Favoriten. Tippen Sie auf „Bearbeiten“ und fügen Sie einen hinzu.";
+"phrases.edit.done" = "Fertig";
+"phrases.edit.note" = "Beim Bearbeiten werden Sätze nicht gesprochen.";
+"phrases.form.action.hear" = "Anhören";
+"phrases.noResults.add" = "„%@“ als Satz hinzufügen";

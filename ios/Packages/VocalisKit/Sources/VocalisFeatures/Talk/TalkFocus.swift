@@ -63,7 +63,7 @@ extension TalkScreen {
   @ViewBuilder
   var focusSaidZone: some View {
     if panel == .said {
-      saidZone
+      saidZone.accessibilityAction(.escape) { panel = nil }
       button(strings("Close", "Fechar"), "xmark", kind: .text, id: "panel-close") { panel = nil }
         .keyboardShortcut(.cancelAction)
     } else {

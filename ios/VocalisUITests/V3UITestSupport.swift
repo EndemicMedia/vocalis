@@ -96,8 +96,6 @@ enum PhrasesUIIdentifier {
   static let formSave = "phrases-form-save"
   static let list = "phrases-list"
   static let empty = "phrases-empty"
-  static let speakSheet = "phrases-speak-sheet"
-  static let speakDone = "phrases-speak-done"
 }
 
 /// History row action suffixes of the V3 history UI (V3-T09), combined with
@@ -208,16 +206,9 @@ enum V3UITestSupport {
 
   // MARK: Output card
 
-  /// The unique output card.
-  ///
-  /// The speech sheet is the exposed container on iOS 27.3: SwiftUI flattens
-  /// the card's own `output-card` container identifier into its parent, so the
-  /// sheet identifier (`phrases-speak-sheet`) is the stable hook. The card's
-  /// `output-status`, `output-text`, `output-stop` and `output-replay` children
-  /// remain assertable.
+  /// The unique output card: on Phrases, the speaking capsule.
   static func outputCard(in app: XCUIApplication) -> XCUIElement {
-    LocalDataUITest.element(
-      PhrasesUIIdentifier.speakSheet, in: app, timeout: launchTimeout)
+    LocalDataUITest.element(OutputCardUIIdentifier.card, in: app, timeout: launchTimeout)
   }
 
   /// Asserts the card is mounted and its status, text, stop and replay
@@ -241,11 +232,9 @@ enum V3UITestSupport {
   ) {
     let status = LocalDataUITest.element(
       OutputCardUIIdentifier.status, in: app, timeout: timeout, file: file, line: line)
-    let expectation = XCTNSPredicateExpectation(
-      predicate: NSPredicate(format: "label == %@", text), object: status)
-    XCTAssertEqual(
-      XCTWaiter.wait(for: [expectation], timeout: timeout),
-      .completed,
+    XCTAssertTrue(
+      LocalDataUITest.isMet(
+        NSPredicate(format: "label == %@", text), on: status, timeout: timeout),
       "Unexpected output status: expected '\(text)', got '\(status.label)'",
       file: file,
       line: line
@@ -303,11 +292,9 @@ enum V3UITestSupport {
   ) {
     let spoken = LocalDataUITest.element(
       OutputCardUIIdentifier.text, in: app, file: file, line: line)
-    let expectation = XCTNSPredicateExpectation(
-      predicate: NSPredicate(format: "label == %@", text), object: spoken)
-    XCTAssertEqual(
-      XCTWaiter.wait(for: [expectation], timeout: timeout),
-      .completed,
+    XCTAssertTrue(
+      LocalDataUITest.isMet(
+        NSPredicate(format: "label == %@", text), on: spoken, timeout: timeout),
       "Expected output text '\(text)', got '\(spoken.label)'",
       file: file,
       line: line
@@ -373,19 +360,6 @@ enum V3UITestSupport {
     )
   }
 
-  /// Closes the speak sheet. The toolbar Done button is exposed twice (a
-  /// wrapper and the button), so tap the first button match instead of the
-  /// unique-element helper.
-  static func dismissSpeakSheet(
-    in app: XCUIApplication,
-    file: StaticString = #filePath,
-    line: UInt = #line
-  ) {
-    let done = app.buttons[PhrasesUIIdentifier.speakDone].firstMatch
-    XCTAssertTrue(done.waitForExistence(timeout: timeout), "Done not found", file: file, line: line)
-    done.tap()
-  }
-
   /// Asserts a phrase with `text` exists anywhere in the phrases list.
   static func assertPhraseText(
     _ text: String,
@@ -396,7 +370,7 @@ enum V3UITestSupport {
   ) {
     let predicate = NSPredicate(format: "label == %@", text)
     let element = app.descendants(matching: .any).matching(predicate).firstMatch
-    let exists = element.waitForExistence(timeout: timeout)
+    let exists = ShellUITestSupport.ensureExists(element, timeout: timeout)
     if !exists {
       print("TREE-DUMP after missing phrase text '\(text)':\n\(app.debugDescription)")
     }
@@ -459,7 +433,7 @@ enum V3UITestSupport {
   ) {
     let container = LocalDataUITest.element(identifier, in: app, file: file, line: line)
     XCTAssertTrue(
-      container.staticTexts[text].waitForExistence(timeout: timeout),
+      ShellUITestSupport.ensureExists(container.staticTexts[text], timeout: timeout),
       "Expected text '\(text)' inside '\(identifier)'",
       file: file,
       line: line

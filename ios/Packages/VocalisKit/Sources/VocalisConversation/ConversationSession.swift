@@ -154,6 +154,23 @@ public enum SessionEffect: Hashable, Sendable {
   case saveSummary(PartnerSummaryRecord)
 }
 
+/// How often the heard words were used as they were, not corrected or dropped.
+/// Counts only: no words are kept.
+public struct HeardTextAcceptance: Hashable, Codable, Sendable {
+  public private(set) var accepted = 0
+  public private(set) var total = 0
+
+  public init() {}
+
+  /// `nil` before anything was heard.
+  public var rate: Double? { total == 0 ? nil : Double(accepted) / Double(total) }
+
+  mutating func count(isAccepted: Bool) {
+    total += 1
+    if isAccepted { accepted += 1 }
+  }
+}
+
 /// The conversation session: a pure state machine. Feed it events, run the
 /// effects it returns. Results carry a turn ID and stale ones are dropped
 /// (NFR-013).
@@ -180,6 +197,8 @@ public struct ConversationSession: Hashable, Sendable {
   /// Whether anything was said or heard since the conversation started.
   public private(set) var hasContent = false
   private var wrongCount = 0
+  public private(set) var acceptance = HeardTextAcceptance()
+  private var countedTurn: TurnID?
   private var nextQuestionID = 0
   private var lastSpoken: String?
   private var ownTurns: [String] = []
@@ -239,6 +258,7 @@ public struct ConversationSession: Hashable, Sendable {
       answer = .choosing(wordings)
       effects.append(.cancelCountdown)
     }
+    countAcceptance(of: event)
 
     switch event {
     case .openSetup:
@@ -467,6 +487,8 @@ public struct ConversationSession: Hashable, Sendable {
       settings = new
       if new.mode != previous.mode || new.confirmedModes != previous.confirmedModes {
         mode = allowedMode(new)
+        // Switching back starts a new count of marks.
+        wrongCount = 0
       }
       if new.cannotTalkNow, answer == .capturing { abandonTurn(&effects) }
     case .assistiveTechnology(let isRunning):
@@ -487,6 +509,28 @@ public struct ConversationSession: Hashable, Sendable {
       settings.confirmedModes.contains(wanted)
     else { return .choose }
     return wanted
+  }
+
+  /// One count per heard turn, from what the user does with the wordings.
+  private mutating func countAcceptance(of event: SessionEvent) {
+    guard case .choosing(let wordings) = answer, wordings.recognition != .typed,
+      countedTurn != turn
+    else { return }
+    let isAccepted: Bool
+    switch event {
+    case .speak(let index), .showLarge(let index):
+      guard chosenText(index) != nil else { return }
+      isAccepted = true
+    case .showOtherWays(let text), .speakAsTyped(let text):
+      // The same words again, or nothing, is not a correction.
+      guard text != wordings.ownWords, !text.allSatisfy(\.isWhitespace) else { return }
+      isAccepted = false
+    case .cancel:
+      isAccepted = false
+    default: return
+    }
+    countedTurn = turn
+    acceptance.count(isAccepted: isAccepted)
   }
 
   private static func isUserAction(_ event: SessionEvent) -> Bool {

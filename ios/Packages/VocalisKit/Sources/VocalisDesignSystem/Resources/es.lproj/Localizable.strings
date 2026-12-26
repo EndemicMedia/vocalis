@@ -382,3 +382,9 @@
 "canvas.sentence.input.more.mine" = "Más para mis palabras";
 "canvas.sentence.input.more.other" = "Más para la otra";
 "canvas.menu.go" = "Ir";
+"phrases.group.all" = "Todas";
+"phrases.group.favorites.empty" = "Aún no hay favoritos. Toca Editar y añade uno.";
+"phrases.edit.done" = "Listo";
+"phrases.edit.note" = "Las frases no se dicen mientras editas.";
+"phrases.form.action.hear" = "Escuchar";
+"phrases.noResults.add" = "Añadir “%@” como frase";

@@ -8,7 +8,7 @@ struct TipText {
   /// Shown in "Why?".
   let reason: String
   /// The phrases its button opens.
-  let group: PhraseGroup
+  let group: ReadyPhraseGroup
 }
 
 extension TalkStrings {

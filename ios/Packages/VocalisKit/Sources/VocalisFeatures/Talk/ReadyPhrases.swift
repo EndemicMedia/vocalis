@@ -1,14 +1,14 @@
 import VocalisConversation
 
 /// The groups of "Say a phrase", in the order shown (`20` section 6.2.11).
-enum PhraseGroup: String, CaseIterable {
+enum ReadyPhraseGroup: String, CaseIterable {
   case favourites, slowItDown, needTime, setLimit, leaving, cameOutWrong, help
 }
 
 /// Ready sentences for clarifying, pausing, leaving, repairing and slowing
 /// down. None needs a model. At most six to a group.
 extension TalkStrings {
-  func title(_ group: PhraseGroup) -> String {
+  func title(_ group: ReadyPhraseGroup) -> String {
     switch group {
     case .favourites: self("Favourites", "Favoritas")
     case .slowItDown: self("Slow it down", "Ir com calma")
@@ -21,7 +21,7 @@ extension TalkStrings {
   }
 
   /// The ready sentences of a group. Favourites are the user's, so none here.
-  func readyPhrases(_ group: PhraseGroup) -> [TalkPhrase] {
+  func readyPhrases(_ group: ReadyPhraseGroup) -> [TalkPhrase] {
     switch group {
     case .favourites: []
     case .slowItDown: [hearYou, slowDown, pause, notComfortable, goNow, needHelp]

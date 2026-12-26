@@ -11,10 +11,9 @@ import VocalisDesignSystem
 public struct ConversationHistoryView: View {
   @State private var viewModel: ConversationHistoryViewModel
   @State private var isConfirmingClearAll = false
-  @State private var shareItem: HistoryShareItem?
-  @State private var shareFailed = false
   @Environment(\.scenePhase) private var scenePhase
   @AccessibilityFocusState private var isExportTitleFocused: Bool
+  @FocusState private var isSearchFocused: Bool
 
   private let strings: HistoryStrings
   private let screenIdentifier: String?
@@ -93,11 +92,6 @@ public struct ConversationHistoryView: View {
     } message: {
       Text(verbatim: strings.clearConfirmBody)
     }
-    #if canImport(UIKit)
-      .sheet(item: $shareItem, onDismiss: { HistoryExportTemporaryFiles.removeAll() }) { item in
-        HistoryShareSheet(url: item.url) { shareItem = nil }
-      }
-    #endif
     .modifier(ConversationHistoryIdentifier(identifier: screenIdentifier))
     .task {
       HistoryExportTemporaryFiles.removeAll()
@@ -122,6 +116,7 @@ public struct ConversationHistoryView: View {
       Task { await viewModel.commitPendingDeletion() }
     }
     .onDisappear {
+      HistoryExportTemporaryFiles.removeAll()
       Task {
         await viewModel.commitPendingDeletion()
         await base.stopSpeaking()
@@ -204,12 +199,16 @@ public struct ConversationHistoryView: View {
       Image(systemName: "magnifyingglass")
         .vocalisForeground(.textSecondary)
         .accessibilityHidden(true)
-      TextField(strings.searchLabel, text: $viewModel.searchText)
-        .vocalisFont(.body)
-        .frame(minHeight: VocalisTouchTarget.minimum)
-        .accessibilityLabel(Text(verbatim: strings.searchLabel))
-        .accessibilityHint(Text(verbatim: strings.searchHint))
-        .accessibilityIdentifier(HistoryAccessibilityID.search)
+      TextField(
+        strings.searchLabel, text: $viewModel.searchText,
+        prompt: .searchPrompt(strings.searchLabel)
+      )
+      .vocalisFont(.body)
+      .frame(minHeight: VocalisTouchTarget.minimum)
+      .focused($isSearchFocused)
+      .accessibilityLabel(Text(verbatim: strings.searchLabel))
+      .accessibilityHint(Text(verbatim: strings.searchHint))
+      .accessibilityIdentifier(HistoryAccessibilityID.search)
       if !viewModel.searchText.isEmpty {
         Button {
           viewModel.searchText = ""
@@ -228,6 +227,7 @@ public struct ConversationHistoryView: View {
     }
     .vocalisPadding(VocalisSpacing.m)
     .vocalisBackground(.surface)
+    .searchShortcut(strings.searchLabel) { isSearchFocused = true }
   }
 
   // MARK: States
@@ -551,6 +551,7 @@ public struct ConversationHistoryView: View {
       }?.summary?.isEmpty == false
     return VStack(alignment: .leading, spacing: VocalisSpacing.m) {
       VocalisButton(.plain) {
+        HistoryExportTemporaryFiles.removeAll()
         viewModel.endExport()
       } label: {
         Label(text(HistoryBrowseStringKey.back), systemImage: "chevron.backward")
@@ -584,11 +585,7 @@ public struct ConversationHistoryView: View {
           \.includesSummary, key: HistoryBrowseStringKey.exportSummary,
           identifier: HistoryBrowseAccessibilityID.exportSummary)
       }
-      VocalisButton(.filled, action: share) {
-        Label(text(HistoryBrowseStringKey.exportShare), systemImage: "square.and.arrow.up")
-      }
-      .disabled(viewModel.exportFile == nil)
-      .accessibilityIdentifier(HistoryBrowseAccessibilityID.exportShare)
+      shareButton
       Text(verbatim: text(HistoryBrowseStringKey.exportShareNote))
         .vocalisFont(.callout)
         .vocalisForeground(.textSecondary)
@@ -634,13 +631,12 @@ public struct ConversationHistoryView: View {
 
   @ViewBuilder
   private var exportPreview: some View {
-    if viewModel.exportFailed || shareFailed {
+    if viewModel.exportFailed {
       VStack(spacing: VocalisSpacing.m) {
         Label(text(HistoryBrowseStringKey.exportFailed), systemImage: "exclamationmark.triangle")
           .vocalisFont(.body)
           .vocalisForeground(.statusError)
         VocalisButton(.plain) {
-          shareFailed = false
           viewModel.makeExportFile()
         } label: {
           Text(verbatim: text(HistoryBrowseStringKey.exportRetry))
@@ -657,12 +653,26 @@ public struct ConversationHistoryView: View {
     }
   }
 
-  private func share() {
-    guard let file = viewModel.exportFile else { return }
-    do {
-      shareItem = HistoryShareItem(url: try HistoryExportTemporaryFiles.write(file))
-    } catch {
-      shareFailed = true
+  @ViewBuilder
+  private var shareButton: some View {
+    let title = text(HistoryBrowseStringKey.exportShare)
+    if let file = viewModel.exportFile {
+      ShareLink(item: HistoryShareFile(file: file), preview: SharePreview(file.fileName)) {
+        Label(title, systemImage: "square.and.arrow.up")
+          .vocalisFont(.bodyEmphasized)
+          .foregroundStyle(VocalisColor.onPrimary.color)
+          .frame(minHeight: VocalisTouchTarget.primary)
+      }
+      .buttonStyle(.borderedProminent)
+      .buttonBorderShape(.capsule)
+      .tint(VocalisColor.primary.color)
+      .accessibilityIdentifier(HistoryBrowseAccessibilityID.exportShare)
+    } else {
+      VocalisButton(.filled, action: {}) {
+        Label(title, systemImage: "square.and.arrow.up")
+      }
+      .disabled(true)
+      .accessibilityIdentifier(HistoryBrowseAccessibilityID.exportShare)
     }
   }
 

@@ -34,12 +34,12 @@ public struct TalkScreen: View {
   /// Focus: the user swapped their own words into the large place.
   @State var focusShowsOwn = false
   /// `nil` until a group was asked for or picked.
-  @State var phraseGroup: PhraseGroup?
+  @State var phraseGroup: ReadyPhraseGroup?
   /// "Check a line": each heard line can be tapped.
   @State var isCheckingLines = false
   @State var checkedLine: Int?
   /// The room Talk has, keyboard or not.
-  @State private var canvasSize = CGSize.zero
+  @State var canvasSize = CGSize.zero
   /// The height of the scrolling content, above the dock.
   @State private var visibleHeight = CGFloat.zero
   @State private var scrollPosition = ScrollPosition()
@@ -160,58 +160,61 @@ public struct TalkScreen: View {
         !isWide && !isFocus && !typeSize.isAccessibilitySize && store.moment == .pick
       // The controls sit below the scrolling content, never over it.
       VStack(spacing: 0) {
-        ScrollView {
-          VStack(alignment: .leading, spacing: VocalisSpacing.m) {
-            if store.settings.needsAnsweringStyleQuestion {
-              answeringStyleQuestion
-            }
-            // While picking, the controls move below the wording, so Speak needs no scrolling.
-            // The near half of Face to face is too short even for the status line above it.
-            if picksInColumn {
-              statusFrame
-            } else if !picksInFocus {
-              status
-            } else if !isFaceToFace {
-              statusFrame
-            }
-            if store.session.mode != .choose { modeIndicator }
-            if let problem = store.speechProblem { speechProblemCard(problem) }
-            if panel == .howYouAnswer { howYouAnswerPanel }
-            if panel == .why { whyPanel }
-            if panel == .view { viewPanel(in: canvasSize) }
-            if picksInFocus {
-              answerZone.environment(\.largeSentenceHeight, largeSentenceRoom)
-              if isFaceToFace { status } else { controls }
-              if showsSaidZone { focusSaidZone }
-            } else if isFocus {
-              if showsSaidZone { focusSaidZone }
-              answerZone
-            } else if isWide && showsSaidZone {
-              HStack(alignment: .top, spacing: VocalisSpacing.m) {
-                saidZone
-                answerZone
+        ScrollViewReader { scroller in
+          ScrollView {
+            VStack(alignment: .leading, spacing: VocalisSpacing.m) {
+              if store.settings.needsAnsweringStyleQuestion {
+                answeringStyleQuestion
               }
-            } else {
-              if showsSaidZone { saidZone }
-              answerZone
-              if picksInColumn { controls }
+              // While picking, the controls move below the wording, so Speak needs no scrolling.
+              // The near half of Face to face is too short even for the status line above it.
+              if picksInColumn {
+                statusFrame
+              } else if !picksInFocus {
+                status
+              } else if !isFaceToFace {
+                statusFrame
+              }
+              if store.session.mode != .choose { modeIndicator }
+              if let problem = store.speechProblem { speechProblemCard(problem) }
+              if panel == .howYouAnswer { howYouAnswerPanel }
+              if panel == .why { whyPanel }
+              if panel == .view { viewPanel(in: canvasSize) }
+              if picksInFocus {
+                answerZone.environment(\.largeSentenceHeight, largeSentenceRoom)
+                if isFaceToFace { status } else { controls }
+                if showsSaidZone { focusSaidZone }
+              } else if isFocus {
+                if showsSaidZone { focusSaidZone }
+                answerZone
+              } else if isWide && showsSaidZone {
+                HStack(alignment: .top, spacing: VocalisSpacing.m) {
+                  // The rest is for the answers, so they take fewer rows (`20` section 5).
+                  saidZone.frame(width: 404)
+                  answerZone
+                }
+              } else {
+                if showsSaidZone { saidZone }
+                answerZone
+                if picksInColumn { controls }
+              }
+              // The text is large: pinned, the dock would leave no room for the conversation.
+              if dockScrolls { controls(dock: dockWithoutStop) }
             }
-            // The text is large: pinned, the dock would leave no room for the conversation.
-            if dockScrolls { controls(dock: dockWithoutStop) }
+            .vocalisPadding(picksInFocus ? VocalisSpacing.s : VocalisSpacing.m)
           }
-          .vocalisPadding(picksInFocus ? VocalisSpacing.s : VocalisSpacing.m)
+          .scrollPosition($scrollPosition)
+          .onGeometryChange(for: CGFloat.self, of: \.size.height) { visibleHeight = $0 }
+          // The wording is at the top: an earlier scroll or rotation must not hide it.
+          .onChange(of: picksInFocus) {
+            // The open typing field would cover the wording; Type opens it again.
+            if picksInFocus { store.isTyping = false }
+            scrollToWording()
+          }
+          .onChange(of: canvasSize) { scrollToWording() }
+          // A conversation that starts or ends is read from its status down.
+          .onChange(of: store.phase) { scroll(to: store.phase, with: scroller) }
         }
-        .scrollPosition($scrollPosition)
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { visibleHeight = $0 }
-        // The wording is at the top: an earlier scroll or rotation must not hide it.
-        .onChange(of: picksInFocus) {
-          // The open typing field would cover the wording; Type opens it again.
-          if picksInFocus { store.isTyping = false }
-          scrollToWording()
-        }
-        .onChange(of: canvasSize) { scrollToWording() }
-        // A conversation that starts or ends is read from its status down.
-        .onChange(of: store.phase) { scrollPosition.scrollTo(edge: .top) }
         Group {
           if dockScrolls { stopBar } else { controls(dock: dock) }
         }
@@ -225,6 +228,16 @@ public struct TalkScreen: View {
   /// Focus with wordings to pick from, at ordinary text sizes (`20` section 6.2.15).
   var picksInFocus: Bool {
     isFocus && !typeSize.isAccessibilitySize && store.moment == .pick
+  }
+
+  /// At accessibility sizes the question to end is far below the top, so it is
+  /// brought up with its buttons.
+  private func scroll(to phase: ConversationPhase, with scroller: ScrollViewProxy) {
+    if phase == .askingEnd && typeSize.isAccessibilitySize {
+      scroller.scrollTo(TalkAccessibilityID.endConfirm, anchor: .top)
+    } else {
+      scrollPosition.scrollTo(edge: .top)
+    }
   }
 
   private func scrollToWording() {
@@ -271,7 +284,10 @@ public struct TalkScreen: View {
   private var statusFrame: some View {
     ConversationStatus(
       hearing: hearingState, readings: readings, showsReadings: showsReadings,
-      level: store.level, isCompact: isFocus, onWhy: { toggle(.why) })
+      level: store.level, isCompact: isFocus, onWhy: { toggle(.why) }
+    )
+    // Closing "Why?" comes back to the frame that holds its button.
+    .accessibilityFocused($focus, equals: .opener(.why))
   }
 
   /// The controls sit under the status, never beside it: a column of them there
@@ -311,8 +327,8 @@ public struct TalkScreen: View {
   @ViewBuilder
   private var controls: some View {
     if store.isConversationRunning {
-      // A row that wraps: stacked, these five push the answer off the screen.
-      VocalisFlowLayout(spacing: VocalisSpacing.xs) { controlButtons }
+      // In one row where they fit: a second row pushes the answers below the dock.
+      buttonRow { controlButtons }
     } else {
       howYouAnswerButton
     }
@@ -405,10 +421,19 @@ public struct TalkLabel: View {
   let title: String
   let symbol: String
 
+  @Environment(\.stacksTalkLabels) private var isStacked
+
   public var body: some View {
-    HStack(spacing: VocalisSpacing.xs) {
+    // One view in both shapes, so the Dynamic Type audit sees text that scales.
+    let layout =
+      isStacked
+      ? AnyLayout(VStackLayout(spacing: VocalisSpacing.xxs))
+      : AnyLayout(HStackLayout(spacing: VocalisSpacing.xs))
+    layout {
       Image(systemName: symbol).accessibilityHidden(true)
-      Text(verbatim: title).fixedSize(horizontal: false, vertical: true)
+      Text(verbatim: title)
+        .multilineTextAlignment(isStacked ? .center : .leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
   }
 }

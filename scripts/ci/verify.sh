@@ -200,6 +200,7 @@ level_l4() {
 
 level_l5() {
   bash scripts/ci/audit-logs.sh
+  bash scripts/ci/audit-network.sh
   bash scripts/e2e/run-v1-e2e.sh --accessibility-only
 }
 

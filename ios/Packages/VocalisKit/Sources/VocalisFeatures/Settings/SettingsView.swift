@@ -21,6 +21,8 @@ public struct SettingsView: View {
   @State private var voiceViewModel: TTSSettingsViewModel?
   @State private var historyViewModel: HistorySettingsViewModel?
   @State private var selection: SettingsSectionID?
+  @State private var query = ""
+  @FocusState private var isSearchFocused: Bool
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -89,17 +91,26 @@ public struct SettingsView: View {
     }
   }
 
+  /// Sections whose name or rows contain the search text.
+  private var matchingSections: [SettingsSectionID] {
+    let search = SearchQuery(query)
+    guard !search.isEmpty else { return sections }
+    return sections.filter { section in
+      ([title(section)] + rowNames(section)).contains {
+        $0.localizedStandardContains(query.trimmingCharacters(in: .whitespaces))
+      }
+    }
+  }
+
   private var openSection: SettingsSectionID? {
-    selection ?? (isTwoColumn ? .conversation : nil)
+    guard isTwoColumn else { return selection }
+    if let selection, matchingSections.contains(selection) { return selection }
+    return matchingSections.first
   }
 
   public var body: some View {
     VStack(alignment: .leading, spacing: VocalisSpacing.m) {
-      Text(verbatim: strings(.title))
-        .vocalisFont(.largeTitle)
-        .vocalisForeground(.textPrimary)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier(SettingsAccessibilityID.title)
+      titleRow
       if viewModel.error != nil {
         errorRow
       }
@@ -126,7 +137,60 @@ public struct SettingsView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(screenIdentifier ?? SettingsAccessibilityID.root)
+    .searchShortcut(searchLabel) { isSearchFocused = true }
     .task { await viewModel.load() }
+    // In one column the matches are in the list, so it comes back.
+    .onChange(of: query) { _, new in
+      if !new.isEmpty && !isTwoColumn { selection = nil }
+    }
+  }
+
+  private var titleRow: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: VocalisSpacing.m) {
+        titleText
+        Spacer()
+        titleRowSearchField
+      }
+      VStack(alignment: .leading, spacing: VocalisSpacing.s) {
+        titleText
+        searchField
+      }
+    }
+  }
+
+  /// Beside the title, so the sections keep their room. At accessibility sizes
+  /// a field of the sidebar's width would clip its own label.
+  @ViewBuilder
+  private var titleRowSearchField: some View {
+    if dynamicTypeSize.isAccessibilitySize {
+      searchField.fixedSize(horizontal: true, vertical: false)
+    } else {
+      searchField.frame(width: VocalisSidebarWidth.minimum)
+    }
+  }
+
+  private var titleText: some View {
+    Text(verbatim: strings(.title))
+      .vocalisFont(.largeTitle)
+      .vocalisForeground(.textPrimary)
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityIdentifier(SettingsAccessibilityID.title)
+  }
+
+  private var searchLabel: String {
+    setupStrings("Search settings", "Buscar nos ajustes")
+  }
+
+  private var searchField: some View {
+    TextField(searchLabel, text: $query, prompt: .searchPrompt(searchLabel))
+      .vocalisFont(.body)
+      .focused($isSearchFocused)
+      .vocalisPadding(VocalisSpacing.s)
+      .frame(minHeight: VocalisTouchTarget.minimum)
+      .vocalisSurface(.control)
+      .accessibilityLabel(Text(verbatim: searchLabel))
+      .accessibilityIdentifier("settings-search")
   }
 
   private var errorRow: some View {
@@ -146,7 +210,12 @@ public struct SettingsView: View {
 
   private var sectionList: some View {
     VStack(spacing: VocalisSpacing.s) {
-      ForEach(sections, id: \.self) { section in
+      if matchingSections.isEmpty {
+        Text(verbatim: setupStrings("No setting matches.", "Nenhum ajuste corresponde."))
+          .vocalisFont(.body)
+          .vocalisForeground(.textSecondary)
+      }
+      ForEach(matchingSections, id: \.self) { section in
         SettingsChoiceRow(
           title: title(section),
           detail: summary(section),
@@ -208,6 +277,29 @@ public struct SettingsView: View {
     case .showing: setupStrings("What I show you", "O que eu mostro")
     case .model: setupStrings("AI on this iPad", "IA neste iPad")
     case .accessibility: setupStrings("Accessibility", "Acessibilidade")
+    }
+  }
+
+  /// Names of the rows a section holds, for the search.
+  private func rowNames(_ section: SettingsSectionID) -> [String] {
+    switch section {
+    case .conversation:
+      [strings(.answerTitle), strings(.modeTitle), strings(.delayTitle), strings(.unsureTitle)]
+    case .you:
+      [
+        strings(.languageTitle), strings(.nameTitle), strings(.styleTitle),
+        strings(.instructionsTitle),
+      ]
+    case .showing:
+      [
+        setupStrings("How much to show", "Quanto mostrar"),
+        setupStrings("Readings", "Leituras"), setupStrings("Tone", "Tom"),
+        setupStrings("Style", "Estilo"), setupStrings("How it may land", "Como pode soar"),
+      ]
+    case .history: [setupStrings("What is kept", "O que é guardado")]
+    case .accessibility:
+      [setupStrings("Answer by voice", "Responder falando"), strings(.setupAgain)]
+    case .voice, .model: []
     }
   }
 

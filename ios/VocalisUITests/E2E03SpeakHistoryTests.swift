@@ -47,12 +47,15 @@ final class E2E03SpeakHistoryTests: XCTestCase {
 
     // Tap phrase -> speaking state with the text on the card.
     speakPhrase(in: app)
-    V3UITestSupport.assertPrimaryControlsAccessible(in: app)
+    LocalDataUITest.assertTouchTarget(
+      OutputCardUIIdentifier.stop, in: app, minimum: V3UITestSupport.primaryTouchTarget)
 
     // Stop -> paused immediately, text stays readable.
     LocalDataUITest.tap(OutputCardUIIdentifier.stop, in: app)
     V3UITestSupport.assertPaused(in: app)
     V3UITestSupport.assertSpokenText(phraseText, in: app)
+    // The capsule offers Again only once the speech has ended.
+    V3UITestSupport.assertPrimaryControlsAccessible(in: app)
 
     // Replay -> speaking again.
     LocalDataUITest.tap(OutputCardUIIdentifier.replay, in: app)
@@ -61,9 +64,6 @@ final class E2E03SpeakHistoryTests: XCTestCase {
     // Stop again so the run ends in a deterministic state.
     LocalDataUITest.tap(OutputCardUIIdentifier.stop, in: app)
     V3UITestSupport.assertPaused(in: app)
-
-    // Close the speak sheet before navigating.
-    V3UITestSupport.dismissSpeakSheet(in: app)
 
     // Exactly one history entry: the speak, not the replay, is recorded.
     LocalDataUITest.open(.history, in: app)

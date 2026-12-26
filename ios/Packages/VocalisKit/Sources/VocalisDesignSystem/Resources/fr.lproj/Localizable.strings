@@ -382,3 +382,9 @@
 "canvas.sentence.input.more.mine" = "Plus pour mes mots";
 "canvas.sentence.input.more.other" = "Plus pour l’autre";
 "canvas.menu.go" = "Aller";
+"phrases.group.all" = "Toutes";
+"phrases.group.favorites.empty" = "Aucun favori pour le moment. Touchez Modifier, puis ajoutez-en un.";
+"phrases.edit.done" = "Terminé";
+"phrases.edit.note" = "Les phrases ne sont pas prononcées pendant la modification.";
+"phrases.form.action.hear" = "Écouter";
+"phrases.noResults.add" = "Ajouter « %@ » comme phrase";

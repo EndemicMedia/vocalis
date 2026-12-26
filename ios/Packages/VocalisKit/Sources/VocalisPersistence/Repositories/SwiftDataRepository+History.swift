@@ -58,6 +58,7 @@ extension SwiftDataRepository {
       context.delete(record)
       return ((), true)
     }
+    scrubAfterDelete()
   }
 
   public func clearHistory() throws(RepositoryError) {
@@ -76,6 +77,7 @@ extension SwiftDataRepository {
       return ((), true)
     }
     try pruneSummaries()
+    scrubAfterDelete()
   }
 
   /// Deletes the oldest entries beyond ``historyRetentionLimit`` in the same

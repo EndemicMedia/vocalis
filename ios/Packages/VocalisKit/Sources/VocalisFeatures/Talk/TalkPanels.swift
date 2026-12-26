@@ -14,6 +14,7 @@ extension TalkScreen {
     .frame(maxWidth: .infinity, alignment: .leading)
     .vocalisSurface(.panel, in: RoundedRectangle(cornerRadius: VocalisRadius.panel))
     .accessibilityElement(children: .contain)
+    .accessibilityAction(.escape) { panel = nil }
     .accessibilityIdentifier(id)
   }
 
@@ -222,11 +223,11 @@ extension TalkScreen {
     }
   }
 
-  private var offeredGroups: [PhraseGroup] {
-    PhraseGroup.allCases.filter { $0 != .favourites || !phrases.isEmpty }
+  private var offeredGroups: [ReadyPhraseGroup] {
+    ReadyPhraseGroup.allCases.filter { $0 != .favourites || !phrases.isEmpty }
   }
 
-  private var shownGroup: PhraseGroup {
+  private var shownGroup: ReadyPhraseGroup {
     if let phraseGroup, offeredGroups.contains(phraseGroup) { return phraseGroup }
     return offeredGroups.first ?? .slowItDown
   }
@@ -237,7 +238,7 @@ extension TalkScreen {
 
   /// Every favourite can be said: the list scrolls.
   static func phrases(
-    in group: PhraseGroup, favourites: [TalkPhrase], strings: TalkStrings
+    in group: ReadyPhraseGroup, favourites: [TalkPhrase], strings: TalkStrings
   ) -> [TalkPhrase] {
     group == .favourites ? favourites : strings.readyPhrases(group)
   }

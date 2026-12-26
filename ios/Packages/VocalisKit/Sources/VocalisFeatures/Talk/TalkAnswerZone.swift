@@ -11,10 +11,11 @@ import VocalisDesignSystem
 extension TalkScreen {
   var answerZone: some View {
     let shape = RoundedRectangle(cornerRadius: VocalisRadius.card)
-    return VStack(alignment: .leading, spacing: VocalisSpacing.m) {
+    // Tighter than the other zones: the answers have to end above the dock.
+    return VStack(alignment: .leading, spacing: VocalisSpacing.s) {
       if !picksInFocus { answerTitle }
       switch store.phase {
-      case .askingEnd: endAsk
+      case .askingEnd: endAsk.id(TalkAccessibilityID.endConfirm)
       case .ended: ended
       default:
         messages
@@ -246,9 +247,9 @@ extension TalkScreen {
     VStack(alignment: .leading, spacing: VocalisSpacing.xs) {
       text(strings("Ready-made answers", "Respostas prontas"), .headline, .textSecondary)
       if isFocus || !typeSize.isAccessibilitySize {
-        // A row that wraps: stacked, the last answers are below the screen. Not a
-        // lazy grid, which leaves the ones off screen out of the accessibility tree.
-        VocalisFlowLayout(spacing: VocalisSpacing.xs) { answerButtons }
+        // One row where it fits, so the answers end above the dock. Not a lazy grid,
+        // which leaves the ones off screen out of the accessibility tree.
+        buttonRow(alwaysStacked: true) { answerButtons }
       } else {
         answerButtons
       }
@@ -346,6 +347,7 @@ extension TalkScreen {
         strings("Cancel", "Cancelar"), "xmark", kind: .filled, size: .large,
         id: TalkAccessibilityID.countdownCancel
       ) { store.send(.touched) }
+      .keyboardShortcut(.cancelAction)
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier(TalkAccessibilityID.countdown)

@@ -440,7 +440,7 @@ enum V4UITestSupport {
       let card = LocalDataUITest.element(
         ExpansionUIIdentifier.candidate(id), in: app, timeout: timeout, file: file, line: line)
       XCTAssertTrue(
-        card.staticTexts[text].waitForExistence(timeout: timeout),
+        ShellUITestSupport.ensureExists(card.staticTexts[text], timeout: timeout),
         "Expected candidate text '\(text)' in card \(id)",
         file: file,
         line: line
@@ -527,7 +527,7 @@ enum V4UITestSupport {
   /// Swipes until `identifier` can be tapped: the answer zone scrolls.
   static func scroll(to identifier: String, in app: XCUIApplication) {
     let target = app.descendants(matching: .any).matching(identifier: identifier).firstMatch
-    guard target.waitForExistence(timeout: timeout) else { return }
+    guard ShellUITestSupport.ensureExists(target, timeout: timeout) else { return }
     for _ in 0..<3 where !target.isHittable { app.swipeUp() }
     for _ in 0..<6 where !target.isHittable { app.swipeDown() }
   }
@@ -587,11 +587,9 @@ enum V4UITestSupport {
     LocalDataUITest.tap(ExpansionUIIdentifier.outputStop, in: app, file: file, line: line)
     let stop = LocalDataUITest.element(
       ExpansionUIIdentifier.outputStop, in: app, file: file, line: line)
-    let expectation = XCTNSPredicateExpectation(
-      predicate: NSPredicate(format: "isEnabled == false"), object: stop)
-    XCTAssertEqual(
-      XCTWaiter.wait(for: [expectation], timeout: timeout),
-      .completed,
+    XCTAssertTrue(
+      LocalDataUITest.isMet(
+        NSPredicate(format: "isEnabled == false"), on: stop, timeout: timeout),
       "Expected speech to stop",
       file: file,
       line: line
@@ -668,7 +666,8 @@ enum V4UITestSupport {
       NSPredicate(format: "identifier MATCHES %@", "history-row-[0-9A-Fa-f-]{36}"))
     let row = rows.element(boundBy: 0)
     XCTAssertTrue(
-      row.waitForExistence(timeout: timeout), "Expected a history row", file: file, line: line)
+      ShellUITestSupport.ensureExists(row, timeout: timeout), "Expected a history row",
+      file: file, line: line)
     XCTAssertEqual(rows.count, 1, "Expected exactly one history row", file: file, line: line)
     return row
   }
@@ -684,7 +683,7 @@ enum V4UITestSupport {
   ) {
     let row = historyRow(in: app, file: file, line: line)
     XCTAssertTrue(
-      row.staticTexts[text].waitForExistence(timeout: timeout),
+      ShellUITestSupport.ensureExists(row.staticTexts[text], timeout: timeout),
       "Expected history text '\(text)'",
       file: file,
       line: line
@@ -730,11 +729,9 @@ enum V4UITestSupport {
   ) {
     let element = LocalDataUITest.element(
       identifier, in: app, timeout: timeout, file: file, line: line)
-    let expectation = XCTNSPredicateExpectation(
-      predicate: NSPredicate(format: "label == %@", label), object: element)
-    XCTAssertEqual(
-      XCTWaiter.wait(for: [expectation], timeout: timeout),
-      .completed,
+    XCTAssertTrue(
+      LocalDataUITest.isMet(
+        NSPredicate(format: "label == %@", label), on: element, timeout: timeout),
       "Expected '\(identifier)' label '\(label)', got '\(element.label)'",
       file: file,
       line: line
@@ -752,11 +749,9 @@ enum V4UITestSupport {
   ) {
     let element = LocalDataUITest.element(
       identifier, in: app, timeout: timeout, file: file, line: line)
-    let expectation = XCTNSPredicateExpectation(
-      predicate: NSPredicate(format: "label CONTAINS %@", text), object: element)
-    XCTAssertEqual(
-      XCTWaiter.wait(for: [expectation], timeout: timeout),
-      .completed,
+    XCTAssertTrue(
+      LocalDataUITest.isMet(
+        NSPredicate(format: "label CONTAINS %@", text), on: element, timeout: timeout),
       "Expected '\(identifier)' label to contain '\(text)', got '\(element.label)'",
       file: file,
       line: line

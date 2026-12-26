@@ -327,6 +327,11 @@ Status 2026-12-25 (package and hosted tests; no device run):
   size passes. (2) The first UI test to launch after a test install fails to spawn
   (`posix_spawn` "Operation not permitted" in the simulator log) and times out, whichever test it
   is, also after a simulator reboot; cause on this Mac not found.
+- Written 2026-12-26, not yet built or run: UI-test waits check once before polling (the two CI
+  journeys over 120 s spent about 1 s per element wait); `scripts/ci/sim-warmup.sh` absorbs the
+  first launch after install (cause of the `posix_spawn` failure still unknown, so (2) stays open);
+  `scripts/ci/audit-network.sh` runs in L5 (passes on the sources); E2E-13, E2E-17, all of E2E-16,
+  new Phrases tests and audits of seven more key states are required IDs.
 
 ### 3.6b Talk views: Full, Focus, Face to face (2026-12-24, after `85e867d`)
 

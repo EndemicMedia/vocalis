@@ -146,9 +146,16 @@ final class ScreenSession {
     }
   }
 
-  /// Hittable is not enough: a button cut off at the screen edge swallows taps.
+  /// Hittable is not enough: a button cut off at the screen edge swallows taps,
+  /// and so does one that scrolled under the pinned Stop voice button.
   private func isComfortablyOnScreen(_ target: XCUIElement) -> Bool {
-    target.isHittable && target.frame.maxY < app.frame.maxY - 40
+    target.isHittable && target.frame.maxY < app.frame.maxY - 40 && !isUnderStop(target)
+  }
+
+  private func isUnderStop(_ target: XCUIElement) -> Bool {
+    let stop = app.buttons["output-stop"]
+    guard stop.exists, target.identifier != stop.identifier else { return false }
+    return target.frame.intersects(stop.frame)
   }
 
   func scrollToTop() {

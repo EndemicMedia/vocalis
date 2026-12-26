@@ -132,8 +132,14 @@ struct TalkShortcutHandler {
     copy(sentence, id?.candidate.id.uuidString ?? "own")
   }
 
+  /// "Did not catch that" keeps the ready-made answers to an open question.
+  private var showsReadyAnswers: Bool {
+    store.moment == .theyAsk
+      || (store.moment == .nothingHeard && !store.session.questions.isEmpty)
+  }
+
   private func choose(_ position: Int) {
-    if store.moment == .theyAsk {
+    if showsReadyAnswers {
       let answers: [(String, QuickReplyKind)] = [
         (strings.yes, .answer), (strings.no, .answer), (strings.dontKnow, .answer),
         (strings.needAMoment, .aside),

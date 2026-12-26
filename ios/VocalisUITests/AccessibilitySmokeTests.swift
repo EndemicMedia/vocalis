@@ -218,6 +218,120 @@ final class AccessibilitySmokeTests: XCTestCase {
     }
   }
 
+  /// More of the twelve key states of `20` section 9.8, on Talk, in the same four looks as above.
+  @MainActor
+  func testMoreTalkKeyStatesAudit() throws {
+    try auditKeyStates([
+      (
+        "paused",
+        { app in
+          for id in ["talk-start", "talk-pause"] {
+            self.tapButton(id, in: app)
+          }
+        }, "talk-paused"
+      ),
+      ("typing", { self.tapButton("talk-type", in: $0) }, "expansion-input"),
+      (
+        "choosing",
+        {
+          self.tapButton("talk-start", in: $0)
+          self.tapButton("talk-talk", in: $0)
+          self.tapButton("talk-capture-done", in: $0)
+        }, "expansion-candidates"
+      ),
+      ("urgent", { self.tapButton("urgent-button", in: $0) }, "urgent-board"),
+    ])
+  }
+
+  /// The key states outside Talk: Phrases with the speaking capsule, a conversation in History and
+  /// Settings on Voice.
+  @MainActor
+  func testKeyStatesOutsideTalkAudit() throws {
+    try auditKeyStates([
+      (
+        "phrases-capsule",
+        { app in
+          ShellUITestSupport.tapTab(.phrases, in: app)
+          V3UITestSupport.addPhrase("Audit phrase", in: app)
+          self.tapButton(V3UITestSupport.phraseSpeak(LocalDataUITest.firstPhraseID), in: app)
+        }, "output-card"
+      ),
+      (
+        "history-conversation",
+        { app in
+          for id in ["talk-start", "talk-talk", "talk-capture-done"] {
+            self.tapButton(id, in: app)
+          }
+          V4UITestSupport.speak(V4UITestExpansion.happyCandidateIDs[0], in: app)
+          self.tapButton("talk-end", in: app)
+          self.tapButton("talk-end-confirm", in: app)
+          ShellUITestSupport.tapTab(.history, in: app)
+          app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "history-conversation-")
+          ).firstMatch.tap()
+        }, "history-detail"
+      ),
+      (
+        "settings-voice",
+        { app in
+          ShellUITestSupport.tapTab(.settings, in: app)
+          self.tapButton("settings-section-voice", in: app)
+        }, "settings-tts-voice-picker"
+      ),
+    ])
+  }
+
+  private typealias KeyState = (
+    name: String, reach: @MainActor (XCUIApplication) -> Void, shows: String
+  )
+
+  /// Each state in its own launch: dark and largest text, both orientations.
+  @MainActor
+  private func auditKeyStates(_ states: [KeyState]) throws {
+    continueAfterFailure = true
+    // Sixteen launches at most do not fit the test plan's 120 s.
+    executionTimeAllowance = 900
+    addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = .light }
+    for (isDark, isLargest) in [(true, false), (false, true)] {
+      for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+        let look =
+          "\(isDark ? "dark" : "ax5")-\(orientation == .portrait ? "portrait" : "landscape")"
+        for state in states {
+          let app = launchKeyState(isDark: isDark, isLargest: isLargest, orientation: orientation)
+          state.reach(app)
+          LocalDataUITest.element(state.shows, in: app, timeout: 8)
+          try auditState("\(state.name)-\(look)", of: app, allowingClippedContrast: isLargest)
+          app.terminate()
+        }
+      }
+    }
+  }
+
+  @MainActor
+  private func launchKeyState(
+    isDark: Bool, isLargest: Bool, orientation: UIDeviceOrientation
+  ) -> XCUIApplication {
+    XCUIDevice.shared.appearance = isDark ? .dark : .light
+    let app = XCUIApplication()
+    app.launchArguments = [LocalDataUITest.testModeArgument]
+    if isLargest {
+      app.launchArguments += [
+        ShellUITestIdentifiers.dynamicTypeCategoryFlag,
+        ShellUITestIdentifiers.dynamicTypeLargestCategory,
+      ]
+    }
+    app.launchEnvironment = V4UITestSupport.environment(
+      store: "ax-states", resetting: true, script: [V4UITestExpansion.happyFragmentID],
+      speechMilliseconds: V4UITestSupport.longSpeechMilliseconds)
+    app.launchEnvironment["VOCALIS_UITEST_HEARD"] = "Do you want some water?"
+    app.launchEnvironment["VOCALIS_UITEST_READING"] = "asked"
+    if isDark { app.launchEnvironment["VOCALIS_UITEST_APPEARANCE"] = "dark" }
+    app.launch()
+    ShellUITestSupport.rotate(to: orientation, app: app, testCase: self)
+    LocalDataUITest.element("talk-idle", in: app)
+    return app
+  }
+
   /// Guards against a "dark" audit that looks at a light screen.
   @MainActor
   private func assertRendersDark(_ app: XCUIApplication) throws {
