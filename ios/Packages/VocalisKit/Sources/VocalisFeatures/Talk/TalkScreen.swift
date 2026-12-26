@@ -155,6 +155,9 @@ public struct TalkScreen: View {
   private var content: some View {
     GeometryReader { proxy in
       let isWide = proxy.size.width >= 900 && !typeSize.isAccessibilitySize
+      // In one column the controls above the wording push Speak below the screen.
+      let picksInColumn =
+        !isWide && !isFocus && !typeSize.isAccessibilitySize && store.moment == .pick
       // The controls sit below the scrolling content, never over it.
       VStack(spacing: 0) {
         ScrollView {
@@ -164,7 +167,9 @@ public struct TalkScreen: View {
             }
             // While picking, the controls move below the wording, so Speak needs no scrolling.
             // The near half of Face to face is too short even for the status line above it.
-            if !picksInFocus {
+            if picksInColumn {
+              statusFrame
+            } else if !picksInFocus {
               status
             } else if !isFaceToFace {
               statusFrame
@@ -189,6 +194,7 @@ public struct TalkScreen: View {
             } else {
               if showsSaidZone { saidZone }
               answerZone
+              if picksInColumn { controls }
             }
             // The text is large: pinned, the dock would leave no room for the conversation.
             if dockScrolls { controls(dock: dockWithoutStop) }
