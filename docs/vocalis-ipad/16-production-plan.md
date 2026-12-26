@@ -317,6 +317,16 @@ Status 2026-12-25 (package and hosted tests; no device run):
   `testAccessibilityAuditAndVoiceOverLabelsAcrossAllDestinations` timed out at 2 minutes on a
   loaded machine (28 s in earlier runs); L5 was not repeated. `capture-screens.sh` (all looks,
   before that change) passed 18 of 22 journeys; the failures are at XL to XXXL text sizes.
+- Review of 2026-12-26: fixed a voice level that could not be forgotten, keyboard shortcuts
+  acting on Talk while a message covered it, a corrected "probably you" line not reaching the
+  session, and the dark audit and captures rendering light (the two "render light" and "timed
+  out" notes above are superseded by this and the next item).
+- Gate after those fixes (iPad simulator, `SKIP_OWNERSHIP=1`): L0, L1, L3 pass; L4 70 of 72.
+  Still failing: (1) contrast in "they ask" at the default text size, dark, both orientations
+  (content below the dock; needs a one-row dock and a shorter answer zone); the largest text
+  size passes. (2) The first UI test to launch after a test install fails to spawn
+  (`posix_spawn` "Operation not permitted" in the simulator log) and times out, whichever test it
+  is, also after a simulator reboot; cause on this Mac not found.
 
 ### 3.6b Talk views: Full, Focus, Face to face (2026-12-24, after `85e867d`)
 
