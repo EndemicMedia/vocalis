@@ -230,12 +230,18 @@ final class AccessibilitySmokeTests: XCTestCase {
           // shows it, so the paused heading never appears. Say it was not for me first
           // and wait for the answer zone to go back to listening; a swipe-settle can
           // swallow the first tap at the largest text sizes.
-          for _ in 0..<2 {
+          for _ in 0..<3 {
             self.tapButton("talk-asked-not-for-me", in: app)
             let listening = app.descendants(matching: .any).matching(identifier: "talk-listen")
             if listening.firstMatch.waitForExistence(timeout: 2) { break }
           }
-          self.tapButton("talk-pause", in: app)
+          // The pause tap itself can land while the row it sits in is still
+          // settling at the largest text sizes, so retry until the heading shows.
+          let paused = app.descendants(matching: .any).matching(identifier: "talk-paused")
+          for _ in 0..<3 where !paused.firstMatch.exists {
+            self.tapButton("talk-pause", in: app)
+            _ = paused.firstMatch.waitForExistence(timeout: 2)
+          }
         }, "talk-paused"
       ),
       ("typing", { self.tapButton("talk-type", in: $0) }, "expansion-input"),
