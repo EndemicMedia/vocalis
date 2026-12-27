@@ -398,6 +398,11 @@ enum V3UITestSupport {
     LocalDataUITest.element(PhrasesUIIdentifier.form, in: app, file: file, line: line)
     LocalDataUITest.type(
       text, into: PhrasesUIIdentifier.formText, in: app, file: file, line: line)
+    // The keyboard opened by the text field covers Save at large text sizes, so
+    // close it the way a user would, then reach the button.
+    let hide = app.keyboards.buttons["Hide keyboard"]
+    if hide.waitForExistence(timeout: 2) { hide.tap() }
+    V4UITestSupport.scroll(to: PhrasesUIIdentifier.formSave, in: app)
     LocalDataUITest.tap(PhrasesUIIdentifier.formSave, in: app, file: file, line: line)
     LocalDataUITest.element(PhrasesUIIdentifier.list, in: app, file: file, line: line)
   }

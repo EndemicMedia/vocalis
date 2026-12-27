@@ -303,6 +303,35 @@ enum ShellUITestSupport {
     tab.tap()
   }
 
+  /// Verifies `destination` became the active place, tapping its tab once more
+  /// if the first tap landed while a fresh launch was still settling.
+  static func ensureActiveScreen(
+    _ destination: ShellTestDestination,
+    in app: XCUIApplication,
+    retryTap: Bool = false,
+    timeout: TimeInterval = defaultTimeout,
+    file: StaticString = #filePath,
+    line: UInt = #line
+  ) {
+    let screen = app.descendants(matching: .any)
+      .matching(identifier: destination.screenIdentifier)
+      .element(boundBy: 0)
+    if ensureExists(screen, timeout: timeout) { return }
+    XCTAssertTrue(
+      retryTap,
+      "Expected screen '\(destination.screenIdentifier)' after tapping its tab",
+      file: file,
+      line: line
+    )
+    tapTab(destination, in: app, file: file, line: line)
+    XCTAssertTrue(
+      ensureExists(screen, timeout: timeout),
+      "Expected screen '\(destination.screenIdentifier)' after a second tab tap",
+      file: file,
+      line: line
+    )
+  }
+
   /// Rotates the simulated device and waits for the app window frame to reflect the orientation.
   static func rotate(
     to orientation: UIDeviceOrientation,

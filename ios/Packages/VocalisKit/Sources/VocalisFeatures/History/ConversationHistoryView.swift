@@ -515,6 +515,7 @@ public struct ConversationHistoryView: View {
           .vocalisForeground(.textSecondary)
           .fixedSize(horizontal: false, vertical: true)
           .padding(.horizontal, VocalisSpacing.s)
+          .accessibilityIdentifier(HistoryAccessibilityID.row(entry: entry) + "-own-words")
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

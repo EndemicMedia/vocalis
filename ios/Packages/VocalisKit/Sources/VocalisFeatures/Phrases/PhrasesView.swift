@@ -213,6 +213,8 @@ public struct PhrasesView: View {
               .id(Self.editorAnchor)
             bank(width: proxy.size.width)
           }
+          // The keyboard hides Save at large text sizes; a scroll puts it away.
+          .scrollDismissesKeyboard(.interactively)
           .onChange(of: editor?.id, initial: true) { _, id in
             if id != nil { scroller.scrollTo(Self.editorAnchor, anchor: .top) }
           }

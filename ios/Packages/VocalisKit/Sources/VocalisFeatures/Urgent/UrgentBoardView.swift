@@ -118,6 +118,7 @@ public struct UrgentBoardView: View {
       .vocalisForeground(.statusError)
       .accessibilityAddTraits(.isHeader)
       .accessibilityFocused($isTitleFocused)
+      .accessibilityIdentifier(UrgentAccessibilityID.title)
   }
 
   private var headerButtons: some View {

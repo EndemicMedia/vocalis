@@ -189,6 +189,9 @@ public struct SettingsView: View {
       .vocalisPadding(VocalisSpacing.s)
       .frame(minHeight: VocalisTouchTarget.minimum)
       .vocalisSurface(.control)
+      // The system draws the field's underline and icon with the tint; the asset accent fails the
+      // contrast audit, the audited `primary` passes (NFR-036).
+      .tint(VocalisColor.primary.color)
       .accessibilityLabel(Text(verbatim: searchLabel))
       .accessibilityIdentifier("settings-search")
   }

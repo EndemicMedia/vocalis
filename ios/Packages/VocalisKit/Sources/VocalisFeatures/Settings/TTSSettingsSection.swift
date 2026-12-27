@@ -315,9 +315,12 @@ public struct TTSSettingsSection: View {
         } label: {
           Label(strings.previewAction, systemImage: "speaker.wave.2")
             .vocalisFont(.bodyEmphasized)
+            .vocalisForeground(.onPrimary)
             .vocalisTouchTarget(primary: true)
         }
         .buttonStyle(.borderedProminent)
+        // The asset accent fails 4.5:1 under a white label; the audited `primary` pair passes (NFR-036).
+        .tint(VocalisColor.primary.color)
         .accessibilityHint(Text(verbatim: strings.previewHint))
         .accessibilityIdentifier(TTSSettingsAccessibilityID.previewAction)
       }

@@ -70,11 +70,13 @@ public struct HistoryRowView: View {
         .vocalisFont(.communication)
         .vocalisForeground(.textPrimary)
         .fixedSize(horizontal: false, vertical: true)
+        .accessibilityIdentifier(content.rowIdentifier + "-text")
 
       Text(verbatim: content.metadataText)
         .vocalisFont(.footnote)
         .vocalisForeground(.textSecondary)
         .fixedSize(horizontal: false, vertical: true)
+        .accessibilityIdentifier(content.rowIdentifier + "-metadata")
 
       if isSpeaking {
         speakingStatus

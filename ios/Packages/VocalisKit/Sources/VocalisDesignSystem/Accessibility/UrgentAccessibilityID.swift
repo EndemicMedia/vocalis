@@ -4,6 +4,7 @@ import Foundation
 /// ``CanvasAccessibilityID/urgent``.
 public enum UrgentAccessibilityID {
   public static let board = "urgent-board"
+  public static let title = "urgent-title"
   public static let close = "urgent-close"
   public static let stop = "urgent-stop"
   public static let showLarge = "urgent-show-large"
