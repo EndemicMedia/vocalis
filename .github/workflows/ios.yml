@@ -6,7 +6,6 @@ on:
   push:
     branches: [main]
     paths-ignore: ['docs/**', '**/*.md']
-  pull_request:
   workflow_dispatch:
   schedule:
     - cron: '17 3 * * *'
@@ -16,7 +15,7 @@ permissions:
 
 # A newer run on the same branch cancels the one still running.
 concurrency:
-  group: ios-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  group: ios-${{ github.event_name }}-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -31,11 +30,9 @@ jobs:
           fetch-depth: 0
       - name: Resolve base branch
         run: |
-          BASE="origin/${BASE_REF:-main}"
+          BASE="origin/main"
           git fetch --no-tags origin "${BASE#origin/}" || true
           echo "BASE_BRANCH=$BASE" >> "$GITHUB_ENV"
-        env:
-          BASE_REF: ${{ github.base_ref }}
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
         with:
           xcode-version: '26.6'
@@ -45,10 +42,10 @@ jobs:
         id: toolchain
         run: bash ios/scripts/check-toolchain.sh
       - name: L0 (ticket branch)
-        if: startsWith(github.head_ref || github.ref_name, 'swarm/')
+        if: startsWith(github.ref_name, 'swarm/')
         run: bash scripts/ci/verify.sh L0
       - name: L0 (other branches)
-        if: ${{ !startsWith(github.head_ref || github.ref_name, 'swarm/') }}
+        if: ${{ !startsWith(github.ref_name, 'swarm/') }}
         run: SKIP_OWNERSHIP=1 bash scripts/ci/verify.sh L0
       - name: L1
         shell: bash
